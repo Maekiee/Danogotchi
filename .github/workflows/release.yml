@@ -52,3 +52,12 @@ jobs:
           ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
           MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
+
+      # 업로드 실패 시 수동 업로드용 dSYM 보관
+      - name: Keep dSYMs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dSYM-${{ github.ref_name }}
+          path: Danogotchi.app.dSYM.zip
+          if-no-files-found: warn

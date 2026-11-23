@@ -83,5 +83,11 @@ platform :ios do
       changelog: changelog
       # skip_waiting_for_build_processing: true  # macOS 사용 시간을 아끼려면 켜기 (단, changelog는 적용되지 않음)
     )
+
+    # 7) Crashlytics dSYM 업로드 — 빌드 스크립트의 백그라운드 업로드는 실패가 안 보여서 따로 실행
+    upload_symbols_to_crashlytics(
+      gsp_path: "Danogotchi/App/Secret/Firebase/Release/GoogleService-Info.plist",
+      binary_path: Dir[File.expand_path("~/Library/Developer/Xcode/DerivedData/Danogotchi-*/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/upload-symbols")].first
+    )
   end
 end
