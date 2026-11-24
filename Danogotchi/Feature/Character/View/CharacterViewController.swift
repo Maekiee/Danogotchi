@@ -310,6 +310,7 @@ extension CharacterViewController {
         output.weatherType
             .drive(with: self) { owner, type in
                 owner.weatherBackgroundView.render(type)
+                owner.weatherBackgroundView.accessibilityIdentifier = "character.weather.\(type.rawValue)"
             }.disposed(by: disposeBag)
 
         // 되돌릴 수 없는 경험치 차감이라 확인을 받는다

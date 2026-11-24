@@ -11,12 +11,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let scene = (scene as? UIWindowScene) else { return }
         #if DEBUG
         UITestingSupport.resetIfRequested()
+        UITestingSupport.stubImageHostIfRequested()
         #endif
         let window = UIWindow(windowScene: scene)
         let container = AppDIContainer(screenPixelSize: scene.screen.nativeBounds.size, window: window)
         self.window = window
         #if DEBUG
         UITestingSupport.seedMainFlowIfRequested(container: container)
+        UITestingSupport.seedPetStateIfRequested(container: container)
         UITestingSupport.seedThemeSelectedIfRequested(container: container)
         UITestingSupport.seedSolidThemeIfRequested(container: container)
         if let coordinator = UITestingSupport.startStudyStatsIfRequested(window: window, container: container) {

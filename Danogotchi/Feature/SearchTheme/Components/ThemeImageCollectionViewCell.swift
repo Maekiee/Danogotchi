@@ -52,6 +52,7 @@ final class ThemeImageCollectionViewCell: UICollectionViewCell {
     
     func configBind(with item: ThemeImageViewData, isSelected: Bool, loader: RemoteImageLoader) {
         setSelected(isSelected)
+        accessibilityIdentifier = "searchTheme.cell.\(item.id)"
 
         guard let url = URL(string: item.thumbnailUrl) else { return }
 

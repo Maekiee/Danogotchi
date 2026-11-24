@@ -28,6 +28,7 @@ final class QuisQuestionCard: UIView {
         label.font = AppFont.title1
         label.textColor = AppColor.black
         label.textAlignment = .center
+        label.accessibilityIdentifier = "quiz.question"
         return label
     }()
     

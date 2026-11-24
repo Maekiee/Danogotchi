@@ -51,11 +51,18 @@ final class MainDIContainer {
             // dev 빌드 테스트 버튼용 — 요구 경험치를 건너뛴다
             adjustPetLevelUseCase: DefaultAdjustPetLevelUseCase(petRepository: petRepository),
             revivePetUseCase: DefaultRevivePetUseCase(petRepository: petRepository),
-            fetchCurrentWeatherUseCase: DefaultFetchCurrentWeatherUseCase(
-                locationProvider: DeviceLocationProvider(),
-                weatherRepository: DefaultWeatherRepository(apiClient: dependencies.apiClient)
-            ),
+            fetchCurrentWeatherUseCase: makeFetchCurrentWeatherUseCase(),
             reportError: dependencies.reportError
+        )
+    }
+
+    private func makeFetchCurrentWeatherUseCase() -> FetchCurrentWeatherUseCase {
+        #if DEBUG
+        if let useCase = UITestingSupport.makeFetchCurrentWeatherUseCaseIfRequested() { return useCase }
+        #endif
+        return DefaultFetchCurrentWeatherUseCase(
+            locationProvider: DeviceLocationProvider(),
+            weatherRepository: DefaultWeatherRepository(apiClient: dependencies.apiClient)
         )
     }
 
