@@ -3,21 +3,23 @@ import XCTest
 /// UI 테스트들이 공유하는 실행·조회 도우미
 extension XCUIApplication {
     /// 첫 설치 상태로 실행한다. 시스템 버튼 문구(취소·닫기)를 한국어로 고정
-    static func launchFresh(seed: String? = nil, environment: [String: String] = [:]) -> XCUIApplication {
-        let app = XCUIApplication()
-        var arguments = ["-uiTestingReset", "-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
-        if let seed { arguments.insert(seed, at: 1) }
-        app.launchArguments = arguments
-        app.launchEnvironment = environment
-        app.launch()
-        dismissSystemAlertIfNeeded()
+    static func launchFresh(seed: String..., environment: [String: String] = [:]) -> XCUIApplication {
+        launch(seeds: seed, environment: environment)
+    }
+
+    /// 온보딩을 건너뛰고 여행 단어장을 학습 중인 탐색 화면으로 실행한다. 펫 상태 등 시드를 덧붙일 수 있다
+    static func launchMainFlow(_ seeds: [String] = []) -> XCUIApplication {
+        let app = launch(seeds: ["-uiTestingMainFlow"] + seeds, environment: [:])
+        XCTAssertTrue(app.buttons["explore.library"].waitForExistence(timeout: 10))
         return app
     }
 
-    /// 온보딩을 건너뛰고 여행 단어장을 학습 중인 탐색 화면으로 실행한다
-    static func launchMainFlow() -> XCUIApplication {
-        let app = launchFresh(seed: "-uiTestingMainFlow")
-        XCTAssertTrue(app.buttons["explore.library"].waitForExistence(timeout: 10))
+    private static func launch(seeds: [String], environment: [String: String]) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTestingReset"] + seeds + ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+        app.launchEnvironment = environment
+        app.launch()
+        dismissSystemAlertIfNeeded()
         return app
     }
 
@@ -68,6 +70,10 @@ extension XCUIElement {
 
     func waitForEnabled(_ enabled: Bool, timeout: TimeInterval = 5) -> Bool {
         wait(NSPredicate(format: "isEnabled == %@", NSNumber(value: enabled)), timeout: timeout)
+    }
+
+    func waitForHittable(timeout: TimeInterval = 5) -> Bool {
+        wait(NSPredicate(format: "isHittable == true"), timeout: timeout)
     }
 
     private func wait(_ predicate: NSPredicate, timeout: TimeInterval) -> Bool {

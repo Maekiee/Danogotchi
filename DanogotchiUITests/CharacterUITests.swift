@@ -1,6 +1,6 @@
 import XCTest
 
-/// 돌보기·레벨 조작이 수치·기분·버튼 상태에 반영되는 흐름. 위치 권한은 거절해 날씨 배경은 기본값으로 둔다
+/// 돌보기·레벨 조작·레벨업·부활이 수치·기분·버튼 상태에 반영되는 흐름. 날씨는 고정 날씨 시드로만 본다
 @MainActor
 final class CharacterUITests: XCTestCase {
     override func setUp() {
@@ -45,8 +45,51 @@ final class CharacterUITests: XCTestCase {
         XCTAssertTrue(app.buttons["explore.library"].waitForExistence(timeout: 5))
     }
 
-    private func openCharacter() -> XCUIApplication {
-        let app = XCUIApplication.launchMainFlow()
+    func test_levelUpButtonRaisesLevelWhenExperienceIsFull() {
+        let app = openCharacter("-uiTestingPetLevelUpReady")
+        let experience = app.element("character.experience")
+        XCTAssertEqual(experience.value as? String, "레벨 0, 100퍼센트")
+
+        let levelUp = app.buttons["character.levelUp"]
+        app.scroll(to: levelUp)
+        XCTAssertTrue(levelUp.isEnabled)
+        levelUp.tap()
+        // 승급하면 경험치가 0부터 다시 쌓여 버튼이 잠긴다
+        XCTAssertTrue(experience.waitForValue("레벨 1, 0퍼센트"))
+        XCTAssertTrue(levelUp.waitForEnabled(false))
+    }
+
+    func test_deadPetShowsReviveAndReviveRestoresPet() {
+        let app = openCharacter("-uiTestingPetDead")
+        let mood = app.staticTexts["character.mood"]
+        XCTAssertEqual(mood.label, "세상을 떠났어요")
+        XCTAssertFalse(app.buttons["character.care.satiety"].isEnabled)
+
+        let revive = app.buttons["character.revive"]
+        app.scroll(to: revive)
+        let alert = app.alerts["부활"]
+        // 경험치 차감 확인을 취소하면 그대로 사망 상태다
+        revive.tap()
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        alert.buttons["취소"].tap()
+        XCTAssertTrue(alert.waitForDisappearance())
+        XCTAssertEqual(mood.label, "세상을 떠났어요")
+
+        revive.tap()
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        alert.buttons["확인"].tap()
+        XCTAssertTrue(revive.waitForDisappearance())
+        XCTAssertNotEqual(mood.label, "세상을 떠났어요")
+        XCTAssertTrue(app.buttons["character.care.satiety"].isEnabled)
+    }
+
+    func test_weatherBackgroundFollowsCurrentWeather() {
+        let app = openCharacter("-uiTestingWeather")
+        XCTAssertTrue(app.element("character.weather.rain").waitForExistence(timeout: 5))
+    }
+
+    private func openCharacter(_ seeds: String...) -> XCUIApplication {
+        let app = XCUIApplication.launchMainFlow(seeds)
         app.buttons["explore.character"].tap()
         // 첫 진입에 위치 권한을 묻는다 — 거절해도 화면 흐름과 무관
         XCUIApplication.dismissSystemAlertIfNeeded()

@@ -1,6 +1,6 @@
 import XCTest
 
-/// 설정 목록, 알림 토글 유지, 문의 안내, 테마 변경 화면 진입. 앱스토어·개인정보 링크는 앱 밖으로 나가므로 제외
+/// 설정 목록, 알림 토글 유지, 문의 안내, 테마 변경 화면 진입, 개인정보 처리방침 열기. 앱스토어 링크는 시뮬레이터에 App Store가 없어 제외
 @MainActor
 final class SettingUITests: XCTestCase {
     override func setUp() {
@@ -51,6 +51,23 @@ final class SettingUITests: XCTestCase {
         XCTAssertTrue(close.waitForExistence(timeout: 5))
         close.tap()
         XCTAssertTrue(app.buttons["explore.library"].waitForExistence(timeout: 5))
+    }
+
+    // 페이지 내용은 외부 서버라 보지 않고, 앱 안 브라우저가 뜨고 닫히는지만 본다
+    func test_privacyPolicyOpensInAppBrowserAndCloseReturns() {
+        let app = XCUIApplication.launchMainFlow()
+        let close = openSetting(in: app)
+        let privacy = app.element("setting.menu.privacyPolicy")
+        app.scroll(to: privacy)
+        privacy.tap()
+
+        // iOS 버전에 따라 "완료"이거나 X("닫기")다
+        let done = app.buttons.matching(NSPredicate(format: "label IN %@", ["완료", "닫기", "Done", "Close"])).firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 10))
+        XCTAssertFalse(close.isHittable)
+        // 별도 프로세스 화면이라 요소 탭이 전달되지 않는다 — 좌표로 누른다
+        done.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(close.waitForHittable())
     }
 
     private func openSetting(in app: XCUIApplication) -> XCUIElement {

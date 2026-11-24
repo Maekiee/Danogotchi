@@ -1,6 +1,6 @@
 import XCTest
 
-/// 온보딩 테마 화면 → 내 사진 모달 흐름. 사진첩은 별도 프로세스라 열림·취소까지만 조작한다.
+/// 온보딩 테마 화면 → 내 사진 모달 흐름. 사진첩은 별도 프로세스지만 시뮬레이터 기본 사진을 골라 저장까지 본다.
 @MainActor
 final class PhotoThemeOnboardingUITests: XCTestCase {
     private let photoTitle = "내 사진으로 지정"
@@ -41,6 +41,24 @@ final class PhotoThemeOnboardingUITests: XCTestCase {
 
         dismissPicker(in: app)
         XCTAssertTrue(app.navigationBars[photoTitle].exists)
+    }
+
+    func test_pickingPhotoAndConfirmingSavesThemeAndContinues() {
+        let app = launchToSearchTheme()
+        app.buttons[photoTitle].tap()
+
+        // 시뮬레이터 기본 사진 중 첫 장을 고른다 — 사진첩 격자 칸의 시스템 식별자
+        let photo = app.images.matching(identifier: "PXGGridLayout-Info").firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 10), "사진첩에 사진이 없다")
+        // 별도 프로세스 화면이라 isHittable이 늘 false다 — 좌표로 누른다
+        photo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+
+        let confirm = app.buttons["이미지 테마로 지정"]
+        XCTAssertTrue(confirm.waitForEnabled(true, timeout: 10))
+        confirm.tap()
+
+        // 저장 후 모달이 닫히고 온보딩이 알 선택으로 이어진다
+        XCTAssertTrue(app.staticTexts["함께할 알을 골라주세요"].waitForExistence(timeout: 10))
     }
 
     // MARK: - Helpers

@@ -1,6 +1,6 @@
 import XCTest
 
-/// 단어 저장·학습중 단어장 켜고 끄기가 탐색·라이브러리·상세 화면에 반영되는 흐름
+/// 탐색·상세 화면의 단어 저장과 학습중 단어장 켜고 끄기가 탐색·라이브러리·상세 화면에 반영되는 흐름
 @MainActor
 final class VocabBookFlowUITests: XCTestCase {
     private let saved = "저장됨"
@@ -69,6 +69,25 @@ final class VocabBookFlowUITests: XCTestCase {
         app.buttons["library.close"].tap()
         XCTAssertTrue(app.staticTexts[word].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons.matching(identifier: "explore.save").firstMatch.waitForDisappearance())
+    }
+
+    func test_saveToggleInBookDetailReflectsInMyBook() {
+        let app = launchToExplore()
+        app.buttons["explore.library"].tap()
+        let travel = app.buttons["library.book.travel_A1"]
+        XCTAssertTrue(travel.waitForExistence(timeout: 5))
+        travel.tap()
+
+        let save = app.buttons["bookDetail.save.travel1"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        XCTAssertEqual(save.value as? String, unsaved)
+        save.tap()
+        XCTAssertTrue(save.waitForValue(saved))
+        goBack(in: app)
+
+        // 상세 화면에서 저장한 단어도 나의 단어장에 담긴다
+        app.buttons["library.book.myBook"].tap()
+        XCTAssertTrue(app.element("bookDetail.cell.travel1").waitForExistence(timeout: 5))
     }
 
     // MARK: - Helpers
