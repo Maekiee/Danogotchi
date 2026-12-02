@@ -75,12 +75,24 @@ final class QuizUseCaseTests: XCTestCase {
         XCTAssertTrue(Set(quiz.words.map(\.id)).isSubset(of: Set(quiz.allWord.map(\.id))))
     }
 
-    func test_tournamentChoosesLessStudiedOfTwoCandidates() {
-        let words = makeQuizWords(2)
-        let stats = [words[0].id: LearningStats(correct: 8, total: 10)]
-        var generator = SystemRandomNumberGenerator()
-        let result = DefaultStartQuizUseCase.selectByTournament(from: words, stats: stats, limit: 1, using: &generator)
-        XCTAssertEqual(result.map(\.id), [words[1].id])
+    // 학습 이력이 선택에 쓰이는지: 21개 중 혼자 이력이 있는 단어는 어떤 후보에게도 져서 뽑히지 않는다
+    func test_startAboveTwentyLeavesOutTheOnlyStudiedWord() throws {
+        let context = makeInMemoryContext()
+        let books = DefaultVocabBookRepository(context: context)
+        let book = try books.createBook(title: "my", bookType: .myBook, level: nil)
+        for word in makeQuizWords(21) { _ = try books.addVocab(bookId: book.id, from: word) }
+        try books.setActive(id: book.id, isActive: true)
+        let studied = try XCTUnwrap(books.readActiveBooks().learningVocabs.first)
+        let history = DefaultLearningHistoryRepository(context: context)
+        try history.addHistory(makeQuizAnswer(studied))
+        let useCase = DefaultStartQuizUseCase(vocabBookRepository: books, learningHistoryRepository: history)
+
+        // 이력을 쓰지 않으면 매번 20/21 확률로 뽑히므로 여러 번 돌려 확인한다
+        for _ in 0..<10 {
+            guard case .success(let quiz) = try useCase.execute() else { return XCTFail("Expected quiz") }
+            XCTAssertEqual(quiz.words.count, 20)
+            XCTAssertFalse(quiz.words.contains { $0.id == studied.id })
+        }
     }
 
     func test_rewardUsesHistoryBeforeCurrentAnswerAndWrongAnswerEarnsNothing() throws {
