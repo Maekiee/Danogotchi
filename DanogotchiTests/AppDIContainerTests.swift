@@ -23,7 +23,7 @@ final class AppDIContainerTests: XCTestCase {
 
         let main = app.makeMainDIContainer()
         _ = main.makeExploreVocabViewModel()
-        _ = main.makeCharacterViewModel()
+        _ = main.makePetViewModel()
         _ = main.makeStudyStatsFeature(onClose: {}, onNavigate: { _ in })
         _ = main.makeCalendarFeature(onClose: {}, onNavigate: { _ in })
 

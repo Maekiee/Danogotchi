@@ -41,10 +41,10 @@ final class MainDIContainer {
         )
     }
 
-    // MARK: - Character
-    func makeCharacterViewModel() -> CharacterViewModel {
+    // MARK: - Pet
+    func makePetViewModel() -> PetViewModel {
         let petRepository = dependencies.petRepository
-        return CharacterViewModel(
+        return PetViewModel(
             fetchPetStateUseCase: DefaultFetchPetStateUseCase(petRepository: petRepository),
             carePetUseCase: DefaultCarePetUseCase(petRepository: petRepository),
             levelUpPetUseCase: DefaultLevelUpPetUseCase(petRepository: petRepository),

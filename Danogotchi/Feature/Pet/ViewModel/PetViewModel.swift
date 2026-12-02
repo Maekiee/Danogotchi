@@ -3,7 +3,7 @@ import OSLog
 import RxSwift
 import RxCocoa
 
-final class CharacterViewModel: BaseViewModel {
+final class PetViewModel: BaseViewModel {
 
     private let disposeBag = DisposeBag()
     private let fetchPetStateUseCase: FetchPetStateUseCase

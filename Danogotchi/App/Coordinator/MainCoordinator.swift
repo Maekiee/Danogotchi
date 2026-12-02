@@ -124,10 +124,10 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
         
     }
     
-    // 캐릭터탭
-    func didTapCharacter() {
-        let vm = container.makeCharacterViewModel()
-        let vc = CharacterViewController(viewModel: vm)
+    // 펫 탭
+    func didTapPet() {
+        let vm = container.makePetViewModel()
+        let vc = PetViewController(viewModel: vm)
         vc.delegate = self
         let nav = UINavigationController(rootViewController: vc)
         nav.modalPresentationStyle = .fullScreen
@@ -135,8 +135,8 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
     }
 }
 
-extension MainCoordinator: CharacterViewControllerDelegate {
-    func characterDidTapClose() {
+extension MainCoordinator: PetViewControllerDelegate {
+    func petDidTapClose() {
         navigationController.dismiss(animated: true)
     }
 }

@@ -5,9 +5,9 @@ import XCTest
 @testable import Danogotchi
 
 @MainActor
-final class CharacterViewModelTests: XCTestCase {
+final class PetViewModelTests: XCTestCase {
     func test_appearLoadsSettledPetInfoWithoutToast() throws {
-        let screen = try CharacterTestScreen(pet: makePet(satiety: 50))
+        let screen = try PetTestScreen(pet: makePet(satiety: 50))
         screen.appear.accept(())
         XCTAssertEqual(screen.infos.count, 1)
         XCTAssertEqual(screen.infos.last?.pet.name, "테스트")
@@ -17,7 +17,7 @@ final class CharacterViewModelTests: XCTestCase {
     }
 
     func test_missingPetEmitsNothing() throws {
-        let screen = try CharacterTestScreen(pet: nil)
+        let screen = try PetTestScreen(pet: nil)
         screen.appear.accept(())
         screen.care.accept(.satiety)
         screen.levelUp.accept(())
@@ -28,7 +28,7 @@ final class CharacterViewModelTests: XCTestCase {
     }
 
     func test_loadFailureShowsToastAndKeepsPreviousInfo() throws {
-        let screen = try CharacterTestScreen(pet: makePet())
+        let screen = try PetTestScreen(pet: makePet())
         screen.appear.accept(())
         // 조회가 곧 정산 저장이므로 저장 실패가 조회 실패다
         screen.context.failsSave = true
@@ -39,7 +39,7 @@ final class CharacterViewModelTests: XCTestCase {
     }
 
     func test_careRecoversStatAndPersistsWithoutToast() throws {
-        let screen = try CharacterTestScreen(pet: makePet(satiety: 50))
+        let screen = try PetTestScreen(pet: makePet(satiety: 50))
         screen.care.accept(.satiety)
         XCTAssertEqual(screen.infos.last?.pet.state.satiety ?? 0, 75, accuracy: 0.01)
         XCTAssertTrue(screen.toasts.isEmpty)
@@ -48,35 +48,35 @@ final class CharacterViewModelTests: XCTestCase {
 
     // 거절돼도 화면은 다시 그리고 이유를 알린다
     func test_careOnFullStatRedrawsAndExplains() throws {
-        let screen = try CharacterTestScreen(pet: makePet(satiety: 100))
+        let screen = try PetTestScreen(pet: makePet(satiety: 100))
         screen.care.accept(.satiety)
         XCTAssertEqual(screen.infos.count, 1)
         XCTAssertEqual(screen.toasts, [String(localized: "이미 충분해요")])
     }
 
     func test_careOnDeadPetRedrawsAndAsksToRevive() throws {
-        let screen = try CharacterTestScreen(pet: makePet(satiety: 50, hp: 0))
+        let screen = try PetTestScreen(pet: makePet(satiety: 50, hp: 0))
         screen.care.accept(.satiety)
         XCTAssertEqual(screen.infos.last?.pet.state.satiety ?? 0, 50, accuracy: 0.01)
         XCTAssertEqual(screen.toasts, [String(localized: "먼저 부활시켜 주세요")])
     }
 
     func test_levelUpWithoutExperienceRedrawsAndExplains() throws {
-        let screen = try CharacterTestScreen(pet: makePet(level: 2, experience: 0))
+        let screen = try PetTestScreen(pet: makePet(level: 2, experience: 0))
         screen.levelUp.accept(())
         XCTAssertEqual(screen.infos.last?.pet.level, 2)
         XCTAssertEqual(screen.toasts, [String(localized: "경험치가 부족해요")])
     }
 
     func test_reviveOnAlivePetRedrawsAndExplains() throws {
-        let screen = try CharacterTestScreen(pet: makePet())
+        let screen = try PetTestScreen(pet: makePet())
         screen.revive.accept(())
         XCTAssertEqual(screen.infos.count, 1)
         XCTAssertEqual(screen.toasts, [String(localized: "아직 건강해요")])
     }
 
     func test_levelUpAppliesWhenExperienceIsEnough() throws {
-        let screen = try CharacterTestScreen(pet: makePet(level: 0, experience: 1_000))
+        let screen = try PetTestScreen(pet: makePet(level: 0, experience: 1_000))
         screen.levelUp.accept(())
         XCTAssertEqual(screen.infos.last?.pet.level, 1)
         XCTAssertEqual(screen.infos.last?.pet.experience, 0)
@@ -84,7 +84,7 @@ final class CharacterViewModelTests: XCTestCase {
     }
 
     func test_reviveRestoresDeadPet() throws {
-        let screen = try CharacterTestScreen(pet: makePet(satiety: 0, hydration: 0, fun: 0, cleanliness: 0, hp: 0))
+        let screen = try PetTestScreen(pet: makePet(satiety: 0, hydration: 0, fun: 0, cleanliness: 0, hp: 0))
         screen.revive.accept(())
         XCTAssertEqual(screen.infos.last?.pet.state.hp ?? 0, PetState.maxHP, accuracy: 0.01)
         XCTAssertEqual(screen.infos.last?.pet.state.satiety ?? 0, PetState.reviveFloor, accuracy: 0.01)
@@ -92,7 +92,7 @@ final class CharacterViewModelTests: XCTestCase {
     }
 
     func test_levelDeltaMovesLevelWithinBounds() throws {
-        let screen = try CharacterTestScreen(pet: makePet(level: 0))
+        let screen = try PetTestScreen(pet: makePet(level: 0))
         screen.levelDelta.accept(-1)
         XCTAssertEqual(screen.infos.last?.pet.level, 0)
         screen.levelDelta.accept(1)
@@ -103,7 +103,7 @@ final class CharacterViewModelTests: XCTestCase {
     }
 
     func test_saveFailureShowsToastAndLeavesStoredPetUntouched() throws {
-        let screen = try CharacterTestScreen(pet: makePet(satiety: 50))
+        let screen = try PetTestScreen(pet: makePet(satiety: 50))
         screen.context.failsSave = true
         screen.care.accept(.satiety)
         XCTAssertTrue(screen.infos.isEmpty)
@@ -112,7 +112,7 @@ final class CharacterViewModelTests: XCTestCase {
     }
 
     func test_weatherLoadsOncePerRefreshAndIgnoresReentryWhileLoading() async throws {
-        let screen = try CharacterTestScreen(pet: nil)
+        let screen = try PetTestScreen(pet: nil)
         let requested = expectation(description: "weather requested")
         screen.weather.onCall = { requested.fulfill() }
         screen.appear.accept(())
@@ -135,7 +135,7 @@ final class CharacterViewModelTests: XCTestCase {
     }
 
     func test_weatherFailureEmitsNothingAndNextRefreshRetries() async throws {
-        let screen = try CharacterTestScreen(pet: nil)
+        let screen = try PetTestScreen(pet: nil)
         let requested = expectation(description: "weather requested")
         screen.weather.onCall = { requested.fulfill() }
         screen.appear.accept(())
@@ -195,7 +195,7 @@ private final class ErrorRecorder {
 
 /// 펫 유스케이스는 실제 구현을 인메모리 저장소에 올리고, 날씨만 제어 가능한 가짜로 둔다
 @MainActor
-private final class CharacterTestScreen {
+private final class PetTestScreen {
     let context: FailingSaveContext
     let repository: DefaultPetRepository
     let weather = ControlledWeatherUseCase()
@@ -210,14 +210,14 @@ private final class CharacterTestScreen {
     private(set) var toasts: [String] = []
     private(set) var weathers: [WeatherType] = []
     var onWeather: ((WeatherType) -> Void)?
-    private let viewModel: CharacterViewModel
+    private let viewModel: PetViewModel
     private let bag = DisposeBag()
 
     init(pet: Pet?) throws {
         context = makeFailingSaveContext()
         repository = DefaultPetRepository(context: context)
         if let pet { _ = try repository.createPet(pet) }
-        viewModel = CharacterViewModel(
+        viewModel = PetViewModel(
             fetchPetStateUseCase: DefaultFetchPetStateUseCase(petRepository: repository, now: { testBase }),
             carePetUseCase: DefaultCarePetUseCase(petRepository: repository, now: { testBase }),
             levelUpPetUseCase: DefaultLevelUpPetUseCase(petRepository: repository, now: { testBase }),

@@ -9,7 +9,7 @@ protocol ExploreVocabViewControllerDelegate: AnyObject {
     func exploreVocabDidTapSetting()
     func didTapCalendarButton()
     func exploreVocabDidTapStartQuiz(quizData: QuizData)
-    func didTapCharacter()
+    func didTapPet()
 }
 
 final class ExploreVocabViewController: BaseViewController {
@@ -67,9 +67,9 @@ final class ExploreVocabViewController: BaseViewController {
         button.accessibilityIdentifier = "explore.studyStats"
         return button
     }()
-    private let openCharacterButton: CircularIconButton = {
-        let button = CircularIconButton(assetNamed: "character-icon")
-        button.accessibilityIdentifier = "explore.character"
+    private let openPetButton: CircularIconButton = {
+        let button = CircularIconButton(assetNamed: "pet-icon")
+        button.accessibilityIdentifier = "explore.pet"
         return button
     }()
     private let showLibraryVCButton: CircularIconButton = {
@@ -149,7 +149,7 @@ final class ExploreVocabViewController: BaseViewController {
             settingTabButton,
             calendarButton,
             startLearningButton,
-            openCharacterButton
+            openPetButton
             
         ].forEach { view.addSubview($0) }
     }
@@ -175,7 +175,7 @@ final class ExploreVocabViewController: BaseViewController {
             make.height.equalTo(AppSpacing.space24 * 2)
         }
         
-        openCharacterButton.snp.makeConstraints { make in
+        openPetButton.snp.makeConstraints { make in
             make.bottom.equalTo(view.safeAreaLayoutGuide).offset(-AppSpacing.space20)
             make.trailing.equalTo(view.safeAreaLayoutGuide).offset(-AppSpacing.space20)
         }
@@ -277,10 +277,10 @@ extension ExploreVocabViewController {
                 owner.delegate?.didTapCalendarButton()
             }.disposed(by: disposeBag)
         
-        openCharacterButton.rx.tap
+        openPetButton.rx.tap
             .bind(with: self) { owner, _ in
-                AppLogger.ui.debug("캐릭터 탭 오픈")
-                owner.delegate?.didTapCharacter()
+                AppLogger.ui.debug("펫 탭 오픈")
+                owner.delegate?.didTapPet()
             }.disposed(by: disposeBag)
 
         // 페이지가 멈춘 뒤에 가운데 벌로 되돌린다 — 내용이 같아 화면상 변화가 없다
