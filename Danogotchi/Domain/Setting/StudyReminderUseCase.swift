@@ -43,10 +43,10 @@ final class DefaultStudyReminderUseCase: StudyReminderUseCase {
     }
 
     private func schedule(lastStudiedAt: Date?) {
-        scheduler.cancel(ids: StudyReminderPolicy.allIdentifiers)
+        scheduler.cancel(ids: StudyReminder.allIdentifiers)
         guard userSettings.isStudyReminderEnabled else { return }
-        StudyReminderPolicy
-            .reminders(lastStudiedAt: lastStudiedAt, now: now())
+        StudyReminder
+            .all(lastStudiedAt: lastStudiedAt, now: now())
             .forEach { scheduler.schedule($0) }
     }
 }

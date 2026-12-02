@@ -8,12 +8,12 @@ final class StudyReminderUseCaseTests: XCTestCase {
 
     private enum Event: Equatable {
         case cancel([String])
-        case schedule(StudyReminderPolicy.Reminder)
+        case schedule(StudyReminder)
     }
 
     private final class RecordingNotificationScheduler: LocalNotificationScheduling {
         private(set) var events: [Event] = []
-        func schedule(_ reminder: StudyReminderPolicy.Reminder) { events.append(.schedule(reminder)) }
+        func schedule(_ reminder: StudyReminder) { events.append(.schedule(reminder)) }
         func cancel(ids: [String]) { events.append(.cancel(ids)) }
     }
 
@@ -45,7 +45,7 @@ final class StudyReminderUseCaseTests: XCTestCase {
 
     /// 같은 기준 시각으로 정책이 돌려주는 알림 — 시각까지 비교한다
     private func expectedSchedules(studied: Bool) -> [Event] {
-        StudyReminderPolicy.reminders(lastStudiedAt: studied ? studiedAt : nil, now: now).map { .schedule($0) }
+        StudyReminder.all(lastStudiedAt: studied ? studiedAt : nil, now: now).map { .schedule($0) }
     }
 
     func test_enablingCancelsEverythingThenSchedulesDailyAndInactivityWhenStudied() throws {
@@ -56,7 +56,7 @@ final class StudyReminderUseCaseTests: XCTestCase {
 
         XCTAssertTrue(sut.settings.isStudyReminderEnabled)
         XCTAssertTrue(sut.useCase.isEnabled)
-        XCTAssertEqual(sut.scheduler.events, [.cancel(StudyReminderPolicy.allIdentifiers)] + expectedSchedules(studied: true))
+        XCTAssertEqual(sut.scheduler.events, [.cancel(StudyReminder.allIdentifiers)] + expectedSchedules(studied: true))
         XCTAssertEqual(sut.scheduler.events.count, 4)
     }
 
@@ -65,7 +65,7 @@ final class StudyReminderUseCaseTests: XCTestCase {
 
         try sut.useCase.setEnabled(true)
 
-        XCTAssertEqual(sut.scheduler.events, [.cancel(StudyReminderPolicy.allIdentifiers)] + expectedSchedules(studied: false))
+        XCTAssertEqual(sut.scheduler.events, [.cancel(StudyReminder.allIdentifiers)] + expectedSchedules(studied: false))
         XCTAssertEqual(sut.scheduler.events.count, 3)
     }
 
@@ -76,7 +76,7 @@ final class StudyReminderUseCaseTests: XCTestCase {
         try sut.useCase.setEnabled(false)
 
         XCTAssertFalse(sut.settings.isStudyReminderEnabled)
-        XCTAssertEqual(sut.scheduler.events, [.cancel(StudyReminderPolicy.allIdentifiers)])
+        XCTAssertEqual(sut.scheduler.events, [.cancel(StudyReminder.allIdentifiers)])
     }
 
     func test_refreshWhileDisabledOnlyCancels() throws {
@@ -84,7 +84,7 @@ final class StudyReminderUseCaseTests: XCTestCase {
 
         try sut.useCase.refresh()
 
-        XCTAssertEqual(sut.scheduler.events, [.cancel(StudyReminderPolicy.allIdentifiers)])
+        XCTAssertEqual(sut.scheduler.events, [.cancel(StudyReminder.allIdentifiers)])
     }
 
     func test_refreshWhileEnabledReschedulesFromLastStudy() throws {
@@ -93,6 +93,6 @@ final class StudyReminderUseCaseTests: XCTestCase {
 
         try sut.useCase.refresh()
 
-        XCTAssertEqual(sut.scheduler.events, [.cancel(StudyReminderPolicy.allIdentifiers)] + expectedSchedules(studied: true))
+        XCTAssertEqual(sut.scheduler.events, [.cancel(StudyReminder.allIdentifiers)] + expectedSchedules(studied: true))
     }
 }

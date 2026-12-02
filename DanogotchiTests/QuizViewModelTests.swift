@@ -24,7 +24,7 @@ private final class RecordingExperienceUseCase: EarnExperienceUseCase {
     func commit(earned: Int, correct: Int, total: Int) throws -> ExperienceGain {
         commits.append((earned, correct, total))
         if failsCommit { throw failure }
-        return ExperienceGain(earned: earned, perfectBonus: ExperiencePolicy.perfectBonus(correct: correct, total: total))
+        return ExperienceGain(earned: earned, perfectBonus: ExperienceGain.perfectBonus(correct: correct, total: total))
     }
 }
 

@@ -8,7 +8,7 @@ enum PetCareStat: String, CaseIterable {
     case cleanliness
 
     /// 정산·돌보기가 네 수치를 같은 코드로 다루기 위한 매핑
-    var keyPath: WritableKeyPath<Pet, Double> {
+    var keyPath: WritableKeyPath<PetState, Double> {
         switch self {
         case .satiety:
             return \.satiety

@@ -16,11 +16,11 @@ final class DefaultFetchPetStateUseCase: FetchPetStateUseCase {
 
     /// 조회가 곧 정산이므로 읽기만 해도 저장한다 — 저장하지 않으면 다음 조회가 같은 경과 시간을 다시 적용한다.
     func execute() throws -> PetDisplayInfo? {
-        guard let pet = try petRepository.readPet() else { return nil }
+        guard var pet = try petRepository.readPet() else { return nil }
 
-        let settled = PetStatePolicy.settle(pet, now: now())
-        try petRepository.updatePet(settled)
+        pet.state = pet.state.settled(now: now())
+        try petRepository.updatePet(pet)
 
-        return PetDisplayInfo(pet: settled)
+        return PetDisplayInfo(pet: pet)
     }
 }

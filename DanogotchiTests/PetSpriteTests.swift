@@ -23,7 +23,7 @@ final class PetSpriteTests: XCTestCase {
         for clip in PetSpriteClip.allCases {
             let clipInfo = try XCTUnwrap(manifest.clip(clip), "\(clip.rawValue)가 매니페스트에 없다")
 
-            for level in 0...PetLevelPolicy.maxLevel {
+            for level in 0...Pet.maxLevel {
                 let name = PetType.sprout.sheetName(level: level)
                 let sheet = try XCTUnwrap(UIImage(named: name)?.cgImage, "\(name) 로드 실패")
 

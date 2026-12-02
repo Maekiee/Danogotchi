@@ -115,14 +115,14 @@ extension AppDIContainer {
     func seedPetLevelUpReadyForUITesting() throws {
         let repository = dependencies.petRepository
         guard let pet = try repository.readPet() else { throw CocoaError(.coderValueNotFound) }
-        _ = try repository.addExperience(PetLevelPolicy.requiredExperience(level: pet.level) - pet.experience)
+        _ = try repository.addExperience(Pet.requiredExperience(level: pet.level) - pet.experience)
     }
 
     /// UI 테스트 전용 — HP를 0으로 만들어 사망 상태로 둔다
     func seedDeadPetForUITesting() throws {
         let repository = dependencies.petRepository
         guard var pet = try repository.readPet() else { throw CocoaError(.coderValueNotFound) }
-        pet.hp = 0
+        pet.state.hp = 0
         try repository.updatePet(pet)
     }
 }

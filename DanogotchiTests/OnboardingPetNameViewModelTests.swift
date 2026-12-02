@@ -36,7 +36,7 @@ final class OnboardingPetNameViewModelTests: XCTestCase {
         let pet = try XCTUnwrap(screen.repository.readPet())
         XCTAssertEqual(pet.name, "새싹이")
         XCTAssertEqual(pet.type, .sprout)
-        XCTAssertEqual(pet.satiety, PetStatePolicy.initialStat)
+        XCTAssertEqual(pet.state.satiety, PetState.initialStat)
     }
 
     func test_doneWithInvalidNameDoesNothing() throws {

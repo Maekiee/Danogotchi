@@ -96,8 +96,8 @@ final class QuizUseCaseTests: XCTestCase {
     }
 
     func test_perfectBonusRequiresNonEmptyPerfectSession() {
-        XCTAssertEqual(ExperiencePolicy.perfectBonus(correct: 20, total: 20), 100)
-        XCTAssertEqual(ExperiencePolicy.perfectBonus(correct: 19, total: 20), 0)
-        XCTAssertEqual(ExperiencePolicy.perfectBonus(correct: 0, total: 0), 0)
+        XCTAssertEqual(ExperienceGain.perfectBonus(correct: 20, total: 20), 100)
+        XCTAssertEqual(ExperienceGain.perfectBonus(correct: 19, total: 20), 0)
+        XCTAssertEqual(ExperienceGain.perfectBonus(correct: 0, total: 0), 0)
     }
 }

@@ -17,19 +17,19 @@ final class DefaultLevelUpPetUseCase: LevelUpPetUseCase {
     /// 버튼 활성 상태를 신뢰하지 않고 저장 직전에 다시 검사한다.
     /// 승급하면 경험치는 0으로 되돌린다 — 초과분은 버려지고 다음 레벨로 이월되지 않는다.
     func execute() throws -> PetActionResult? {
-        guard let pet = try petRepository.readPet() else { return nil }
+        guard var pet = try petRepository.readPet() else { return nil }
 
-        var settled = PetStatePolicy.settle(pet, now: now())
-        let canLevelUp = PetLevelPolicy.canLevelUp(settled)
+        pet.state = pet.state.settled(now: now())
+        let canLevelUp = pet.canLevelUp
         if canLevelUp {
-            settled.level += 1
-            settled.experience = 0
+            pet.level += 1
+            pet.experience = 0
         }
 
-        try petRepository.updatePet(settled)
+        try petRepository.updatePet(pet)
 
         return PetActionResult(
-            info: PetDisplayInfo(pet: settled),
+            info: PetDisplayInfo(pet: pet),
             rejection: canLevelUp ? nil : .notEnoughExperience
         )
     }

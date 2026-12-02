@@ -14,7 +14,6 @@ enum CrashContext {
     /// 저장된 펫은 마지막 정산 시점 값이라 지금 기준으로 정산해 본다 — 저장하지 않는다
     static func petStage(_ pet: Pet?, now: Date) -> String {
         guard let pet else { return "none" }
-        let settled = PetStatePolicy.settle(pet, now: now)
-        return settled.isDead ? "dead" : String(settled.level)
+        return pet.state.settled(now: now).isDead ? "dead" : String(pet.level)
     }
 }

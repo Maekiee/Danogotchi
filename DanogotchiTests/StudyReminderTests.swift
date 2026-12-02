@@ -1,7 +1,7 @@
 import XCTest
 @testable import Danogotchi
 
-final class StudyReminderPolicyTests: XCTestCase {
+final class StudyReminderTests: XCTestCase {
 
     private let calendar = Calendar(identifier: .gregorian)
 
@@ -13,7 +13,7 @@ final class StudyReminderPolicyTests: XCTestCase {
     }
 
     func test_학습_이력이_없으면_매일_알림_두_건만_예약한다() {
-        let reminders = StudyReminderPolicy.reminders(
+        let reminders = StudyReminder.all(
             lastStudiedAt: nil,
             now: date(2026, 8, 26, 10),
             calendar: calendar
@@ -27,7 +27,7 @@ final class StudyReminderPolicyTests: XCTestCase {
     }
 
     func test_마지막_학습_하루_뒤_13시에_미학습_알림을_예약한다() {
-        let reminders = StudyReminderPolicy.reminders(
+        let reminders = StudyReminder.all(
             lastStudiedAt: date(2026, 8, 26, 9),
             now: date(2026, 8, 26, 10),
             calendar: calendar
@@ -39,13 +39,13 @@ final class StudyReminderPolicyTests: XCTestCase {
         XCTAssertEqual(inactivity.year, 2026)
         XCTAssertEqual(inactivity.month, 8)
         XCTAssertEqual(inactivity.day, 27)
-        XCTAssertEqual(inactivity.hour, StudyReminderPolicy.inactivityHour)
+        XCTAssertEqual(inactivity.hour, StudyReminder.inactivityHour)
         XCTAssertFalse(reminders[2].repeats)
     }
 
     func test_마지막_학습이_오래_전이면_과거가_아닌_다음_13시에_예약한다() {
         // 발화 기준일(8/11)이 이미 지났다 — 지금(8/26 15시) 이후의 다음 13시인 8/27로 잡혀야 한다
-        let reminders = StudyReminderPolicy.reminders(
+        let reminders = StudyReminder.all(
             lastStudiedAt: date(2026, 8, 10, 9),
             now: date(2026, 8, 26, 15),
             calendar: calendar
@@ -54,20 +54,20 @@ final class StudyReminderPolicyTests: XCTestCase {
         let inactivity = reminders[2].dateComponents
         XCTAssertEqual(inactivity.month, 8)
         XCTAssertEqual(inactivity.day, 27)
-        XCTAssertEqual(inactivity.hour, StudyReminderPolicy.inactivityHour)
+        XCTAssertEqual(inactivity.hour, StudyReminder.inactivityHour)
     }
 
     func test_모든_알림의_시각과_식별자가_겹치지_않는다() {
-        let hours = StudyReminderPolicy.dailyHours + [StudyReminderPolicy.inactivityHour]
+        let hours = StudyReminder.dailyHours + [StudyReminder.inactivityHour]
         XCTAssertEqual(Set(hours).count, hours.count)
 
-        let reminders = StudyReminderPolicy.reminders(
+        let reminders = StudyReminder.all(
             lastStudiedAt: date(2026, 8, 26, 9),
             now: date(2026, 8, 26, 10),
             calendar: calendar
         )
 
         XCTAssertEqual(Set(reminders.map(\.id)).count, reminders.count)
-        XCTAssertEqual(Set(reminders.map(\.id)), Set(StudyReminderPolicy.allIdentifiers))
+        XCTAssertEqual(Set(reminders.map(\.id)), Set(StudyReminder.allIdentifiers))
     }
 }

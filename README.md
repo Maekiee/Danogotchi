@@ -246,7 +246,7 @@ stateDiagram-v2
 - 저장 성공 이후에만 변경 신호를 방출하는 불변식 보장, 실패는 롤백 후 화면에 전달
 
 ### UseCase는 저장소 접근이 있을 때만
-- 상태 없는 규칙은 `PetStatePolicy` 같은 Policy로 분리해 형식적인 UseCase 지양
+- 정산·돌보기·레벨 규칙은 `PetState`·`Pet` 엔티티가 갖고, UseCase는 읽기 → 엔티티 규칙 → 저장 흐름만 맡아 형식적인 UseCase 지양
 
 ### 싱글턴 제거 + 기능별 DI 컨테이너 (v2.3.0)
 - 상태를 가진 리포지토리만 앱 스코프로 공유, Coordinator는 자기 기능 컨테이너만 수신
@@ -368,36 +368,36 @@ static func selectByTournament<G: RandomNumberGenerator>(
 
 ```swift
 /// 모든 액션이 가장 먼저 부르는 정산 진입점
-static func settle(_ pet: Pet, now: Date) -> Pet {
-    var settled = pet
-    settled.stateUpdatedAt = now
+func settled(now: Date) -> PetState {
+    var settled = self
+    settled.updatedAt = now
 
-    let elapsedHours = now.timeIntervalSince(pet.stateUpdatedAt) / 3600
+    let elapsedHours = now.timeIntervalSince(updatedAt) / 3600
     // 기기 시각을 미래로 옮겼다 원복한 경우 타임스탬프만 재동기화
     guard elapsedHours > 0 else { return settled }
 
     // 사망 후에는 자동 회복하지 않는다
-    if !pet.isDead {
-        settled.hp = settledHP(pet, elapsedHours: elapsedHours)
+    if !isDead {
+        settled.hp = settledHP(elapsedHours: elapsedHours)
     }
     for stat in PetCareStat.allCases {
-        settled[keyPath: stat.keyPath] = decayed(pet, stat, elapsedHours)
+        settled[keyPath: stat.keyPath] = decayed(stat, elapsedHours)
     }
     return settled
 }
 
 /// 각 수치가 임계값을 통과한 시각으로 구간을 쪼개 회복·정지·감소를 시간순으로 적용
-private static func settledHP(_ pet: Pet, elapsedHours: Double) -> Double {
-    var hp = pet.hp
-    let points = boundaries(pet, elapsedHours: elapsedHours)
+private func settledHP(elapsedHours: Double) -> Double {
+    var result = hp
+    let points = boundaries(elapsedHours: elapsedHours)
 
     for (start, end) in zip(points, points.dropFirst()) {
         // 구간 안에서는 어떤 수치도 임계값을 넘지 않으므로 중간값으로 변화율 결정
-        let rate = hpChangePerHour(pet, at: (start + end) / 2)
-        hp = min(maxHP, max(0, hp + rate * (end - start)))
-        if hp <= 0 { return 0 }
+        let rate = hpChangePerHour(at: (start + end) / 2)
+        result = min(Self.maxHP, max(0, result + rate * (end - start)))
+        if result <= 0 { return 0 }
     }
-    return hp
+    return result
 }
 ```
 
@@ -406,7 +406,7 @@ private static func settledHP(_ pet: Pet, elapsedHours: Double) -> Double {
 * 화면 진입·앱 복귀·돌보기 시점에만 호출, 백그라운드 타이머 없음
 * 수치가 임계값(65·20)을 지나는 시각으로 구간을 나눠, 회복 구간이 감소로 뒤집히지 않게 계산
 * 구간마다 체력 상·하한을 적용해 상한에 막힌 회복분이 피해를 상쇄하지 않음
-* 밸런스 상수는 `PetStatePolicy` 한 파일에 모음
+* 상태 밸런스 상수는 `PetState` 한 파일에 모음
 * 전체 흐름은 [캐릭터 상태 정산](#캐릭터-상태-정산) 다이어그램 참고
 
 ### 3. 배경 테마 이미지 파이프라인 — Kingfisher 제거 후 직접 구현
@@ -802,7 +802,7 @@ return dto.toDomain(key: key, language: Bundle.main.preferredLocalizations.first
 ### 테스트 가능한 구조 설계
 
 - Repository·UseCase·`ApiClient`·`LocationProviding`을 **프로토콜로 추상화**하고 **생성자 주입**으로 연결해, 테스트에서 Controlled·Recording 더블로 대체합니다.
-- 비즈니스 규칙을 `PetStatePolicy`·`StudyReminderPolicy` 등 정책과 UseCase로 분리해 **UI 없이 로직만 단독으로 검증**합니다. ViewModel은 `transform(input:)`의 Output을, 사진 테마·캘린더·학습 통계 Reducer는 TCA `TestStore`로 상태 변화를 검증합니다.
+- 비즈니스 규칙을 `PetState`·`StudyReminder` 등 엔티티와 UseCase로 분리해 **UI 없이 로직만 단독으로 검증**합니다. ViewModel은 `transform(input:)`의 Output을, 사진 테마·캘린더·학습 통계 Reducer는 TCA `TestStore`로 상태 변화를 검증합니다.
 - 시간·랜덤 값은 **매개변수로 주입**합니다.
   - 정책과 캘린더·학습 통계 집계는 `now`·`Calendar`를 받아 테스트에서 시각과 타임존을 고정합니다.
   - 퀴즈 출제(`selectByTournament`)는 `RandomNumberGenerator`를 받습니다.
@@ -831,5 +831,5 @@ return dto.toDomain(key: key, language: Bundle.main.preferredLocalizations.first
 ### 테스트 환경
 
 - 프레임워크: XCTest, XCUITest, TCA `TestStore`
-- 테스트 대상: Policy, UseCase, ViewModel, Coordinator, Reducer, Repository, ApiClient, 이미지 디코딩·렌더링
+- 테스트 대상: Entity, Policy, UseCase, ViewModel, Coordinator, Reducer, Repository, ApiClient, 이미지 디코딩·렌더링
 - CI: GitHub Actions + fastlane (`fastlane test`)

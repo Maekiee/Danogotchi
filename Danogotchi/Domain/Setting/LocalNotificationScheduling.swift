@@ -1,6 +1,6 @@
 import Foundation
 
 protocol LocalNotificationScheduling {
-    func schedule(_ reminder: StudyReminderPolicy.Reminder)
+    func schedule(_ reminder: StudyReminder)
     func cancel(ids: [String])
 }

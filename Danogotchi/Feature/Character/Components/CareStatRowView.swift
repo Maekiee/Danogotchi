@@ -69,12 +69,12 @@ final class CareStatRowView: UIView {
     }
 
     func update(value: Double) {
-        let isDanger = value <= PetStatePolicy.dangerThreshold
+        let isDanger = value <= PetState.dangerThreshold
         // 버림으로 표시하면 갓 만든 펫의 `99.96`이 `99`로 뜬다 —
         // 게이지는 꽉 찼는데 숫자만 모자라 보이고, 돌보기가 `+1`만 하는 것처럼 읽힌다
         let displayValue = Int(value.rounded())
 
-        gaugeView.setProgress(Float(value / PetStatePolicy.maxStat), animated: true)
+        gaugeView.setProgress(Float(value / PetState.maxStat), animated: true)
         valueLabel.text = "\(displayValue)"
         // 위험은 색과 문구 양쪽으로 알린다
         valueLabel.textColor = isDanger ? AppColor.error : AppColor.textSecondary

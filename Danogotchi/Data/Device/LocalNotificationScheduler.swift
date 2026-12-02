@@ -6,7 +6,7 @@ import OSLog
 final class LocalNotificationScheduler: LocalNotificationScheduling {
     private let center = UNUserNotificationCenter.current()
 
-    func schedule(_ reminder: StudyReminderPolicy.Reminder) {
+    func schedule(_ reminder: StudyReminder) {
         let content = UNMutableNotificationContent()
         content.title = reminder.title
         content.body = reminder.body

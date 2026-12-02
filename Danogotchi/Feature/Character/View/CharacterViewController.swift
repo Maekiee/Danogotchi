@@ -345,7 +345,7 @@ extension CharacterViewController {
 
         heartBarView.setHearts(info.hearts)
         heartBarView.accessibilityValue =
-            String(localized: "\(Int(PetStatePolicy.maxHP)) 중 \(Int(pet.hp))")
+            String(localized: "\(Int(PetState.maxHP)) 중 \(Int(pet.state.hp))")
 
         levelLabel.text = "Lv. \(pet.level)"
         experiencePercentLabel.text = "\(Int(info.progress * 100))%"
@@ -355,14 +355,14 @@ extension CharacterViewController {
             : String(localized: "레벨 \(pet.level), \(Int(info.progress * 100))퍼센트")
 
         zip(careRowViews, PetCareStat.allCases).forEach { row, stat in
-            row.update(value: pet[keyPath: stat.keyPath])
+            row.update(value: pet.state[keyPath: stat.keyPath])
         }
 
         renderDanger(pet)
         
         careButtons.forEach { pair in
             pair.button.isEnabled = !pet.isDead
-                && pet[keyPath: pair.stat.keyPath] < PetStatePolicy.careThreshold
+                && pet.state[keyPath: pair.stat.keyPath] < PetState.careThreshold
         }
         levelUpButton.isHidden = info.isMaxLevel
         levelUpButton.isEnabled = info.canLevelUp && !pet.isDead
@@ -371,7 +371,7 @@ extension CharacterViewController {
 
     private func renderDanger(_ pet: Pet) {
         let dangerStats = PetCareStat.allCases
-            .filter { pet[keyPath: $0.keyPath] <= PetStatePolicy.dangerThreshold }
+            .filter { pet.state[keyPath: $0.keyPath] <= PetState.dangerThreshold }
 
         dangerLabel.isHidden = dangerStats.isEmpty
         guard !dangerStats.isEmpty else { return }

@@ -27,7 +27,7 @@ final class HeartBarView: UIView {
 
     private func configHierarchy() {
         addSubview(stackView)
-        (0..<PetHeartPolicy.heartCount).forEach { _ in
+        (0..<PetState.heartCount).forEach { _ in
             stackView.addArrangedSubview(makeSlot())
         }
     }

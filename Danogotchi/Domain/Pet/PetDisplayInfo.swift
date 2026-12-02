@@ -13,11 +13,11 @@ extension PetDisplayInfo {
     init(pet: Pet) {
         self.init(
             pet: pet,
-            mood: PetStatePolicy.mood(pet),
-            progress: PetLevelPolicy.progress(pet),
-            canLevelUp: PetLevelPolicy.canLevelUp(pet),
-            isMaxLevel: PetLevelPolicy.isMaxLevel(pet.level),
-            hearts: PetHeartPolicy.hearts(hp: pet.hp)
+            mood: pet.state.mood,
+            progress: pet.levelProgress,
+            canLevelUp: pet.canLevelUp,
+            isMaxLevel: pet.isMaxLevel,
+            hearts: pet.state.hearts
         )
     }
 }

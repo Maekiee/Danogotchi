@@ -51,14 +51,14 @@ final class PetPersistenceTests: XCTestCase {
         XCTAssertEqual(saved.name, pet.name)
         XCTAssertEqual(saved.level, 3)
         XCTAssertEqual(saved.experience, 640)
-        XCTAssertEqual(saved.satiety, 71.5)
-        XCTAssertEqual(saved.hydration, 62.25)
-        XCTAssertEqual(saved.fun, 48)
-        XCTAssertEqual(saved.cleanliness, 19.75)
-        XCTAssertEqual(saved.hp, 27.5)
+        XCTAssertEqual(saved.state.satiety, 71.5)
+        XCTAssertEqual(saved.state.hydration, 62.25)
+        XCTAssertEqual(saved.state.fun, 48)
+        XCTAssertEqual(saved.state.cleanliness, 19.75)
+        XCTAssertEqual(saved.state.hp, 27.5)
         XCTAssertEqual(
-            saved.stateUpdatedAt.timeIntervalSince1970,
-            pet.stateUpdatedAt.timeIntervalSince1970,
+            saved.state.updatedAt.timeIntervalSince1970,
+            pet.state.updatedAt.timeIntervalSince1970,
             accuracy: 0.001
         )
     }
@@ -74,16 +74,17 @@ final class PetPersistenceTests: XCTestCase {
 
     func test_전체_저장이_정산_결과를_그대로_덮어쓴다() throws {
         let pet = try XCTUnwrap(try repository.createPet(makePet(satiety: 60, stateUpdatedAt: hoursAgo(10))))
-        let settled = PetStatePolicy.settle(pet, now: testBase)
+        var settled = pet
+        settled.state = pet.state.settled(now: testBase)
 
         try repository.updatePet(settled)
 
         guard let saved = try repository.readPet() else { return XCTFail("펫 저장 실패") }
-        XCTAssertEqual(saved.satiety, settled.satiety, accuracy: 0.0001)
-        XCTAssertEqual(saved.hp, settled.hp, accuracy: 0.0001)
+        XCTAssertEqual(saved.state.satiety, settled.state.satiety, accuracy: 0.0001)
+        XCTAssertEqual(saved.state.hp, settled.state.hp, accuracy: 0.0001)
         XCTAssertEqual(
-            saved.stateUpdatedAt.timeIntervalSince1970,
-            settled.stateUpdatedAt.timeIntervalSince1970,
+            saved.state.updatedAt.timeIntervalSince1970,
+            settled.state.updatedAt.timeIntervalSince1970,
             accuracy: 0.001
         )
     }
@@ -98,10 +99,10 @@ final class PetPersistenceTests: XCTestCase {
 
         guard let saved = try repository.readPet() else { return XCTFail("펫 저장 실패") }
         XCTAssertEqual(saved.experience, 100)
-        XCTAssertEqual(saved.satiety, 30)
-        XCTAssertEqual(saved.hp, 12)
+        XCTAssertEqual(saved.state.satiety, 30)
+        XCTAssertEqual(saved.state.hp, 12)
         XCTAssertEqual(
-            saved.stateUpdatedAt.timeIntervalSince1970,
+            saved.state.updatedAt.timeIntervalSince1970,
             stateUpdatedAt.timeIntervalSince1970,
             accuracy: 0.001
         )
@@ -120,9 +121,9 @@ final class PetPersistenceTests: XCTestCase {
         guard let info = try useCase.execute() else { return XCTFail("조회 실패") }
 
         // 24시간 방치 — 포만감 100 - 24 × 0.8
-        XCTAssertEqual(info.pet.satiety, 80.8, accuracy: 0.01)
-        XCTAssertEqual(try repository.readPet()?.satiety ?? 0, 80.8, accuracy: 0.01)
-        XCTAssertEqual(try repository.readPet()?.stateUpdatedAt, testBase)
+        XCTAssertEqual(info.pet.state.satiety, 80.8, accuracy: 0.01)
+        XCTAssertEqual(try repository.readPet()?.state.satiety ?? 0, 80.8, accuracy: 0.01)
+        XCTAssertEqual(try repository.readPet()?.state.updatedAt, testBase)
     }
 
     func test_펫이_없으면_조회는_nil을_돌려준다() throws {
@@ -136,7 +137,7 @@ final class PetPersistenceTests: XCTestCase {
         let first = try useCase.execute()
         let second = try useCase.execute()
 
-        XCTAssertEqual(second?.pet.satiety ?? 0, first?.pet.satiety ?? -1, accuracy: 0.01)
+        XCTAssertEqual(second?.pet.state.satiety ?? 0, first?.pet.state.satiety ?? -1, accuracy: 0.01)
     }
 
     // MARK: - CarePetUseCase
@@ -149,7 +150,7 @@ final class PetPersistenceTests: XCTestCase {
 
         // 50 - 24 × 0.8 = 30.8 → +25
         XCTAssertNil(result?.rejection)
-        XCTAssertEqual(try repository.readPet()?.satiety ?? 0, 55.8, accuracy: 0.01)
+        XCTAssertEqual(try repository.readPet()?.state.satiety ?? 0, 55.8, accuracy: 0.01)
     }
 
     /// 감소가 계속 일어나므로 "이미 100"은 경과 시간이 `0` 이하일 때만 성립한다 —
@@ -161,8 +162,8 @@ final class PetPersistenceTests: XCTestCase {
         let result = try useCase.execute(stat: .satiety)
 
         XCTAssertEqual(result?.rejection, .alreadyFull)
-        XCTAssertEqual(try repository.readPet()?.satiety ?? 0, 100)
-        XCTAssertEqual(try repository.readPet()?.stateUpdatedAt, testBase)
+        XCTAssertEqual(try repository.readPet()?.state.satiety ?? 0, 100)
+        XCTAssertEqual(try repository.readPet()?.state.updatedAt, testBase)
     }
 
     func test_사망_상태에서_돌보기는_거절되지만_정산분은_저장한다() throws {
@@ -173,8 +174,8 @@ final class PetPersistenceTests: XCTestCase {
 
         XCTAssertEqual(result?.rejection, .dead)
         // 회복분 25는 붙지 않고 감소분만 저장된다
-        XCTAssertEqual(try repository.readPet()?.satiety ?? 0, 30.8, accuracy: 0.01)
-        XCTAssertEqual(try repository.readPet()?.hp ?? -1, 0)
+        XCTAssertEqual(try repository.readPet()?.state.satiety ?? 0, 30.8, accuracy: 0.01)
+        XCTAssertEqual(try repository.readPet()?.state.hp ?? -1, 0)
     }
 
     // MARK: - LevelUpPetUseCase
@@ -217,8 +218,8 @@ final class PetPersistenceTests: XCTestCase {
         // 요구 경험치를 건너뛰기만 하고 경험치 자체는 그대로 둔다
         XCTAssertEqual(try repository.readPet()?.experience, 500)
 
-        _ = try useCase.execute(delta: PetLevelPolicy.maxLevel + 5)
-        XCTAssertEqual(try repository.readPet()?.level, PetLevelPolicy.maxLevel)
+        _ = try useCase.execute(delta: Pet.maxLevel + 5)
+        XCTAssertEqual(try repository.readPet()?.level, Pet.maxLevel)
     }
 
     // MARK: - RevivePetUseCase
@@ -239,9 +240,9 @@ final class PetPersistenceTests: XCTestCase {
 
         XCTAssertNil(result?.rejection)
         guard let saved = try repository.readPet() else { return XCTFail("펫 저장 실패") }
-        XCTAssertEqual(saved.hp, PetStatePolicy.maxHP)
+        XCTAssertEqual(saved.state.hp, PetState.maxHP)
         for stat in PetCareStat.allCases {
-            XCTAssertGreaterThanOrEqual(saved[keyPath: stat.keyPath], PetStatePolicy.reviveFloor)
+            XCTAssertGreaterThanOrEqual(saved.state[keyPath: stat.keyPath], PetState.reviveFloor)
         }
         // 레벨 1 요구량 2,105의 10%
         XCTAssertEqual(saved.experience, 790)
@@ -255,7 +256,7 @@ final class PetPersistenceTests: XCTestCase {
         let result = try useCase.execute()
 
         XCTAssertEqual(result?.rejection, .alive)
-        XCTAssertEqual(try repository.readPet()?.hp ?? -1, PetStatePolicy.maxHP)
+        XCTAssertEqual(try repository.readPet()?.state.hp ?? -1, PetState.maxHP)
     }
 
     // MARK: - CreatePetUseCase
@@ -268,9 +269,9 @@ final class PetPersistenceTests: XCTestCase {
         XCTAssertEqual(pet.name, "새싹")
         XCTAssertEqual(pet.level, 0)
         XCTAssertEqual(pet.experience, 0)
-        XCTAssertEqual(pet.hp, PetStatePolicy.maxHP)
+        XCTAssertEqual(pet.state.hp, PetState.maxHP)
         for stat in PetCareStat.allCases {
-            XCTAssertEqual(pet[keyPath: stat.keyPath], PetStatePolicy.initialStat)
+            XCTAssertEqual(pet.state[keyPath: stat.keyPath], PetState.initialStat)
         }
     }
 
@@ -329,9 +330,9 @@ final class PetPersistenceTests: XCTestCase {
         XCTAssertEqual(gain.total, 30)
         guard let saved = try repository.readPet() else { return XCTFail("펫 저장 실패") }
         XCTAssertEqual(saved.experience, 30)
-        XCTAssertEqual(saved.hp, 20)
+        XCTAssertEqual(saved.state.hp, 20)
         XCTAssertEqual(
-            saved.stateUpdatedAt.timeIntervalSince1970,
+            saved.state.updatedAt.timeIntervalSince1970,
             stateUpdatedAt.timeIntervalSince1970,
             accuracy: 0.001
         )

@@ -24,6 +24,6 @@ final class CrashContextTests: XCTestCase {
                                 stateUpdatedAt: hoursAgo(1_000))
 
         XCTAssertEqual(CrashContext.petStage(neglected, now: testBase), "dead")
-        XCTAssertEqual(neglected.hp, 1, "값 타입이라 원본은 바뀌지 않는다")
+        XCTAssertEqual(neglected.state.hp, 1, "값 타입이라 원본은 바뀌지 않는다")
     }
 }

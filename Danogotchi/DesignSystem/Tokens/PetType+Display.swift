@@ -11,7 +11,7 @@ extension PetType {
     func sheetName(level: Int) -> String {
         switch self {
         case .sprout:
-            return "spritesheet\(min(max(0, level), PetLevelPolicy.maxLevel))"
+            return "spritesheet\(min(max(0, level), Pet.maxLevel))"
         }
     }
 

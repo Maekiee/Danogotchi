@@ -11,7 +11,7 @@ final class CharacterViewModelTests: XCTestCase {
         screen.appear.accept(())
         XCTAssertEqual(screen.infos.count, 1)
         XCTAssertEqual(screen.infos.last?.pet.name, "테스트")
-        XCTAssertEqual(screen.infos.last?.pet.satiety ?? 0, 50, accuracy: 0.01)
+        XCTAssertEqual(screen.infos.last?.pet.state.satiety ?? 0, 50, accuracy: 0.01)
         XCTAssertEqual(screen.infos.last?.mood, .hungry)
         XCTAssertTrue(screen.toasts.isEmpty)
     }
@@ -41,9 +41,9 @@ final class CharacterViewModelTests: XCTestCase {
     func test_careRecoversStatAndPersistsWithoutToast() throws {
         let screen = try CharacterTestScreen(pet: makePet(satiety: 50))
         screen.care.accept(.satiety)
-        XCTAssertEqual(screen.infos.last?.pet.satiety ?? 0, 75, accuracy: 0.01)
+        XCTAssertEqual(screen.infos.last?.pet.state.satiety ?? 0, 75, accuracy: 0.01)
         XCTAssertTrue(screen.toasts.isEmpty)
-        XCTAssertEqual(try screen.repository.readPet()?.satiety ?? 0, 75, accuracy: 0.01)
+        XCTAssertEqual(try screen.repository.readPet()?.state.satiety ?? 0, 75, accuracy: 0.01)
     }
 
     // 거절돼도 화면은 다시 그리고 이유를 알린다
@@ -57,7 +57,7 @@ final class CharacterViewModelTests: XCTestCase {
     func test_careOnDeadPetRedrawsAndAsksToRevive() throws {
         let screen = try CharacterTestScreen(pet: makePet(satiety: 50, hp: 0))
         screen.care.accept(.satiety)
-        XCTAssertEqual(screen.infos.last?.pet.satiety ?? 0, 50, accuracy: 0.01)
+        XCTAssertEqual(screen.infos.last?.pet.state.satiety ?? 0, 50, accuracy: 0.01)
         XCTAssertEqual(screen.toasts, [String(localized: "먼저 부활시켜 주세요")])
     }
 
@@ -86,8 +86,8 @@ final class CharacterViewModelTests: XCTestCase {
     func test_reviveRestoresDeadPet() throws {
         let screen = try CharacterTestScreen(pet: makePet(satiety: 0, hydration: 0, fun: 0, cleanliness: 0, hp: 0))
         screen.revive.accept(())
-        XCTAssertEqual(screen.infos.last?.pet.hp ?? 0, PetStatePolicy.maxHP, accuracy: 0.01)
-        XCTAssertEqual(screen.infos.last?.pet.satiety ?? 0, PetStatePolicy.reviveFloor, accuracy: 0.01)
+        XCTAssertEqual(screen.infos.last?.pet.state.hp ?? 0, PetState.maxHP, accuracy: 0.01)
+        XCTAssertEqual(screen.infos.last?.pet.state.satiety ?? 0, PetState.reviveFloor, accuracy: 0.01)
         XCTAssertTrue(screen.toasts.isEmpty)
     }
 
@@ -97,8 +97,8 @@ final class CharacterViewModelTests: XCTestCase {
         XCTAssertEqual(screen.infos.last?.pet.level, 0)
         screen.levelDelta.accept(1)
         XCTAssertEqual(screen.infos.last?.pet.level, 1)
-        screen.levelDelta.accept(PetLevelPolicy.maxLevel + 5)
-        XCTAssertEqual(screen.infos.last?.pet.level, PetLevelPolicy.maxLevel)
+        screen.levelDelta.accept(Pet.maxLevel + 5)
+        XCTAssertEqual(screen.infos.last?.pet.level, Pet.maxLevel)
         XCTAssertTrue(screen.toasts.isEmpty)
     }
 
@@ -108,7 +108,7 @@ final class CharacterViewModelTests: XCTestCase {
         screen.care.accept(.satiety)
         XCTAssertTrue(screen.infos.isEmpty)
         XCTAssertEqual(screen.toasts, [String(localized: "저장하지 못했어요. 다시 시도해주세요.")])
-        XCTAssertEqual(try screen.repository.readPet()?.satiety ?? 0, 50, accuracy: 0.01)
+        XCTAssertEqual(try screen.repository.readPet()?.state.satiety ?? 0, 50, accuracy: 0.01)
     }
 
     func test_weatherLoadsOncePerRefreshAndIgnoresReentryWhileLoading() async throws {

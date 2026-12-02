@@ -14,13 +14,13 @@ final class DefaultRevivePetUseCase: RevivePetUseCase {
         self.now = now
     }
 
-    /// 정책이 복구와 페널티를 모두 반영한 Pet 하나를 돌려주므로 저장은 한 번이면 된다.
+    /// `Pet.revived`가 복구와 페널티를 모두 반영한 Pet 하나를 돌려주므로 저장은 한 번이면 된다.
     func execute() throws -> PetActionResult? {
         guard let pet = try petRepository.readPet() else { return nil }
 
         let settled: Pet
         let rejection: PetActionRejection?
-        switch PetStatePolicy.revive(pet, now: now()) {
+        switch pet.revived(now: now()) {
         case .success(let updated):
             settled = updated
             rejection = nil

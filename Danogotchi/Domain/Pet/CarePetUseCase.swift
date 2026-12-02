@@ -16,24 +16,23 @@ final class DefaultCarePetUseCase: CarePetUseCase {
 
     /// 이미 100이거나 사망 상태여도 정산분은 저장한다 — 저장하지 않으면 경과 시간이 유실된다.
     func execute(stat: PetCareStat) throws -> PetActionResult? {
-        guard let pet = try petRepository.readPet() else { return nil }
+        guard var pet = try petRepository.readPet() else { return nil }
 
-        let settled: Pet
         let rejection: PetActionRejection?
-        switch PetStatePolicy.care(pet, stat: stat, now: now()) {
-        case .success(let updated):
-            settled = updated
+        switch pet.state.cared(stat, now: now()) {
+        case .success(let state):
+            pet.state = state
             rejection = nil
-        case .alreadyFull(let updated):
-            settled = updated
+        case .alreadyFull(let state):
+            pet.state = state
             rejection = .alreadyFull
-        case .dead(let updated):
-            settled = updated
+        case .dead(let state):
+            pet.state = state
             rejection = .dead
         }
 
-        try petRepository.updatePet(settled)
+        try petRepository.updatePet(pet)
 
-        return PetActionResult(info: PetDisplayInfo(pet: settled), rejection: rejection)
+        return PetActionResult(info: PetDisplayInfo(pet: pet), rejection: rejection)
     }
 }

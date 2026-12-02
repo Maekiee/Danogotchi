@@ -17,14 +17,14 @@ final class DefaultAdjustPetLevelUseCase: AdjustPetLevelUseCase {
     }
 
     func execute(delta: Int) throws -> PetActionResult? {
-        guard let pet = try petRepository.readPet() else { return nil }
+        guard var pet = try petRepository.readPet() else { return nil }
 
         // 다른 쓰기 경로와 같이 정산부터 한다 — 저장은 한 번이면 된다
-        var settled = PetStatePolicy.settle(pet, now: now())
-        // 정책 범위를 넘기면 시트가 없는 레벨이 된다
-        settled.level = min(max(0, settled.level + delta), PetLevelPolicy.maxLevel)
-        try petRepository.updatePet(settled)
+        pet.state = pet.state.settled(now: now())
+        // 레벨 범위를 넘기면 시트가 없는 레벨이 된다
+        pet.level = min(max(0, pet.level + delta), Pet.maxLevel)
+        try petRepository.updatePet(pet)
 
-        return PetActionResult(info: PetDisplayInfo(pet: settled), rejection: nil)
+        return PetActionResult(info: PetDisplayInfo(pet: pet), rejection: nil)
     }
 }
