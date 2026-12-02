@@ -110,8 +110,8 @@ final class StudyStatsFeatureTests: XCTestCase {
         let rows = [makeQuizAnswer(words[0], createAt: statsDate(2026, 8, 1)).history,
                     makeQuizAnswer(words[0], createAt: statsDate()).history,
                     makeQuizAnswer(words[1], isCorrect: false, createAt: statsDate()).history]
-        let stats = DefaultFetchStudyStatsUseCase.aggregate(.init(histories: rows, sessions: []),
-                                                             now: statsDate(), calendar: statsCalendar())
+        let stats = StudyStats(records: .init(histories: rows, sessions: []),
+                               now: statsDate(), calendar: statsCalendar())
         let destinations = LockIsolated<[StudyStatsDestination]>([])
         var state = StudyStatsFeature.State()
         state.stats = stats
@@ -159,7 +159,7 @@ final class StudyStatsFeatureTests: XCTestCase {
     }
 
     private func makeStats() -> StudyStats {
-        DefaultFetchStudyStatsUseCase.aggregate(.init(histories: [], sessions: []),
-                                                now: statsDate(), calendar: statsCalendar())
+        StudyStats(records: .init(histories: [], sessions: []),
+                   now: statsDate(), calendar: statsCalendar())
     }
 }

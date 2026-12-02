@@ -60,7 +60,7 @@ extension UITestingSupport {
         return StudyStatsFeature(
             fetch: { now, calendar in
                 if scenario == "error" { throw CocoaError(.fileReadUnknown) }
-                return DefaultFetchStudyStatsUseCase.aggregate(records, now: now, calendar: calendar)
+                return StudyStats(records: records, now: now, calendar: calendar)
             },
             reportError: { _ in }, onClose: onClose, onNavigate: onNavigate,
             now: { now }, calendar: { fixedCalendar }

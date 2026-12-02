@@ -39,7 +39,7 @@ final class CalendarFeatureTests: XCTestCase {
     }
 
     func test_emptyRecordsStillMoveToPastMonths() async throws {
-        let empty = DefaultFetchCalendarUseCase.aggregate([], now: statsDate(), calendar: statsCalendar())
+        let empty = StudyCalendar(histories: [], now: statsDate(), calendar: statsCalendar())
         let store = makeStore(state: CalendarFeature.State(calendar: empty, displayedMonth: september, selectedDate: today))
         await store.send(.monthMoved(-1)) {
             $0.displayedMonth = statsDate(2026, 8, 1, 0)
@@ -103,7 +103,7 @@ final class CalendarFeatureTests: XCTestCase {
     // 날짜 키가 새 시간대 자정이라 보던 날짜·달도 같은 날의 새 시간대 자정으로 옮긴다
     func test_timeZoneChangeKeepsViewedDayInNewTimeZone() async throws {
         let utc = statsCalendar("UTC")
-        let moved = DefaultFetchCalendarUseCase.aggregate([], now: statsDate(), calendar: utc)
+        let moved = StudyCalendar(histories: [], now: statsDate(), calendar: utc)
         var state = loadedState()
         state.selectedDate = statsDate(2026, 9, 24, 0)
         let store = makeStore(state: state, fetch: { _, _ in moved })
@@ -171,7 +171,7 @@ final class CalendarFeatureTests: XCTestCase {
     private func makeCalendar(now: Date = statsDate()) -> StudyCalendar {
         let rows = [makeQuizAnswer(words[0], createAt: statsDate(2026, 7, 10)).history,
                     makeQuizAnswer(words[1], isCorrect: false, createAt: statsDate(2026, 9, 24)).history]
-        return DefaultFetchCalendarUseCase.aggregate(rows, now: now, calendar: statsCalendar())
+        return StudyCalendar(histories: rows, now: now, calendar: statsCalendar())
     }
 
     private func loadedState() -> CalendarFeature.State {
