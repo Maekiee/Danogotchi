@@ -25,7 +25,7 @@ final class StudyStatsMigrationTests: XCTestCase {
             try original.viewContext.save()
             try close(original)
 
-            let currentModel = NSPersistentContainer(name: "Model").managedObjectModel
+            let currentModel = testModel
             try StudyStatsMigration.preflight(storeURL: url, destinationModel: currentModel)
             let migrated = try open(url)
             try StudyStatsMigration.backfillIfNeeded(context: migrated.viewContext)
@@ -168,7 +168,7 @@ final class StudyStatsMigrationTests: XCTestCase {
             try old.viewContext.save()
             try close(old)
             XCTAssertThrowsError(try StudyStatsMigration.preflight(
-                storeURL: url, destinationModel: NSPersistentContainer(name: "Model").managedObjectModel
+                storeURL: url, destinationModel: testModel
             )) { XCTAssertEqual($0 as? StudyStatsDataError, .invalidIdentifiers) }
             let reopened = try open(url, model: sourceModel)
             defer { try? close(reopened) }
@@ -281,8 +281,7 @@ final class StudyStatsMigrationTests: XCTestCase {
     }
 
     private func open(_ url: URL, model: NSManagedObjectModel? = nil) throws -> NSPersistentContainer {
-        let container = model.map { NSPersistentContainer(name: "Model", managedObjectModel: $0) }
-            ?? NSPersistentContainer(name: "Model")
+        let container = NSPersistentContainer(name: "Model", managedObjectModel: model ?? testModel)
         let description = NSPersistentStoreDescription(url: url)
         description.shouldAddStoreAsynchronously = false
         container.persistentStoreDescriptions = [description]

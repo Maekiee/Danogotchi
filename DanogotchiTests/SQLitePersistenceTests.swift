@@ -62,7 +62,7 @@ final class SQLitePersistenceTests: XCTestCase {
     }
 
     private func openStore(url: URL) throws -> NSPersistentContainer {
-        let container = NSPersistentContainer(name: "Model")
+        let container = NSPersistentContainer(name: "Model", managedObjectModel: testModel)
         let description = NSPersistentStoreDescription(url: url)
         description.shouldAddStoreAsynchronously = false
         container.persistentStoreDescriptions = [description]
