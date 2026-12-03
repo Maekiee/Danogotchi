@@ -25,8 +25,7 @@ final class StudyStatsMigrationTests: XCTestCase {
             try original.viewContext.save()
             try close(original)
 
-            let currentModel = testModel
-            try StudyStatsMigration.preflight(storeURL: url, destinationModel: currentModel)
+            try StudyStatsMigration.preflight(storeURL: url, destinationModel: testModel)
             let migrated = try open(url)
             try StudyStatsMigration.backfillIfNeeded(context: migrated.viewContext)
             let repository = DefaultLearningHistoryRepository(context: migrated.viewContext)
@@ -280,8 +279,8 @@ final class StudyStatsMigrationTests: XCTestCase {
         return word
     }
 
-    private func open(_ url: URL, model: NSManagedObjectModel? = nil) throws -> NSPersistentContainer {
-        let container = NSPersistentContainer(name: "Model", managedObjectModel: model ?? testModel)
+    private func open(_ url: URL, model: NSManagedObjectModel = testModel) throws -> NSPersistentContainer {
+        let container = NSPersistentContainer(name: "Model", managedObjectModel: model)
         let description = NSPersistentStoreDescription(url: url)
         description.shouldAddStoreAsynchronously = false
         container.persistentStoreDescriptions = [description]
