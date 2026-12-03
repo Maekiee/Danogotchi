@@ -26,7 +26,6 @@ final class OnboardingPetNameViewModel: BaseViewModel {
 
     func transform(input: Input) -> Output {
         let errorMessage = BehaviorRelay<String?>(value: nil)
-        let isDoneEnabled = BehaviorRelay<Bool>(value: false)
         let validName = BehaviorRelay<String?>(value: nil)
         let didCreatePet = PublishRelay<Void>()
         let alertMessage = PublishRelay<String>()
@@ -36,15 +35,12 @@ final class OnboardingPetNameViewModel: BaseViewModel {
             .bind { name in
                 if name.isEmpty {
                     errorMessage.accept(nil)
-                    isDoneEnabled.accept(false)
                     validName.accept(nil)
                 } else if name.count > 10 {
                     errorMessage.accept(String(localized: "이름은 \(10)자까지 지을 수 있어요"))
-                    isDoneEnabled.accept(false)
                     validName.accept(nil)
                 } else {
                     errorMessage.accept(nil)
-                    isDoneEnabled.accept(true)
                     validName.accept(name)
                 }
             }
@@ -66,7 +62,7 @@ final class OnboardingPetNameViewModel: BaseViewModel {
 
         return Output(
             errorMessage: errorMessage.asDriver(),
-            isDoneEnabled: isDoneEnabled.asDriver(),
+            isDoneEnabled: validName.asDriver().map { $0 != nil },
             didCreatePet: didCreatePet.asSignal(),
             alertMessage: alertMessage.asSignal()
         )

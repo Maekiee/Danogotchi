@@ -6,11 +6,10 @@ protocol StartQuizUseCase {
 }
 
 final class DefaultStartQuizUseCase: StartQuizUseCase {
-    private let vocabBookRepository: VocabBookRepository
-    private let learningHistoryRepository: LearningHistoryRepository
-    
     static let maxQuizWordCount = 20
     static let minimumWordCount = 4
+    private let vocabBookRepository: VocabBookRepository
+    private let learningHistoryRepository: LearningHistoryRepository
 
     init(
         vocabBookRepository: VocabBookRepository,
