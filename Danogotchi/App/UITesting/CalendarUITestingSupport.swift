@@ -68,8 +68,8 @@ extension UITestingSupport {
         return CalendarFeature(
             fetch: { now, calendar in
                 if scenario == "error" { throw CocoaError(.fileReadUnknown) }
-                return DefaultFetchCalendarUseCase.aggregate(scenario == "empty" ? [] : histories,
-                                                                 now: now, calendar: calendar)
+                return StudyCalendar(histories: scenario == "empty" ? [] : histories,
+                                     now: now, calendar: calendar)
             },
             reportError: { _ in }, onClose: onClose, onNavigate: onNavigate,
             now: { now }, calendar: { fixedCalendar }

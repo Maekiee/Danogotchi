@@ -206,7 +206,7 @@ private struct CalendarControlStyle: ButtonStyle {
     NavigationStack {   // 툴바를 보려면 필요
         CalendarView(store: Store(initialState: CalendarFeature.State()) {
             CalendarFeature(
-                fetch: { now, calendar in DefaultFetchCalendarUseCase.aggregate([], now: now, calendar: calendar) },
+                fetch: { now, calendar in StudyCalendar(histories: [], now: now, calendar: calendar) },
                 reportError: { _ in }, onClose: {}, onNavigate: { _ in }
             )
         })

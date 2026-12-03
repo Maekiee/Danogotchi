@@ -1,7 +1,7 @@
 import XCTest
 @testable import Danogotchi
 
-final class StudyStatsAggregationTests: XCTestCase {
+final class StudyStatsTests: XCTestCase {
     private let calendar = statsCalendar()
     private let now = statsDate()
 
@@ -139,7 +139,7 @@ final class StudyStatsAggregationTests: XCTestCase {
     }
 
     private func aggregate(_ rows: [LearningHistory]) -> StudyStats {
-        DefaultFetchStudyStatsUseCase.aggregate(.init(histories: rows, sessions: []), now: now, calendar: calendar)
+        StudyStats(records: .init(histories: rows, sessions: []), now: now, calendar: calendar)
     }
 
     // 한 단어의 풀이 total회 중 앞 correct회 정답

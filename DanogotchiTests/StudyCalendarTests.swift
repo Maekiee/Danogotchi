@@ -1,7 +1,7 @@
 import XCTest
 @testable import Danogotchi
 
-final class FetchCalendarUseCaseTests: XCTestCase {
+final class StudyCalendarTests: XCTestCase {
     private let calendar = statsCalendar()
     private let now = statsDate()
 
@@ -43,7 +43,7 @@ final class FetchCalendarUseCaseTests: XCTestCase {
         let seoul = aggregate(rows)
         XCTAssertEqual(Set(seoul.days.keys), [statsDate(2026, 9, 25, 0), statsDate(2026, 9, 26, 0)])
         // 서울 자정 전후가 UTC로는 같은 날
-        let utc = DefaultFetchCalendarUseCase.aggregate(rows, now: now, calendar: statsCalendar("UTC"))
+        let utc = StudyCalendar(histories: rows, now: now, calendar: statsCalendar("UTC"))
         XCTAssertEqual(utc.days.count, 1)
         XCTAssertEqual(utc.days.values.first?.answerCount, 2)
     }
@@ -88,13 +88,13 @@ final class FetchCalendarUseCaseTests: XCTestCase {
         let word = makeQuizWords(1)[0]
         let rows = [7, 8].map { makeQuizAnswer(word, createAt: statsDate(2024, 9, $0, calendar: santiago)).history }
 
-        let result = DefaultFetchCalendarUseCase.aggregate(rows, now: statsDate(2024, 9, 8, 18, calendar: santiago),
-                                                           calendar: santiago)
+        let result = StudyCalendar(histories: rows, now: statsDate(2024, 9, 8, 18, calendar: santiago),
+                                   calendar: santiago)
 
         XCTAssertEqual(result.streak, 2)
     }
 
     private func aggregate(_ rows: [LearningHistory]) -> StudyCalendar {
-        DefaultFetchCalendarUseCase.aggregate(rows, now: now, calendar: calendar)
+        StudyCalendar(histories: rows, now: now, calendar: calendar)
     }
 }

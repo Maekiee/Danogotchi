@@ -1,7 +1,7 @@
 import XCTest
 @testable import Danogotchi
 
-final class QuizUseCaseTests: XCTestCase {
+final class StartQuizUseCaseTests: XCTestCase {
     func test_startWithoutActiveBookHasNoWords() throws {
         guard case .noWords = try startQuiz(wordCount: nil) else { return XCTFail("No active book") }
     }
@@ -75,29 +75,23 @@ final class QuizUseCaseTests: XCTestCase {
         XCTAssertTrue(Set(quiz.words.map(\.id)).isSubset(of: Set(quiz.allWord.map(\.id))))
     }
 
-    func test_tournamentChoosesLessStudiedOfTwoCandidates() {
-        let words = makeQuizWords(2)
-        let stats = [words[0].id: LearningStats(correct: 8, total: 10)]
-        var generator = SystemRandomNumberGenerator()
-        let result = DefaultStartQuizUseCase.selectByTournament(from: words, stats: stats, limit: 1, using: &generator)
-        XCTAssertEqual(result.map(\.id), [words[1].id])
-    }
-
-    func test_rewardUsesHistoryBeforeCurrentAnswerAndWrongAnswerEarnsNothing() throws {
+    // 학습 이력이 선택에 쓰이는지: 21개 중 혼자 이력이 있는 단어는 어떤 후보에게도 져서 뽑히지 않는다
+    func test_startAboveTwentyLeavesOutTheOnlyStudiedWord() throws {
         let context = makeInMemoryContext()
-        let word = try DefaultVocabRepository(context: context).createVocab(vocab: "apple", meaning: "사과")
+        let books = DefaultVocabBookRepository(context: context)
+        let book = try books.createBook(title: "my", bookType: .myBook, level: nil)
+        for word in makeQuizWords(21) { _ = try books.addVocab(bookId: book.id, from: word) }
+        try books.setActive(id: book.id, isActive: true)
+        let studied = try XCTUnwrap(books.readActiveBooks().learningVocabs.first)
         let history = DefaultLearningHistoryRepository(context: context)
-        let useCase = DefaultEarnExperienceUseCase(learningHistoryRepository: history,
-                                                    petRepository: DefaultPetRepository(context: context))
-        XCTAssertEqual(try useCase.record(makeQuizAnswer(word, isCorrect: false)), 0)
-        XCTAssertEqual(try useCase.record(makeQuizAnswer(word)), 38)
-        XCTAssertEqual(try history.fetchHistory(vocabId: word.id).count, 2)
-        XCTAssertEqual(try useCase.record(makeQuizAnswer(word)), 26)
-    }
+        try history.addHistory(makeQuizAnswer(studied))
+        let useCase = DefaultStartQuizUseCase(vocabBookRepository: books, learningHistoryRepository: history)
 
-    func test_perfectBonusRequiresNonEmptyPerfectSession() {
-        XCTAssertEqual(ExperienceGain.perfectBonus(correct: 20, total: 20), 100)
-        XCTAssertEqual(ExperienceGain.perfectBonus(correct: 19, total: 20), 0)
-        XCTAssertEqual(ExperienceGain.perfectBonus(correct: 0, total: 0), 0)
+        // 이력을 쓰지 않으면 매번 20/21 확률로 뽑히므로 여러 번 돌려 확인한다
+        for _ in 0..<10 {
+            guard case .success(let quiz) = try useCase.execute() else { return XCTFail("Expected quiz") }
+            XCTAssertEqual(quiz.words.count, 20)
+            XCTAssertFalse(quiz.words.contains { $0.id == studied.id })
+        }
     }
 }

@@ -3,14 +3,14 @@ import SnapKit
 import RxSwift
 import RxCocoa
 
-protocol CharacterViewControllerDelegate: AnyObject {
-    func characterDidTapClose()
+protocol PetViewControllerDelegate: AnyObject {
+    func petDidTapClose()
 }
 
-final class CharacterViewController: BaseViewController {
+final class PetViewController: BaseViewController {
     private let disposeBag = DisposeBag()
-    private let viewModel: CharacterViewModel
-    weak var delegate: CharacterViewControllerDelegate?
+    private let viewModel: PetViewModel
+    weak var delegate: PetViewControllerDelegate?
 
     /// 부활은 확인 알럿을 거친 뒤에만 ViewModel로 보낸다
     private let reviveConfirmed = PublishRelay<Void>()
@@ -36,7 +36,7 @@ final class CharacterViewController: BaseViewController {
         label.font = AppFont.title1
         label.textColor = AppColor.textPrimary
         label.textAlignment = .center
-        label.accessibilityIdentifier = "character.name"
+        label.accessibilityIdentifier = "pet.name"
         return label
     }()
     private let moodLabel: UILabel = {
@@ -45,7 +45,7 @@ final class CharacterViewController: BaseViewController {
         label.textColor = AppColor.textSecondary
         label.textAlignment = .left
         label.numberOfLines = 0
-        label.accessibilityIdentifier = "character.mood"
+        label.accessibilityIdentifier = "pet.mood"
         return label
     }()
     private let heartBarView = HeartBarView()
@@ -74,7 +74,7 @@ final class CharacterViewController: BaseViewController {
     }()
     private lazy var careButtons = PetCareStat.allCases.map { stat in
         let button = PrimaryFillButton(title: stat.actionTitle)
-        button.accessibilityIdentifier = "character.care.\(stat.rawValue)"
+        button.accessibilityIdentifier = "pet.care.\(stat.rawValue)"
         return (stat: stat, button: button)
     }
     private let levelUpButton = PrimaryFillButton(title: String(localized: "레벨업"))
@@ -83,7 +83,7 @@ final class CharacterViewController: BaseViewController {
     private let debugLevelUpButton = PrimaryFillButton(title: "Lv +1")
     private let debugLevelSpacer = UIView()
 
-    init(viewModel: CharacterViewModel) {
+    init(viewModel: PetViewModel) {
         self.viewModel = viewModel
         super.init(nibName: nil, bundle: nil)
     }
@@ -175,18 +175,18 @@ final class CharacterViewController: BaseViewController {
 
         heartBarView.isAccessibilityElement = true
         heartBarView.accessibilityLabel = String(localized: "체력")
-        levelUpButton.accessibilityIdentifier = "character.levelUp"
-        reviveButton.accessibilityIdentifier = "character.revive"
-        debugLevelDownButton.accessibilityIdentifier = "character.levelMinus"
-        debugLevelUpButton.accessibilityIdentifier = "character.levelPlus"
+        levelUpButton.accessibilityIdentifier = "pet.levelUp"
+        reviveButton.accessibilityIdentifier = "pet.revive"
+        debugLevelDownButton.accessibilityIdentifier = "pet.levelMinus"
+        debugLevelUpButton.accessibilityIdentifier = "pet.levelPlus"
 
         navigationItem.leftBarButtonItem = UIBarButtonItem(
             image: UIImage(systemName: "xmark"), style: .plain, target: nil, action: nil
         )
-        navigationItem.leftBarButtonItem?.accessibilityIdentifier = "character.close"
+        navigationItem.leftBarButtonItem?.accessibilityIdentifier = "pet.close"
 
 //        #if DEBUG
-//        // 임시 — 캐릭터 영역이 실제로 차지하는 박스 확인용. 날씨 배경 배치를 정하면 지운다.
+//        // 임시 — 펫 영역이 실제로 차지하는 박스 확인용. 날씨 배경 배치를 정하면 지운다.
 //        petSpriteView.layer.borderWidth = 0.5
 //        petSpriteView.layer.borderColor = UIColor.red.cgColor
 //        #endif
@@ -194,7 +194,7 @@ final class CharacterViewController: BaseViewController {
 }
 
 // MARK: - 섹션 조립
-extension CharacterViewController {
+extension PetViewController {
     private func makeStatusRow() -> UIView {
         let row = UIStackView(arrangedSubviews: [heartBarView, moodLabel])
         row.axis = .horizontal
@@ -224,7 +224,7 @@ extension CharacterViewController {
         container.isAccessibilityElement = true
         container.accessibilityLabel = String(localized: "경험치")
         // 레벨·진행률은 컨테이너의 accessibilityValue로 읽는다 — 안쪽 라벨은 접근성 트리에 노출되지 않는다
-        container.accessibilityIdentifier = "character.experience"
+        container.accessibilityIdentifier = "pet.experience"
         return container
     }
 
@@ -273,7 +273,7 @@ extension CharacterViewController {
 }
 
 // MARK: - Bind
-extension CharacterViewController {
+extension PetViewController {
     private func bind() {
         let careTapped = Observable.merge(
             careButtons.map { pair in
@@ -281,7 +281,7 @@ extension CharacterViewController {
             }
         )
 
-        let input = CharacterViewModel.Input(
+        let input = PetViewModel.Input(
             viewWillAppear: rx.methodInvoked(#selector(viewWillAppear)).map { _ in },
             didBecomeActive: NotificationCenter.default.rx
                 .notification(UIApplication.didBecomeActiveNotification)
@@ -310,7 +310,7 @@ extension CharacterViewController {
         output.weatherType
             .drive(with: self) { owner, type in
                 owner.weatherBackgroundView.render(type)
-                owner.weatherBackgroundView.accessibilityIdentifier = "character.weather.\(type.rawValue)"
+                owner.weatherBackgroundView.accessibilityIdentifier = "pet.weather.\(type.rawValue)"
             }.disposed(by: disposeBag)
 
         // 되돌릴 수 없는 경험치 차감이라 확인을 받는다
@@ -327,7 +327,7 @@ extension CharacterViewController {
 
         navigationItem.leftBarButtonItem?.rx.tap
             .bind(with: self) { owner, _ in
-                owner.delegate?.characterDidTapClose()
+                owner.delegate?.petDidTapClose()
             }.disposed(by: disposeBag)
     }
 

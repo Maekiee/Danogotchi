@@ -130,7 +130,7 @@
 Danogotchi/
 ├── App/           앱 진입점 · AppDIContainer + 기능별 DIContainer · Coordinator 계층 · 크래시 보고 정책 · UI 테스트 지원
 ├── Feature/       Feature 폴더 14개 (View / ViewModel 또는 Reducer / Components / Coordinator) · Common(Base · 익스텐션)
-├── Domain/        주제별 폴더(Vocab · Quiz · Pet · StudyRecord · Theme · Weather · Setting · Common) · Entity · Repository 프로토콜 · UseCase · Policy
+├── Domain/        주제별 폴더(Vocab · Quiz · Pet · StudyRecord · Theme · Weather · Setting · Common) · Entity · Repository 프로토콜 · UseCase
 ├── Data/          Repository 구현 10종(Firestore 포함) · API 라우터 · DTO · CoreData 모델 · Mapper · 기기 서비스
 ├── Core/          API 클라이언트 · CoreDataStack · 이미지 파일 저장소 (앱과 무관한 기술 기반)
 ├── DesignSystem/  색 · 폰트 · 여백 토큰과 공통 컴포넌트 · 스프라이트 · 도메인 타입 표시용 확장
@@ -322,36 +322,40 @@ flowchart LR
 덜 공부한 단어를 우선 출제하면서도 매번 다른 문제 세트를 만드는 선택 알고리즘입니다.
 
 ```swift
-static func selectByTournament<G: RandomNumberGenerator>(
-    from vocabs: [Vocab],
-    stats: [UUID: LearningStats],
-    limit: Int,
-    using generator: inout G
-) -> [Vocab] {
-    var candidates = vocabs
-    var selected: [Vocab] = []
+extension Array where Element == Vocab {
+    func selectQuizVocabs<G: RandomNumberGenerator>(
+        stats: [UUID: LearningStats],
+        limit: Int,
+        using generator: inout G
+    ) -> [Vocab] {
+        // 아래 반복은 마지막 후보 1개를 고르지 못해 limit 이하에서 단어가 빠진다
+        guard count > limit else { return shuffled(using: &generator) }
 
-    while selected.count < limit, candidates.count >= 2 {
-        // 서로 다른 두 후보 인덱스를 뽑는다
-        let firstIndex = Int.random(in: 0..<candidates.count, using: &generator)
-        var secondIndex = Int.random(in: 0..<(candidates.count - 1), using: &generator)
-        if secondIndex >= firstIndex { secondIndex += 1 }
+        var candidates = self
+        var selected: [Vocab] = []
 
-        // 이력 없는 신규 단어는 학습횟수 0으로 취급되어 항상 우선 채택된다
-        let firstTotal = stats[candidates[firstIndex].id]?.total ?? 0
-        let secondTotal = stats[candidates[secondIndex].id]?.total ?? 0
+        while selected.count < limit, candidates.count >= 2 {
+            // 서로 다른 두 후보 인덱스를 뽑는다
+            let firstIndex = Int.random(in: 0..<candidates.count, using: &generator)
+            var secondIndex = Int.random(in: 0..<(candidates.count - 1), using: &generator)
+            if secondIndex >= firstIndex { secondIndex += 1 }
 
-        let winnerIndex: Int
-        if firstTotal != secondTotal {
-            winnerIndex = firstTotal < secondTotal ? firstIndex : secondIndex
-        } else {
-            winnerIndex = Bool.random(using: &generator) ? firstIndex : secondIndex
+            // 이력 없는 신규 단어는 학습횟수 0으로 취급되어 항상 우선 채택된다
+            let firstTotal = stats[candidates[firstIndex].id]?.total ?? 0
+            let secondTotal = stats[candidates[secondIndex].id]?.total ?? 0
+
+            let winnerIndex: Int
+            if firstTotal != secondTotal {
+                winnerIndex = firstTotal < secondTotal ? firstIndex : secondIndex
+            } else {
+                winnerIndex = Bool.random(using: &generator) ? firstIndex : secondIndex
+            }
+            selected.append(candidates.remove(at: winnerIndex))
         }
-        selected.append(candidates.remove(at: winnerIndex))
-    }
 
-    // 학습횟수가 낮은 단어가 앞쪽에 몰리는 채택 순서 편향을 제거한다
-    return selected.shuffled(using: &generator)
+        // 학습횟수가 낮은 단어가 앞쪽에 몰리는 채택 순서 편향을 제거한다
+        return selected.shuffled(using: &generator)
+    }
 }
 ```
 
@@ -805,7 +809,7 @@ return dto.toDomain(key: key, language: Bundle.main.preferredLocalizations.first
 - 비즈니스 규칙을 `PetState`·`StudyReminder` 등 엔티티와 UseCase로 분리해 **UI 없이 로직만 단독으로 검증**합니다. ViewModel은 `transform(input:)`의 Output을, 사진 테마·캘린더·학습 통계 Reducer는 TCA `TestStore`로 상태 변화를 검증합니다.
 - 시간·랜덤 값은 **매개변수로 주입**합니다.
   - 정책과 캘린더·학습 통계 집계는 `now`·`Calendar`를 받아 테스트에서 시각과 타임존을 고정합니다.
-  - 퀴즈 출제(`selectByTournament`)는 `RandomNumberGenerator`를 받습니다.
+  - 퀴즈 출제(`selectQuizVocabs`)는 `RandomNumberGenerator`를 받습니다.
 - 외부 자원은 테스트용 구현으로 교체합니다.
   - 네트워크: `URLProtocol` 스텁
   - Core Data: 인메모리 저장소, 저장 실패를 일으키는 `FailingSaveContext`

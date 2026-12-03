@@ -18,7 +18,7 @@ private struct StudyStatsPreview: View {
             StudyStatsView(store: Store(initialState: state) {
                 StudyStatsFeature(
                     fetch: { now, calendar in
-                        DefaultFetchStudyStatsUseCase.aggregate(records, now: now, calendar: calendar)
+                        StudyStats(records: records, now: now, calendar: calendar)
                     }, reportError: { _ in }, onClose: {}
                 )
             })
@@ -27,7 +27,7 @@ private struct StudyStatsPreview: View {
 
     private var state: StudyStatsFeature.State {
         var state = StudyStatsFeature.State()
-        state.stats = DefaultFetchStudyStatsUseCase.aggregate(records, now: Date(), calendar: .current)
+        state.stats = StudyStats(records: records, now: Date(), calendar: .current)
         if scenario == .loading { state.stats = nil; state.loadStatus = .loading(UUID()) }
         if scenario == .error { state.loadStatus = .failed }
         return state

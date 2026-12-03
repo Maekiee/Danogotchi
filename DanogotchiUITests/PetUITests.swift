@@ -2,20 +2,20 @@ import XCTest
 
 /// 돌보기·레벨 조작·레벨업·부활이 수치·기분·버튼 상태에 반영되는 흐름. 날씨는 고정 날씨 시드로만 본다
 @MainActor
-final class CharacterUITests: XCTestCase {
+final class PetUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
     }
 
     func test_careRaisesStatChangesMoodAndDisablesFullStat() {
-        let app = openCharacter()
-        XCTAssertEqual(app.staticTexts["character.name"].label, "테스트")
-        XCTAssertEqual(app.staticTexts["character.mood"].label, "만족함")
-        XCTAssertEqual(app.element("character.experience").value as? String, "레벨 0, 0퍼센트")
+        let app = openPet()
+        XCTAssertEqual(app.staticTexts["pet.name"].label, "테스트")
+        XCTAssertEqual(app.staticTexts["pet.mood"].label, "만족함")
+        XCTAssertEqual(app.element("pet.experience").value as? String, "레벨 0, 0퍼센트")
 
-        let satiety = app.element("character.stat.satiety")
+        let satiety = app.element("pet.stat.satiety")
         XCTAssertEqual(satiety.value as? String, "70퍼센트")
-        let feed = app.buttons["character.care.satiety"]
+        let feed = app.buttons["pet.care.satiety"]
         XCTAssertTrue(feed.isEnabled)
         feed.tap()
         XCTAssertTrue(satiety.waitForValue("95퍼센트"))
@@ -23,34 +23,34 @@ final class CharacterUITests: XCTestCase {
         XCTAssertTrue(feed.waitForEnabled(false))
 
         for stat in ["hydration", "fun", "cleanliness"] {
-            app.buttons["character.care.\(stat)"].tap()
+            app.buttons["pet.care.\(stat)"].tap()
         }
-        XCTAssertTrue(app.staticTexts["character.mood"].waitForLabel("행복함"))
+        XCTAssertTrue(app.staticTexts["pet.mood"].waitForLabel("행복함"))
         // 경험치 0이라 레벨업은 잠겨 있고, 살아 있어 부활 버튼은 숨어 있다
-        XCTAssertFalse(app.buttons["character.levelUp"].isEnabled)
-        XCTAssertFalse(app.buttons["character.revive"].exists)
+        XCTAssertFalse(app.buttons["pet.levelUp"].isEnabled)
+        XCTAssertFalse(app.buttons["pet.revive"].exists)
     }
 
     func test_debugLevelButtonsMoveLevelAndCloseReturnsToExplore() {
-        let app = openCharacter()
-        let experience = app.element("character.experience")
-        let plus = app.buttons["character.levelPlus"]
+        let app = openPet()
+        let experience = app.element("pet.experience")
+        let plus = app.buttons["pet.levelPlus"]
         app.scroll(to: plus)
         plus.tap()
         XCTAssertTrue(experience.waitForValue("레벨 1, 0퍼센트"))
-        app.buttons["character.levelMinus"].tap()
+        app.buttons["pet.levelMinus"].tap()
         XCTAssertTrue(experience.waitForValue("레벨 0, 0퍼센트"))
 
-        app.buttons["character.close"].tap()
+        app.buttons["pet.close"].tap()
         XCTAssertTrue(app.buttons["explore.library"].waitForExistence(timeout: 5))
     }
 
     func test_levelUpButtonRaisesLevelWhenExperienceIsFull() {
-        let app = openCharacter("-uiTestingPetLevelUpReady")
-        let experience = app.element("character.experience")
+        let app = openPet("-uiTestingPetLevelUpReady")
+        let experience = app.element("pet.experience")
         XCTAssertEqual(experience.value as? String, "레벨 0, 100퍼센트")
 
-        let levelUp = app.buttons["character.levelUp"]
+        let levelUp = app.buttons["pet.levelUp"]
         app.scroll(to: levelUp)
         XCTAssertTrue(levelUp.isEnabled)
         levelUp.tap()
@@ -60,12 +60,12 @@ final class CharacterUITests: XCTestCase {
     }
 
     func test_deadPetShowsReviveAndReviveRestoresPet() {
-        let app = openCharacter("-uiTestingPetDead")
-        let mood = app.staticTexts["character.mood"]
+        let app = openPet("-uiTestingPetDead")
+        let mood = app.staticTexts["pet.mood"]
         XCTAssertEqual(mood.label, "세상을 떠났어요")
-        XCTAssertFalse(app.buttons["character.care.satiety"].isEnabled)
+        XCTAssertFalse(app.buttons["pet.care.satiety"].isEnabled)
 
-        let revive = app.buttons["character.revive"]
+        let revive = app.buttons["pet.revive"]
         app.scroll(to: revive)
         let alert = app.alerts["부활"]
         // 경험치 차감 확인을 취소하면 그대로 사망 상태다
@@ -80,20 +80,20 @@ final class CharacterUITests: XCTestCase {
         alert.buttons["확인"].tap()
         XCTAssertTrue(revive.waitForDisappearance())
         XCTAssertNotEqual(mood.label, "세상을 떠났어요")
-        XCTAssertTrue(app.buttons["character.care.satiety"].isEnabled)
+        XCTAssertTrue(app.buttons["pet.care.satiety"].isEnabled)
     }
 
     func test_weatherBackgroundFollowsCurrentWeather() {
-        let app = openCharacter("-uiTestingWeather")
-        XCTAssertTrue(app.element("character.weather.rain").waitForExistence(timeout: 5))
+        let app = openPet("-uiTestingWeather")
+        XCTAssertTrue(app.element("pet.weather.rain").waitForExistence(timeout: 5))
     }
 
-    private func openCharacter(_ seeds: String...) -> XCUIApplication {
+    private func openPet(_ seeds: String...) -> XCUIApplication {
         let app = XCUIApplication.launchMainFlow(seeds)
-        app.buttons["explore.character"].tap()
+        app.buttons["explore.pet"].tap()
         // 첫 진입에 위치 권한을 묻는다 — 거절해도 화면 흐름과 무관
         XCUIApplication.dismissSystemAlertIfNeeded()
-        XCTAssertTrue(app.staticTexts["character.name"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["pet.name"].waitForExistence(timeout: 5))
         return app
     }
 }
