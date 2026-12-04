@@ -118,7 +118,7 @@ Status: approved
   - 캘린더 화면의 `StudyCalendar`와 `FetchCalendarUseCase`는 건드리지 않는다.
   - 확인: 단위 테스트 전체와 린트 통과
 
-- [ ] **6. 전체를 확인한다**
+- [x] **6. 전체를 확인한다**
   - 아래 "증명"을 모두 실행하고 결과를 보고한다.
 
 ## 위험 (Risks)
