@@ -25,9 +25,15 @@ xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination 'pl
 - UI 테스트 파일은 수정하지 않는다. 테스트가 틀렸다고 판단되면 이유를 보고하고 멈춘다.
 - `v*.*.*` 태그를 push하면 바로 TestFlight에 배포된다. push하기 전에 UI 테스트 전체를 실행한다.
 
+## 기능 문서 (SDD)
+
+- 새 기능은 코드 작성 전에 intent → spec → plan 순서로 문서를 작성한다
+- 문서는 `docs/intents/NNN-slug/`에 두고, sdd-docs 스킬의 템플릿을 따른다
+- 각 단계는 내가 승인한 뒤에 다음 단계로 넘어간다
+- 구현 중 plan과 달라지면 plan.md의 "계획 변경 기록"을 같은 커밋에서 갱신한다
+
 ## 작업 규칙
 
-- 새 기능은 `docs/intents/<번호>-<이름>/`에 `intent.md`, `spec.md`, `plan.md` 순서로 쓰고, 단계마다 확인받은 뒤 구현한다.
 - `develop/vX.Y.Z`는 `main`에서 만든다. 기능, 리팩터링, 개발 중인 기능의 문서는 `develop/vX.Y.Z`에서 브랜치를 만들어 다시 그 브랜치로 PR을 보낸다.
 - CI와 이미 배포된 버전의 문서는 `main`에서 브랜치를 만들어 `main`으로 PR을 보낸다.
 - PR 본문은 문제, 결과 동작, 검증 순서로 쓴다.
