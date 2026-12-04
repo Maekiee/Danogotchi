@@ -109,7 +109,7 @@ colon:
 trailing_whitespace:
   ignores_empty_lines: true      # Xcode가 남기는 빈 줄 들여쓰기 허용
 
-# 레이어 의존 방향 (AGENTS.md) — 위반 시 빌드 실패
+# 레이어 의존 방향 — 위반 시 빌드 실패
 custom_rules:
   domain_framework_import:
     included: '/Danogotchi/Domain/'

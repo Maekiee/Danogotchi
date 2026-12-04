@@ -1,0 +1,44 @@
+# CLAUDE.md
+
+## 명령어
+
+빌드와 테스트는 아래 명령 뒤에 인자를 붙여 실행한다.
+
+```sh
+xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+- 빌드: `build`
+- 단위 테스트 전체: `test -only-testing:DanogotchiTests`
+- 단위 테스트 하나: `test -only-testing:DanogotchiTests/PetTests` (메서드 하나는 뒤에 `/test_이름`)
+- 스모크 UI 테스트: `test -testPlan Smoke`
+- UI 테스트 전체: `test -only-testing:DanogotchiUITests`
+- 린트: `$(find ~/Library/Developer/Xcode/DerivedData/Danogotchi-*/SourcePackages/artifacts -path '*macos/swiftlint' -type f | head -1) lint --quiet`
+- 실패 메시지가 로그에 없으면 `xcrun xcresulttool get test-results tests --path <xcresult 경로>`로 읽는다.
+
+## 테스트
+
+- 수정하는 동안에는 영향받는 단위 테스트만 실행한다.
+- 화면을 수정했으면 MobileBuildMCP로 그 화면을 직접 조작하고 스크린샷으로 확인한다.
+- 커밋하기 전에는 스모크 UI 테스트와, `docs/ui-test-map.md`에서 수정한 화면에 대응하는 UI 테스트 클래스만 실행한다.
+- UI 테스트에는 `-retry-tests-on-failure -test-iterations 2`를 붙여 한 번만 재시도한다. 그래도 실패하면 실패로 판단한다.
+- UI 테스트 파일은 수정하지 않는다. 테스트가 틀렸다고 판단되면 이유를 보고하고 멈춘다.
+- `v*.*.*` 태그를 push하면 바로 TestFlight에 배포된다. push하기 전에 UI 테스트 전체를 실행한다.
+
+## 작업 규칙
+
+- 새 기능은 `docs/intents/<번호>-<이름>/`에 `intent.md`, `spec.md`, `plan.md` 순서로 쓰고, 단계마다 확인받은 뒤 구현한다.
+- `develop/vX.Y.Z`는 `main`에서 만든다. 기능, 리팩터링, 개발 중인 기능의 문서는 `develop/vX.Y.Z`에서 브랜치를 만들어 다시 그 브랜치로 PR을 보낸다.
+- CI와 이미 배포된 버전의 문서는 `main`에서 브랜치를 만들어 `main`으로 PR을 보낸다.
+- PR 본문은 문제, 결과 동작, 검증 순서로 쓴다.
+- 유스케이스는 저장소 접근이 있을 때만 만든다. 계산 규칙은 엔티티에 둔다.
+- 새 파일에는 최상위 타입을 하나만 둔다. 프로토콜과 기본 구현, 뷰 컨트롤러와 Delegate, `private` 타입, 테스트 더블은 함께 둘 수 있다.
+- 주석은 한 줄 개조식으로 쓴다.
+- 화면 문구를 추가하면 `Localizable.xcstrings`에 일본어 번역도 넣는다.
+
+## 주의할 점
+
+- SwiftLint가 잡지 못하는 의존 방향도 지킨다: `Domain`은 `Util`을, `Core`와 `Util`은 `Domain`을, `DesignSystem`은 `Feature`를 쓰지 않는다.
+- Xcode 프로젝트가 폴더와 자동 동기화되므로 파일을 추가할 때 `project.pbxproj`를 고치지 않는다.
+- `Danogotchi/App/Secret/`은 Git에 없어서 새 worktree에서는 빌드가 실패한다. 기존 작업 폴더에서 복사해야 한다.
+- `Secret/`의 파일을 바꾸면 GitHub secret `APP_SECRETS`도 갱신해야 CI와 배포에 반영된다.
