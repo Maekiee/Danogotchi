@@ -50,22 +50,6 @@
         }
       }
     },
-    "%@ · 중복 제외 %lld개" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · 重複を除く%2$lld個"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · 중복 제외 %2$lld개"
-          }
-        }
-      }
-    },
     "%@ 발음" : {
       "localizations" : {
         "ja" : {
@@ -112,6 +96,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@、未学習"
+          }
+        }
+      }
+    },
+    "%@만" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のみ"
           }
         }
       }
@@ -1086,6 +1080,16 @@
         }
       }
     },
+    "순서" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並び順"
+          }
+        }
+      }
+    },
     "슬픔" : {
       "localizations" : {
         "ja" : {
@@ -1136,12 +1140,12 @@
         }
       }
     },
-    "아직 학습한 단어가 없어요." : {
+    "아직 학습한 %@가 없습니다" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだ学習した単語はありません。"
+            "value" : "まだ学習した%@はありません"
           }
         }
       }
@@ -1556,12 +1560,12 @@
         }
       }
     },
-    "전체 학습 단어" : {
+    "전체 품사" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべての学習単語"
+            "value" : "すべての品詞"
           }
         }
       }
@@ -1588,16 +1592,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "정답 %1$lld / %2$lld회"
-          }
-        }
-      }
-    },
-    "정답 횟수순 · 단어를 누르면 상세 내용을 볼 수 있어요." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正解回数順 · 単語をタップすると詳細を確認できます。"
           }
         }
       }
@@ -1650,6 +1644,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正答率の基準"
+          }
+        }
+      }
+    },
+    "정답률 낮은순" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正答率の低い順"
+          }
+        }
+      }
+    },
+    "정답률 높은순" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正答率の高い順"
           }
         }
       }
@@ -1900,6 +1914,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "解答回数基準"
+          }
+        }
+      }
+    },
+    "품사" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "品詞"
           }
         }
       }

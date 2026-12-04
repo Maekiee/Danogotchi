@@ -44,17 +44,15 @@ final class StudyStatsUITests: XCTestCase {
         XCTAssertTrue(first.waitForExistence(timeout: 5))
     }
 
-    func test_allWordsListKeepsSubtitleAndOpensSameDetailCard() {
+    func test_allWordsListOpensSameDetailCard() {
         let app = launchStats()
         let allWords = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "누적 학습 단어")).firstMatch
         XCTAssertTrue(allWords.waitForExistence(timeout: 5))
         XCTAssertTrue(allWords.label.contains("5개"))
         allWords.tap()
         XCTAssertTrue(app.navigationBars["학습한 단어"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["전체 학습 단어"].exists)
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "중복 제외 5개")).firstMatch.exists)
         let journey = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "journey")).firstMatch
-        XCTAssertTrue(journey.exists)
+        app.scroll(to: journey)
         journey.tap()
         assertDetail(in: app, texts: ["journey", "여행", "명사", "78%", "정답 267 / 342회"])
         dismissDetail(in: app)

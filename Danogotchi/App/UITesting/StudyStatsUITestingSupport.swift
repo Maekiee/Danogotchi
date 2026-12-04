@@ -43,7 +43,7 @@ extension UITestingSupport {
             StudyStatsExample(word: "efficient", meaning: "효율적인", topic: "business", part: "adj", total: 5, correct: 5),
             StudyStatsExample(word: "prepare", meaning: "준비하다", topic: "life", part: "verb", total: 4, correct: 1),
             StudyStatsExample(word: "moment", meaning: "순간", topic: "unknown", part: "noun", total: 3, correct: 2),
-            StudyStatsExample(word: "happily", meaning: "행복하게", topic: "unknown", part: "adv", total: 2, correct: 1)
+            StudyStatsExample(word: "happily", meaning: "행복하게", topic: "unknown", part: "unknown", total: 2, correct: 1)
         ]
         let histories = examples.flatMap { example in
             let wordID = UUID()

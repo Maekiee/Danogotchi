@@ -20,7 +20,7 @@ Status: approved
 - `Feature/StudyStats/Reducer/StudyStatsWordList.swift` (deleted, 2)
 - `App/Coordinator/MainCoordinator.swift` (modified, 2)
 - `App/DI/MainDIContainer.swift` (modified, 5)
-- `App/UITesting/StudyStatsUITestingSupport.swift` (modified, 3·5)
+- `App/UITesting/StudyStatsUITestingSupport.swift` (modified, 2·5)
 - `App/Localizable.xcstrings` (modified, 2·3)
 
 테스트:
@@ -59,7 +59,7 @@ Status: approved
   - `VocabStatsTests`에 spec의 A1~A7을 하나씩 테스트로 쓴다. A3과 A7은 목록 결과만 검사한다.
   - 확인: `VocabStatsTests` 통과
 
-- [ ] **2. 누적 학습 단어 목록 화면을 구현한다** (design.html의 "누적 학습 단어", "정렬 메뉴", "고른 품사의 단어가 없을 때" 화면 기준, R6, R7, R10, R11)
+- [x] **2. 누적 학습 단어 목록 화면을 구현한다** (design.html의 "누적 학습 단어", "정렬 메뉴", "고른 품사의 단어가 없을 때" 화면 기준, R6, R7, R10, R11)
   - `StudyStatsWordList`를 지우고 단어 배열만 넘긴다: `StudyStatsDestination.words([VocabStats])`, `StudyStatsWordListView(words:onSelect:onClose:)`. `MainCoordinator.swift:88`과 리듀서의 `wordsTapped`도 맞춘다.
   - `StudyStatsWordListView`의 상단 문구(11~19행)를 지운다. 쓰는 곳이 없어지는 `StudyStatsStyle.range`, `date`, `formatters`도 지운다.
   - 선택은 뷰의 `@State private var order = VocabStats.Order.lowAccuracy`, `@State private var part: PartOfSpeech?`에 둔다. 화면을 열 때마다 새 뷰가 만들어져 R6이 지켜진다.
@@ -157,4 +157,5 @@ cp -R /Users/cookie/workspace/Danogotchi/Danogotchi/App/Secret /Users/cookie/wor
 
 ## 계획 변경 기록 (Deviations)
 
-- 해당 없음
+- 2단계: 정렬 메뉴를 인라인 `Picker` 대신 `Section`과 `Toggle`로 만들었다. `Picker`는 `Section`으로 감싸도 "순서", "품사" 제목이 보이지 않는다.
+- 2단계: 3단계에 있던 예시 데이터 변경(happily 품사를 `unknown`으로)을 먼저 했다. 빈 상태 화면을 확인하려면 필요하다.

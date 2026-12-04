@@ -85,9 +85,9 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
                 })
             let store = Store(initialState: StudyStatsFeature.State()) { feature }
             nav.pushViewController(UIHostingController(rootView: StudyStatsView(store: store)), animated: true)
-        case let .words(list):
+        case let .words(words):
             let view = StudyStatsWordListView(
-                list: list,
+                words: words,
                 onSelect: { [weak self, weak nav] word in
                     guard let nav else { return }
                     self?.showStudyStats(.word(word, isDaily: false), in: nav)

@@ -82,8 +82,7 @@ struct StudyStatsFeature {
                 return .none
             case .wordsTapped:
                 guard let stats = state.stats, state.loadStatus == .idle else { return .none }
-                let list = StudyStatsWordList(start: stats.start, end: stats.now, calendar: stats.calendar, words: stats.words)
-                return .run { _ in await onNavigate(.words(list)) }
+                return .run { _ in await onNavigate(.words(stats.words)) }
             case let .wordTapped(id):
                 guard let stats = state.stats, state.loadStatus == .idle,
                       let word = stats.words.first(where: { $0.id == id }) else { return .none }

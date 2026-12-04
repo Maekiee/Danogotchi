@@ -124,12 +124,10 @@ final class StudyStatsFeatureTests: XCTestCase {
         await store.send(.wordTapped(words[1].id))
         await store.send(.wordTapped(words[0].id))
         await store.finish()
-        guard case let .words(list) = destinations.value[0],
+        guard case let .words(listWords) = destinations.value[0],
               case let .word(mistake, mistakeIsDaily) = destinations.value[1],
               case let .word(other, otherIsDaily) = destinations.value[2] else { return XCTFail("Expected routes") }
-        XCTAssertEqual(list.start, statsCalendar().startOfDay(for: statsDate(2026, 8, 1)))
-        XCTAssertEqual(list.end, statsDate())
-        XCTAssertEqual(list.words, stats.words)
+        XCTAssertEqual(listWords, stats.words)
         XCTAssertTrue(StudyStatsMistakeThreshold.twenty.contains(mistake))
         XCTAssertEqual(mistake.id, words[1].id)
         XCTAssertEqual(other.id, words[0].id)
