@@ -1,0 +1,32 @@
+{
+  "configurations" : [
+    {
+      "id" : "6B0E6B57-5E0C-4B7C-9A39-0E0B8C3F1A01",
+      "name" : "Default",
+      "options" : {}
+    }
+  ],
+  "defaultOptions" : {
+    "language" : "ko",
+    "region" : "KR"
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:Danogotchi.xcodeproj",
+        "identifier" : "5A153F47302F01CC0091AB19",
+        "name" : "DanogotchiTests"
+      }
+    },
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:Danogotchi.xcodeproj",
+        "identifier" : "76196C4B3063C002005A049F",
+        "name" : "DanogotchiUITests"
+      }
+    }
+  ],
+  "version" : 1
+}
