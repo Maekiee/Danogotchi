@@ -106,7 +106,7 @@ Status: approved
 
   - 확인: `StudyStatsTests`, `StudyStatsFeatureTests`, `StudyStatsUITests`, `ExploreNavigationUITests` 통과
 
-- [ ] **4. 도넛 차트를 가운데에 두고 항목을 2열로 배치한다** (design.html의 "학습 통계" 화면 기준, R4, R5)
+- [x] **4. 도넛 차트를 가운데에 두고 항목을 2열로 배치한다** (design.html의 "학습 통계" 화면 기준, R4, R5)
   - `StudyStatsDonutChart`의 가로 배치를 차트와 `LazyVGrid`의 세로 배치로 바꾼다. 열은 2개, `dynamicTypeSize.isAccessibilitySize`면 1개다.
   - 항목은 이름, 숫자, 퍼센트만 보여 준다. `.lineLimit(1)`과 `.minimumScaleFactor(0.7)`로 잘리지 않게 한다.
   - 버튼의 VoiceOver 이름은 지금처럼 "여행, 342회 · 96%"로 지정한다. `test_topicSelectionStaysAfterTouchEndsAndLegendSelects`가 "0회"를 검사한다.
