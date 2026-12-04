@@ -12,7 +12,10 @@ final class StudyStatsUITests: XCTestCase {
         XCTAssertTrue(firstCard.waitForLabel(containing: "prepare"))
         attachScreen(app, name: "words")
 
-        select("정답률 높은순", from: sort, in: app)
+        sort.tap()
+        XCTAssertTrue(app.buttons["정답률 높은순"].waitForExistence(timeout: 3))
+        attachScreen(app, name: "words-menu")
+        app.buttons["정답률 높은순"].tap()
         XCTAssertTrue(sort.waitForLabel("정답률 높은순"))
         XCTAssertTrue(firstCard.waitForLabel(containing: "efficient"))
 

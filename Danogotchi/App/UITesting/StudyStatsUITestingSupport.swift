@@ -36,7 +36,6 @@ extension UITestingSupport {
               let timeZone = TimeZone(identifier: "Asia/Seoul") else { return nil }
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
-        let fixedCalendar = calendar
         guard let now = calendar.date(from: DateComponents(year: 2026, month: 9, day: 29, hour: 12)) else { return nil }
         let examples = [
             StudyStatsExample(word: "journey", meaning: "여행", topic: "travel", part: "noun", total: 342, correct: 267),
@@ -58,12 +57,12 @@ extension UITestingSupport {
         }
         let records = StudyStatsRecords(histories: scenario == "empty" ? [] : histories, sessions: [])
         return StudyStatsFeature(
-            fetch: { now, calendar in
+            fetch: { now in
                 if scenario == "error" { throw CocoaError(.fileReadUnknown) }
-                return StudyStats(records: records, now: now, calendar: calendar)
+                return StudyStats(records: records, now: now)
             },
             reportError: { _ in }, onClose: onClose, onNavigate: onNavigate,
-            now: { now }, calendar: { fixedCalendar }
+            now: { now }
         )
     }
 }

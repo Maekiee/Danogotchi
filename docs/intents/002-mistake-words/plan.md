@@ -112,7 +112,7 @@ Status: approved
   - 버튼의 VoiceOver 이름은 지금처럼 "여행, 342회 · 96%"로 지정한다. `test_topicSelectionStaysAfterTouchEndsAndLegendSelects`가 "0회"를 검사한다.
   - 확인: `StudyStatsUITests` 통과
 
-- [ ] **5. 쓰지 않게 된 기간 정보를 지운다**
+- [x] **5. 쓰지 않게 된 기간 정보를 지운다**
   - 2단계에서 기간 문구가 사라져 `StudyStats`의 `start`, `now`, `calendar`를 쓰는 화면이 없다. 세 속성과 `calendar` 매개변수를 지운다.
   - `calendar`를 넘기던 곳도 맞춘다: `FetchStudyStatsUseCase`, `StudyStatsFeature.fetch`, `MainDIContainer`, `StudyStatsUITestingSupport`, `StudyStatsPreviews`, 단위 테스트
   - 캘린더 화면의 `StudyCalendar`와 `FetchCalendarUseCase`는 건드리지 않는다.

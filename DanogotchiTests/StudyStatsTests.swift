@@ -2,7 +2,6 @@ import XCTest
 @testable import Danogotchi
 
 final class StudyStatsTests: XCTestCase {
-    private let calendar = statsCalendar()
     private let now = statsDate()
 
     // 기준값 없는 measure는 느려져도 실패하지 않아 한 번만 집계
@@ -49,7 +48,6 @@ final class StudyStatsTests: XCTestCase {
         XCTAssertEqual(stats.words.first?.snapshot.meaningSnapshot, "수정한 뜻")
         XCTAssertEqual(stats.words.first?.total, 2)
         XCTAssertEqual(stats.parts.first { $0.id == "verb" }?.total, 1)
-        XCTAssertEqual(stats.start, calendar.startOfDay(for: original.createAt))
         XCTAssertEqual([copy, original].statsByVocab().count, 2)
     }
 
@@ -76,11 +74,10 @@ final class StudyStatsTests: XCTestCase {
         XCTAssertEqual(stats.words.count, 1)
     }
 
-    func test_emptyHistoryHasNoAccuracyAndStartsToday() {
+    func test_emptyHistoryHasNoAnswersAndWords() {
         let empty = aggregate([])
         XCTAssertEqual(empty.totalAnswers, 0)
         XCTAssertTrue(empty.words.isEmpty)
-        XCTAssertEqual(empty.start, calendar.startOfDay(for: now))
     }
 
     func test_topicsCountAnswersAndPartsCountUniqueWordsOverAllPeriod() {
@@ -91,7 +88,6 @@ final class StudyStatsTests: XCTestCase {
         XCTAssertEqual(stats.topics.map(\.total), [3, 1, 0, 0, 0])
         XCTAssertEqual(stats.parts.map(\.id), ["noun", "verb", "adj", "adv", "unknown"])
         XCTAssertEqual(stats.parts.map(\.total), [1, 1, 0, 0, 0])
-        XCTAssertEqual(stats.start, calendar.startOfDay(for: statsDate(2025, 1, 1)))
     }
 
     func test_stableRankingByIdForLegacyRows() throws {
@@ -102,7 +98,7 @@ final class StudyStatsTests: XCTestCase {
     }
 
     private func aggregate(_ rows: [LearningHistory]) -> StudyStats {
-        StudyStats(records: .init(histories: rows, sessions: []), now: now, calendar: calendar)
+        StudyStats(records: .init(histories: rows, sessions: []), now: now)
     }
 
     // 한 단어의 풀이 total회 중 앞 correct회 정답

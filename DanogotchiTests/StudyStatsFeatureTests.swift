@@ -12,7 +12,7 @@ final class StudyStatsFeatureTests: XCTestCase {
         let errorCount = LockIsolated(0)
         let stats = makeStats()
         let store = TestStore(initialState: StudyStatsFeature.State()) {
-            StudyStatsFeature(fetch: { _, _ in
+            StudyStatsFeature(fetch: { _ in
                 try await Task.sleep(for: .seconds(3600))
                 return stats
             }, reportError: { _ in errorCount.withValue { $0 += 1 } },
@@ -29,7 +29,7 @@ final class StudyStatsFeatureTests: XCTestCase {
         let fetchCount = LockIsolated(0)
         let stats = makeStats()
         let store = TestStore(initialState: StudyStatsFeature.State()) {
-            StudyStatsFeature(fetch: { _, _ in
+            StudyStatsFeature(fetch: { _ in
                 fetchCount.withValue { $0 += 1 }
                 return stats
             }, reportError: { _ in }, onClose: {})
@@ -49,7 +49,7 @@ final class StudyStatsFeatureTests: XCTestCase {
         var state = StudyStatsFeature.State()
         state.stats = stats
         let store = TestStore(initialState: state) {
-            StudyStatsFeature(fetch: { _, _ in stats }, reportError: { _ in }, onClose: {})
+            StudyStatsFeature(fetch: { _ in stats }, reportError: { _ in }, onClose: {})
         }
         await store.send(.topicSelected("travel")) { $0.selectedTopic = "travel" }
         await store.send(.topicSelected(nil))
@@ -62,7 +62,7 @@ final class StudyStatsFeatureTests: XCTestCase {
         let errorCount = LockIsolated(0)
         let stats = makeStats()
         let store = TestStore(initialState: StudyStatsFeature.State()) {
-            StudyStatsFeature(fetch: { _, _ in
+            StudyStatsFeature(fetch: { _ in
                 if attempts.withValue({ $0 += 1; return $0 }) == 1 {
                     do { try await Task.sleep(for: .seconds(3600)) } catch { throw CocoaError(.fileReadUnknown) }
                 }
@@ -85,7 +85,7 @@ final class StudyStatsFeatureTests: XCTestCase {
         let errors = LockIsolated<[NSError]>([])
         let stats = makeStats()
         let store = TestStore(initialState: StudyStatsFeature.State()) {
-            StudyStatsFeature(fetch: { _, _ in
+            StudyStatsFeature(fetch: { _ in
                 let attempt = attempts.withValue { $0 += 1; return $0 }
                 if attempt == 1 { throw CocoaError(.fileReadUnknown) }
                 return stats
@@ -109,13 +109,12 @@ final class StudyStatsFeatureTests: XCTestCase {
         let words = makeQuizWords(2)
         let rows = [makeQuizAnswer(words[0], createAt: statsDate()).history,
                     makeQuizAnswer(words[1], isCorrect: false, createAt: statsDate()).history]
-        let stats = StudyStats(records: .init(histories: rows, sessions: []),
-                               now: statsDate(), calendar: statsCalendar())
+        let stats = StudyStats(records: .init(histories: rows, sessions: []), now: statsDate())
         let destinations = LockIsolated<[StudyStatsDestination]>([])
         var state = StudyStatsFeature.State()
         state.stats = stats
         let store = TestStore(initialState: state) {
-            StudyStatsFeature(fetch: { _, _ in stats }, reportError: { _ in }, onClose: {},
+            StudyStatsFeature(fetch: { _ in stats }, reportError: { _ in }, onClose: {},
                                onNavigate: { route in destinations.withValue { $0.append(route) } })
         }
         await store.send(.wordsTapped)
@@ -131,7 +130,7 @@ final class StudyStatsFeatureTests: XCTestCase {
         state.selectedTopic = "travel"
         state.selectedPart = "noun"
         let store = TestStore(initialState: state) {
-            StudyStatsFeature(fetch: { _, _ in stats }, reportError: { _ in }, onClose: {})
+            StudyStatsFeature(fetch: { _ in stats }, reportError: { _ in }, onClose: {})
         } withDependencies: { $0.uuid = .incrementing }
         // 로딩 중엔 선택 유지, 새 통계 도착 시 초기화
         await store.send(.refresh) { $0.loadStatus = .loading(self.firstID) }
@@ -143,7 +142,6 @@ final class StudyStatsFeatureTests: XCTestCase {
     }
 
     private func makeStats() -> StudyStats {
-        StudyStats(records: .init(histories: [], sessions: []),
-                   now: statsDate(), calendar: statsCalendar())
+        StudyStats(records: .init(histories: [], sessions: []), now: statsDate())
     }
 }

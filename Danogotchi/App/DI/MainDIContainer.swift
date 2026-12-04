@@ -78,9 +78,7 @@ final class MainDIContainer {
         #endif
         let useCase: FetchStudyStatsUseCase = DefaultFetchStudyStatsUseCase(repository: makeStatsHistoryRepository())
         return StudyStatsFeature(
-            fetch: { now, calendar in
-                try await useCase.execute(now: now, calendar: calendar)
-            },
+            fetch: { now in try await useCase.execute(now: now) },
             reportError: { [reportError = dependencies.reportError] error in
                 AppLogger.database.error("학습 통계 조회 실패: \(String(describing: error), privacy: .public)")
                 reportError(error)

@@ -36,12 +36,11 @@ struct StudyStatsFeature {
 
     private enum CancelID { case load }
 
-    let fetch: @Sendable (Date, Calendar) async throws -> StudyStats
+    let fetch: @Sendable (Date) async throws -> StudyStats
     let reportError: @Sendable (Error) -> Void
     let onClose: @MainActor @Sendable () -> Void
     var onNavigate: @MainActor @Sendable (StudyStatsDestination) -> Void = { _ in }
     var now: @Sendable () -> Date = Date.init
-    var calendar: @Sendable () -> Calendar = { Calendar.current }
     @Dependency(\.uuid) var uuid
 
     var body: some ReducerOf<Self> {
@@ -91,11 +90,10 @@ struct StudyStatsFeature {
     private func load(_ state: inout State) -> Effect<Action> {
         let id = uuid()
         let date = now()
-        let calendar = calendar()
         state.loadStatus = .loading(id)
         return .run { send in
             do {
-                let stats = try await fetch(date, calendar)
+                let stats = try await fetch(date)
                 try Task.checkCancellation()
                 await send(.loaded(id, stats))
             } catch is CancellationError {
