@@ -40,7 +40,7 @@ Status: approved
 - 계획과 다르게 구현해야 하면 "계획 변경 기록"에 이유를 적고 진행한다.
 - 화면을 바꾸는 2~4단계는 `design.html`을 보고 맞춘다.
 
-- [ ] **1. 정렬 규칙을 Domain에 추가한다** (R8, R9)
+- [x] **1. 정렬 규칙을 Domain에 추가한다** (R8, R9)
   - `VocabStats.swift`에 추가한다.
 
     ```swift

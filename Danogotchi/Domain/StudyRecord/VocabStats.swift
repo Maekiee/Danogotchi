@@ -31,3 +31,22 @@ extension Array where Element == LearningHistory {
         }
     }
 }
+
+extension VocabStats {
+    enum Order: Sendable { case highAccuracy, lowAccuracy }
+}
+
+extension Array where Element == VocabStats {
+    // part가 nil이면 전체 품사
+    func sorted(by order: VocabStats.Order, part: PartOfSpeech?) -> [VocabStats] {
+        let isLow = order == .lowAccuracy
+        return filter { part == nil || $0.snapshot.partOfSpeechSnapshot == part?.rawValue }.sorted {
+            if $0.accuracyPercent != $1.accuracyPercent { return ($0.accuracyPercent < $1.accuracyPercent) == isLow }
+            let lhs = isLow ? $0.total - $0.correct : $0.correct
+            let rhs = isLow ? $1.total - $1.correct : $1.correct
+            if lhs != rhs { return lhs > rhs }
+            if $0.snapshot.createAt != $1.snapshot.createAt { return $0.snapshot.createAt > $1.snapshot.createAt }
+            return $0.id.uuidString < $1.id.uuidString
+        }
+    }
+}
