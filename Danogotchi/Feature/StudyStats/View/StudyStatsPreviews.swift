@@ -17,9 +17,8 @@ private struct StudyStatsPreview: View {
         NavigationStack {
             StudyStatsView(store: Store(initialState: state) {
                 StudyStatsFeature(
-                    fetch: { now, calendar in
-                        StudyStats(records: records, now: now, calendar: calendar)
-                    }, reportError: { _ in }, onClose: {}
+                    fetch: { now in StudyStats(records: records, now: now) },
+                    reportError: { _ in }, onClose: {}
                 )
             })
         }
@@ -27,7 +26,7 @@ private struct StudyStatsPreview: View {
 
     private var state: StudyStatsFeature.State {
         var state = StudyStatsFeature.State()
-        state.stats = StudyStats(records: records, now: Date(), calendar: .current)
+        state.stats = StudyStats(records: records, now: Date())
         if scenario == .loading { state.stats = nil; state.loadStatus = .loading(UUID()) }
         if scenario == .error { state.loadStatus = .failed }
         return state

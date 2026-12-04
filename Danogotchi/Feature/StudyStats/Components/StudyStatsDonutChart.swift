@@ -12,9 +12,8 @@ struct StudyStatsDonutChart: View {
 
     var body: some View {
         let total = categories.reduce(0) { $0 + $1.total }
-        let layout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: AppSpacing.space16))
-            : AnyLayout(HStackLayout(spacing: AppSpacing.space16))
-        layout {
+        let column = GridItem(.flexible(), spacing: AppSpacing.space20)
+        VStack(spacing: AppSpacing.space12) {
             Chart(Array(categories.enumerated()).filter { $0.element.total > 0 }, id: \.element.id) { index, category in
                 let value = "\(count(category.total)), \(StudyStatsStyle.percent(category.total, total))"
                 SectorMark(angle: .value("값", category.total), innerRadius: .ratio(0.68), angularInset: 2)
@@ -32,22 +31,30 @@ struct StudyStatsDonutChart: View {
                 }.accessibilityHidden(true)
             }
             .frame(width: 126, height: 126)
-            VStack(spacing: 0) {
+            LazyVGrid(columns: dynamicTypeSize.isAccessibilitySize ? [column] : [column, column], spacing: 0) {
                 ForEach(Array(categories.enumerated()), id: \.element.id) { index, category in
-                    let value = "\(count(category.total)) · \(StudyStatsStyle.percent(category.total, total))"
+                    let percent = StudyStatsStyle.percent(category.total, total)
+                    let label = "\(title(category.id)), \(count(category.total)) · \(percent)"
                     Button { onSelect(category.id) } label: {
-                        HStack(spacing: AppSpacing.space4) {
-                            Circle().fill(color(index, category.id)).frame(width: 8, height: 8)
-                            Text(title(category.id))
-                            Spacer(minLength: 2)
-                            Text(value).monospacedDigit()
+                        HStack(spacing: AppSpacing.space8) {
+                            HStack(spacing: AppSpacing.space4) {
+                                Circle().fill(color(index, category.id)).frame(width: 8, height: 8)
+                                Text(title(category.id))
+                            }
+                            Spacer(minLength: 0)
+                            Text("\(category.total)")
+                            Text(percent)
                         }
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .font(StudyStatsStyle.font(AppFont.label, relativeTo: .subheadline))
                         .fontWeight(selected == category.id ? .bold : .regular)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(label)
                     .accessibilityIdentifier("studyStats.\(kind == .topic ? "topics" : "parts").\(category.id)")
                     .accessibilityAddTraits(selected == category.id ? .isSelected : [])
                 }

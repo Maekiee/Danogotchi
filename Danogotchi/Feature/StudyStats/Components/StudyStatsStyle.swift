@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-// 통계 공통 스타일 (글꼴·퍼센트·날짜·색·주제·품사 이름)
+// 통계 공통 스타일 (글꼴·퍼센트·색·주제·품사 이름)
 enum StudyStatsStyle {
     static func font(_ font: UIFont, relativeTo style: Font.TextStyle = .body) -> Font {
         .custom(font.fontName, size: font.pointSize, relativeTo: style)
@@ -10,25 +10,6 @@ enum StudyStatsStyle {
     static func percent(_ numerator: Int, _ denominator: Int) -> String {
         guard denominator > 0 else { return "—" }
         return "\(Int((Double(numerator) / Double(denominator) * 100).rounded()))%"
-    }
-
-    // 목록을 그릴 때마다 불려 형식·달력·시간대별로 재사용한다
-    private static let formatters = NSCache<NSString, DateFormatter>()
-
-    static func date(_ date: Date, calendar: Calendar, format: String) -> String {
-        let key = "\(format)|\(calendar.identifier)|\(calendar.timeZone.identifier)" as NSString
-        if let cached = formatters.object(forKey: key) { return cached.string(from: date) }
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "ko")
-        formatter.calendar = calendar
-        formatter.timeZone = calendar.timeZone
-        formatter.dateFormat = format
-        formatters.setObject(formatter, forKey: key)
-        return formatter.string(from: date)
-    }
-
-    static func range(_ start: Date, _ end: Date, calendar: Calendar) -> String {
-        "\(date(start, calendar: calendar, format: "yyyy.M.d")) – \(date(end, calendar: calendar, format: "yyyy.M.d"))"
     }
 
     static func color(_ index: Int) -> Color {

@@ -15,7 +15,6 @@ struct StudyStatsFeature {
         var loadStatus: LoadStatus = .idle
         var selectedTopic: String?
         var selectedPart: String?
-        var mistakeThreshold: StudyStatsMistakeThreshold = .seventy
 
         var isLoading: Bool {
             if case .loading = loadStatus { return true }
@@ -30,21 +29,18 @@ struct StudyStatsFeature {
         case loadFailed(UUID)
         case topicSelected(String?)
         case partSelected(String?)
-        case mistakeThresholdChanged(StudyStatsMistakeThreshold)
         case wordsTapped
-        case wordTapped(UUID)
         case closeButtonTapped
         case disappeared
     }
 
     private enum CancelID { case load }
 
-    let fetch: @Sendable (Date, Calendar) async throws -> StudyStats
+    let fetch: @Sendable (Date) async throws -> StudyStats
     let reportError: @Sendable (Error) -> Void
     let onClose: @MainActor @Sendable () -> Void
     var onNavigate: @MainActor @Sendable (StudyStatsDestination) -> Void = { _ in }
     var now: @Sendable () -> Date = Date.init
-    var calendar: @Sendable () -> Calendar = { Calendar.current }
     @Dependency(\.uuid) var uuid
 
     var body: some ReducerOf<Self> {
@@ -77,17 +73,9 @@ struct StudyStatsFeature {
                 guard let value else { return .none }
                 state.selectedPart = value
                 return .none
-            case let .mistakeThresholdChanged(value):
-                state.mistakeThreshold = value
-                return .none
             case .wordsTapped:
                 guard let stats = state.stats, state.loadStatus == .idle else { return .none }
-                let list = StudyStatsWordList(start: stats.start, end: stats.now, calendar: stats.calendar, words: stats.words)
-                return .run { _ in await onNavigate(.words(list)) }
-            case let .wordTapped(id):
-                guard let stats = state.stats, state.loadStatus == .idle,
-                      let word = stats.words.first(where: { $0.id == id }) else { return .none }
-                return .run { _ in await onNavigate(.word(word, isDaily: false)) }
+                return .run { _ in await onNavigate(.words(stats.words)) }
             case .closeButtonTapped:
                 // 로딩만 취소, 오류 상태는 유지
                 if state.isLoading { state.loadStatus = .idle }
@@ -102,11 +90,10 @@ struct StudyStatsFeature {
     private func load(_ state: inout State) -> Effect<Action> {
         let id = uuid()
         let date = now()
-        let calendar = calendar()
         state.loadStatus = .loading(id)
         return .run { send in
             do {
-                let stats = try await fetch(date, calendar)
+                let stats = try await fetch(date)
                 try Task.checkCancellation()
                 await send(.loaded(id, stats))
             } catch is CancellationError {

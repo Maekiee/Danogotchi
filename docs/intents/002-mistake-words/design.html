@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>누적 학습 단어 화면 디자인</title>
+<style>
+/* 앱에 포함된 글꼴, 저장소 밖에서 열면 시스템 글꼴 */
+@font-face { font-family: Pretendard; font-weight: 400; src: url(../../../Danogotchi/App/Fonts/PretendardJP-Regular.otf); }
+@font-face { font-family: Pretendard; font-weight: 500; src: url(../../../Danogotchi/App/Fonts/PretendardJP-Medium.otf); }
+@font-face { font-family: Pretendard; font-weight: 600; src: url(../../../Danogotchi/App/Fonts/PretendardJP-SemiBold.otf); }
+@font-face { font-family: Pretendard; font-weight: 700; src: url(../../../Danogotchi/App/Fonts/PretendardJP-Bold.otf); }
+
+/* AppColor 토큰 값 */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#F5F2EB, #0F0D0A);
+  --background: light-dark(#FCFAF4, #1A1712);
+  --card: light-dark(#FFFFFF, #2B2720);
+  --text: light-dark(#1E1B15, #F4EEE2);
+  --text2: light-dark(#6A6A6E, #ABABAE);
+  --line: light-dark(#1E1B1526, #F4EEE22E);
+  --ocean: light-dark(#4E88DA, #1F7AD6);
+  --sage: light-dark(#ABD18C, #2E8F44);
+  --sky: light-dark(#93CCDE, #0E7E92);
+  --lavender: light-dark(#B9A3F0, #6A3FD0);
+  --coral: light-dark(#F4A688, #CC4A28);
+  --butter: light-dark(#EFCD6A, #BE8516);
+  --gray45: #ABABAE;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--page); color: var(--text); font: 400 16px/1.5 Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif; padding: 40px 32px 64px; word-break: keep-all; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; }
+button:focus-visible { outline: 2px solid var(--ocean); outline-offset: 2px; }
+.wrap { max-width: 1640px; margin: auto; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 32px; }
+h1 { font-size: 28px; font-weight: 700; line-height: 1.3; }
+#theme { border: 1px solid var(--line); border-radius: 99px; padding: 0 16px; min-height: 44px; font-weight: 500; font-size: 14px; }
+
+.screens { display: flex; flex-wrap: wrap; gap: 40px 28px; }
+figure { width: 375px; max-width: 100%; }
+figcaption { margin-bottom: 16px; }
+figcaption b { display: block; font-size: 18px; font-weight: 600; }
+figcaption span { color: var(--text2); font-size: 14px; }
+
+/* 아이폰 화면 */
+.phone { position: relative; height: 760px; display: flex; flex-direction: column; overflow: hidden; background: var(--background); border: 1px solid var(--line); border-radius: 40px; line-height: 1.25; }
+.nav { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; padding: 20px 8px 4px; font-size: 17px; font-weight: 600; }
+.nav svg { margin: auto; }
+.scroll { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; scrollbar-width: none; }
+.scroll > * { flex-shrink: 0; }
+
+/* 학습 통계 */
+.box { background: var(--card); border-radius: 16px; padding: 20px; }
+.summary { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 14px; font-weight: 500; }
+.summary strong { display: block; margin-top: 8px; font-size: 28px; font-weight: 700; }
+.group { display: grid; gap: 8px; }
+.group + .group { margin-top: 8px; }
+.group h3 { font-size: 16px; font-weight: 600; }
+.more { justify-self: end; padding: 12px 0; margin: -12px 0; font-size: 14px; font-weight: 500; color: var(--text2); text-decoration: none; }
+.donut svg { display: block; margin: 0 auto 12px; }
+.donut ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; list-style: none; padding: 0; font-size: 14px; }
+.donut li { display: flex; align-items: center; gap: 8px; min-height: 44px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.donut li i { width: 8px; height: 8px; border-radius: 50%; margin-right: -4px; }
+.donut li span { margin-left: auto; }
+
+/* 누적 학습 단어 */
+.sortbar { position: relative; display: flex; justify-content: flex-end; }
+.sort { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; background: var(--card); border: 1px solid var(--line); border-radius: 99px; font-size: 14px; font-weight: 500; }
+.menu { position: absolute; z-index: 1; top: 48px; right: 0; width: 220px; padding: 8px 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 40px #0003; }
+.menu p { padding: 8px 16px 4px 40px; font-size: 13px; color: var(--text2); }
+.menu button { position: relative; display: block; width: 100%; min-height: 44px; padding: 0 16px 0 40px; }
+.menu button[aria-checked=true]::before { content: "✓"; position: absolute; left: 16px; font-weight: 700; }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
+.word { min-height: 168px; padding: 18px; border-radius: 20px; color: #000; display: flex; flex-direction: column; justify-content: space-between; }
+.word div { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; }
+.word div + div { align-items: flex-end; }
+.word em { font-style: normal; font-weight: 500; border: 1.5px solid #000; border-radius: 99px; padding: 3px 12px; }
+.word b { display: block; font-size: 24px; margin-bottom: 4px; }
+.word strong { font-size: 32px; font-variant-numeric: tabular-nums; }
+.none { position: absolute; inset: 0; display: grid; place-content: center; padding: 20px; text-align: center; text-wrap: balance; font-size: 18px; font-weight: 600; pointer-events: none; }
+
+@media (max-width: 480px) {
+  body { padding: 24px 16px 48px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>누적 학습 단어 화면 디자인</h1>
+    <button id="theme">라이트·다크 전환</button>
+  </header>
+
+  <main class="screens">
+    <figure>
+      <figcaption><b>학습 통계</b><span>"많이 틀린 단어" 카드를 없앴다. 단어 목록은 "더보기"로 연다.</span></figcaption>
+      <div class="phone" id="stats"></div>
+    </figure>
+    <figure id="words">
+      <figcaption><b>누적 학습 단어</b><span>상단 문구 대신 정렬 버튼만 둔다. 버튼은 목록과 함께 스크롤된다.</span></figcaption>
+      <div class="phone" data-sort="low" data-part="all"></div>
+    </figure>
+    <figure>
+      <figcaption><b>정렬 메뉴</b><span>순서와 품사를 하나씩 고른다. 고르면 메뉴가 닫힌다.</span></figcaption>
+      <div class="phone" data-sort="high" data-part="verb" data-open="1"></div>
+    </figure>
+    <figure>
+      <figcaption><b>고른 품사의 단어가 없을 때</b><span>정렬 버튼은 그대로 두어 다른 품사로 바꿀 수 있다.</span></figcaption>
+      <div class="phone" data-sort="low" data-part="adv"></div>
+    </figure>
+  </main>
+</div>
+
+<script>
+// 예시 단어: 단어, 뜻, 품사, 주제, 정답, 풀이
+const words = [
+  ['prepare', '준비하다', 'verb', 'life', 1, 4], ['reluctant', '꺼리는', 'adj', 'emotion', 1, 5],
+  ['itinerary', '여행 일정', 'noun', 'travel', 2, 6], ['negotiate', '협상하다', 'verb', 'business', 3, 7],
+  ['moment', '순간', 'noun', 'life', 2, 3], ['grateful', '고마워하는', 'adj', 'emotion', 6, 8],
+  ['journey', '여행', 'noun', 'travel', 9, 11], ['invoice', '송장', 'noun', 'business', 7, 8],
+  ['efficient', '효율적인', 'adj', 'business', 5, 5], ['borrow', '빌리다', 'verb', 'life', 3, 3],
+].map(([word, meaning, part, topic, correct, total], i) => ({ word, meaning, part, topic, correct, total, hue: i * 67 % 300 }));
+
+const parts = { noun: '명사', verb: '동사', adj: '형용사', adv: '부사' };
+const sorts = { high: '정답률 높은순', low: '정답률 낮은순' };
+const filters = { all: '전체 품사', ...Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, v + '만'])) };
+const sum = (list, f) => list.reduce((n, x) => n + f(x), 0);
+const percent = (a, b) => Math.round(a / b * 100) + '%';
+const nav = title => `<div class="nav">
+  <svg width="12" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 2 2 10l8 8"/></svg>${title}
+  <svg width="16" height="16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m2 2 12 12M14 2 2 14"/></svg></div>`;
+
+function donut(title, center, rows) {
+  const total = sum(rows, r => r[1]), around = 2 * Math.PI * 53;
+  let start = 0;
+  const arcs = rows.filter(r => r[1]).map(([name, value, color]) => {
+    const length = value / total * around;
+    const arc = `<circle cx="63" cy="63" r="53" fill="none" stroke-width="20" style="stroke:var(--${color})"
+      stroke-dasharray="${length - 3} ${around}" stroke-dashoffset="${-start}"><title>${name} ${value}</title></circle>`;
+    start += length;
+    return arc;
+  }).join('');
+  return `<div class="group"><h3>${title}</h3><div class="box donut">
+    <svg width="126" height="126" fill="currentColor" text-anchor="middle"><g transform="rotate(-90 63 63)">${arcs}</g>
+      <text x="63" y="66" font-size="20" font-weight="600">${total}</text><text x="63" y="81" font-size="10">${center}</text></svg>
+    <ul>${rows.map(([name, value, color]) => `<li><i style="background:var(--${color})"></i>${name}<span>${value}</span>${percent(value, total)}</li>`).join('')}</ul></div></div>`;
+}
+
+const answers = topic => sum(words.filter(w => w.topic === topic), w => w.total);
+const count = part => words.filter(w => w.part === part).length;
+document.getElementById('stats').innerHTML = nav('학습 통계') + `<div class="scroll" tabindex="0">
+  <div class="group"><a class="more" href="#words">더보기 &gt;</a>
+    <div class="box summary"><div>누적 학습 단어<strong>${words.length}개</strong></div>
+    <div>총 정답률<strong>${percent(sum(words, w => w.correct), sum(words, w => w.total))}</strong></div></div></div>
+  ${donut('주제별 학습 비중', '회 풀이', [['여행', answers('travel'), 'sky'], ['비즈니스', answers('business'), 'sage'],
+    ['감정', answers('emotion'), 'coral'], ['일상', answers('life'), 'butter'], ['미분류', 0, 'gray45']])}
+  ${donut('학습 단어의 품사', '고유 단어', [['명사', count('noun'), 'ocean'], ['동사', count('verb'), 'sage'],
+    ['형용사', count('adj'), 'sky'], ['부사', count('adv'), 'lavender'], ['미분류', 0, 'gray45']])}</div>`;
+
+function drawList(phone) {
+  const { sort, part, open } = phone.dataset;
+  const list = words.filter(w => part === 'all' || w.part === part).sort((a, b) => sort === 'low'
+    ? a.correct / a.total - b.correct / b.total || (b.total - b.correct) - (a.total - a.correct)
+    : b.correct / b.total - a.correct / a.total || b.correct - a.correct);
+  const items = (key, options) => Object.entries(options).map(([value, label]) =>
+    `<button role="menuitemradio" aria-checked="${phone.dataset[key] === value}" data-key="${key}" data-value="${value}">${label}</button>`).join('');
+  phone.innerHTML = nav('학습한 단어') + `<div class="scroll" tabindex="0"><div class="sortbar">
+    <button class="sort" aria-haspopup="menu" aria-expanded="${!!open}">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14V2M2 5l3-3 3 3M11 2v12M8 11l3 3 3-3"/></svg>
+      ${sorts[sort]}${part === 'all' ? '' : ' · ' + filters[part]}</button>
+    ${open ? `<div class="menu" role="menu"><p>순서</p>${items('sort', sorts)}<hr><p>품사</p>${items('part', filters)}</div>` : ''}</div>
+    ${list.map(w => `<div class="word" style="background:hsl(${w.hue} 74% 81%)">
+      <div><em>${parts[w.part]}</em>정답 ${w.correct} / ${w.total}회</div>
+      <div><span><b>${w.word}</b>${w.meaning}</span><strong>${percent(w.correct, w.total)}</strong></div></div>`).join('')
+      || `<p class="none">아직 학습한 ${parts[part]}가 없습니다</p>`}</div>`;
+}
+
+document.querySelectorAll('[data-sort]').forEach(phone => {
+  drawList(phone);
+  phone.addEventListener('click', ({ target }) => {
+    // 닫힌 상태에서 목록을 누르면 다시 그리지 않아 스크롤 위치 유지
+    if (!phone.dataset.open && !target.closest('.sort')) return;
+    const item = target.closest('[data-key]');
+    if (item) phone.dataset[item.dataset.key] = item.dataset.value;
+    // 버튼은 열고 닫기, 항목 선택과 바깥 누르기는 닫기
+    phone.dataset.open = target.closest('.sort') && !phone.dataset.open ? '1' : '';
+    drawList(phone);
+    phone.querySelector('.sort').focus({ preventScroll: true });
+  });
+});
+
+document.getElementById('theme').onclick = () => {
+  const root = document.documentElement;
+  const dark = root.style.colorScheme ? root.style.colorScheme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.style.colorScheme = dark ? 'light' : 'dark';
+};
+</script>
+</body>
+</html>

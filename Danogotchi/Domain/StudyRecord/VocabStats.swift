@@ -8,7 +8,7 @@ struct VocabStats: Equatable, Sendable, Identifiable {
     let correct: Int
 
     var accuracy: Double { Double(correct) / Double(total) }
-    /// 화면 표기와 필터가 같은 반올림 값을 쓴다
+    /// 화면 표기와 정렬이 같은 반올림 값을 쓴다
     var accuracyPercent: Int { Int((accuracy * 100).rounded()) }
 }
 
@@ -26,6 +26,25 @@ extension Array where Element == LearningHistory {
         return words.sorted {
             if $0.correct != $1.correct { return $0.correct > $1.correct }
             if $0.accuracy != $1.accuracy { return $0.accuracy > $1.accuracy }
+            if $0.snapshot.createAt != $1.snapshot.createAt { return $0.snapshot.createAt > $1.snapshot.createAt }
+            return $0.id.uuidString < $1.id.uuidString
+        }
+    }
+}
+
+extension VocabStats {
+    enum Order: Sendable { case highAccuracy, lowAccuracy }
+}
+
+extension Array where Element == VocabStats {
+    // part가 nil이면 전체 품사
+    func sorted(by order: VocabStats.Order, part: PartOfSpeech?) -> [VocabStats] {
+        let isLow = order == .lowAccuracy
+        return filter { part == nil || $0.snapshot.partOfSpeechSnapshot == part?.rawValue }.sorted {
+            if $0.accuracyPercent != $1.accuracyPercent { return ($0.accuracyPercent < $1.accuracyPercent) == isLow }
+            let lhs = isLow ? $0.total - $0.correct : $0.correct
+            let rhs = isLow ? $1.total - $1.correct : $1.correct
+            if lhs != rhs { return lhs > rhs }
             if $0.snapshot.createAt != $1.snapshot.createAt { return $0.snapshot.createAt > $1.snapshot.createAt }
             return $0.id.uuidString < $1.id.uuidString
         }
