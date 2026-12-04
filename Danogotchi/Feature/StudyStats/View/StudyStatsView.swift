@@ -10,29 +10,25 @@ struct StudyStatsView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: AppSpacing.space16) {
                 if let stats = store.stats, stats.totalAnswers > 0 {
-                    StudyStatsCard {
-                        let layout = dynamicTypeSize.isAccessibilitySize
-                            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.space20))
-                            : AnyLayout(HStackLayout(alignment: .top, spacing: AppSpacing.space16))
-                        layout {
-                            Button { store.send(.wordsTapped) } label: {
-                                VStack(alignment: .leading, spacing: AppSpacing.space8) {
-                                    Text("누적 학습 단어 ›").font(StudyStatsStyle.font(AppFont.label, relativeTo: .subheadline))
-                                    Text("\(stats.words.count)개")
-                                        .font(StudyStatsStyle.font(AppFont.display, relativeTo: .largeTitle)).monospacedDigit()
-                                }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .accessibilityElement(children: .combine)
+                    VStack(alignment: .trailing, spacing: AppSpacing.space8) {
+                        Button { store.send(.wordsTapped) } label: {
+                            Text("더보기 >")
+                                .font(StudyStatsStyle.font(AppFont.label, relativeTo: .subheadline))
+                                .foregroundStyle(Color(AppColor.textSecondary))
+                                // 글자 크기는 그대로, 누르는 영역만 44pt로 확대
+                                .contentShape(Rectangle().inset(by: -14))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(store.loadStatus == .failed)
+                        .accessibilityLabel("누적 학습 단어 더보기")
+                        StudyStatsCard {
+                            let layout = dynamicTypeSize.isAccessibilitySize
+                                ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.space20))
+                                : AnyLayout(HStackLayout(alignment: .top, spacing: AppSpacing.space16))
+                            layout {
+                                summary("누적 학습 단어", value: String(localized: "\(stats.words.count)개"))
+                                summary("총 정답률", value: StudyStatsStyle.percent(stats.totalCorrect, stats.totalAnswers))
                             }
-                            .buttonStyle(.plain)
-                            .disabled(store.loadStatus == .failed)
-                            VStack(alignment: .leading, spacing: AppSpacing.space8) {
-                                Text("총 정답률").font(StudyStatsStyle.font(AppFont.label, relativeTo: .subheadline))
-                                Text(StudyStatsStyle.percent(stats.totalCorrect, stats.totalAnswers))
-                                    .font(StudyStatsStyle.font(AppFont.display, relativeTo: .largeTitle)).monospacedDigit()
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .accessibilityElement(children: .combine)
                         }
                     }
                 }
@@ -70,44 +66,14 @@ struct StudyStatsView: View {
                                 )
                             }
                         } else {
-                            StudyStatsCard {
-                                StudyStatsHeading(title: String(localized: "주제별 학습 비중"), subtitle: String(localized: "풀이 횟수 기준"))
+                            chartSection("주제별 학습 비중") {
                                 StudyStatsDonutChart(categories: stats.topics, kind: .topic, selected: store.selectedTopic) {
                                     store.send(.topicSelected($0))
                                 }
                             }
-
-                            StudyStatsCard {
-                                StudyStatsHeading(title: String(localized: "학습 단어의 품사"), subtitle: String(localized: "고유 단어 기준"))
+                            chartSection("학습 단어의 품사") {
                                 StudyStatsDonutChart(categories: stats.parts, kind: .partOfSpeech, selected: store.selectedPart) {
                                     store.send(.partSelected($0))
-                                }
-                            }
-
-                            StudyStatsCard {
-                                let threshold = store.mistakeThreshold
-                                let words = stats.mistakeWords.filter(threshold.contains)
-                                StudyStatsHeading(
-                                    title: String(localized: "많이 틀린 단어"),
-                                    subtitle: String(localized: "정답률 \(threshold.rawValue)% 이하 · \(words.count)개")
-                                )
-                                Picker(
-                                    "정답률 기준",
-                                    selection: Binding(get: { store.mistakeThreshold }, set: { store.send(.mistakeThresholdChanged($0)) })
-                                ) {
-                                    ForEach(StudyStatsMistakeThreshold.allCases, id: \.self) { Text("\($0.rawValue)% 이하").tag($0) }
-                                }
-                                .pickerStyle(.segmented)
-                                .accessibilityIdentifier("studyStats.mistakeThreshold")
-                                if words.isEmpty {
-                                    StudyStatsSelection(text: String(localized: "정답률 \(threshold.rawValue)% 이하인 단어가 없어요"))
-                                } else {
-                                    LazyVStack(spacing: 0) {
-                                        ForEach(Array(words.enumerated()), id: \.element.id) { index, word in
-                                            if index > 0 { Divider() }
-                                            mistakeRow(word, index: index, isLast: index == words.count - 1)
-                                        }
-                                    }
                                 }
                             }
                         }
@@ -145,32 +111,23 @@ struct StudyStatsView: View {
         }
     }
 
-    private func mistakeRow(_ word: VocabStats, index: Int, isLast: Bool) -> some View {
-        Button { store.send(.wordTapped(word.id)) } label: {
-            VStack(alignment: .leading, spacing: AppSpacing.space4) {
-                HStack(alignment: .firstTextBaseline, spacing: AppSpacing.space8) {
-                    Text(word.snapshot.wordSnapshot)
-                        .font(StudyStatsStyle.font(AppFont.bodyEmphasis))
-                    Spacer(minLength: 0)
-                    Text("오답 \(word.total - word.correct)회")
-                        .font(StudyStatsStyle.font(AppFont.label, relativeTo: .subheadline))
-                        .monospacedDigit()
-                }
-                Group {
-                    Text(word.snapshot.meaningSnapshot)
-                    let percent = "\(word.accuracyPercent)%"
-                    Text("정답률 \(percent) · 전체 \(word.total)회 풀이").monospacedDigit()
-                }
-                .font(StudyStatsStyle.font(AppFont.footnote, relativeTo: .footnote))
-                .foregroundStyle(Color(AppColor.textSecondary))
-            }
-            .padding(.top, index == 0 ? 0 : AppSpacing.space12)
-            .padding(.bottom, isLast ? 0 : AppSpacing.space12)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .contentShape(Rectangle())
+    private func summary(_ title: LocalizedStringKey, value: String) -> some View {
+        VStack(alignment: .leading, spacing: AppSpacing.space8) {
+            Text(title).font(StudyStatsStyle.font(AppFont.label, relativeTo: .subheadline))
+            Text(value).font(StudyStatsStyle.font(AppFont.display, relativeTo: .largeTitle)).monospacedDigit()
         }
-        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("studyStats.mistake.\(index + 1)")
+    }
+
+    // 제목은 카드 밖 왼쪽 위
+    private func chartSection(_ title: LocalizedStringKey, @ViewBuilder chart: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: AppSpacing.space8) {
+            Text(title)
+                .font(StudyStatsStyle.font(AppFont.bodyEmphasis))
+                .accessibilityAddTraits(.isHeader)
+            StudyStatsCard(content: chart)
+        }
+        .padding(.top, AppSpacing.space8)
     }
 }

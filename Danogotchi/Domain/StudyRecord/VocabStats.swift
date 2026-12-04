@@ -8,7 +8,7 @@ struct VocabStats: Equatable, Sendable, Identifiable {
     let correct: Int
 
     var accuracy: Double { Double(correct) / Double(total) }
-    /// 화면 표기와 필터가 같은 반올림 값을 쓴다
+    /// 화면 표기와 정렬이 같은 반올림 값을 쓴다
     var accuracyPercent: Int { Int((accuracy * 100).rounded()) }
 }
 

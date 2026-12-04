@@ -2,55 +2,49 @@ import XCTest
 
 @MainActor
 final class StudyStatsUITests: XCTestCase {
-    func test_mistakeThresholdFiltersRowsAndShowsEmptyGuidance() {
+    func test_sortMenuReordersFiltersAndShowsEmptyGuidance() {
         let app = launchStats()
-        let first = app.buttons["studyStats.mistake.1"]
-        app.scroll(to: first, maxSwipes: 14)
-        for text in ["prepare", "오답 3회", "준비하다", "정답률 25%", "전체 4회 풀이"] {
-            XCTAssertTrue(first.label.contains(text), "첫 행에서 \(text) 누락: \(first.label)")
-        }
-        // 오답 횟수가 같으면 정답률이 낮은 단어가 위
-        for (rank, word) in [(2, "happily"), (3, "moment")] {
-            let row = app.buttons["studyStats.mistake.\(rank)"]
-            app.scroll(to: row, maxSwipes: 14)
-            XCTAssertTrue(row.label.hasPrefix(word), "\(rank)번째 행: \(row.label)")
-        }
-        XCTAssertFalse(app.buttons["studyStats.mistake.4"].exists)
-        XCTAssertTrue(app.staticTexts["정답률 70% 이하 · 3개"].exists)
-        attachScreen(app, name: "mistakes-70")
+        attachScreen(app, name: "stats")
+        let sort = openWords(in: app)
+        // 단어 카드만 "정답 n / n회"를 포함
+        let firstCard = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "정답 ")).firstMatch
+        XCTAssertEqual(sort.label, "정답률 낮은순")
+        XCTAssertTrue(firstCard.waitForLabel(containing: "prepare"))
+        attachScreen(app, name: "words")
 
-        let picker = app.segmentedControls["studyStats.mistakeThreshold"]
-        scrollBackTo(picker, in: app)
-        picker.buttons["40% 이하"].tap()
-        XCTAssertTrue(app.staticTexts["정답률 40% 이하 · 1개"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.buttons["studyStats.mistake.1"].label.hasPrefix("prepare"))
-        XCTAssertFalse(app.buttons["studyStats.mistake.2"].exists)
+        select("정답률 높은순", from: sort, in: app)
+        XCTAssertTrue(sort.waitForLabel("정답률 높은순"))
+        XCTAssertTrue(firstCard.waitForLabel(containing: "efficient"))
 
-        picker.buttons["20% 이하"].tap()
-        XCTAssertTrue(app.staticTexts["정답률 20% 이하인 단어가 없어요"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.staticTexts["정답률 20% 이하 · 0개"].exists)
-        XCTAssertFalse(app.buttons["studyStats.mistake.1"].exists)
-        attachScreen(app, name: "mistakes-20-empty")
+        select("정답률 낮은순", from: sort, in: app)
+        select("명사만", from: sort, in: app)
+        XCTAssertTrue(sort.waitForLabel("정답률 낮은순 · 명사만"))
+        XCTAssertTrue(firstCard.waitForLabel(containing: "moment"))
+
+        select("부사만", from: sort, in: app)
+        XCTAssertTrue(app.staticTexts["아직 학습한 부사가 없습니다"].waitForExistence(timeout: 3))
+        XCTAssertFalse(firstCard.exists)
+        attachScreen(app, name: "words-empty")
+
+        select("전체 품사", from: sort, in: app)
+        XCTAssertTrue(firstCard.waitForLabel(containing: "prepare"))
     }
 
-    func test_mistakeRowOpensDetailSheetWithLifetimeCounts() {
+    func test_wordDetailKeepsSelectedSort() {
         let app = launchStats()
-        let first = app.buttons["studyStats.mistake.1"]
-        app.scroll(to: first, maxSwipes: 14)
-        first.tap()
-        assertDetail(in: app, texts: ["prepare", "준비하다", "동사", "25%", "정답 1 / 4회"])
+        let sort = openWords(in: app)
+        select("명사만", from: sort, in: app)
+        XCTAssertTrue(sort.waitForLabel("정답률 낮은순 · 명사만"))
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "moment")).firstMatch.tap()
+        assertDetail(in: app, texts: ["moment", "순간", "명사", "67%", "정답 2 / 3회"])
         attachScreen(app, name: "word-detail-sheet")
         dismissDetail(in: app)
-        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        XCTAssertTrue(sort.waitForLabel("정답률 낮은순 · 명사만"))
     }
 
     func test_allWordsListOpensSameDetailCard() {
         let app = launchStats()
-        let allWords = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "누적 학습 단어")).firstMatch
-        XCTAssertTrue(allWords.waitForExistence(timeout: 5))
-        XCTAssertTrue(allWords.label.contains("5개"))
-        allWords.tap()
-        XCTAssertTrue(app.navigationBars["학습한 단어"].waitForExistence(timeout: 5))
+        _ = openWords(in: app)
         let journey = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "journey")).firstMatch
         app.scroll(to: journey)
         journey.tap()
@@ -80,7 +74,7 @@ final class StudyStatsUITests: XCTestCase {
         let app = launchStats()
         // 알림 권한 팝업의 dim·터치 가로채기 방지
         XCUIApplication.dismissSystemAlertIfNeeded()
-        app.scroll(to: app.staticTexts["많이 틀린 단어"], maxSwipes: 14)
+        app.scroll(to: app.buttons["studyStats.parts.unknown"], maxSwipes: 14)
         press(chartMark("명사", value: "2개, 40%", in: app))
         XCTAssertTrue(app.staticTexts["명사 · 2개 · 전체의 40%"].waitForExistence(timeout: 3))
         attachScreen(app, name: "part-selection")
@@ -124,12 +118,19 @@ final class StudyStatsUITests: XCTestCase {
         XCTAssertFalse(app.buttons["닫기"].exists)
     }
 
-    private func scrollBackTo(_ element: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<14 {
-            if element.isHittable { return }
-            app.swipeDown()
-        }
-        XCTAssertTrue(element.isHittable)
+    // 누적 학습 단어 화면을 열고 정렬 버튼 반환
+    private func openWords(in app: XCUIApplication) -> XCUIElement {
+        let more = app.buttons["누적 학습 단어 더보기"]
+        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        more.tap()
+        XCTAssertTrue(app.navigationBars["학습한 단어"].waitForExistence(timeout: 5))
+        return app.buttons["studyStats.sort"]
+    }
+
+    private func select(_ option: String, from sort: XCUIElement, in app: XCUIApplication) {
+        sort.tap()
+        XCTAssertTrue(app.buttons[option].waitForExistence(timeout: 3))
+        app.buttons[option].tap()
     }
 
     private func chartMark(_ label: String, value: String, in app: XCUIApplication) -> XCUIElement {

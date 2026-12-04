@@ -80,7 +80,6 @@ final class StudyStatsTests: XCTestCase {
         let empty = aggregate([])
         XCTAssertEqual(empty.totalAnswers, 0)
         XCTAssertTrue(empty.words.isEmpty)
-        XCTAssertTrue(empty.mistakeWords.isEmpty)
         XCTAssertEqual(empty.start, calendar.startOfDay(for: now))
     }
 
@@ -93,42 +92,6 @@ final class StudyStatsTests: XCTestCase {
         XCTAssertEqual(stats.parts.map(\.id), ["noun", "verb", "adj", "adv", "unknown"])
         XCTAssertEqual(stats.parts.map(\.total), [1, 1, 0, 0, 0])
         XCTAssertEqual(stats.start, calendar.startOfDay(for: statsDate(2025, 1, 1)))
-    }
-
-    func test_mistakeWordsUseDisplayedRoundedAccuracy() {
-        let ids = (0..<4).map { _ in UUID() }
-        let rows = answers(ids[0], correct: 352, total: 500)   // 70.4% → "70%"
-            + answers(ids[1], correct: 141, total: 200)        // 70.5% → "71%"
-            + answers(ids[2], correct: 0, total: 1)            // 0%
-            + answers(ids[3], correct: 3, total: 3)            // 100%
-        let stats = aggregate(rows)
-        XCTAssertEqual(stats.words.count, 4)
-        XCTAssertEqual(Set(stats.mistakeWords.map(\.id)), [ids[0], ids[2]])
-    }
-
-    func test_fortyAndTwentyThresholdsFilterMistakeWordsKeepingOrder() {
-        let ids = (0..<6).map { _ in UUID() }
-        let rows = answers(ids[0], correct: 1, total: 2)       // 50%, 오답 1
-            + answers(ids[1], correct: 202, total: 500)        // 40.4% → 40, 오답 298
-            + answers(ids[2], correct: 81, total: 200)         // 40.5% → 41, 오답 119
-            + answers(ids[3], correct: 102, total: 500)        // 20.4% → 20, 오답 398
-            + answers(ids[4], correct: 41, total: 200)         // 20.5% → 21, 오답 159
-            + answers(ids[5], correct: 0, total: 1)            // 0%, 오답 1
-        let mistakes = aggregate(rows).mistakeWords
-        XCTAssertEqual(mistakes.map(\.id), [ids[3], ids[1], ids[4], ids[2], ids[5], ids[0]])
-        XCTAssertEqual(mistakes.filter(StudyStatsMistakeThreshold.forty.contains).map(\.id), [ids[3], ids[1], ids[4], ids[5]])
-        XCTAssertEqual(mistakes.filter(StudyStatsMistakeThreshold.twenty.contains).map(\.id), [ids[3], ids[5]])
-    }
-
-    func test_mistakeWordsSortByWrongCountThenAccuracyThenRecencyThenId() throws {
-        let ids = try (1...6).map { try XCTUnwrap(UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", $0))) }
-        let rows = answers(ids[5], correct: 1, total: 4)                                // 오답 3
-            + answers(ids[4], correct: 0, total: 2)                                     // 오답 2, 0%
-            + answers(ids[3], correct: 1, total: 3)                                     // 오답 2, 33%
-            + answers(ids[2], correct: 1, total: 2, at: now.addingTimeInterval(-60))    // 오답 1, 50%, 이전 풀이
-            + answers(ids[1], correct: 1, total: 2)                                     // 오답 1, 50%, 최근 풀이
-            + answers(ids[0], correct: 1, total: 2)                                     // 같은 조건이면 id순
-        XCTAssertEqual(aggregate(rows).mistakeWords.map(\.id), [ids[5], ids[4], ids[3], ids[0], ids[1], ids[2]])
     }
 
     func test_stableRankingByIdForLegacyRows() throws {

@@ -85,7 +85,7 @@ Status: approved
   - UI 테스트: `test_allWordsListKeepsSubtitleAndOpensSameDetailCard`에서 제목과 단어 수 검사를 지우고 `test_allWordsListOpensSameDetailCard`로 바꾼다. journey는 네 번째 카드가 되므로 `app.scroll(to:)`로 찾는다.
   - 확인: `StudyStatsFeatureTests`, `StudyStatsUITests` 통과
 
-- [ ] **3. 학습 통계 화면에서 "많이 틀린 단어" 카드를 없앤다** (design.html의 "학습 통계" 화면 기준, R1, R2, R3)
+- [x] **3. 학습 통계 화면에서 "많이 틀린 단어" 카드를 없앤다** (design.html의 "학습 통계" 화면 기준, R1, R2, R3)
   - `StudyStatsView`: 카드(87~112행)와 `mistakeRow`를 지운다. 요약 카드의 "누적 학습 단어"는 `Button`에서 일반 `VStack`으로 바꾼다.
   - 요약 카드 위 오른쪽에 "더보기 >" 버튼을 둔다. `wordsTapped`를 보내고, 지금처럼 `loadStatus == .failed`면 비활성화한다. VoiceOver 이름은 "누적 학습 단어 더보기"다.
   - 글자 크기는 그대로 두고 `.contentShape(Rectangle().inset(by: -12))`로 누르는 영역만 넓힌다.
@@ -159,3 +159,4 @@ cp -R /Users/cookie/workspace/Danogotchi/Danogotchi/App/Secret /Users/cookie/wor
 
 - 2단계: 정렬 메뉴를 인라인 `Picker` 대신 `Section`과 `Toggle`로 만들었다. `Picker`는 `Section`으로 감싸도 "순서", "품사" 제목이 보이지 않는다.
 - 2단계: 3단계에 있던 예시 데이터 변경(happily 품사를 `unknown`으로)을 먼저 했다. 빈 상태 화면을 확인하려면 필요하다.
+- 3단계: "더보기 >"의 누르는 영역을 12pt 대신 14pt씩 넓혔다. 12pt로는 높이가 44pt에 못 미친다.

@@ -105,38 +105,26 @@ final class StudyStatsFeatureTests: XCTestCase {
         XCTAssertEqual(errors.value.count, 1)
     }
 
-    func test_wordsTappedSendsAllWordsAndWordTappedFindsWordsOfEveryThreshold() async throws {
+    func test_wordsTappedSendsAllWords() async throws {
         let words = makeQuizWords(2)
-        let rows = [makeQuizAnswer(words[0], createAt: statsDate(2026, 8, 1)).history,
-                    makeQuizAnswer(words[0], createAt: statsDate()).history,
+        let rows = [makeQuizAnswer(words[0], createAt: statsDate()).history,
                     makeQuizAnswer(words[1], isCorrect: false, createAt: statsDate()).history]
         let stats = StudyStats(records: .init(histories: rows, sessions: []),
                                now: statsDate(), calendar: statsCalendar())
         let destinations = LockIsolated<[StudyStatsDestination]>([])
         var state = StudyStatsFeature.State()
         state.stats = stats
-        state.mistakeThreshold = .twenty
         let store = TestStore(initialState: state) {
             StudyStatsFeature(fetch: { _, _ in stats }, reportError: { _ in }, onClose: {},
                                onNavigate: { route in destinations.withValue { $0.append(route) } })
         }
         await store.send(.wordsTapped)
-        await store.send(.wordTapped(words[1].id))
-        await store.send(.wordTapped(words[0].id))
         await store.finish()
-        guard case let .words(listWords) = destinations.value[0],
-              case let .word(mistake, mistakeIsDaily) = destinations.value[1],
-              case let .word(other, otherIsDaily) = destinations.value[2] else { return XCTFail("Expected routes") }
-        XCTAssertEqual(listWords, stats.words)
-        XCTAssertTrue(StudyStatsMistakeThreshold.twenty.contains(mistake))
-        XCTAssertEqual(mistake.id, words[1].id)
-        XCTAssertEqual(other.id, words[0].id)
-        XCTAssertEqual(other.total, 2)
-        XCTAssertFalse(mistakeIsDaily)
-        XCTAssertFalse(otherIsDaily)
+        XCTAssertEqual(stats.words.count, 2)
+        XCTAssertEqual(destinations.value, [.words(stats.words)])
     }
 
-    func test_mistakeThresholdSurvivesReloadButDonutSelectionsReset() async throws {
+    func test_reloadResetsDonutSelections() async throws {
         let stats = makeStats()
         var state = StudyStatsFeature.State()
         state.stats = stats
@@ -145,15 +133,13 @@ final class StudyStatsFeatureTests: XCTestCase {
         let store = TestStore(initialState: state) {
             StudyStatsFeature(fetch: { _, _ in stats }, reportError: { _ in }, onClose: {})
         } withDependencies: { $0.uuid = .incrementing }
-        await store.send(.mistakeThresholdChanged(.forty)) { $0.mistakeThreshold = .forty }
-        // 로딩 중엔 선택 유지, 새 통계 도착 시 도넛 선택만 초기화
+        // 로딩 중엔 선택 유지, 새 통계 도착 시 초기화
         await store.send(.refresh) { $0.loadStatus = .loading(self.firstID) }
         await store.receive(.loaded(firstID, stats)) {
             $0.loadStatus = .idle
             $0.selectedTopic = nil
             $0.selectedPart = nil
         }
-        XCTAssertEqual(StudyStatsFeature.State().mistakeThreshold, .seventy)
     }
 
     private func makeStats() -> StudyStats {

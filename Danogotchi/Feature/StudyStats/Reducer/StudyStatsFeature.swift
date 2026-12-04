@@ -15,7 +15,6 @@ struct StudyStatsFeature {
         var loadStatus: LoadStatus = .idle
         var selectedTopic: String?
         var selectedPart: String?
-        var mistakeThreshold: StudyStatsMistakeThreshold = .seventy
 
         var isLoading: Bool {
             if case .loading = loadStatus { return true }
@@ -30,9 +29,7 @@ struct StudyStatsFeature {
         case loadFailed(UUID)
         case topicSelected(String?)
         case partSelected(String?)
-        case mistakeThresholdChanged(StudyStatsMistakeThreshold)
         case wordsTapped
-        case wordTapped(UUID)
         case closeButtonTapped
         case disappeared
     }
@@ -77,16 +74,9 @@ struct StudyStatsFeature {
                 guard let value else { return .none }
                 state.selectedPart = value
                 return .none
-            case let .mistakeThresholdChanged(value):
-                state.mistakeThreshold = value
-                return .none
             case .wordsTapped:
                 guard let stats = state.stats, state.loadStatus == .idle else { return .none }
                 return .run { _ in await onNavigate(.words(stats.words)) }
-            case let .wordTapped(id):
-                guard let stats = state.stats, state.loadStatus == .idle,
-                      let word = stats.words.first(where: { $0.id == id }) else { return .none }
-                return .run { _ in await onNavigate(.word(word, isDaily: false)) }
             case .closeButtonTapped:
                 // 로딩만 취소, 오류 상태는 유지
                 if state.isLoading { state.loadStatus = .idle }
