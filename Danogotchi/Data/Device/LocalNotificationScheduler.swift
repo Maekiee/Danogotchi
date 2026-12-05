@@ -2,7 +2,7 @@ import Foundation
 import UserNotifications
 import OSLog
 
-/// 같은 identifier로 add하면 기존 예약이 대체되므로, 재예약이 곧 갱신이다.
+/// 로컬 알림 예약, 같은 identifier는 기존 예약 대체
 final class LocalNotificationScheduler: LocalNotificationScheduling {
     private let center = UNUserNotificationCenter.current()
 
@@ -30,7 +30,6 @@ final class LocalNotificationScheduler: LocalNotificationScheduling {
     }
 
     func cancel(ids: [String]) {
-        // 재예약(앱 시작·퀴즈 완료·설정 변경)은 항상 전체 취소로 시작한다 — 여기서 한 번만 남긴다
         CrashReporter.log("reminder: reschedule")
         center.removePendingNotificationRequests(withIdentifiers: ids)
     }

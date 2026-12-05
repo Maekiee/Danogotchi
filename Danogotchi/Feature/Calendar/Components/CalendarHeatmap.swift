@@ -10,7 +10,6 @@ struct CalendarHeatmap: View {
     private static let gap: CGFloat = 3
     private static let weekCount = 53
 
-    // 이번 주를 마지막 열로 두는 53주 날짜, 미래는 nil
     private var weeks: [[Date?]] {
         let cal = calendar.calendar
         guard let thisWeek = cal.dateInterval(of: .weekOfYear, for: calendar.now)?.start,
@@ -53,7 +52,6 @@ struct CalendarHeatmap: View {
         .accessibilityValue(accessibilityValue(weeks))
     }
 
-    // 2·4·6번째 행만 표시, 가로 스크롤하지 않음
     private var weekdayLabels: some View {
         let symbols = CalendarStyle.weekdaySymbols(calendar.calendar)
         return VStack(alignment: .leading, spacing: Self.gap) {
@@ -69,13 +67,12 @@ struct CalendarHeatmap: View {
         .padding(.top, Self.cell + AppSpacing.space4)
     }
 
-    // 그 달 1일이 든 열 위에 월 표시
+    // 각 달 1일이 든 열 위에 월 표시
     private func monthLabels(_ weeks: [[Date?]]) -> some View {
         let formatter = CalendarStyle.formatter("MMM", calendar: calendar.calendar)
         let firsts = weeks.indices.compactMap { index -> (Int, Date)? in
             weeks[index].compactMap { $0 }.first { calendar.calendar.component(.day, from: $0) == 1 }.map { (index, $0) }
         }
-        // offset 대신 padding: 마지막 열 라벨이 그리드 밖으로 나가도 스크롤 폭에 포함
         return ZStack(alignment: .topLeading) {
             ForEach(firsts, id: \.0) { index, date in
                 Text(formatter.string(from: date))
@@ -102,7 +99,6 @@ struct CalendarHeatmap: View {
                     }
                 }
                 .frame(width: Self.cell, height: Self.cell)
-                // 셀 사이 간격까지 터치 영역 (15pt)
                 .contentShape(Rectangle().inset(by: -Self.gap / 2))
                 .onTapGesture { onSelect(date) }
         } else {

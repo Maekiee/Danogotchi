@@ -3,7 +3,7 @@ import FirebaseFirestore
 import Foundation
 import UserNotifications
 
-/// non-fatal로 남길지 판단. 오프라인·취소·권한 거부는 정상 흐름이라 남기지 않는다
+/// non-fatal 기록 여부 판단, 오프라인·취소·권한 거부 제외
 enum CrashReportPolicy {
     private static let expectedURLErrorCodes: Set<URLError.Code> = [
         .cancelled, .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff

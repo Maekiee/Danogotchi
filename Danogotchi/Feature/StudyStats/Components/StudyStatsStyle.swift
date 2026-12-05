@@ -17,7 +17,7 @@ enum StudyStatsStyle {
         return Color(colors[index % colors.count])
     }
 
-    // 나의 단어장·알 수 없는 값은 미분류
+    // 주제 이름, 나의 단어장·알 수 없는 값은 미분류
     static func topicTitle(_ rawValue: String?) -> String {
         switch BookTopic(rawValue: rawValue ?? "") {
         case .travel: return String(localized: "여행")

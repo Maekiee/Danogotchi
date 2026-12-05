@@ -16,7 +16,7 @@ extension PetEntity {
             type: type,
             name: name,
             level: Int(level),
-            experience: Int(totalExperience), // CoreData 속성명은 `totalExperience`로 남아 있지만 담긴 값은 현재 레벨 경험치다
+            experience: Int(totalExperience),
             state: PetState(
                 satiety: satiety,
                 hydration: hydration,

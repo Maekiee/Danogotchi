@@ -109,7 +109,7 @@ final class PetSpriteView: UIView {
         )
     }
     
-    // 애니메이션 없는 정적 이미지
+    // 애니메이션 없는 정적 이미지 표시
     func renderStill(sheetName: String, clip: PetSpriteClip, frameIndex: Int) {
         guard let frames = frames(sheetName: sheetName, clip: clip),
               frames.rects.indices.contains(frameIndex) else { return }
@@ -117,7 +117,7 @@ final class PetSpriteView: UIView {
         show(sheet: frames.sheet, rect: frames.rects[frameIndex])
     }
 
-    /// 시트와 클립을 유닛 사각형 목록으로 바꾼다. 실패 로그는 여기 한 곳에 모은다.
+    /// 시트와 클립을 유닛 사각형 목록으로 변환
     private func frames(sheetName: String, clip: PetSpriteClip
     ) -> (sheet: CGImage, rects: [CGRect], info: PetSpriteSheet.Clip)? {
         guard let manifest = PetSpriteSheet.manifest,

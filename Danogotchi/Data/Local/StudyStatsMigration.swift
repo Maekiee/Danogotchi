@@ -1,7 +1,6 @@
 import CoreData
 
 enum StudyStatsMigration {
-    // 이미 저장된 키라 이름 변경 대상 아님
     private static let backfillVersionKey = "com.maekie.Danogotchi.studyReportBackfillVersion"
     private static let backfillVersion = 1
 
@@ -57,7 +56,6 @@ enum StudyStatsMigration {
             metadata[backfillVersionKey] = backfillVersion
             coordinator.setMetadata(metadata, for: store)
             do {
-                // 레코드 변경이 없어도 완료 메타데이터 저장
                 try context.save()
             } catch {
                 context.rollback()
@@ -96,10 +94,8 @@ enum StudyStatsMigration {
                     history.meaningSnapshot = meaning
                     history.topicSnapshot = topicIdentifier(word.originalTopic) ?? topicIdentifier(word.bookType)
                     history.partOfSpeechSnapshot = partIdentifier(word.partOfSpeech)
-                    // 독립 ID를 보강 완료 표시로 사용해 기존 스냅샷 유지
                     history.vocabId = id
                 }
-                // 실패 보고는 DB 준비 단계 정보를 붙여 한 번만 한다 — rollback은 아래 catch가 한다
                 try context.save()
             } catch {
                 context.rollback()

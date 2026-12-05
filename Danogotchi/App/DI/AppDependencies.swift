@@ -1,23 +1,17 @@
 import Foundation
 import UIKit
 
-/// 앱 스코프 공유 인스턴스. 기능 컨테이너가 받는 유일한 입력이다.
-/// 규칙: 변경 스트림 같은 상태를 가진 리포지토리는 여기서 1개만 공유하고, 무상태 리포지토리는 호출마다 만든다.
+/// 앱 스코프 공유 인스턴스, 상태를 가진 리포지토리만 공유
 struct AppDependencies {
-    /// 연결된 화면의 픽셀 크기. 테마 저장·미리보기·배경 디코딩이 같은 값을 쓴다
     let screenPixelSize: CGSize
     let coreDataStack: CoreDataStack
     let apiClient: ApiClient
     let speechSynthesizer: SpeechSynthesizing
     let themeImageStorage: ImageFileStorage
-    /// 테마 파일명 변경 스트림 보유
     let userSettingsRepository: UserSettingsRepository
-    /// activeBookChanged 스트림 보유
     let vocabBookRepository: VocabBookRepository
     let petRepository: PetRepository
-    /// 앱 창을 붙잡고 있어 1개만 공유
     let appearanceApplier: AppearanceApplying
-    /// 표현 계층의 실패 보고. Crashlytics 호출은 조립부에만 둔다
     let reportError: @Sendable (Error) -> Void
 }
 

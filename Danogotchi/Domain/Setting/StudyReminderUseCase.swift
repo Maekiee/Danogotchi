@@ -1,11 +1,10 @@
 import Foundation
 
 protocol StudyReminderUseCase {
-    /// 사용자가 학습 알림을 켜둔 상태인지
     var isEnabled: Bool { get }
-    /// 설정을 저장하고 즉시 재예약한다.
+    /// 설정 저장 후 즉시 재예약
     func setEnabled(_ isEnabled: Bool) throws
-    /// 현재 설정·마지막 학습 시각을 기준으로 재예약한다. (앱 시작 / 퀴즈 완료)
+    /// 현재 설정·마지막 학습 시각 기준 재예약
     func refresh() throws
 }
 

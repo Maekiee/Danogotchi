@@ -1,6 +1,6 @@
 import Foundation
 
-/// 하트 한 칸의 채움 정도. HP 1 = 1칸이고 하트 하나가 4칸이다.
+/// 하트 한 칸의 채움 정도, 하트 1개 = HP 4
 enum PetHeartFill {
     case empty
     case oneThird

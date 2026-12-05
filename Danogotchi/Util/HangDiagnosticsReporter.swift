@@ -1,8 +1,7 @@
 import Foundation
 import MetricKit
 
-/// MetricKit hang 진단을 Crashlytics non-fatal로 보낸다 — Crashlytics SDK는 hang을 직접 수집하지 않는다
-/// crash 진단은 Crashlytics와 겹치고, MXMetricPayload(실행 시간·종료 사유)는 Amplitude 도입 때 다룬다
+/// MetricKit hang 진단을 Crashlytics non-fatal로 전송
 final class HangDiagnosticsReporter: NSObject, MXMetricManagerSubscriber {
     static let shared = HangDiagnosticsReporter()
 
@@ -10,7 +9,7 @@ final class HangDiagnosticsReporter: NSObject, MXMetricManagerSubscriber {
         super.init()
     }
 
-    /// 앱 시작 때 한 번만 부른다
+    /// 진단 구독 시작, 앱 시작 시 한 번만 호출
     func start() {
         MXMetricManager.shared.add(self)
     }
@@ -21,7 +20,7 @@ final class HangDiagnosticsReporter: NSObject, MXMetricManagerSubscriber {
         }
     }
 
-    /// 모든 hang을 한 이슈로 묶는다 — 시간·빌드는 고유 값이라 userInfo에 둔다
+    /// 모든 hang을 한 이슈로 묶는 에러 생성
     static func error(hangDuration: Measurement<UnitDuration>, buildVersion: String) -> NSError {
         NSError(domain: "danogotchi.metrickit.hang", code: 0, userInfo: [
             CrashReporter.InfoKey.hangDurationMs: Int(hangDuration.converted(to: .milliseconds).value.rounded()),

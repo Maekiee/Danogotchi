@@ -46,7 +46,6 @@ extension NetworkError: CustomNSError {
         }
     }
 
-    /// 서버 메시지·디코딩 값은 넣지 않는다
     var errorUserInfo: [String: Any] {
         switch self {
         case .transport(let error):

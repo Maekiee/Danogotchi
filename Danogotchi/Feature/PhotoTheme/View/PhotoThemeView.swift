@@ -5,7 +5,6 @@ import SwiftUI
 struct PhotoThemeView: View {
     @Bindable
     var store: StoreOf<PhotoThemeFeature>
-    /// 미리보기 프레임 비율. 저장 비율과 다르면 사진이 늘어나므로 조립부가 같은 값을 넘긴다
     let targetAspectRatio: CGFloat
 
     var body: some View {
@@ -44,11 +43,9 @@ struct PhotoThemeView: View {
         } message: {
             Text(store.alertMessage ?? "")
         }
-        // 검은 배경 위 투명 바 — 타이틀을 흰색으로
         .navigationTitle("내 사진으로 지정")
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
-        // 저장 중 이탈 차단 — 설정의 뒤로(스와이프 포함), 온보딩의 닫기
         .navigationBarBackButtonHidden(store.isSaving)
         .toolbar {
             if store.showsCloseButton {
@@ -59,7 +56,6 @@ struct PhotoThemeView: View {
                         Image(systemName: "xmark")
                     }
                     .disabled(store.isSaving)
-                    // 사진첩의 닫기 버튼과 구분하기 위한 UI 테스트 식별자
                     .accessibilityIdentifier("photoTheme.close")
                 }
             }
@@ -100,7 +96,6 @@ private extension PhotoThemeView {
             Button {
                 store.send(.confirmTapped)
             } label: {
-                // PrimaryFillButton과 같은 스펙 — 비활성 색까지 맞춘다
                 capsuleLabel(
                     String(localized: "이미지 테마로 지정"),
                     foreground: store.canConfirm ? AppColor.white : AppColor.gray45,

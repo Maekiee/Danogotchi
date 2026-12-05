@@ -131,8 +131,7 @@ final class QuizViewController: BaseViewController {
 }
 
 extension QuizViewController {
-    /// 재시도가 다시 실패하면 알림이 자기 액션 핸들러 안에서 재표시된다.
-    /// 이전 알림이 아직 떠 있으면 dismiss가 끝난 뒤에 띄워야 present가 유실되지 않는다.
+    /// 저장 실패 알림 표시, 이전 알림이 있으면 닫힌 뒤 표시
     private func presentSaveFailureAlert(
         _ failure: QuizViewModel.SaveFailure,
         onRetry: @escaping () -> Void
@@ -201,7 +200,6 @@ extension QuizViewController {
 
         output.choices
             .drive(with: self) { owner, choices in
-                // 버튼 상태 초기화
                 owner.choiceButtons.forEach {
                     $0.apply(.idle)
                 }

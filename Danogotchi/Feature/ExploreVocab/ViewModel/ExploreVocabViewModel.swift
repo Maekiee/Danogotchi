@@ -11,7 +11,6 @@ final class ExploreVocabViewModel: BaseViewModel {
     private let speechSynthesizer: SpeechSynthesizing
     private let reportError: (Error) -> Void
 
-    /// 표시 순서를 고정하는 셔플 결과. 같은 단어 구성이면 재조회해도 이 순서를 재사용한다.
     private var shuffledOrder: [UUID] = []
 
     init(
@@ -34,7 +33,6 @@ final class ExploreVocabViewModel: BaseViewModel {
         let viewWillAppear: Observable<Void>
         let startLearningTapped: Observable<Void>
         let saveVocabTrigger: Observable<VocabDisplayInfo>
-        /// 발음할 단어
         let speakTapped: Observable<String>
     }
 
@@ -43,7 +41,6 @@ final class ExploreVocabViewModel: BaseViewModel {
         let startQuiz: Signal<QuizData>
         let alertMessage: Signal<String>
         let themeImageFileURL: Driver<URL?>
-        /// 발음 중인 단어. 없으면 nil
         let speakingText: Driver<String?>
     }
 
@@ -52,13 +49,11 @@ final class ExploreVocabViewModel: BaseViewModel {
         let startQuizRelay = PublishRelay<QuizData>()
         let alertMessageRelay = PublishRelay<String>()
 
-        // 트리거마다 CoreData에서 다시 읽는다 — 단어 추가/삭제가 즉시 반영되도록
         let activeBookChanged = Observable.onMain { [fetchVocabsUseCase] in fetchVocabsUseCase.activeBookChanged }
 
         Observable.merge(activeBookChanged, input.viewWillAppear)
             .bind(with: self) { owner, _ in
                 do {
-                    // 학습중 단어장이 없으면 빈 목록 그대로 반영한다
                     allWordItems.accept(owner.shuffledItems(try owner.fetchVocabsUseCase.executeActive()))
                 } catch {
                     owner.reportError(error)
@@ -115,7 +110,6 @@ final class ExploreVocabViewModel: BaseViewModel {
         )
     }
 
-    /// nil도 그대로 흘린다 — 저장된 이미지가 사라진 상태가 화면에 반영돼야 한다
     private var themeImageFileURL: Driver<URL?> {
         Observable.onMain { [observeThemeUseCase] in observeThemeUseCase.execute() }
             .asDriver(onErrorDriveWith: .empty())
@@ -126,8 +120,7 @@ final class ExploreVocabViewModel: BaseViewModel {
             .asDriver(onErrorDriveWith: .empty())
     }
 
-    /// 단어장 앞쪽 단어만 반복 노출되지 않도록 무작위로 섞는다.
-    /// 단어 구성이 그대로면 기존 순서를 유지한다 — 퀴즈·라이브러리에서 돌아올 때 카드가 재배치되지 않도록.
+    /// 단어 무작위 섞기, 단어 구성이 같으면 기존 순서 유지
     private func shuffledItems(_ items: [VocabDisplayInfo]) -> [VocabDisplayInfo] {
         let itemsById = Dictionary(uniqueKeysWithValues: items.map { ($0.word.id, $0) })
 

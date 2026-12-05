@@ -3,8 +3,7 @@ import Foundation
 protocol ApiClient: Sendable {
     func request<T: Decodable>(_ endpoint: Endpoint, responseType: T.Type) async throws -> T
 
-    /// 이미지 같은 원시 바이트를 절대 URL에서 그대로 받는다.
-    /// request(_:responseType:)는 JSON 디코딩이 고정이고 baseURL + path 조합만 다뤄서 쓸 수 없다.
+    /// 절대 URL에서 원시 바이트 다운로드
     func data(from url: URL) async throws -> Data
 }
 

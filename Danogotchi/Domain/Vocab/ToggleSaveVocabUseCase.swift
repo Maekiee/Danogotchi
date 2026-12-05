@@ -1,7 +1,7 @@
 import Foundation
 
 protocol ToggleSaveVocabUseCase {
-    /// 추천 단어의 저장/해제를 토글하고 결과 상태(저장됨 = true)를 반환한다.
+    /// 추천 단어 저장·해제 전환, 저장되면 true 반환
     func execute(vocab: Vocab) throws -> Bool
 }
 

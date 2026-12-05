@@ -12,7 +12,6 @@ struct PhotoCropView: UIViewRepresentable {
     func updateUIView(_ view: PhotoCropScrollView, context: Context) {
         view.isUserInteractionEnabled = context.environment.isEnabled
         view.onCropChanged = { rect in
-            // UIKit 레이아웃 중 SwiftUI 상태 변경 방지
             DispatchQueue.main.async { onCropChanged(rect) }
         }
         view.setImage(image)
@@ -95,7 +94,6 @@ final class PhotoCropScrollView: UIScrollView, UIScrollViewDelegate {
         let minimum = min(bounds.width / image.size.width, bounds.height / image.size.height) * 0.25
         minimumZoomScale = minimum
         maximumZoomScale = fillZoomScale * 4
-        // 각 방향으로 사진 전체가 화면 밖에 나갈 수 있는 이동 여백
         contentInset = UIEdgeInsets(top: bounds.height, left: bounds.width,
                                    bottom: bounds.height, right: bounds.width)
         setZoomScale(min(maximumZoomScale, max(minimum, fillZoomScale * relativeZoom)), animated: false)

@@ -2,8 +2,7 @@ import ImageIO
 import UniformTypeIdentifiers
 import UIKit
 
-/// ImageIO 기반 이미지 디코딩. 파일 확장자가 아니라 내용으로 포맷을 판별하므로
-/// HEIC·WebP·JPEG 어느 것이 저장돼 있든 같은 경로로 동작한다.
+/// ImageIO 기반 이미지 디코딩, 파일 내용으로 포맷 판별
 enum ImageDecoder {
     static func decode(fileURL: URL, maxPixelSize: Int) -> UIImage? {
         guard let source = CGImageSourceCreateWithURL(fileURL as CFURL, nil),
@@ -11,8 +10,7 @@ enum ImageDecoder {
         return UIImage(cgImage: cgImage)
     }
 
-    /// 사진첩에서 받은 바이트는 아직 파일이 아니다 — 미리보기를 위해 메모리에서 바로 다운샘플한다.
-    /// UIImage(data:)는 원본 해상도를 그대로 올려 48MP 사진이면 수백 MB를 잡는다.
+    /// 메모리의 이미지 바이트를 바로 다운샘플
     static func decode(data: Data, maxPixelSize: Int) -> UIImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let cgImage = makeThumbnail(from: source, maxPixelSize: maxPixelSize) else { return nil }
@@ -29,7 +27,7 @@ enum ImageDecoder {
         return fileExtension
     }
 
-    // 저장용 합성도 같은 다운샘플 경로를 쓴다 — ThemeImageRenderer가 호출한다
+    // 화면 표시·저장용 합성 공용 다운샘플
     static func makeThumbnail(from source: CGImageSource, maxPixelSize: Int) -> CGImage? {
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,

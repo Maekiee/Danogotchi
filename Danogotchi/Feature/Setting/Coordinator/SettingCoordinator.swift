@@ -99,8 +99,6 @@ extension SettingCoordinator: SearchThemeViewControllerDelegate {
 
     func didTapMyPhoto() {
         let feature = container.makePhotoThemeFeature { [weak self] in
-            // 사진 화면과 테마 검색 화면을 함께 걷어낸다 — didSelectTheme과 같은 목적지인 설정 화면으로 돌아온다.
-            // 루트는 start()가 처음 push한 SettingTabViewController다.
             self?.navigationController.popToRootViewController(animated: true)
         }
 
@@ -108,7 +106,6 @@ extension SettingCoordinator: SearchThemeViewControllerDelegate {
         let vc = UIHostingController(rootView: PhotoThemeView(store: store, targetAspectRatio: container.screenAspectRatio))
         navigationController.pushViewController(vc, animated: true)
 
-        // 전환 애니메이션 종료 후 사진첩 자동 표시 — 전환 중 present 충돌 방지
         guard let transition = navigationController.transitionCoordinator else {
             store.isPickerPresented = true
             return

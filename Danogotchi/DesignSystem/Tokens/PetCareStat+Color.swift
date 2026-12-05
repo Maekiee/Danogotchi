@@ -14,7 +14,6 @@ extension PetCareStat {
         }
     }
 
-    /// 돌보기 버튼 문구. 수치 이름(`title`)과 달리 행동을 가리킨다.
     var actionTitle: String {
         switch self {
         case .satiety:

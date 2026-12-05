@@ -9,7 +9,7 @@ final class ImageFileStorage {
         self.fileManager = fileManager
     }
 
-    /// 디렉토리를 만든 뒤 파일을 쓰고 저장된 URL을 돌려준다.
+    /// 디렉토리 생성 후 파일 저장, 저장된 URL 반환
     @discardableResult
     func save(_ data: Data, fileName: String) throws -> URL {
         let directory = try makeDirectoryIfNeeded()
@@ -24,14 +24,14 @@ final class ImageFileStorage {
         return fileURL
     }
 
-    /// 파일이 실제로 존재할 때만 URL을 돌려준다.
+    /// 파일이 존재할 때만 URL 반환
     func existingFileURL(fileName: String) -> URL? {
         guard let directory = try? makeDirectoryIfNeeded() else { return nil }
         let fileURL = directory.appendingPathComponent(fileName)
         return fileManager.fileExists(atPath: fileURL.path) ? fileURL : nil
     }
 
-    /// 지정한 파일만 남기고 전부 지운다.
+    /// 지정한 파일 외 전부 삭제
     func removeAllExcept(fileName: String) {
         guard let directory = try? makeDirectoryIfNeeded(),
               let contents = try? fileManager.contentsOfDirectory(

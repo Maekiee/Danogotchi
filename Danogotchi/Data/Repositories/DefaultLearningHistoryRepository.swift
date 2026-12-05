@@ -99,7 +99,6 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
         let context = statsContext
         return try await context.perform {
             try Task.checkCancellation()
-            // 전용 읽기 context의 두 조회를 같은 저장소 시점에 고정
             if context.concurrencyType == .privateQueueConcurrencyType {
                 context.reset()
                 try context.setQueryGenerationFrom(.current)

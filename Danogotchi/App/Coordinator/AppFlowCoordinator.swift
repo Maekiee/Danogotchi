@@ -17,7 +17,6 @@ final class AppFlowCoordinator: Coordinator {
 
 extension AppFlowCoordinator {
     func start() {
-        // 첫 화면이 보이기 전에 건다 — DB 준비가 실패해 재시도 화면이 떠도 저장된 모드로 보인다
         container.makeAppearanceModeUseCase().applySaved()
 
         do {
@@ -26,7 +25,6 @@ extension AppFlowCoordinator {
             CrashReporter.log("db: prepare_success")
             container.recordStoreContextForCrashReports()
 
-            // 알림 재예약은 부가 기능이다 — 실패해도 앱 진입을 막지 않는다.
             do {
                 try container.makeStudyReminderUseCase().refresh()
             } catch {

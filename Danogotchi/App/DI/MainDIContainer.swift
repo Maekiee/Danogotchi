@@ -8,7 +8,6 @@ final class MainDIContainer {
         self.dependencies = dependencies
     }
 
-    /// 탐색 배경 디코딩 상한 — 화면 세로 픽셀 이상은 필요 없다
     var backgroundMaxPixelSize: Int { Int(dependencies.screenPixelSize.height) }
 
     // MARK: - 자식 기능 컨테이너
@@ -48,7 +47,6 @@ final class MainDIContainer {
             fetchPetStateUseCase: DefaultFetchPetStateUseCase(petRepository: petRepository),
             carePetUseCase: DefaultCarePetUseCase(petRepository: petRepository),
             levelUpPetUseCase: DefaultLevelUpPetUseCase(petRepository: petRepository),
-            // dev 빌드 테스트 버튼용 — 요구 경험치를 건너뛴다
             adjustPetLevelUseCase: DefaultAdjustPetLevelUseCase(petRepository: petRepository),
             revivePetUseCase: DefaultRevivePetUseCase(petRepository: petRepository),
             fetchCurrentWeatherUseCase: makeFetchCurrentWeatherUseCase(),
@@ -110,7 +108,7 @@ final class MainDIContainer {
         )
     }
 
-    // 캘린더·학습 통계 공용 — 화면마다 전용 읽기 context를 둔다
+    // 캘린더·학습 통계 공용 기록 저장소, 화면마다 전용 읽기 context 사용
     private func makeStatsHistoryRepository() -> LearningHistoryRepository {
         return DefaultLearningHistoryRepository(
             context: dependencies.coreDataStack.viewContext,

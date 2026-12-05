@@ -33,7 +33,6 @@ struct CalendarView: View {
                         controls(calendar, month: month)
                     }
                     
-                    // 다시 읽기 실패는 기존 화면을 두고 선택 영역 위에 알린다
                     if store.loadStatus == .failed {
                         CalendarStateCard(kind: .failed) { store.send(.refresh) }
                     }
@@ -77,7 +76,6 @@ struct CalendarView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { store.send(.refresh) }
         }
-        // 날짜·시간대 변경 알림은 백그라운드 스레드에서 올 수 있어 메인에서 받는다
         .onReceive(
             NotificationCenter.default.publisher(for: .NSCalendarDayChanged)
                 .merge(with: NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange))
@@ -121,7 +119,6 @@ struct CalendarView: View {
             }
             .buttonStyle(CalendarControlStyle())
             .accessibilityIdentifier("calendar.month")
-            // 화면 안 입력 컨트롤이라 Coordinator 대신 로컬 시트, 결과는 monthPicked로 전달
             .sheet(isPresented: $isPickingMonth) {
                 CalendarMonthPickerSheet(calendar: calendar, month: month, onSelect: { picked in
                     store.send(.monthPicked(picked))
@@ -161,7 +158,7 @@ struct CalendarView: View {
         .disabled(disabled)
     }
 
-    // ‹ ›는 페이지를 애니메이션으로 넘김, 동작 줄이기면 바로 바꿈
+    // 이전·다음 달로 페이지 이동, 동작 줄이기면 애니메이션 없음
     private func slideMonth(_ offset: Int) {
         store.send(.monthMoved(offset), animation: reduceMotion ? nil : .easeInOut(duration: 0.25))
     }
@@ -193,7 +190,7 @@ struct CalendarView: View {
     }
 }
 
-// 비활성은 버튼 전체 40%, plain 스타일의 시스템 흐림과 겹치지 않게 직접 그린다
+// 캘린더 조작 버튼 스타일, 비활성은 40% 투명도
 private struct CalendarControlStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
@@ -203,7 +200,7 @@ private struct CalendarControlStyle: ButtonStyle {
 }
 
 #Preview {
-    NavigationStack {   // 툴바를 보려면 필요
+    NavigationStack {
         CalendarView(store: Store(initialState: CalendarFeature.State()) {
             CalendarFeature(
                 fetch: { now, calendar in StudyCalendar(histories: [], now: now, calendar: calendar) },

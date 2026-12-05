@@ -1,7 +1,7 @@
 import Foundation
 
 protocol RevivePetUseCase {
-    /// 사망 상태에서만 HP·돌봄 수치를 복구하고 경험치 페널티를 매긴다. 펫이 없으면 nil.
+    /// 사망 상태에서만 HP·돌봄 수치 복구, 펫이 없으면 nil
     func execute() throws -> PetActionResult?
 }
 
@@ -14,7 +14,7 @@ final class DefaultRevivePetUseCase: RevivePetUseCase {
         self.now = now
     }
 
-    /// `Pet.revived`가 복구와 페널티를 모두 반영한 Pet 하나를 돌려주므로 저장은 한 번이면 된다.
+    /// 복구와 페널티를 한 번에 저장
     func execute() throws -> PetActionResult? {
         guard let pet = try petRepository.readPet() else { return nil }
 

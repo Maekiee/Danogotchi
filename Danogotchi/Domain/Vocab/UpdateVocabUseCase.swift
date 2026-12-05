@@ -1,7 +1,7 @@
 import Foundation
 
 protocol UpdateVocabUseCase {
-    /// 사용자가 직접 추가한 단어의 내용을 수정한다.
+    /// 직접 추가한 단어 수정
     func execute(id: UUID, word: String, meaning: String, partOfSpeech: PartOfSpeech) throws
 }
 

@@ -5,7 +5,6 @@ protocol AppEnvProvider {
     var appVersionDisplay: String { get }
     var deviceModel: String { get }
     var systemVersion: String { get }
-    /// 문의 메일에 적는 익명 설치 ID — Crashlytics userID와 같은 값이라 콘솔에서 찾을 수 있다
     var installationID: String { get }
 }
 

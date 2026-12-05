@@ -121,7 +121,6 @@ extension EggSelectionViewController {
                 owner.delegate?.eggSelectionDidFinish(type: type)
             }.disposed(by: disposeBag)
 
-        // 준비중 슬롯 무시는 ViewModel이 처리한다
         collectionView.rx.itemSelected
             .compactMap { [weak self] indexPath in
                 self?.dataSource.itemIdentifier(for: indexPath)

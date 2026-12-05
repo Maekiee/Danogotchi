@@ -59,7 +59,7 @@ final class SearchThemeViewModel: BaseViewModel {
         let themeSavedRelay = PublishRelay<Void>()
         let isSaving = BehaviorRelay<Bool>(value: false)
 
-        // 초기 조회, 검색, 페이지 요청을 하나의 Task로 관리한다.
+        // 초기 조회·검색·페이지 요청을 하나의 Task로 관리
         func loadPhotos(owner: SearchThemeViewModel, query: String, page: Int) {
             owner.searchTask?.cancel()
             isLoading.accept(true)
@@ -74,10 +74,8 @@ final class SearchThemeViewModel: BaseViewModel {
 
             let useCase = owner.searchThemeUseCase
             let reportError = owner.reportError
-            // owner를 캡처하지 않아 요청 중에도 ViewModel이 해제될 수 있다.
             owner.searchTask = Task { @MainActor in
                 defer {
-                    // 이전 요청이 새 요청의 로딩 상태를 변경하지 않도록 한다.
                     if !Task.isCancelled { isLoading.accept(false) }
                 }
 
@@ -100,7 +98,6 @@ final class SearchThemeViewModel: BaseViewModel {
             }
         }
 
-        // 초기값
         input.viewWillAppear
             .take(1)
             .observe(on: MainScheduler.instance)
@@ -108,7 +105,6 @@ final class SearchThemeViewModel: BaseViewModel {
                 loadPhotos(owner: owner, query: "library", page: 1)
             }.disposed(by: disposeBag)
 
-        // 페이지네이션 — 요청 중에는 중복 호출을 무시한다.
         input.loadNextPage
             .observe(on: MainScheduler.instance)
             .filter { !isLoading.value && imageItems.value.count < totalImageCount.value }
@@ -116,7 +112,6 @@ final class SearchThemeViewModel: BaseViewModel {
                 loadPhotos(owner: owner, query: currentSearchWord.value, page: nextPage.value)
             }.disposed(by: disposeBag)
 
-        // 검색 — 새 검색은 이전 조회 및 페이지 요청을 취소한다.
         input.textEndTrigger
             .withLatestFrom(input.searchText)
             .distinctUntilChanged()
@@ -134,24 +129,20 @@ final class SearchThemeViewModel: BaseViewModel {
                 }
             }.disposed(by: disposeBag)
 
-        // 이미지를 로컬에 내려받아 저장할 때까지 기다린다 — 저장에 실패하면 화면을 닫지 않는다
         input.submitTapped
             .withLatestFrom(input.selectedTheme)
             .compactMap { $0 }
             .filter { _ in !isSaving.value }
             .bind(with: self) { owner, rawUrl in
-                // 저장 중 표시를 동기로 켜 중복 저장을 막는다
                 isSaving.accept(true)
                 let useCase = owner.saveThemeUseCase
                 let reportError = owner.reportError
-                // owner를 캡처하지 않아 저장 중에도 ViewModel이 해제될 수 있다.
                 owner.saveTask = Task { @MainActor in
                     do {
                         try await useCase.execute(rawUrl: rawUrl)
                         isSaving.accept(false)
                         themeSavedRelay.accept(())
                     } catch {
-                        // 화면이 닫혀 취소된 저장은 실패로 알리지 않는다
                         guard !Task.isCancelled else { return }
                         isSaving.accept(false)
                         AppLogger.network.error("테마 이미지 저장 실패: \(String(describing: error), privacy: .public)")

@@ -1,7 +1,7 @@
 import Foundation
 
 protocol IsActiveBookUseCase {
-    /// 단어장이 학습중인지 여부. 받지 않은 단어장이면 false.
+    /// 단어장 학습중 여부, 받지 않은 단어장이면 false
     func execute(key: VocabBookKey) throws -> Bool
 }
 

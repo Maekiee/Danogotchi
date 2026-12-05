@@ -29,7 +29,6 @@ final class SettingTabViewController: BaseViewController {
     
     private var currentAppVersion: String = ""
     
-    /// 셀이 아니라 VC가 인스턴스 하나를 보유한다 — 셀 재사용 때 같은 스위치가 재부착되므로 바인딩을 한 번만 걸면 된다
     private let reminderSwitch = UISwitch()
     private let appearanceControl = UISegmentedControl(items: AppearanceMode.allCases.compactMap(\.icon))
 
@@ -93,7 +92,6 @@ final class SettingTabViewController: BaseViewController {
     }
     
     override func configView() {
-        // 네비게이션 바 영역(safeArea 위)까지 리스트 배경과 같은 톤으로 맞춘다
         view.backgroundColor = AppColor.groupedBackground
 
         navigationItem.rightBarButtonItem = UIBarButtonItem(
@@ -150,7 +148,6 @@ extension SettingTabViewController {
                     .customView(configuration: .init(
                         customView: appearanceControl,
                         placement: .trailing(),
-                        // 기본값(.standard)은 스위치 폭만 잡아 세그먼트가 행 밖으로 밀려난다
                         reservedLayoutWidth: .actual
                     ))
                 ]
@@ -212,7 +209,6 @@ extension SettingTabViewController {
                 owner.delegate?.didTapClose()
             }.disposed(by: disposeBag)
 
-        // 앱 버전
         output.appVersion
             .drive(with: self) { owner, version in
                 owner.currentAppVersion = version
@@ -245,7 +241,6 @@ extension SettingTabViewController {
             .emit(with: self) { owner, action in
                 switch action {
                 case .studyReminder, .appearanceMode:
-                    // 스위치·세그먼트가 상태를 바꾸므로 행 탭은 선택 해제만 한다
                     owner.collectionView.indexPathsForSelectedItems?.forEach {
                         owner.collectionView.deselectItem(at: $0, animated: true)
                     }

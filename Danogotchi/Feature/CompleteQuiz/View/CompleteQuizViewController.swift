@@ -19,7 +19,6 @@ final class CompleteQuizViewController: BaseViewController {
     weak var delegate: CompleteQuizViewControllerDelegate?
     
     // MARK: - 완료 후 액션을 전달하기 위한 클로저
-//    var onDismissAction: ((CompleteQuizViewModel.ActionType, QuizData, QuizResult) -> Void)?
     
     init(viewModel: CompleteQuizViewModel, originalQuizData: QuizData, result: QuizResult) {
         self.viewModel = viewModel

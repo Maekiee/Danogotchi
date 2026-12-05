@@ -86,7 +86,7 @@ final class MainWordCardCollectionViewCell: UICollectionViewCell {
         hostingController?.rootView = newView
     }
 
-    /// TTS 재생 상태만 갱신한다 — rootView가 struct라 나머지 표시 상태는 유지된다.
+    /// TTS 재생 상태만 갱신
     func setSpeaking(_ isSpeaking: Bool) {
         hostingController?.rootView.isSpeaking = isSpeaking
     }

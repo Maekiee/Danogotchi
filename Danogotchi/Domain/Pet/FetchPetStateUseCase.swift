@@ -1,7 +1,7 @@
 import Foundation
 
 protocol FetchPetStateUseCase {
-    /// 현재 시각까지 정산한 뒤 저장하고 표시 정보를 돌려준다. 펫이 없으면 nil.
+    /// 현재 시각까지 정산·저장 후 표시 정보 반환, 펫이 없으면 nil
     func execute() throws -> PetDisplayInfo?
 }
 
@@ -14,7 +14,7 @@ final class DefaultFetchPetStateUseCase: FetchPetStateUseCase {
         self.now = now
     }
 
-    /// 조회가 곧 정산이므로 읽기만 해도 저장한다 — 저장하지 않으면 다음 조회가 같은 경과 시간을 다시 적용한다.
+    /// 중복 정산 방지를 위해 조회 시에도 저장
     func execute() throws -> PetDisplayInfo? {
         guard var pet = try petRepository.readPet() else { return nil }
 

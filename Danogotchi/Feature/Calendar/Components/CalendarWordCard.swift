@@ -31,7 +31,6 @@ struct CalendarWordCard: View {
         .padding(.top, 18)
         .padding(.horizontal, 18)
         .padding(.bottom, AppSpacing.space20)
-        // 접근성 글자 크기에서 글자가 잘리지 않도록 최소 높이로 둔다
         .frame(maxWidth: .infinity, minHeight: 168, alignment: .leading)
         .foregroundStyle(Color(AppColor.black))
         .background(Color(AppColor.pastel(for: word.snapshot.wordSnapshot)))

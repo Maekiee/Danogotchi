@@ -21,9 +21,8 @@ final class CompleteQuizViewModel: BaseViewModel {
     struct Input {
         let primaryButtonTap: Observable<Void>
         let secondaryButtonTap: Observable<Void>
-        let endLearningButtonTap: Observable<Void>///////
+        let endLearningButtonTap: Observable<Void>
     }
-    /////
     struct Output {
         let scoreText: Driver<String>
         let summaryText: Driver<String>
@@ -47,7 +46,6 @@ final class CompleteQuizViewModel: BaseViewModel {
         let incorrectCount = result.total - result.correct
         let experience = result.experience
         let scoreText = Driver.just("\(result.correct) / \(result.total)")
-        // 만점 보너스는 따로 줄을 만들지 않고 요약 문구로 알린다
         let summaryText = Driver.just(
             experience.perfectBonus > 0
             ? String(localized: "\(result.total)개 전부 정답! 보너스 +\(experience.perfectBonus)")
@@ -93,7 +91,7 @@ final class CompleteQuizViewModel: BaseViewModel {
         )
     }
     
-    // 주 버튼은 항상 계속 학습하기, 보조 버튼만 오답 유무에 따라 변경
+    // 오답 유무에 따른 보조 버튼 결정
     private func determineSecondaryButton() -> (title: String, action: ActionType) {
         if result.incorrectWords.isEmpty {
             return (title: String(localized: "학습 끝내기"), action: .finish)

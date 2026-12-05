@@ -46,7 +46,7 @@ final class CoreDataStack {
 }
 
 extension NSManagedObjectContext {
-    /// Repository 작업은 동기적으로 저장까지 마친다. 실패한 변경을 다음 저장에 섞지 않는다.
+    /// 저장 실패 시 변경 내용 롤백
     func saveOrRollback() throws {
         guard hasChanges else { return }
         do {

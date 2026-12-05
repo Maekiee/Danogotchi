@@ -19,7 +19,6 @@ final class OnboardingCoordinator: Coordinator {
     }
 
     func start() {
-        // 테마까지 끝냈는데 펫이 없는 상태(테마 직후 강제 종료)면 관심사·테마를 반복하지 않는다
         if container.makeOnboardingProgressUseCase().hasSelectedTheme {
             showEggSelection(asRoot: true)
         } else {
@@ -41,7 +40,7 @@ final class OnboardingCoordinator: Coordinator {
         navigationController.pushViewController(vc, animated: true)
     }
 
-    /// 재진입으로 알 선택이 첫 화면이 되면 push할 대상이 없어 루트로 세운다.
+    /// 알 선택 화면 표시, 재진입으로 첫 화면이면 루트로 설정
     private func showEggSelection(asRoot: Bool = false) {
         let vm = container.makeEggSelectionViewModel()
         let vc = EggSelectionViewController(viewModel: vm)
@@ -71,7 +70,6 @@ extension OnboardingCoordinator: OnboardingInterestViewControllerDelegate {
 extension OnboardingCoordinator: SearchThemeViewControllerDelegate {
     func didSelectTheme() {
         do {
-            // 테마는 방금 저장됐으므로 완료 여부는 펫 존재로 결정된다
             if try container.makeOnboardingProgressUseCase().isComplete() {
                 delegate?.onboardingDidComplete()
             } else {
@@ -89,7 +87,6 @@ extension OnboardingCoordinator: SearchThemeViewControllerDelegate {
     }
 
     func didTapMyPhoto() {
-        // 저장 성공 시 모달을 닫고 검색 테마 저장과 같은 다음 단계로 진행
         let feature = container.makePhotoThemeFeature(
             onThemeSaved: { [weak self] in
                 self?.navigationController.dismiss(animated: true) {
@@ -103,10 +100,8 @@ extension OnboardingCoordinator: SearchThemeViewControllerDelegate {
         let store = Store(initialState: PhotoThemeFeature.State(showsCloseButton: true)) { feature }
         let vc = UIHostingController(rootView: PhotoThemeView(store: store, targetAspectRatio: container.screenAspectRatio))
 
-        // 온보딩은 네비게이션 바를 숨기므로 자체 바와 닫기 버튼을 가진 모달로 띄운다
         let photoNavigationController = UINavigationController(rootViewController: vc)
         photoNavigationController.modalPresentationStyle = .fullScreen
-        // 전환 애니메이션 종료 후 사진첩 자동 표시 — 모달 위 모달 충돌 방지
         navigationController.present(photoNavigationController, animated: true) {
             store.isPickerPresented = true
         }

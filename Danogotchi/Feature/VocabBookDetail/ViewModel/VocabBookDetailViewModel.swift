@@ -46,9 +46,7 @@ final class VocabBookDetailViewModel: BaseViewModel {
     struct Output {
         let vocabList: Driver<[VocabDisplayInfo]>
         let isActiveBook: Driver<Bool>
-        /// 단어를 읽는 중. 받지 않은 단어장은 서버에서 읽는다
         let isLoadingWords: Driver<Bool>
-        /// 학습중 전환(받기 포함) 중. 이 동안 학습하기 버튼을 막는다
         let isLoading: Driver<Bool>
         let alertMessage: Signal<String>
     }
@@ -60,7 +58,6 @@ final class VocabBookDetailViewModel: BaseViewModel {
         let isLoading = BehaviorRelay<Bool>(value: false)
         let alertMessage = PublishRelay<String>()
 
-        // 받지 않은 단어장은 서버에서 읽으므로 이전 조회를 취소하고 새로 시작한다
         input.viewWillAppear
             .bind(with: self) { owner, _ in
                 owner.loadTask?.cancel()
@@ -68,11 +65,8 @@ final class VocabBookDetailViewModel: BaseViewModel {
                 let useCase = owner.fetchVocabsUseCase
                 let key = owner.key
                 let reportError = owner.reportError
-                // 이미 받아 둔 단어를 넘겨 다시 나타나도 서버를 다시 읽지 않는다
                 let loaded = vocabList.value.map(\.word)
-                // owner를 캡처하지 않아 요청 중에도 ViewModel이 해제될 수 있다.
                 owner.loadTask = Task { @MainActor in
-                    // 취소된 이전 조회가 새 조회의 로딩 표시를 끄지 않게 한다
                     defer { if !Task.isCancelled { isLoadingWords.accept(false) } }
                     do {
                         let items = try await useCase.execute(key: key, loaded: loaded)
@@ -120,19 +114,15 @@ final class VocabBookDetailViewModel: BaseViewModel {
             }
             .disposed(by: disposeBag)
 
-        // 학습하기·학습중 토글 — 성공하면 화면에 머문 채 버튼만 바뀐다. 받지 않은 단어장은 받기까지 기다린다
         input.startLearningTrigger
             .filter { !isLoading.value }
             .bind(with: self) { owner, _ in
-                // 로딩 표시를 동기로 켜 중복 요청을 막는다
                 isLoading.accept(true)
                 let useCase = owner.setActiveBookUseCase
                 let key = owner.key
                 let isActive = !isActiveBook.value
                 let pendingLoad = owner.loadTask
-                // 화면을 떠나도 받기는 끝까지 진행해 저장하므로 취소하지 않는다 — Library는 변경 신호로 갱신된다
                 Task { @MainActor in
-                    // 단어를 읽는 중이면 끝까지 기다려 화면에 보인 단어를 그대로 저장한다 — 서버를 두 번 읽지 않게
                     await pendingLoad?.value
                     let loaded = vocabList.value.map(\.word)
                     do {

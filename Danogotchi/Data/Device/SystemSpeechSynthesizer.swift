@@ -1,7 +1,6 @@
 import AVFoundation
 
-/// 앱에 하나만 둔다 — 합성기가 여럿이면 발음이 겹친다.
-/// AVSpeechSynthesizerDelegate가 Sendable을 요구하지만 호출·콜백 모두 메인 스레드라 unchecked로 둔다
+/// 앱에 하나만 두는 발음 재생기, 메인 스레드 전용이라 unchecked Sendable
 final class SystemSpeechSynthesizer: NSObject, SpeechSynthesizing, @unchecked Sendable {
     private let synthesizer = AVSpeechSynthesizer()
     private let broadcaster = AsyncBroadcaster<String?>()
