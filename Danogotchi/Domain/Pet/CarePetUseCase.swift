@@ -1,7 +1,7 @@
 import Foundation
 
 protocol CarePetUseCase {
-    /// 정산 후 대상 수치를 회복한다. 펫이 없으면 nil.
+    /// 정산 후 대상 수치 회복, 펫이 없으면 nil
     func execute(stat: PetCareStat) throws -> PetActionResult?
 }
 
@@ -14,7 +14,7 @@ final class DefaultCarePetUseCase: CarePetUseCase {
         self.now = now
     }
 
-    /// 이미 100이거나 사망 상태여도 정산분은 저장한다 — 저장하지 않으면 경과 시간이 유실된다.
+    /// 돌보기가 거절돼도 정산분 저장
     func execute(stat: PetCareStat) throws -> PetActionResult? {
         guard var pet = try petRepository.readPet() else { return nil }
 

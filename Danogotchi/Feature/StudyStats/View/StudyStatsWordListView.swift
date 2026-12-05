@@ -47,7 +47,6 @@ struct StudyStatsWordListView: View {
 
     private var sortMenu: some View {
         Menu {
-            // Picker는 메뉴에서 Section 제목을 숨김
             Section("순서") {
                 ForEach([VocabStats.Order.highAccuracy, .lowAccuracy], id: \.self) { option in
                     Toggle(title(option), isOn: Binding(get: { order == option }, set: { _ in order = option }))

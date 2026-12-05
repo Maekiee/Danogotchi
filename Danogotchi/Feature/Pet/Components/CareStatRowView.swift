@@ -1,7 +1,7 @@
 import UIKit
 import SnapKit
 
-/// `[포만감] [====게이지====] [82]` 한 줄. 네 수치가 같은 구조를 쓴다.
+/// 돌봄 수치 이름·게이지·값 한 줄 UI
 final class CareStatRowView: UIView {
 
     private let stat: PetCareStat
@@ -62,7 +62,6 @@ final class CareStatRowView: UIView {
 
     private func configView() {
         titleLabel.text = stat.title
-        // 게이지 색만으로는 상태가 전달되지 않는다 — 한 줄을 통째로 읽어준다
         isAccessibilityElement = true
         accessibilityLabel = stat.title
         accessibilityIdentifier = "pet.stat.\(stat.rawValue)"
@@ -70,13 +69,10 @@ final class CareStatRowView: UIView {
 
     func update(value: Double) {
         let isDanger = value <= PetState.dangerThreshold
-        // 버림으로 표시하면 갓 만든 펫의 `99.96`이 `99`로 뜬다 —
-        // 게이지는 꽉 찼는데 숫자만 모자라 보이고, 돌보기가 `+1`만 하는 것처럼 읽힌다
         let displayValue = Int(value.rounded())
 
         gaugeView.setProgress(Float(value / PetState.maxStat), animated: true)
         valueLabel.text = "\(displayValue)"
-        // 위험은 색과 문구 양쪽으로 알린다
         valueLabel.textColor = isDanger ? AppColor.error : AppColor.textSecondary
         accessibilityValue = isDanger ? String(localized: "\(displayValue)퍼센트, 위험") : String(localized: "\(displayValue)퍼센트")
     }

@@ -12,7 +12,6 @@ final class PetViewController: BaseViewController {
     private let viewModel: PetViewModel
     weak var delegate: PetViewControllerDelegate?
 
-    /// 부활은 확인 알럿을 거친 뒤에만 ViewModel로 보낸다
     private let reviveConfirmed = PublishRelay<Void>()
 
     // MARK: - UI 프로퍼티
@@ -137,7 +136,6 @@ final class PetViewController: BaseViewController {
             make.width.equalTo(scrollView.frameLayoutGuide)
         }
 
-        // 배경 영역은 화면 너비 기준 3:2로 유지한다.
         petContainerView.snp.makeConstraints { make in
             make.height.equalTo(scrollView.frameLayoutGuide.snp.width).multipliedBy(2.0 / 3.0)
         }
@@ -162,7 +160,6 @@ final class PetViewController: BaseViewController {
         }
 
         #if DEBUG
-        // 화면 높이에 비례 — 기기가 커져 아래 여백이 늘어도 첫 화면에는 안 걸린x다
         debugLevelSpacer.snp.makeConstraints { make in
             make.height.equalTo(scrollView.frameLayoutGuide.snp.height).multipliedBy(0.3)
         }
@@ -184,12 +181,6 @@ final class PetViewController: BaseViewController {
             image: UIImage(systemName: "xmark"), style: .plain, target: nil, action: nil
         )
         navigationItem.leftBarButtonItem?.accessibilityIdentifier = "pet.close"
-
-//        #if DEBUG
-//        // 임시 — 펫 영역이 실제로 차지하는 박스 확인용. 날씨 배경 배치를 정하면 지운다.
-//        petSpriteView.layer.borderWidth = 0.5
-//        petSpriteView.layer.borderColor = UIColor.red.cgColor
-//        #endif
     }
 }
 
@@ -223,7 +214,6 @@ extension PetViewController {
 
         container.isAccessibilityElement = true
         container.accessibilityLabel = String(localized: "경험치")
-        // 레벨·진행률은 컨테이너의 accessibilityValue로 읽는다 — 안쪽 라벨은 접근성 트리에 노출되지 않는다
         container.accessibilityIdentifier = "pet.experience"
         return container
     }
@@ -313,7 +303,6 @@ extension PetViewController {
                 owner.weatherBackgroundView.accessibilityIdentifier = "pet.weather.\(type.rawValue)"
             }.disposed(by: disposeBag)
 
-        // 되돌릴 수 없는 경험치 차감이라 확인을 받는다
         reviveButton.rx.tap
             .bind(with: self) { owner, _ in
                 AlertPresenter.showAlert(
@@ -331,7 +320,7 @@ extension PetViewController {
             }.disposed(by: disposeBag)
     }
 
-    /// 한 번의 정산 결과를 화면 전체에 반영한다
+    /// 정산 결과를 화면 전체에 반영
     private func render(_ info: PetDisplayInfo) {
         let pet = info.pet
 

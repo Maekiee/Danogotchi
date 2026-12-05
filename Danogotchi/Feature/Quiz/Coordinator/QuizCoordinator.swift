@@ -27,7 +27,7 @@ final class QuizCoordinator: Coordinator {
         navigationController.setViewControllers([vc], animated: false)
     }
     
-    /// 처음 시작·다음 퀴즈·오답 재시도가 모두 여기서 새 회차를 만든다
+    /// 시작·다음 퀴즈·오답 재시도 공용 화면 생성
     private func makeQuizViewController(quizData: QuizData) -> QuizViewController {
         CrashReporter.log("quiz: start")
         let vm = container.makeQuizViewModel(quizData: quizData)
@@ -111,7 +111,6 @@ extension QuizCoordinator: CompleteQuizViewControllerDelegate {
             message: String(localized: "정말로 학습을 중단하시겠습니까?"),
             confirmAction: { [weak self] in
                 DispatchQueue.main.async {
-                    // dismiss 이후 화면 닫힘
                     self?.finish()
                 }
             }
@@ -120,6 +119,6 @@ extension QuizCoordinator: CompleteQuizViewControllerDelegate {
 
     private func finish() {
         navigationController.presentingViewController?.dismiss(animated: true)
-        delegate?.quizCoordinatorDidFinish()   // dismiss 타이밍과 무관하게 즉시 부모에서 제거
+        delegate?.quizCoordinatorDidFinish()
     }
 }

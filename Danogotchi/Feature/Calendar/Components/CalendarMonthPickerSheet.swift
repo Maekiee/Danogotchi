@@ -57,7 +57,6 @@ struct CalendarMonthPickerSheet: View {
         .frame(maxHeight: .infinity, alignment: .top)
         .foregroundStyle(Color(AppColor.textPrimary))
         .background(Color(AppColor.background).ignoresSafeArea())
-        // 현재 연도로 바꾸면 미래 달 대신 현재 달
         .onChange(of: year) { _, newYear in
             if newYear == currentYear, month > currentMonth { month = currentMonth }
         }

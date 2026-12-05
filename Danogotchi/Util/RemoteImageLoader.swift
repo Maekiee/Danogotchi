@@ -8,7 +8,7 @@ final class RemoteImageLoader {
         self.session = session
     }
 
-    /// 메모리에 있으면 즉시 돌려준다. 셀이 재사용될 때 깜빡임을 막는 용도.
+    /// 메모리에 있는 이미지 즉시 반환, 셀 재사용 시 깜빡임 방지
     func cachedImage(for url: URL) -> UIImage? {
         return cache.object(forKey: url as NSURL)
     }

@@ -2,7 +2,7 @@ import Foundation
 import OSLog
 
 final class DefaultThemeImageRepository {
-    /// 내려받을 포맷. 앞에서부터 시도하고, 실패하면 다음으로 넘어간다.
+    /// 내려받을 이미지 포맷, 선언 순서대로 시도
     private enum Format: String, CaseIterable {
         case heic
         case webp
@@ -13,7 +13,6 @@ final class DefaultThemeImageRepository {
     private let apiClient: ApiClient
     private let storage: ImageFileStorage
     private let userSettings: UserSettingsRepository
-    /// 내려받기·합성 기준 화면 픽셀 크기
     private let targetPixelSize: CGSize
 
     init(
@@ -31,7 +30,6 @@ final class DefaultThemeImageRepository {
 
 extension DefaultThemeImageRepository: ThemeImageRepository {
     var storedImageChanged: AsyncStream<URL?> {
-        // 파일명 구독을 먼저 등록하고, Task는 파일 URL로 바꿔 전달만 한다
         let fileNames = userSettings.themeImageFileNameChanges
         let (stream, continuation) = AsyncStream.makeStream(of: URL?.self, bufferingPolicy: .bufferingNewest(1))
         let task = Task { [storage] in
@@ -53,7 +51,7 @@ extension DefaultThemeImageRepository: ThemeImageRepository {
         return storage.existingFileURL(fileName: fileName)
     }
 
-    /// 검색 테마 저장과 사라진 배경 복구가 같이 쓴다
+    /// 검색 테마 저장·사라진 배경 복구 공용
     func replace(rawUrl: String) async throws {
         try await performReplace(rawUrl: rawUrl)
         CrashReporter.log("theme: save_url")
@@ -66,7 +64,7 @@ extension DefaultThemeImageRepository: ThemeImageRepository {
 }
 
 private extension DefaultThemeImageRepository {
-    /// 순서가 중요하다. 먼저 지우면 다운로드가 실패했을 때 기존 배경까지 잃는다.
+    /// 새 배경 저장 후 기존 파일 삭제, 순서 변경 금지
     func performReplace(rawUrl: String) async throws {
         let (data, fileExtension) = try await fetchImageData(rawUrl: rawUrl)
 
@@ -76,11 +74,10 @@ private extension DefaultThemeImageRepository {
         userSettings.currentThemeImageFileName = fileName
         userSettings.currentThemeUrl = rawUrl
 
-        // 마지막에 정리한다. 여기서 실패하거나 직전에 앱이 죽어도 다음 저장 때 함께 치워진다.
         storage.removeAllExcept(fileName: fileName)
     }
 
-    /// 순서가 중요하다. rawUrl을 먼저 지우면 저장이 실패했을 때 기존 배경의 복구 경로까지 잃는다.
+    /// 사진 저장 후 rawUrl 삭제, 순서 변경 금지
     func performReplace(imageData: Data, crop: PhotoThemeCrop) throws {
         let (data, fileExtension) = try ThemeImageRenderer.render(
             data: imageData,
@@ -92,19 +89,16 @@ private extension DefaultThemeImageRepository {
         try storage.save(data, fileName: fileName)
 
         userSettings.currentThemeImageFileName = fileName
-        // 로컬 사진은 다시 내려받을 원본이 없다 — 복구 대상에서 제외한다
         userSettings.currentThemeUrl = nil
 
         storage.removeAllExcept(fileName: fileName)
     }
 
-    /// HEIC로 먼저 받고, 실패하면 WebP로 한 번 더 시도한다.
-    /// 돌려주는 확장자는 요청한 포맷이 아니라 **실제로 받은 바이트의 타입**이다.
+    /// HEIC 실패 시 WebP로 재시도, 실제 받은 타입의 확장자 반환
     func fetchImageData(rawUrl: String) async throws -> (Data, String) {
         var lastError: Error = NetworkError.invalidURL
 
         for format in Format.allCases {
-            // 취소됐으면 다음 포맷을 시도하지 않는다
             try Task.checkCancellation()
 
             guard let url = makeImageURL(rawUrl: rawUrl, format: format) else {
@@ -115,7 +109,6 @@ private extension DefaultThemeImageRepository {
             do {
                 let data = try await apiClient.data(from: url)
 
-                // 상태코드로는 판정할 수 없다 — CDN은 fm 값을 못 알아들어도 200에 다른 포맷을 준다
                 guard let fileExtension = ImageDecoder.validate(data) else {
                     throw NetworkError.transport(URLError(.cannotDecodeContentData))
                 }
@@ -131,10 +124,7 @@ private extension DefaultThemeImageRepository {
         throw lastError
     }
 
-    /// scaleAspectFill이 기기에서 하는 센터 크롭을 서버에서 미리 한다.
-    /// 화면에 나오는 결과는 같고 용량과 디코딩 메모리만 줄어든다.
-    ///
-    /// 기존 urls.full을 복구할 때도 변환 조건이 중복되지 않도록 교체한다.
+    /// 화면 크기로 센터 크롭된 이미지 URL 생성
     private func makeImageURL(rawUrl: String, format: Format) -> URL? {
         guard var components = URLComponents(string: rawUrl) else { return nil }
         let transformationItems = [

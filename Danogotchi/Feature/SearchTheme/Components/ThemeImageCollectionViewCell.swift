@@ -56,7 +56,6 @@ final class ThemeImageCollectionViewCell: UICollectionViewCell {
 
         guard let url = URL(string: item.thumbnailUrl) else { return }
 
-        // 이미 받아둔 이미지는 즉시 넣는다 — 재사용 때 한 프레임 비는 것을 막는다
         if let cached = loader.cachedImage(for: url) {
             thumbnail.image = cached
             return
@@ -98,7 +97,7 @@ final class ThemeImageCollectionViewCell: UICollectionViewCell {
         clipsToBounds = true
 
         contentView.layer.cornerRadius = AppRadius.radius12
-        contentView.clipsToBounds = true //
+        contentView.clipsToBounds = true
 
     }
     

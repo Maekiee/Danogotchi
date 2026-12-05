@@ -8,7 +8,7 @@ final class DefaultVocabRepository {
         self.context = context
     }
     
-    // CoreData에 저장된 값을 가져오기 위한 헬퍼 함수
+    // CoreData 단어 엔티티 조회
     private func fetchEntity(id: UUID) throws -> VocabEntity? {
         let request = VocabEntity.fetchRequest()
         request.predicate = NSPredicate(format: "id == %@", id as CVarArg)

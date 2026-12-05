@@ -12,7 +12,6 @@ struct CalendarFeature {
         }
 
         var calendar: StudyCalendar?
-        // 첫 로드 때 현재 달·오늘로 채운다
         var displayedMonth: Date?
         var selectedDate: Date?
         var loadStatus: LoadStatus = .idle
@@ -60,12 +59,10 @@ struct CalendarFeature {
             case let .loaded(id, calendar):
                 guard state.loadStatus == .loading(id) else { return .none }
                 state.loadStatus = .idle
-                // 첫 로드, 또는 오늘을 보던 중 날짜가 바뀌면 새 오늘로 옮긴다
                 if state.calendar == nil || state.selectedDate == state.calendar?.today {
                     state.displayedMonth = calendar.currentMonth
                     state.selectedDate = calendar.today
                 } else if let old = state.calendar?.calendar, old.timeZone != calendar.calendar.timeZone {
-                    // 시간대가 바뀌면 보던 날짜·달을 새 시간대의 같은 날로 옮긴다 — 날짜 키가 새 시간대 자정이다
                     state.selectedDate = state.selectedDate.flatMap {
                         calendar.calendar.date(from: old.dateComponents([.year, .month, .day], from: $0))
                     }
@@ -98,7 +95,6 @@ struct CalendarFeature {
             case let .dateTapped(date), let .heatmapTapped(date):
                 guard let calendar = state.calendar, date <= calendar.now else { return .none }
                 state.selectedDate = calendar.calendar.startOfDay(for: date)
-                // 잔디는 다른 달의 날짜도 고를 수 있어 그 달로 넘긴다
                 if case .heatmapTapped = action { state.displayedMonth = calendar.month(of: date) }
                 return .none
             case let .wordTapped(id):
@@ -114,7 +110,7 @@ struct CalendarFeature {
         }
     }
 
-    // 최근 5개 연도~현재 달 안에서만 이동(기록 유무 무관), 이동하면 선택 해제
+    // 최근 5개 연도~현재 달 안에서 이동, 이동 시 선택 해제
     private func show(month: Date, in state: inout State) {
         guard let calendar = state.calendar else { return }
         let month = calendar.month(of: month)

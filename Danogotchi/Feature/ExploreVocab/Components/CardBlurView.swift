@@ -13,7 +13,6 @@ struct CardBlurView: View {
     
     var body: some View {
         ZStack {
-            // 단어 · 뜻은 카드 정중앙
             VStack(spacing: 6) {
                 Text(title)
                     .font(Font(AppFont.display))
@@ -25,7 +24,6 @@ struct CardBlurView: View {
             .foregroundStyle(.white)
             .multilineTextAlignment(.center)
 
-            // 네 모서리 (좌상: 저장 / 우상: 발음 / 좌하: 학습 횟수 / 우하: 정답률)
             VStack(spacing: 0) {
                 HStack {
                     if showsSaveButton {
@@ -49,7 +47,6 @@ struct CardBlurView: View {
                         Image(systemName: "speaker.wave.2")
                             .font(.title3)
                             .foregroundStyle(isSpeaking ? Color(AppColor.black) : .white)
-                            // 배경 원은 레이아웃에 영향을 주지 않아 아이콘 위치가 그대로 유지된다
                             .background(
                                 Circle()
                                     .fill(.white)
@@ -99,7 +96,6 @@ struct TransparentBlurView: UIViewRepresentable {
     var removeAllFilters: Bool = false
     func makeUIView(context: Context) -> UIVisualEffectView {
         let view = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterial))
-        // 모드가 바뀌면 시스템이 모드별 필터를 다시 붙여 투명도가 달라진다 — 사진 위 오버레이라 라이트로 고정
         view.overrideUserInterfaceStyle = .light
         return view
     }
@@ -122,7 +118,6 @@ struct TransparentBlurView: UIViewRepresentable {
 // MARK: - Preview
 #if DEBUG
 #Preview("CardBlurView") {
-    // 투명 블러 카드라 배경이 있어야 블러가 보인다 (실사용 시 테마 이미지 위에 올라감)
     ZStack {
         LinearGradient(
             colors: [.orange, .pink, .indigo],
@@ -139,7 +134,6 @@ struct TransparentBlurView: UIViewRepresentable {
                 progress: 0.65
             )
 
-            // 발음 중 + 나의 단어장에 저장됨
             CardBlurView(
                 title: "banana",
                 subtitle: "바나나",
@@ -149,7 +143,6 @@ struct TransparentBlurView: UIViewRepresentable {
                 isSaved: true
             )
 
-            // 활성 단어장이 나의 단어장 → 저장 버튼 숨김
             CardBlurView(
                 title: "cherry",
                 subtitle: "체리",
@@ -158,7 +151,7 @@ struct TransparentBlurView: UIViewRepresentable {
                 showsSaveButton: false
             )
         }
-        .padding(.horizontal, 28) // MainWordCardCollectionViewCell과 동일한 inset
+        .padding(.horizontal, 28)
     }
 }
 #endif

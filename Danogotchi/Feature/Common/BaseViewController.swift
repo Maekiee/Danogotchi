@@ -9,7 +9,7 @@ class BaseViewController: UIViewController, UIConfigurationLayout, ToastPresenta
         AppLogger.lifecycle.debug("✅ Init: \(String(describing: type(of: self)), privacy: .public) ✅")
     }
 
-    /// 하위 클래스가 override하면 반드시 super를 호출해야 화면 breadcrumb가 남는다
+    /// 화면 breadcrumb 기록, override 시 super 호출 필수
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         CrashReporter.screenDidAppear(String(describing: type(of: self)))

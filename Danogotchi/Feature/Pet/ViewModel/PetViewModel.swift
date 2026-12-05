@@ -82,7 +82,6 @@ final class PetViewModel: BaseViewModel {
                             """)
                     } catch {
                         AppLogger.network.error("현재 날씨 조회 실패: \(String(describing: error), privacy: .public)")
-                        // 오프라인·위치 권한 거부는 CrashReportPolicy가 거른다
                         owner.reportError(error)
                     }
                 }
@@ -115,7 +114,7 @@ final class PetViewModel: BaseViewModel {
         )
     }
 
-    /// 거절 여부와 무관하게 항상 다시 그린다 — UseCase가 어느 결과든 정산분을 저장하기 때문이다.
+    /// 거절 여부와 무관하게 화면 갱신
     private func apply(
         _ outcome: Result<PetActionResult?, Error>,
         to state: BehaviorRelay<PetDisplayInfo?>,

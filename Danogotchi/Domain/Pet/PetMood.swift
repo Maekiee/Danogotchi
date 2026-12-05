@@ -1,6 +1,6 @@
 import Foundation
 
-/// 저장하지 않고 최신 돌봄 수치에서 매번 계산한다. 판정 순서는 `PetState.mood`가 갖는다.
+/// 돌봄 수치로 매번 계산하는 펫 기분
 enum PetMood: String, CaseIterable {
     case happy
     case satisfied

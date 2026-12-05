@@ -11,7 +11,7 @@ struct TopicVocabsDTO: Decodable {
 
     let words: [Word]
 
-    /// 뜻은 앱 언어가 ja면 일본어, 그 외 한국어. id가 UUID가 아니거나 뜻이 없는 단어는 건너뛴다
+    /// 도메인 변환, 앱 언어에 맞는 뜻 선택·잘못된 단어 제외
     func toDomain(key: VocabBookKey, language: String?, base: Date) -> [Vocab] {
         let meaningKey = language == "ja" ? "ja" : "ko"
         return words.enumerated().compactMap { index, word in
@@ -24,7 +24,6 @@ struct TopicVocabsDTO: Decodable {
                 level: key.level,
                 partOfSpeech: word.pos.flatMap(PartOfSpeech.init(rawValue:)),
                 sourceWordId: nil,
-                // createAt 정렬을 쓰는 조회가 있어 순서 보존용 시차를 둠
                 createAt: base.addingTimeInterval(Double(index) / 1000)
             )
         }

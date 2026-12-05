@@ -12,7 +12,6 @@ final class HeartBarView: UIView {
         return stack
     }()
 
-    /// 칸마다 채움 폭을 쥔 제약. `setHearts`는 이 값만 갱신한다.
     private var clipWidthConstraints: [Constraint] = []
 
     init() {
@@ -44,7 +43,6 @@ final class HeartBarView: UIView {
             make.size.equalTo(Self.slotSize)
         }
 
-        // 빈 배경 슬롯 — HP 단계가 아니라 하트가 있던 자리를 드러내는 용도다
         let emptyImage = UIImageView(image: UIImage(systemName: "heart.fill"))
         emptyImage.tintColor = AppColor.gray30
         slot.addSubview(emptyImage)
@@ -60,8 +58,6 @@ final class HeartBarView: UIView {
             clipWidthConstraints.append(make.width.equalTo(0).constraint)
         }
 
-        // 채움 이미지는 clipView가 아니라 슬롯 크기에 못박는다 —
-        // clipView에 맞추면 잘릴 때 하트가 가로로 찌그러진다
         let fillImage = UIImageView(image: UIImage(systemName: "heart.fill"))
         fillImage.tintColor = AppColor.error
         clipView.addSubview(fillImage)

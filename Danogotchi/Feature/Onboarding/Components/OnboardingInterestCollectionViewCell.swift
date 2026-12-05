@@ -29,7 +29,6 @@ final class OnboardingInterestCollectionViewCell: UICollectionViewCell {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        // 캡슐 — 높이가 바뀌어도 항상 반원 모서리를 유지한다
         contentView.layer.cornerRadius = contentView.bounds.height / 2
     }
 
@@ -41,7 +40,6 @@ final class OnboardingInterestCollectionViewCell: UICollectionViewCell {
     }
 
     private func configLayout() {
-        // leading → trailing이 끊기지 않아야 셀 너비가 내용에 맞게 계산된다
         icon.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(AppSpacing.space12)
             make.centerY.equalToSuperview()
@@ -57,7 +55,6 @@ final class OnboardingInterestCollectionViewCell: UICollectionViewCell {
 
     private func configView() {
         contentView.clipsToBounds = true
-        // 선택 여부와 무관하게 두께는 고정 — 선택 시 캡슐 너비가 흔들리지 않도록
         contentView.layer.borderWidth = AppBorder.regular
     }
 

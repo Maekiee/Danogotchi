@@ -70,7 +70,6 @@ extension LibraryCoordinator: UIAdaptivePresentationControllerDelegate {
 extension LibraryCoordinator: AddVocabViewControllerDelegate {
     func addVocabDidFinishEditing() {
         navigationController.popViewController(animated: true)
-        // showToast는 VC 자기 view에 붙으므로, pop으로 노출되는 화면에 띄운다.
         (navigationController.topViewController as? BaseViewController)?
             .showToast(String(localized: "단어가 수정 되었습니다."))
     }

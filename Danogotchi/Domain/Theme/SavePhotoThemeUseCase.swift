@@ -1,7 +1,7 @@
 import Foundation
 
 protocol SavePhotoThemeUseCase {
-    /// 사진첩에서 고른 이미지를 선택 영역대로 배경 테마로 저장한다.
+    /// 사진첩 이미지의 선택 영역을 배경 테마로 저장
     func execute(imageData: Data, crop: PhotoThemeCrop) async throws
 }
 

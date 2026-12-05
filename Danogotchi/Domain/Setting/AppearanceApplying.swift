@@ -1,6 +1,6 @@
 import Foundation
 
 protocol AppearanceApplying {
-    /// 앱 전체 화면에 모드를 건다
+    /// 앱 전체에 화면 모드 적용
     func apply(_ mode: AppearanceMode)
 }

@@ -19,7 +19,6 @@ final class PrimaryFillButton: UIButton {
             }
 
         self.configurationUpdateHandler = { button in
-            // 버튼 활성화 상태 여부
             let isEnabled = button.state != .disabled
             button.configuration?.baseBackgroundColor = isEnabled ? AppColor.inverse : AppColor.gray30
             button.configuration?.baseForegroundColor = isEnabled ? AppColor.onInverse : AppColor.gray45

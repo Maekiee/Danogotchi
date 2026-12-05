@@ -55,7 +55,6 @@ struct StudyStatsFeature {
                 guard state.loadStatus == .loading(id) else { return .none }
                 state.loadStatus = .idle
                 state.stats = stats
-                // 로딩 중엔 이전 선택 유지, 새 통계 도착 시 초기화
                 state.selectedTopic = nil
                 state.selectedPart = nil
                 return .none
@@ -64,12 +63,10 @@ struct StudyStatsFeature {
                 state.loadStatus = .failed
                 return .none
             case let .topicSelected(value):
-                // 터치 종료(nil)는 기존 선택 유지
                 guard let value else { return .none }
                 state.selectedTopic = value
                 return .none
             case let .partSelected(value):
-                // 터치 종료(nil)는 기존 선택 유지
                 guard let value else { return .none }
                 state.selectedPart = value
                 return .none
@@ -77,7 +74,6 @@ struct StudyStatsFeature {
                 guard let stats = state.stats, state.loadStatus == .idle else { return .none }
                 return .run { _ in await onNavigate(.words(stats.words)) }
             case .closeButtonTapped:
-                // 로딩만 취소, 오류 상태는 유지
                 if state.isLoading { state.loadStatus = .idle }
                 return .concatenate(.cancel(id: CancelID.load), .run { _ in await onClose() })
             case .disappeared:

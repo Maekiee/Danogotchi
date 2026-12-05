@@ -1,6 +1,6 @@
 import UIKit
 
-/// 4지선다 답안 버튼. 정답 공개 시 idle → correct/wrong 으로 전환된다.
+/// 4지선다 답안 버튼, 정답 공개 시 correct·wrong으로 전환
 final class ChoiceButton: UIButton {
 
     enum Style {

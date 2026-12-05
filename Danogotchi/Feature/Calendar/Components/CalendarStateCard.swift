@@ -12,7 +12,6 @@ struct CalendarStateCard: View {
         case .loading:
             VStack(spacing: AppSpacing.space16) {
                 ProgressView("학습 기록을 불러오고 있어요.").padding()
-                // 잔디·달력 카드 자리
                 ForEach([158, 440], id: \.self) { height in
                     RoundedRectangle(cornerRadius: AppRadius.radius16)
                         .fill(Color(AppColor.gray45).opacity(0.12)).frame(height: CGFloat(height))

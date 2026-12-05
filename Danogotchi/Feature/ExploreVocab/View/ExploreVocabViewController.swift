@@ -38,7 +38,6 @@ final class ExploreVocabViewController: BaseViewController {
 
     private var currentThemeImageFileURL: URL?
     private var themeDecodeTask: Task<Void, Never>?
-    /// 배경 디코딩 상한(화면 세로 픽셀). 조립부가 넘긴다
     private let backgroundMaxPixelSize: Int
 
     init(viewModel: ExploreVocabViewModel, backgroundMaxPixelSize: Int) {
@@ -122,7 +121,6 @@ final class ExploreVocabViewController: BaseViewController {
 
     private let saveVocabRelay = PublishRelay<VocabDisplayInfo>()
     private let speakTappedRelay = PublishRelay<String>()
-    /// 셀이 재사용될 때마다 다시 구독하므로 최신 값을 보관한다
     private let speakingTextRelay = BehaviorRelay<String?>(value: nil)
 
     override func viewDidLoad() {
@@ -205,7 +203,6 @@ extension ExploreVocabViewController {
             return
         }
 
-        // 디코딩은 백그라운드에서 끝낸다 — 메인 스레드에서 하면 첫 렌더링 때 프레임이 끊긴다
         let maxPixelSize = backgroundMaxPixelSize
         themeDecodeTask = Task { @MainActor [weak self] in
             let image = await Task.detached(priority: .userInitiated) {
@@ -283,7 +280,6 @@ extension ExploreVocabViewController {
                 owner.delegate?.didTapPet()
             }.disposed(by: disposeBag)
 
-        // 페이지가 멈춘 뒤에 가운데 벌로 되돌린다 — 내용이 같아 화면상 변화가 없다
         Observable.merge(
             collectionView.rx.didEndDecelerating.asObservable(),
             collectionView.rx.didEndDragging.filter { !$0 }.map { _ in () }
@@ -308,7 +304,6 @@ extension ExploreVocabViewController {
                 with: item,
                 parentVC: self,
                 isSaved: item.isSaved,
-                // 나의 단어장 단어는 저장할 곳이 없다
                 showsSaveButton: item.word.isSaveable
             )
 
@@ -322,7 +317,6 @@ extension ExploreVocabViewController {
                 .bind(to: saveVocabRelay)
                 .disposed(by: cell.disposeBag)
 
-            // 발음 중인 단어의 카드만 아이콘 색을 바꾼다
             speakingTextRelay
                 .map { $0 == item.cardTitle }
                 .distinctUntilChanged()
@@ -344,11 +338,9 @@ extension ExploreVocabViewController {
     }
 
     private func applySnapshot(items: [VocabDisplayInfo]) {
-        // 저장 토글은 목록이 그대로다 — 이때는 스크롤 위치를 건드리지 않는다
         let isSameList = baseItems.map(\.word.id) == items.map(\.word.id)
         baseItems = items
 
-        // 카드가 1장이면 순환할 것이 없다 — 스크롤 자체를 막는다
         let isLoopEnabled = items.count > 1
         collectionView.isScrollEnabled = isLoopEnabled
 
@@ -360,26 +352,21 @@ extension ExploreVocabViewController {
         var snapshot = Snapshot()
         snapshot.appendSections([.main])
         snapshot.appendItems(loopItems)
-        // 저장 상태가 바뀌면 diffable이 삭제+삽입으로 처리한다 — 페이징 카드가 튀지 않도록 애니메이션은 끈다
         dataSource.apply(snapshot, animatingDifferences: false) { [weak self] in
             guard let self, !isSameList else { return }
-            // 목록이 바뀌면 복제 버퍼도 새로 잡아야 한다 — 가운데 벌의 첫 카드로
             moveTo(page: middlePageStart)
         }
     }
 
     // MARK: - 무한 스크롤
-    /// contentInsetAdjustmentBehavior가 .never라 페이지 높이 = 컬렉션뷰 높이다.
     private var pageHeight: CGFloat { collectionView.bounds.height }
     private var middlePageStart: Int { baseItems.count * (Self.loopCopyCount / 2) }
 
     private func moveTo(page: Int) {
         guard pageHeight > 0 else {
-            // 레이아웃 전이면 bounds가 0이라 offset을 못 구한다 — viewDidLayoutSubviews로 미룬다
             pendingRecenterPage = page
             return
         }
-        // contentSize가 새 스냅샷 기준으로 확정돼야 offset이 잘리지 않는다
         collectionView.layoutIfNeeded()
         collectionView.setContentOffset(
             CGPoint(x: 0, y: CGFloat(page) * pageHeight),
@@ -387,7 +374,7 @@ extension ExploreVocabViewController {
         )
     }
 
-    /// 가장자리 벌에 착지했으면 같은 카드를 보여주는 가운데 벌로 순간 이동한다.
+    /// 가장자리 벌에 도달하면 같은 카드의 가운데 벌로 이동
     private func recenterIfNeeded() {
         let count = baseItems.count
         guard count > 1, pageHeight > 0 else { return }

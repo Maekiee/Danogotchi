@@ -82,7 +82,6 @@ final class AddVocabViewController: BaseViewController {
         partOfSpeechSegmentedControl.accessibilityIdentifier = "addVocab.partOfSpeech"
         saveButton.accessibilityIdentifier = "addVocab.save"
 
-        // bind()보다 먼저 채워야 rx.text / rx.selectedSegmentIndex의 초기 방출에 값이 실린다.
         if let form = viewModel.initialForm {
             wordTextField.text = form.word
             meaningTextField.text = form.meaning
@@ -95,7 +94,7 @@ final class AddVocabViewController: BaseViewController {
 extension AddVocabViewController {
     private static func makePartOfSpeechSegmentedControl() -> UISegmentedControl {
         let control = UISegmentedControl(items: PartOfSpeech.allCases.map { $0.title })
-        control.selectedSegmentIndex = 0 // 기본값: allCases의 첫 값
+        control.selectedSegmentIndex = 0
         control.backgroundColor = AppColor.card
         control.selectedSegmentTintColor = AppColor.inverse
         control.layer.cornerRadius = AppRadius.radius20

@@ -154,7 +154,6 @@ extension VocabBookDetailViewController {
             .bind(to: startLearningRelay)
             .disposed(by: disposeBag)
 
-        // 학습중을 다시 누르면 해제된다 — 버튼은 전환 중에만 막는다
         output.isActiveBook
             .drive(with: self) { owner, isActive in
                 owner.startLearningButton.title = isActive ? String(localized: "학습중") : String(localized: "학습하기")
@@ -180,7 +179,6 @@ extension VocabBookDetailViewController {
 // MARK: 단어 더보기 메뉴
 extension VocabBookDetailViewController {
     private func showVocabMenu(for vocab: Vocab) {
-        // 다른 단어장에서 저장해온 단어는 원본이 따로 있으므로 수정할 수 없다.
         let editAction: (() -> Void)? = vocab.sourceWordId == nil
             ? { [weak self] in self?.delegate?.myBookDetailDidTapEditVocab(vocab) }
             : nil
@@ -260,7 +258,7 @@ extension VocabBookDetailViewController {
         }
     }
     
-    /// 나의 단어장에만 안내를 띄운다 — 추천 단어장은 단어를 직접 추가할 수 없다.
+    /// 빈 화면 안내, 나의 단어장에만 표시
     private func updateEmptyView(isEmpty: Bool) {
         if isEmpty && viewModel.topic == .myBook {
             collectionView.setView(title: String(localized: "학습할 단어를\n생성 및 추가해 주세요"))

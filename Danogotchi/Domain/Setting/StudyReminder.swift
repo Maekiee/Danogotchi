@@ -1,6 +1,6 @@
 import Foundation
 
-/// 학습 리마인더 알림 한 건과 그 시각·문구 규칙.
+/// 학습 리마인더 알림 한 건과 시각·문구 규칙
 struct StudyReminder: Equatable {
     let id: String
     let title: String
@@ -10,11 +10,8 @@ struct StudyReminder: Equatable {
 }
 
 extension StudyReminder {
-    /// 매일 리마인더 발화 시각 — 아침·저녁 2회
     static let dailyHours = [8, 18]
-    /// 미학습 알림 발화 시각 — 매일 리마인더(8·18시)와 시각을 분리해 같은 시점에 배너가 겹치는 것을 원천 차단한다
     static let inactivityHour = 13
-    /// 마지막 학습 이후 이 일수가 지나면 미학습 알림을 보낸다
     static let inactivityDays = 1
 
     private enum Identifier {
@@ -22,11 +19,9 @@ extension StudyReminder {
         static let inactivity = "studyReminder.inactivity"
     }
 
-    /// 시각별로 id가 갈리므로 취소 목록도 `dailyHours`에서 파생시킨다 — 상수를 늘려도 취소가 누락되지 않는다
     static let allIdentifiers = dailyHours.map(Identifier.daily(hour:)) + [Identifier.inactivity]
 
-    /// 지금 예약해야 할 알림 전체.
-    /// 학습 이력이 없으면 미학습 알림은 만들지 않는다 — 신규 사용자에게 "어제 학습을 쉬었다"는 거짓이다.
+    /// 예약할 알림 전체, 학습 이력이 없으면 미학습 알림 제외
     static func all(
         lastStudiedAt: Date?,
         now: Date,
@@ -47,7 +42,6 @@ extension StudyReminder {
         return reminders
     }
 
-    /// 아침·저녁 문구는 같다. 시각별 카피가 필요해지면 `dailyHours`를 (시각, 문구) 배열로 바꾼다.
     private static var dailyReminders: [StudyReminder] {
         return dailyHours.map { hour in
             StudyReminder(
@@ -60,7 +54,7 @@ extension StudyReminder {
         }
     }
 
-    /// 발화 시각이 지정된 1회성 알림. `max(due, now)` 이후로 잡히므로 과거 시각을 예약하지 않는다.
+    /// 지정 시각에 한 번 울리는 미학습 알림
     private static func inactivity(at fireDate: Date, calendar: Calendar) -> StudyReminder {
         return StudyReminder(
             id: Identifier.inactivity,

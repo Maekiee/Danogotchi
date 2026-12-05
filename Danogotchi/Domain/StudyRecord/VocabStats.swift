@@ -1,6 +1,6 @@
 import Foundation
 
-// 원본 단어 기준 풀이 통계(복사본 합산, 마지막 풀이 스냅샷), 카드별 수치는 LearningStats
+// 원본 단어 기준 풀이 통계
 struct VocabStats: Equatable, Sendable, Identifiable {
     let id: UUID
     let snapshot: LearningHistory
@@ -8,12 +8,11 @@ struct VocabStats: Equatable, Sendable, Identifiable {
     let correct: Int
 
     var accuracy: Double { Double(correct) / Double(total) }
-    /// 화면 표기와 정렬이 같은 반올림 값을 쓴다
     var accuracyPercent: Int { Int((accuracy * 100).rounded()) }
 }
 
 extension Array where Element == LearningHistory {
-    // 원본 단어별로 묶어 정답 횟수순 정렬, 카드별 수치는 statsByVocab()
+    // 원본 단어별로 묶어 정답 횟수순 정렬
     func vocabStats() -> [VocabStats] {
         let grouped = Dictionary(grouping: self, by: \.statsWordId)
         let words = grouped.compactMap { id, answers -> VocabStats? in
@@ -37,7 +36,7 @@ extension VocabStats {
 }
 
 extension Array where Element == VocabStats {
-    // part가 nil이면 전체 품사
+    // 정렬·품사 필터, part가 nil이면 전체 품사
     func sorted(by order: VocabStats.Order, part: PartOfSpeech?) -> [VocabStats] {
         let isLow = order == .lowAccuracy
         return filter { part == nil || $0.snapshot.partOfSpeechSnapshot == part?.rawValue }.sorted {

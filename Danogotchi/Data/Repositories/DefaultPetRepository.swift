@@ -8,7 +8,7 @@ final class DefaultPetRepository {
         self.context = context
     }
 
-    /// 불변식상 1마리지만, 중복이 생겨도 항상 같은(가장 오래된) 한 마리를 보도록 정렬한다.
+    /// 가장 오래된 펫 한 마리 조회
     private func fetchPetEntity() throws -> PetEntity? {
         let request = PetEntity.fetchRequest()
         request.sortDescriptors = [
@@ -22,7 +22,7 @@ final class DefaultPetRepository {
 }
 
 extension DefaultPetRepository: PetRepository {
-    /// 초기 수치는 정책 상수라 호출부가 조립한 Pet을 그대로 저장한다.
+    /// 전달받은 Pet을 그대로 저장
     func createPet(_ pet: Pet) throws -> Pet? {
         if let existing = try fetchPetEntity() { return existing.toDomain() }
 
@@ -44,7 +44,7 @@ extension DefaultPetRepository: PetRepository {
         try context.saveOrRollback()
     }
 
-    /// 경험치 외 필드는 건드리지 않는다 — 미정산 경과시간(`stateUpdatedAt`)과 HP가 유실되면 안 된다.
+    /// 경험치만 추가, 다른 필드 변경 없음
     func addExperience(_ amount: Int) throws -> Int? {
         guard let petEntity = try fetchPetEntity() else { throw PersistenceError.entityNotFound }
         petEntity.totalExperience += Int64(amount)

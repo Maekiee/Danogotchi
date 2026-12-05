@@ -15,7 +15,6 @@ struct StudyStatsView: View {
                             Text("더보기 >")
                                 .font(StudyStatsStyle.font(AppFont.label, relativeTo: .subheadline))
                                 .foregroundStyle(Color(AppColor.textSecondary))
-                                // 글자 크기는 그대로, 누르는 영역만 44pt로 확대
                                 .contentShape(Rectangle().inset(by: -14))
                         }
                         .buttonStyle(.plain)
@@ -34,7 +33,6 @@ struct StudyStatsView: View {
                 }
 
                 switch store.loadStatus {
-                // 첫 진입만 스켈레톤, 이후 로딩은 이전 통계 유지
                 case .loading where store.stats == nil:
                     VStack(spacing: AppSpacing.space16) {
                         ProgressView("학습 기록을 불러오고 있어요.").padding()
@@ -101,7 +99,6 @@ struct StudyStatsView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { store.send(.refresh) }
         }
-        // 날짜·시간대 변경 알림은 백그라운드 스레드에서 올 수 있어 메인에서 받는다
         .onReceive(
             NotificationCenter.default.publisher(for: .NSCalendarDayChanged)
                 .merge(with: NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange))
@@ -120,7 +117,7 @@ struct StudyStatsView: View {
         .accessibilityElement(children: .combine)
     }
 
-    // 제목은 카드 밖 왼쪽 위
+    // 카드 밖 왼쪽 위에 제목이 있는 차트 영역
     private func chartSection(_ title: LocalizedStringKey, @ViewBuilder chart: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: AppSpacing.space8) {
             Text(title)

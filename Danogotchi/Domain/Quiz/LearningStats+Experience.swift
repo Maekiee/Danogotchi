@@ -1,6 +1,6 @@
 import Foundation
 
-/// 정답 1회 경험치. `nil`은 한 번도 푼 적 없는 단어다.
+/// 정답 1회 경험치, nil은 푼 적 없는 단어
 extension Optional where Wrapped == LearningStats {
     var experienceReward: Int {
         let base = 10

@@ -189,14 +189,12 @@ extension OnboardingInterestViewController {
         var snapshot = Snapshot()
         snapshot.appendSections([.main])
         snapshot.appendItems(items, toSection: .main)
-        // 선택이 바뀌면 diffable이 삭제+삽입으로 처리한다 — 카드가 튀지 않도록 애니메이션은 끈다
         dataSource.apply(snapshot, animatingDifferences: false)
     }
 
     private static func layout() -> UICollectionViewLayout {
         let capsuleHeight: CGFloat = 36
 
-        // 너비를 estimated로 두면 그룹이 한 줄을 채울 때까지 캡슐을 반복하고, 넘치면 다음 줄로 넘어간다
         let item = NSCollectionLayoutItem(
             layoutSize: NSCollectionLayoutSize(
                 widthDimension: .estimated(100),

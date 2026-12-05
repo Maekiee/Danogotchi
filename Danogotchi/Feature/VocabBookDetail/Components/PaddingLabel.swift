@@ -1,12 +1,11 @@
 import UIKit
 
-/// UILabel은 자체 여백이 없어 테두리를 두르면 텍스트가 선에 붙는다. 그 여백을 지원하는 라벨.
+/// 안쪽 여백을 지원하는 라벨
 final class PaddingLabel: UILabel {
     var contentInsets: UIEdgeInsets = .zero {
         didSet { invalidateIntrinsicContentSize() }
     }
 
-    /// layer.borderColor는 CGColor라 light/dark 전환을 따라가지 못하므로 UIColor를 들고 있다가 갱신한다
     var borderColor: UIColor? {
         didSet { layer.borderColor = borderColor?.cgColor }
     }

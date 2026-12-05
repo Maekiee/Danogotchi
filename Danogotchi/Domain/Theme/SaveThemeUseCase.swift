@@ -1,7 +1,7 @@
 import Foundation
 
 protocol SaveThemeUseCase {
-    /// 선택한 배경 테마 이미지를 로컬에 내려받아 저장한다.
+    /// 선택한 테마 이미지를 내려받아 저장
     func execute(rawUrl: String) async throws
 }
 

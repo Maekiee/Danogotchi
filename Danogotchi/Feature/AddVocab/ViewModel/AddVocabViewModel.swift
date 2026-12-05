@@ -20,7 +20,6 @@ final class AddVocabViewModel: BaseViewModel {
 
     var isEditing: Bool { editingVocab != nil }
 
-    /// 수정 모드 진입 시 화면에 채울 초기값. 추가 모드면 nil.
     var initialForm: (word: String, meaning: String, partOfSpeechIndex: Int)? {
         guard let vocab = editingVocab else { return nil }
         let index = vocab.partOfSpeech.flatMap { PartOfSpeech.allCases.firstIndex(of: $0) } ?? 0
@@ -59,7 +58,6 @@ final class AddVocabViewModel: BaseViewModel {
             .bind(to: meaningText)
             .disposed(by: disposeBag)
 
-        // 세그먼트는 PartOfSpeech.allCases로 만들어지므로 인덱스는 항상 유효하다.
         input.partOfSpeechSegment
             .map { PartOfSpeech.allCases[$0] }
             .bind(to: partOfSpeech)
@@ -70,7 +68,6 @@ final class AddVocabViewModel: BaseViewModel {
         let isValidSave = formData
             .map { word, meaning, _ in !word.isEmpty && !meaning.isEmpty }
 
-        // 저장 버튼
         input.savedButtonTapped
             .withLatestFrom(formData)
             .bind(with: self) { owner, validData in

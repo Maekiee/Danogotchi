@@ -3,7 +3,6 @@ import CoreData
 
 final class DefaultVocabBookRepository {
     private let context: NSManagedObjectContext
-    /// 변경 신호 전용. 내용은 캐시하지 않고 매번 CoreData에서 다시 읽는다.
     private let activeBookChangedBroadcaster = AsyncBroadcaster<Void>()
 
     init(context: NSManagedObjectContext) {
@@ -28,7 +27,6 @@ extension DefaultVocabBookRepository: VocabBookRepository {
     func readActiveBooks() throws -> [VocabBook] {
         let request = VocabBookEntity.fetchRequest()
         request.predicate = NSPredicate(format: "isActive == YES")
-        // 학습 중 단어장이 여러 권이라 단어를 한 번에 함께 읽는다
         request.relationshipKeyPathsForPrefetching = ["vocabs"]
         request.sortDescriptors = [
             NSSortDescriptor(key: "createAt", ascending: true)
@@ -49,7 +47,6 @@ extension DefaultVocabBookRepository: VocabBookRepository {
     func importBook(key: VocabBookKey, vocabs: [Vocab], isActive: Bool) throws -> VocabBook {
         let vocabBookEntity = VocabBookEntity(context: context)
         vocabBookEntity.id = UUID()
-        // 기존 시드·설치본과 같은 주제 제목
         vocabBookEntity.title = key.topic.title
         vocabBookEntity.bookType = key.topic.rawValue
         vocabBookEntity.level = key.level?.rawValue
@@ -139,7 +136,7 @@ extension DefaultVocabBookRepository: VocabBookRepository {
         }
     }
     
-    /// 사용자가 직접 입력한 값으로 새 단어를 생성해 단어장에 추가
+    /// 직접 입력한 단어를 단어장에 추가
     func addVocab(
         bookId: UUID,
         word: String,
@@ -166,8 +163,7 @@ extension DefaultVocabBookRepository: VocabBookRepository {
         return vocabEntity.toDomain()
     }
     
-    /// 추천 단어장의 기존 단어를 내 단어장으로 복사해 저장.
-    /// sourceWordId로 중복을 막되, 이미 담긴 단어는 정상 상태이므로 실패가 아니라 기존 단어를 돌려준다.
+    /// 추천 단어를 내 단어장에 복사, 이미 있으면 기존 단어 반환
     func addVocab(bookId: UUID, from vocab: Vocab) throws -> Vocab {
         guard let vocabBookEntity = try fetchBookEntity(id: bookId) else { throw PersistenceError.entityNotFound }
         if let saved = try findVocab(inBookId: bookId, sourceWordId: vocab.id) { return saved }

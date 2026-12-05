@@ -25,10 +25,8 @@ final class WaterfallLayout: UICollectionViewLayout {
     override func prepare() {
         guard let collectionView else { return }
         
-        // 섹션이 없으면 early return
         guard collectionView.numberOfSections > 0 else { return }
         
-        // 캐시가 비어있을 때만 계산
         guard cache.isEmpty else { return }
         
         let columnWidth = contentWidth / CGFloat(numberOfColumns)

@@ -29,7 +29,6 @@ final class SearchThemeViewController: BaseViewController {
     private var dataSource: DataSource!
     private var imageDataList: [ThemeImageViewData] = []
     private let waterfallLayout = WaterfallLayout()
-    /// 화면이 소유해 캐시가 화면과 함께 사라지게 한다
     private let imageLoader = RemoteImageLoader()
 
     private let titleText: UILabel = {
@@ -40,7 +39,6 @@ final class SearchThemeViewController: BaseViewController {
         label.numberOfLines = 0
         return label
     }()
-    // 온보딩은 네비게이션 바가 숨겨져 있어 타이틀 옆에 사진 진입 버튼을 둔다
     private let myPhotoButton: UIButton = {
         let button = UIButton(type: .system)
         button.setImage(UIImage(systemName: "photo.on.rectangle"), for: .normal)
@@ -54,7 +52,7 @@ final class SearchThemeViewController: BaseViewController {
         waterfallLayout.delegate = self
         let view = UICollectionView(
             frame: .zero,
-            collectionViewLayout: waterfallLayout // 추가
+            collectionViewLayout: waterfallLayout
         )
         view.showsVerticalScrollIndicator = false
         view.backgroundColor = AppColor.background
@@ -146,7 +144,6 @@ final class SearchThemeViewController: BaseViewController {
     override func configView() {
         textField.accessibilityIdentifier = "searchTheme.searchField"
         submitButton.accessibilityIdentifier = "searchTheme.submit"
-        // 온보딩은 타이틀 옆 버튼, 설정은 네비게이션 바 버튼으로 사진 화면 진입
         myPhotoButton.isHidden = entryMode != .onboarding
         guard entryMode == .settings else { return }
 
@@ -189,7 +186,6 @@ extension SearchThemeViewController {
                 }
             }.disposed(by: disposeBag)
         
-        // 스크롤 하단 체크
         collectionView.rx.contentOffset
             .map { [weak self] offset in
                 guard let self else { return false }
@@ -226,7 +222,6 @@ extension SearchThemeViewController {
             .drive(submitButton.rx.isHidden)
             .disposed(by: disposeBag)
 
-        // 이미지를 내려받아 저장하는 동안은 선택을 바꾸지 못하게 막는다
         output.isSaving
             .drive(with: self) { owner, isSaving in
                 if isSaving {
@@ -246,7 +241,6 @@ extension SearchThemeViewController {
                 AlertPresenter.showNotificationAlert(on: owner, title: String(localized: "알림"), message: message)
             }.disposed(by: disposeBag)
 
-        // 저장까지 끝난 뒤 다음 화면으로 넘긴다 (온보딩/설정 분기는 Coordinator가 담당)
         output.themeSaved
             .emit(with: self) { owner, _ in
                 owner.delegate?.didSelectTheme()

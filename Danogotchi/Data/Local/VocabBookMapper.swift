@@ -23,7 +23,7 @@ extension VocabBookEntity {
         )
     }
 
-    /// vocabs 관계를 건드리지 않아 단어를 읽지 않는다
+    /// 단어를 읽지 않는 단어장 요약 변환
     func toSummary() -> VocabBookSummary {
         guard let id,
               let bookTypeRawValue = bookType,

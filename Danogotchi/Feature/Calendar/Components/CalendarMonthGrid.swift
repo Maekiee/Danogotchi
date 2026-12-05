@@ -1,17 +1,15 @@
 import SwiftUI
 
-// 요일 머리글 + 달마다 한 페이지인 6행 달력 UI, 손가락을 따라 넘어감
+// 요일 머리글과 달마다 한 페이지인 6행 달력 UI
 struct CalendarMonthGrid: View {
     let calendar: StudyCalendar
     let month: Date
     let selected: Date?
-    // 손가락으로 넘겨 바뀐 달
     let onMonthChange: (Date) -> Void
     let onSelect: (Date) -> Void
 
     private var columns: [GridItem] { Array(repeating: GridItem(.flexible(), spacing: AppSpacing.space4), count: 7) }
 
-    // 최근 5개 연도 1월부터 현재 달까지, 미래 페이지가 없어 현재 달에서 더 넘어가지 않음
     private var pages: [Date] {
         var result: [Date] = []
         var page = calendar.oldestMonth
@@ -55,7 +53,6 @@ struct CalendarMonthGrid: View {
                             }
                         }
                         .containerRelativeFrame(.horizontal)
-                        // 보고 있는 달만 VoiceOver에 노출, 달 이동은 ‹ › 버튼
                         .accessibilityHidden(page != month)
                     }
                 }
@@ -64,13 +61,11 @@ struct CalendarMonthGrid: View {
             .scrollTargetBehavior(.paging)
             .scrollIndicators(.hidden)
             .scrollPosition(id: Binding(get: { month }, set: { page in
-                // 같은 달 재보고는 무시해야 선택이 풀리지 않음
                 if let page, page != month { onMonthChange(page) }
             }), anchor: .center)
         }
     }
 
-    // 접근성 글자 크기에서도 한 글자
     private var weekdaySymbols: [String] {
         CalendarStyle.weekdaySymbols(calendar.calendar)
     }

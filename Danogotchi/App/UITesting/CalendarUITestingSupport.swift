@@ -41,9 +41,7 @@ extension UITestingSupport {
             CalendarExample(word: "reluctant", meaning: "꺼리는", part: "adj"),
             CalendarExample(word: "schedule", meaning: "일정", part: "noun")
         ]
-        // (월, 일, 단어 수): 농도 1~4단계, 9월은 기록 없는 달, 오늘 미학습 + 2일 연속
         let days = [(8, 10, 1), (10, 15, 5), (10, 20, 15), (10, 22, 25), (10, 27, 45), (10, 29, 61), (11, 1, 2), (11, 2, 1)]
-        // 15개를 넘는 날은 목록을 돌려 쓰고 번호를 붙인다 (예: journey2)
         let pool = (0..<(days.map { $0.2 }.max() ?? 0)).map { index in
             let base = words[index % words.count]
             let round = index / words.count
@@ -53,7 +51,6 @@ extension UITestingSupport {
         let histories = days.flatMap { month, day, count -> [LearningHistory] in
             guard let date = calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: 9)) else { return [] }
             let session = UUID()
-            // 단어마다 두 번 풀고 첫 단어만 모두 정답
             return (0..<count).flatMap { index in
                 (0..<2).map { attempt in
                     LearningHistory(

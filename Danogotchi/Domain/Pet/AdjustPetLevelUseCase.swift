@@ -1,12 +1,11 @@
 import Foundation
 
 protocol AdjustPetLevelUseCase {
-    /// 요구 경험치를 무시하고 레벨만 옮긴다. 펫이 없으면 nil.
+    /// 요구 경험치와 무관하게 레벨 변경, 펫이 없으면 nil
     func execute(delta: Int) throws -> PetActionResult?
 }
 
-/// dev 빌드의 테스트 버튼만 호출한다 — 레벨별 시트와 레벨 관련 UI를 경험치 없이 확인하는 통로다.
-/// 경험치는 건드리지 않는다. 레벨업 버튼의 활성 조건까지 그대로 재현하려면 경험치가 남아 있어야 한다.
+/// dev 빌드 테스트 버튼 전용, 경험치는 유지
 final class DefaultAdjustPetLevelUseCase: AdjustPetLevelUseCase {
     private let petRepository: PetRepository
     private let now: () -> Date
@@ -19,9 +18,7 @@ final class DefaultAdjustPetLevelUseCase: AdjustPetLevelUseCase {
     func execute(delta: Int) throws -> PetActionResult? {
         guard var pet = try petRepository.readPet() else { return nil }
 
-        // 다른 쓰기 경로와 같이 정산부터 한다 — 저장은 한 번이면 된다
         pet.state = pet.state.settled(now: now())
-        // 레벨 범위를 넘기면 시트가 없는 레벨이 된다
         pet.level = min(max(0, pet.level + delta), Pet.maxLevel)
         try petRepository.updatePet(pet)
 
