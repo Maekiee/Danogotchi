@@ -1,0 +1,21 @@
+# SwiftFormat 설정, .swiftlint.yml과 충돌하지 않게 맞춤
+--swift-version 6.4
+--language-mode 5
+--exclude Danogotchi/Data/Local/*+CoreDataProperties.swift,Danogotchi/Data/Local/*+CoreDataClass.swift
+--max-width 140
+
+# Xcode가 남기는 빈 줄 들여쓰기 허용 (trailing_whitespace.ignores_empty_lines)
+--trim-whitespace nonblank-lines
+# 기존 0..<n 표기 유지
+--ranges no-space
+# 여러 줄 guard 조건도 else는 마지막 줄 끝에 (function_body_length 유지)
+--guard-else same-line
+# 지역 선언 위 주석은 ///로 바꾸지 않음 (local_doc_comment)
+--doc-comments before-non-local-declarations
+
+# SwiftLint trailing_comma가 컬렉션 끝 쉼표를 경고
+--disable trailingCommas
+# 값·주석 정렬 공백 허용 (colon.flexible_right_spacing)
+--disable consecutiveSpaces
+# 여러 줄 선언의 { 를 다음 줄로 내리지 않음 (opening_brace)
+--disable wrapMultilineStatementBraces
