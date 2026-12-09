@@ -15,6 +15,8 @@ env:
   XCODEBUILD: -project Danogotchi.xcodeproj -scheme Danogotchi-dev -skipMacroValidation -skipPackagePluginValidation -quiet
   # CI 러너의 시뮬레이터 클론 멈춤 방지, 멈춘 테스트는 1분 뒤 실패
   TEST_OPTIONS: -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 60
+  # UI 테스트는 CI에서 앱 실행에만 최대 50초가 걸려 3분까지 허용
+  UI_TEST_OPTIONS: -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 180
   DESTINATION: platform=iOS Simulator,name=iPhone 17e,OS=27.2
 
 jobs:
@@ -76,10 +78,10 @@ jobs:
 
       # OS·기기 조합: iOS 27.2의 작은 화면과 큰 화면, 실패한 테스트는 한 번만 재시도
       - name: UI (iPhone 17e)
-        run: xcodebuild $XCODEBUILD $TEST_OPTIONS test-without-building -destination "$DESTINATION" -only-testing:DanogotchiUITests -retry-tests-on-failure -test-iterations 2 -resultBundlePath results/UI-iPhone17e.xcresult
+        run: xcodebuild $XCODEBUILD $UI_TEST_OPTIONS test-without-building -destination "$DESTINATION" -only-testing:DanogotchiUITests -retry-tests-on-failure -test-iterations 2 -resultBundlePath results/UI-iPhone17e.xcresult
 
       - name: UI (iPhone 18 Pro Max)
-        run: xcodebuild $XCODEBUILD $TEST_OPTIONS test-without-building -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max,OS=27.2' -only-testing:DanogotchiUITests -retry-tests-on-failure -test-iterations 2 -resultBundlePath results/UI-iPhone18ProMax.xcresult
+        run: xcodebuild $XCODEBUILD $UI_TEST_OPTIONS test-without-building -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max,OS=27.2' -only-testing:DanogotchiUITests -retry-tests-on-failure -test-iterations 2 -resultBundlePath results/UI-iPhone18ProMax.xcresult
 
       # 실패 문구는 xcresult에만 남음
       - name: Keep test results
@@ -110,7 +112,7 @@ jobs:
         env:
           TEST_RUNNER_LIVE_TESTS: "1"
         run: >-
-          xcodebuild $XCODEBUILD $TEST_OPTIONS test-without-building -destination "$DESTINATION"
+          xcodebuild $XCODEBUILD $UI_TEST_OPTIONS test-without-building -destination "$DESTINATION"
           -only-testing:DanogotchiTests/DefaultWeatherRepositoryLiveTests
           -only-testing:DanogotchiTests/DefaultSearchThemeRepositoryLiveTests
           -only-testing:DanogotchiTests/FirestoreVocabBookRepositoryLiveTests
