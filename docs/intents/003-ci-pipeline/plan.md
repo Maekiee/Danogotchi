@@ -107,7 +107,7 @@ env:
     - `git checkout -- <파일>`로 되돌린다
     - `check-format.sh main` → 종료 코드 1, 177개 파일 (spec 수치와 같다)
 
-- [ ] **3. 태그 커밋의 CI 결과를 기다리는 스크립트를 만든다** (R7, A8~A10)
+- [x] **3. 태그 커밋의 CI 결과를 기다리는 스크립트를 만든다** (R7, A8~A10)
   - `.github/scripts/wait-for-ci.sh` (실행 권한 `chmod +x`)
 
     ```bash
