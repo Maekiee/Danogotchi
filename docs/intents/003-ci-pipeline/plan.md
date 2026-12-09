@@ -203,7 +203,7 @@ env:
     - `actionlint`가 오류를 내지 않는다.
     - `git grep -n "fastlane test\|lane :test"`에는 `README.md`만 나온다. spec 밖의 일로 남겨 둔 것이다.
 
-- [ ] **6. 배포 전에 태그 커밋의 CI를 확인한다** (R7, R9, A8~A10). ⚠️ 시작 전에 확인받는다.
+- [x] **6. 배포 전에 태그 커밋의 CI를 확인한다** (R7, R9, A8~A10). ⚠️ 시작 전에 확인받는다.
   - `release.yml`에 아래 job을 `testflight` 앞에 추가한다.
 
     ```yaml

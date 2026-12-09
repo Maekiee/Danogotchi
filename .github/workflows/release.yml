@@ -11,8 +11,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # 태그 커밋에서 돈 main push CI가 통과해야 배포
+  ci-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+
+      # 아직 돌고 있으면 최대 60분 대기
+      - name: Verify main push CI passed on tag commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/wait-for-ci.sh ci-main-push.yml "$GITHUB_SHA"
+
   testflight:
-    runs-on: macos-26
+    needs: ci-check
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
@@ -27,20 +44,14 @@ jobs:
             exit 1
           fi
 
-      - uses: maxim-lobanov/setup-xcode@v1
+      - uses: ./.github/actions/setup
         with:
-          xcode-version: "26.6"
+          app-secrets: ${{ secrets.APP_SECRETS }}
 
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.4"
           bundler-cache: true
-
-      # gitignore된 Secrets.xcconfig·Firebase plist 복원
-      - name: Restore secrets
-        env:
-          APP_SECRETS: ${{ secrets.APP_SECRETS }}
-        run: echo "$APP_SECRETS" | base64 --decode | tar xzf - -C Danogotchi/App
 
       - name: Deploy to TestFlight
         run: bundle exec fastlane release
