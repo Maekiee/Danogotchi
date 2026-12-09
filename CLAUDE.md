@@ -21,7 +21,7 @@ xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination 'pl
 
 - 수정하는 동안에는 영향받는 단위 테스트만 실행한다.
 - 화면을 수정했으면 MobileBuildMCP로 그 화면을 직접 조작하고 스크린샷으로 확인한다.
-- 커밋하기 전에는 스모크 UI 테스트와, `docs/ui-test-map.md`에서 수정한 화면에 대응하는 UI 테스트 클래스만 실행한다.
+- 단계별 실행 시점은 `docs/test-types.md`를 따른다.
 - UI 테스트에는 `-retry-tests-on-failure -test-iterations 2`를 붙여 한 번만 재시도한다. 그래도 실패하면 실패로 판단한다.
 - UI 테스트 파일은 수정하지 않는다. 테스트가 틀렸다고 판단되면 이유를 보고하고 멈춘다.
 - `v*.*.*` 태그를 push하면 바로 TestFlight에 배포된다. push하기 전에 UI 테스트 전체를 실행한다.

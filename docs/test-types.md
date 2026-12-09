@@ -1,0 +1,43 @@
+# 테스트 종류
+
+테스트 종류별 정의와 실행 시점을 정리한다. CI(`ci.yml`, `release.yml`)는 실행 시점표의 CI 칸을 따른다.
+
+스킴은 `Danogotchi-dev`와 `Danogotchi`로 나뉘지만, 공개 API라 테스트용 API가 없고 데이터는 로컬 DB에 저장한다. 그래서 두 스킴이 같은 API를 호출하고, 자동 테스트는 Live를 빼고 실제 API를 호출하지 않는다.
+
+## 종류
+
+| 종류 | 검증하는 것 | 외부 의존 | 위치 | 실행 |
+|---|---|---|---|---|
+| Unit | Entity·UseCase·ViewModel·Reducer·Coordinator 로직 | 테스트 더블 | `DanogotchiTests` | `test -testPlan Unit` (Integration 클래스 제외) |
+| Integration | Repository·ApiClient·Core Data 영속화를 함께 거치는 동작 (`ApiClientTests`, `DefaultVocabBookRepositoryTests`, `SQLitePersistenceTests` 등) | 가짜 네트워크(`StubURLProtocol`)·mock 데이터·인메모리·임시 폴더 저장소 | `DanogotchiTests` | `test -testPlan Integration` (Integration 클래스만) |
+| UI Test | 화면 흐름 (XCUITest) | DEBUG 시드·가짜 네트워크 | `DanogotchiUITests` | Smoke `-testPlan Smoke`, 전체 `-only-testing:DanogotchiUITests` |
+| Live | 실제 API(Unsplash·OpenWeather·Firestore) 응답 형식 | 실제 API | `*LiveTests`, `LiveSmokeUITests` | `TEST_RUNNER_LIVE_TESTS=1`을 붙여 해당 클래스 실행 |
+| 에이전틱 테스트 | 변경한 화면, 전체 흐름, 릴리스 범위의 예상 밖 버그 | 시뮬레이터 | 코드 없음 | `/verify` (AI 파이프라인 작업에서 추가), MobileBuildMCP |
+| 에이전틱 E2E | 핵심 흐름 끝까지 (푸시·로컬 알림 포함) | 시뮬레이터, Release 구성, 실제 API | 코드 없음 | MobileBuildMCP |
+| 실기기 E2E | 사진 선택·푸시 수신·성능 | 실기기, 개발 서명 빌드 | 코드 없음 | mobile-mcp (USB 설치) |
+| TestFlight 스모크 | 업로드된 빌드가 실기기에서 동작하는지 | TestFlight | 코드 없음 | 직접 확인 |
+
+## 실행 시점
+
+|                | 1. 커밋 전 | 2. develop PR 전 | 3. develop PR CI | 4. main PR 전 | 5. main PR CI | 6. main 병합 후     |
+| -------------- | ------- | --------------- | ---------------- | ------------ | ------------- | ---------------- |
+| Format·Lint    | ✓       | ✓               | ✓                |              | ✓             |                  |
+| Unit           | ✓       | ✓               | ✓                |              | ✓             | ✓ (main push CI) |
+| Integration    |         | ✓               | ✓                |              | ✓             |                  |
+| UI Test 전체     |         |                 | ✓                |              | ✓ (OS·기기 조합)  |                  |
+| Live           |         |                 |                  |              | ✓ (별도 job)    |                  |
+| 에이전틱 테스트       | 변경한 부분  | 전체 흐름 + 변경 기능   |                  | 릴리스 범위 탐색    |               |                  |
+| 에이전틱 E2E       |         |                 |                  | ✓            |               |                  |
+| 실기기 E2E        |         |                 |                  | ✓            |               |                  |
+| Release 빌드     |         |                 |                  | ✓ (시뮬레이터)    | ✓             | ✓ (main push CI) |
+| 태그 커밋 CI 통과 확인 |         |                 |                  |              |               | ✓ (태그 push CD)   |
+| TestFlight 스모크 |         |                 |                  |              |               | ✓ (심사 제출 전)      |
+
+## 규칙
+
+- Integration과 UI Test는 실제 API를 호출하지 않는다. 가짜 네트워크·mock 데이터·DEBUG 시드를 쓴다.
+- Integration 클래스를 추가하면 `Unit.xctestplan`의 `skippedTests`와 `Integration.xctestplan`의 `selectedTests`에 함께 넣는다. `skippedTests`에서 빠뜨리면 Unit에서도 실행된다.
+- Swift Testing으로 마이그레이션한 뒤에는 Integration 테스트에 `.tags(.integration)`을 붙이고, 두 플랜이 클래스 목록 대신 태그로 거르도록 바꾼다.
+- 실제 API를 호출하는 자동 테스트는 이름을 `*LiveTests`로 하고 `LIVE_TESTS=1`일 때만 실행되게 한다.
+- Live가 실패하면 API 응답이 바뀌었는지 먼저 확인하고 병합을 판단한다.
+- 4단계에서 찾은 핵심 시나리오는 작업 브랜치에서 UI Test(XCUITest)로 옮겨 develop PR로 반영한다.
