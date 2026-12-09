@@ -46,7 +46,7 @@ env:
   DESTINATION: platform=iOS Simulator,name=iPhone 17,OS=27.2
 ```
 
-- [ ] **1. Unit·Integration 테스트 플랜을 만들고 스킴에 붙인다** (R6, A11)
+- [x] **1. Unit·Integration 테스트 플랜을 만들고 스킴에 붙인다** (R6, A11)
   - `AllTests.xctestplan`과 같은 형식으로 만든다.
     - 설정 `id`는 `uuidgen`으로 새로 만든다.
     - `defaultOptions`는 `language: ko`, `region: KR`이다.
