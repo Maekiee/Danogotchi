@@ -84,7 +84,7 @@ env:
     - `xcrun xcresulttool get test-results summary --path <xcresult>`의 `totalTestCount`에서 Unit과 Integration의 합이 All과 같다.
     - `xcrun xcresulttool get test-results tests --path $R/Integration.xcresult`의 테스트 스위트가 R6의 15개 클래스와 정확히 같다. 이름을 틀리게 적은 클래스는 어느 플랜에서도 돌지 않으므로 반드시 확인한다.
 
-- [ ] **2. 바뀐 Swift 파일만 검사하는 스크립트를 만든다** (R4, A3)
+- [x] **2. 바뀐 Swift 파일만 검사하는 스크립트를 만든다** (R4, A3)
   - `.github/scripts/check-format.sh` (실행 권한 `chmod +x`)
 
     ```bash
