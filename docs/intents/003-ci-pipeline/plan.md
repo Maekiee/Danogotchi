@@ -230,7 +230,7 @@ env:
     - `actionlint`가 오류를 내지 않는다.
     - `git diff`에서 `testflight`의 배포 단계와 env가 바뀌지 않았다.
 
-- [ ] **7. Release 빌드 명령을 로컬에서 확인한다** (A4, A7). ⚠️ 실행 전에 확인받는다.
+- [x] **7. Release 빌드 명령을 로컬에서 확인한다** (A4, A7). ⚠️ 실행 전에 확인받는다.
   - 5단계의 `release-build` 명령을 로컬에서 그대로 실행한다. `BUILD SUCCEEDED`가 나와야 한다.
   - Release 구성이라 Crashlytics 스크립트가 이 빌드의 dSYM을 올린다(spec 우려사항). 그래서 실행하기 전에 확인받는다. 사용자가 원하지 않으면 건너뛰고 v2.5.0 main PR에서 처음 확인한다.
 
