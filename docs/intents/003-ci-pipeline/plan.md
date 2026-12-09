@@ -169,7 +169,7 @@ env:
       7. `if: failure()`일 때 `actions/upload-artifact@v7`로 `results/`를 올린다. 이름은 `xcresult-${{ github.job }}`이다.
   - 확인: `actionlint`가 오류를 내지 않는다. 설치되어 있지 않으면 `brew install actionlint`로 설치한다.
 
-- [ ] **5. main PR·main push 워크플로로 바꾸고 기존 CI를 지운다** (R1, R2, R10, A4~A7)
+- [x] **5. main PR·main push 워크플로로 바꾸고 기존 CI를 지운다** (R1, R2, R10, A4~A7)
   - `.github/workflows/ci-main-pr.yml`: `name: CI (main PR)`, 트리거는 `on.pull_request.branches: [main]`이다. `concurrency`, `env`, `changes`, `format`은 4단계와 같다.
     - `DESTINATION`의 기기는 `iPhone 17e`로 바꾼다.
     - `test` (`timeout-minutes: 120`): 4단계와 같다. 다만 6번 UI를 두 번 돌린다.

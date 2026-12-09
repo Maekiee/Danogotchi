@@ -7,23 +7,6 @@ SKIP_VALIDATION = "-skipMacroValidation -skipPackagePluginValidation"
 
 platform :ios do
   # ---------------------------------------------------------------
-  # CI: PR / main push 때 실행 (서명 불필요, 시뮬레이터에서 테스트)
-  # ---------------------------------------------------------------
-  desc "빌드 + 단위 테스트"
-  lane :test do
-    run_tests(
-      project: PROJECT,
-      scheme: SCHEME,
-      only_testing: ["DanogotchiTests"],   # UI 테스트 제외
-      parallel_testing: false,             # CI 러너에서 시뮬레이터 클론 멈춤 방지
-      # 멈춘 테스트는 1분 뒤 실패 처리
-      xcargs: "#{SKIP_VALIDATION} -test-timeouts-enabled YES -default-test-execution-time-allowance 60",
-      clean: true
-      # device: "iPhone 17"  # 특정 시뮬레이터를 쓰고 싶을 때만 지정
-    )
-  end
-
-  # ---------------------------------------------------------------
   # CD: v*.*.* 태그 push 때 실행 → TestFlight 업로드
   # ---------------------------------------------------------------
   desc "태그에서 버전을 읽어 TestFlight에 배포"
