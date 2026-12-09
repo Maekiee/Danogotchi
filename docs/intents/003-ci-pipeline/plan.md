@@ -139,7 +139,7 @@ env:
     - `wait-for-ci.sh ci.yml d2265d2d9339b2f871ae04d9ac21dda3e4578a2b` → 종료 코드 1, `cancelled`
     - `wait-for-ci.sh ci.yml $(git rev-parse HEAD) 5` → 약 30초 뒤 종료 코드 1, `null`
 
-- [ ] **4. 공용 action 두 개와 develop PR 워크플로를 만든다** (R1~R5, R8, R9, A1~A3)
+- [x] **4. 공용 action 두 개와 develop PR 워크플로를 만든다** (R1~R5, R8, R9, A1~A3)
   - `.github/actions/setup/action.yml` (composite)
     - 입력 `app-secrets`를 받는다(required). composite action은 `secrets`를 직접 읽지 못한다.
     - 단계 1: `maxim-lobanov/setup-xcode@v1`, `xcode-version: "27.2"`
@@ -280,4 +280,7 @@ env:
   - A4~A10은 v2.5.0 출시 PR, 병합, 태그에서 확인한다.
 
 ## 계획 변경 기록 (Deviations)
-- 해당 없음
+- 2026-12-09, 4단계: actionlint는 `-ignore 'label "xcode-27" is unknown' -ignore SC2086`을 붙여 실행한다.
+  - 이유: actionlint 1.7.12는 `xcode-27` 라벨을 모른다. 이 라벨은 runner-images 문서에서 확인했다.
+  - 이유: SC2086은 공통 인자를 일부러 따옴표 없이 펼쳐 쓴 곳이라 알림이 뜬다. 이 방식은 plan의 "공통 xcodebuild 인자"에서 정했다.
+  - 다른 오류는 그대로 검사한다.

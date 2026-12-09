@@ -1,0 +1,87 @@
+name: CI (develop PR)
+
+# docs/test-types.md 실행 시점표 3열
+on:
+  pull_request:
+    branches: ["develop/**"]
+
+# 같은 브랜치에서 새 실행이 시작되면 이전 실행은 취소
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# 인자 여러 개를 담아 run에서 따옴표 없이 펼쳐 씀
+env:
+  XCODEBUILD: -project Danogotchi.xcodeproj -scheme Danogotchi-dev -skipMacroValidation -skipPackagePluginValidation -quiet
+  # CI 러너의 시뮬레이터 클론 멈춤 방지, 멈춘 테스트는 1분 뒤 실패
+  TEST_OPTIONS: -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 60
+  DESTINATION: platform=iOS Simulator,name=iPhone 17,OS=27.2
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.changes.outputs.code }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0   # 비교 기준 커밋이 필요함
+      - id: changes
+        uses: ./.github/actions/changes
+
+  format:
+    needs: changes
+    # skip된 job은 필수 체크를 통과로 처리, changes 실패 시에는 실행
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0   # merge-base를 구해야 함
+
+      # 로컬(Homebrew)과 같은 버전으로 고정
+      - name: Install SwiftFormat
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/swiftformat.zip" https://github.com/nicklockwood/SwiftFormat/releases/download/0.64.8/swiftformat_linux.zip
+          unzip -q "$RUNNER_TEMP/swiftformat.zip" -d "$RUNNER_TEMP"
+
+      - name: Check format of changed files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: SWIFTFORMAT="$RUNNER_TEMP/swiftformat_linux" .github/scripts/check-format.sh "$BASE"
+
+  test:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: ./.github/actions/setup
+        with:
+          app-secrets: ${{ secrets.APP_SECRETS }}
+
+      # 빌드는 한 번만 하고 아래 테스트가 함께 씀
+      - name: Build for testing
+        run: xcodebuild $XCODEBUILD build-for-testing -destination "$DESTINATION"
+
+      - name: Unit
+        run: xcodebuild $XCODEBUILD $TEST_OPTIONS test-without-building -destination "$DESTINATION" -testPlan Unit -resultBundlePath results/Unit.xcresult
+
+      - name: Integration
+        run: xcodebuild $XCODEBUILD $TEST_OPTIONS test-without-building -destination "$DESTINATION" -testPlan Integration -resultBundlePath results/Integration.xcresult
+
+      # 실패한 테스트는 한 번만 재시도
+      - name: UI
+        run: xcodebuild $XCODEBUILD $TEST_OPTIONS test-without-building -destination "$DESTINATION" -only-testing:DanogotchiUITests -retry-tests-on-failure -test-iterations 2 -resultBundlePath results/UI.xcresult
+
+      # 실패 문구는 xcresult에만 남음
+      - name: Keep test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: xcresult-${{ github.job }}
+          path: results/
+          if-no-files-found: ignore
