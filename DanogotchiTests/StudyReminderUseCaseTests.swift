@@ -1,6 +1,6 @@
 import CoreData
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class StudyReminderUseCaseTests: XCTestCase {
     private let now = testBase
@@ -22,6 +22,7 @@ final class StudyReminderUseCaseTests: XCTestCase {
         let settings: TestUserSettings
         let scheduler: RecordingNotificationScheduler
         let context: NSManagedObjectContext
+        let analytics: SpyAnalyticsTracker
     }
 
     private func makeSUT(enabled: Bool) -> SUT {
@@ -29,13 +30,15 @@ final class StudyReminderUseCaseTests: XCTestCase {
         let settings = TestUserSettings()
         settings.isStudyReminderEnabled = enabled
         let scheduler = RecordingNotificationScheduler()
+        let analytics = SpyAnalyticsTracker()
         let useCase = DefaultStudyReminderUseCase(
             userSettings: settings,
             learningHistoryRepository: DefaultLearningHistoryRepository(context: context),
             scheduler: scheduler,
+            analytics: analytics,
             now: { [now] in now }
         )
-        return SUT(useCase: useCase, settings: settings, scheduler: scheduler, context: context)
+        return SUT(useCase: useCase, settings: settings, scheduler: scheduler, context: context, analytics: analytics)
     }
 
     private func recordStudy(in context: NSManagedObjectContext) throws {
@@ -77,6 +80,19 @@ final class StudyReminderUseCaseTests: XCTestCase {
 
         XCTAssertFalse(sut.settings.isStudyReminderEnabled)
         XCTAssertEqual(sut.scheduler.events, [.cancel(StudyReminder.allIdentifiers)])
+    }
+
+    func test_setEnabledTracksToggleButRefreshDoesNot() throws {
+        let sut = makeSUT(enabled: false)
+
+        try sut.useCase.setEnabled(true)
+        try sut.useCase.refresh()
+        try sut.useCase.setEnabled(false)
+
+        XCTAssertEqual(sut.analytics.events, [
+            .studyReminderToggled(isEnabled: true),
+            .studyReminderToggled(isEnabled: false)
+        ])
     }
 
     func test_refreshWhileDisabledOnlyCancels() throws {

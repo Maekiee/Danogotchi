@@ -40,12 +40,13 @@ extension AppDependencies {
         DefaultStudyReminderUseCase(
             userSettings: userSettingsRepository,
             learningHistoryRepository: makeLearningHistoryRepository(),
-            scheduler: LocalNotificationScheduler()
+            scheduler: LocalNotificationScheduler(),
+            analytics: analytics
         )
     }
 
     func makeAppearanceModeUseCase() -> AppearanceModeUseCase {
-        DefaultAppearanceModeUseCase(userSettings: userSettingsRepository, applier: appearanceApplier)
+        DefaultAppearanceModeUseCase(userSettings: userSettingsRepository, applier: appearanceApplier, analytics: analytics)
     }
 
     func makeOnboardingProgressUseCase() -> OnboardingProgressUseCase {

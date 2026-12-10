@@ -101,7 +101,7 @@ Status: approved
   - DI: `MainDIContainer`
   - 영향받는 테스트: `PetPersistenceTests`, `PetViewModelTests`
   - 확인: 위 테스트 전체
-- [ ] 8. 설정 이벤트
+- [x] 8. 설정 이벤트
   - `StudyReminderUseCase.setEnabled` → `study_reminder_toggled(is_enabled)`. `refresh()`는 보내지 않는다.
   - `AppearanceModeUseCase.set` → `appearance_mode_changed(mode)`. `applySaved()`는 보내지 않는다.
   - DI: `AppDependencies.makeStudyReminderUseCase`, `makeAppearanceModeUseCase`
