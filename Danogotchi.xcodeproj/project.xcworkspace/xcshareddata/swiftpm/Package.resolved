@@ -1,5 +1,5 @@
 {
-  "originHash" : "25f2d6050f23c1564085998c0ef2232cffc56cd60bc78e59b6078be6d2e30963",
+  "originHash" : "e180ef2ac0bae7ae8e79ed42c838b194abc194a415d8f9f6181df6c6d3783791",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -8,6 +8,33 @@
       "state" : {
         "revision" : "bbe8b69694d7873315fd3a4ad41efe043e1c07c5",
         "version" : "1.2024072200.0"
+      }
+    },
+    {
+      "identity" : "amplitude-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/amplitude/Amplitude-Swift",
+      "state" : {
+        "revision" : "2fa0588277749d95077235ee1a6d5fd0e8856086",
+        "version" : "1.20.3"
+      }
+    },
+    {
+      "identity" : "amplitudecore-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/amplitude/AmplitudeCore-Swift.git",
+      "state" : {
+        "revision" : "7aa7eb66b333c247089f3c7460eea24ffe49441d",
+        "version" : "1.6.2"
+      }
+    },
+    {
+      "identity" : "analytics-connector-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/amplitude/analytics-connector-ios.git",
+      "state" : {
+        "revision" : "6d1a5b9666192861342b70ea0b2274180a5e1d4f",
+        "version" : "1.3.3"
       }
     },
     {

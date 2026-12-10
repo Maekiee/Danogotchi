@@ -42,7 +42,7 @@ Status: approved
 
 ### 단계
 
-- [ ] 1. SDK와 키 연결
+- [x] 1. SDK와 키 연결
   - 사용자: Xcode에서 File > Add Package Dependencies → `https://github.com/amplitude/Amplitude-Swift`, Up to Next Major `1.20.2`, 제품 `AmplitudeSwift`를 Danogotchi 타깃에만 추가한다.
   - 사용자: 개발용·출시용 Amplitude 프로젝트를 만들고 `Secret/Secrets.xcconfig`에 아래 두 줄을 넣는다.
     - `AMPLITUDE_API_KEY[config=Debug] = <개발용 키>`
@@ -146,3 +146,5 @@ Status: approved
   - `serverZone: .US`를 명시한다. 기본값에 기대지 않는다.
   - 도착 확인에 `amp events check-ingestion-by-api-key`를 추가한다. 키가 들어가므로 사용자가 실행한다.
   - 가이드의 "자동 수집은 SDK 기본값만"은 따르지 않는다. spec에서 앱 생명주기 수집을 켜기로 정했다.
+- 2026-12-10 (1단계): 출시용 프로젝트를 아직 만들지 않아 `AMPLITUDE_API_KEY[config=Release]`와 `APP_SECRETS` 갱신을 미룬다. Release 빌드는 빈 키라 Amplitude를 시작하지 않는다. `v*.*.*` 태그 push 전에 반드시 넣는다.
+- 2026-12-10 (1단계): Xcode가 패키지 최소 버전을 `1.0.0`으로 넣었다(해석된 버전은 1.20.3). plan의 `1.20.2`로 올릴지는 사용자 결정 대기.
