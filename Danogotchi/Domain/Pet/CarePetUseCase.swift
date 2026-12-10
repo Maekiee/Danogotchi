@@ -7,10 +7,12 @@ protocol CarePetUseCase {
 
 final class DefaultCarePetUseCase: CarePetUseCase {
     private let petRepository: PetRepository
+    private let analytics: AnalyticsTracking
     private let now: () -> Date
 
-    init(petRepository: PetRepository, now: @escaping () -> Date = Date.init) {
+    init(petRepository: PetRepository, analytics: AnalyticsTracking, now: @escaping () -> Date = Date.init) {
         self.petRepository = petRepository
+        self.analytics = analytics
         self.now = now
     }
 
@@ -20,18 +22,21 @@ final class DefaultCarePetUseCase: CarePetUseCase {
 
         let rejection: PetActionRejection?
         switch pet.state.cared(stat, now: now()) {
-        case .success(let state):
+        case let .success(state):
             pet.state = state
             rejection = nil
-        case .alreadyFull(let state):
+        case let .alreadyFull(state):
             pet.state = state
             rejection = .alreadyFull
-        case .dead(let state):
+        case let .dead(state):
             pet.state = state
             rejection = .dead
         }
 
         try petRepository.updatePet(pet)
+        if rejection == nil {
+            analytics.track(.petCared(stat: stat))
+        }
 
         return PetActionResult(info: PetDisplayInfo(pet: pet), rejection: rejection)
     }

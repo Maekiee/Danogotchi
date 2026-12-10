@@ -96,7 +96,7 @@ Status: approved
   - 영향받는 테스트: `AddVocabViewModelTests`, `PersistenceViewModelTests`, `VocabBookDetailViewModelTests`, `VocabUseCaseTests`, `SelectInterestUseCaseTests`, `OnboardingInterestViewModelTests`, `PersistenceFailureTests`
   - 테스트 추가: 관심사 선택이 `vocab_book_toggled`를 보내지 않는다(`OnboardingDIContainer`로 만든 UseCase 기준이 어려우면 `SelectInterestUseCase`에 Noop을 넣은 `SetActiveBookUseCase`를 넘겨 확인)
   - 확인: 위 테스트 전체
-- [ ] 7. 펫 이벤트
+- [x] 7. 펫 이벤트
   - `CarePetUseCase` → `pet_cared(stat)`, `LevelUpPetUseCase` → `pet_leveled_up(level)`(증가한 뒤 레벨), `RevivePetUseCase` → `pet_revived`: 결과가 있고 `rejection == nil`일 때만
   - DI: `MainDIContainer`
   - 영향받는 테스트: `PetPersistenceTests`, `PetViewModelTests`

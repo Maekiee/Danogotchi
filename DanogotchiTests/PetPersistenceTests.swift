@@ -143,31 +143,36 @@ final class PetPersistenceTests: XCTestCase {
 
     func test_돌보기는_감소분_위에_25를_더해_저장한다() throws {
         _ = try repository.createPet(makePet(satiety: 50, stateUpdatedAt: hoursAgo(24)))
-        let useCase = DefaultCarePetUseCase(petRepository: repository, now: { testBase })
+        let analytics = SpyAnalyticsTracker()
+        let useCase = DefaultCarePetUseCase(petRepository: repository, analytics: analytics, now: { testBase })
 
         let result = try useCase.execute(stat: .satiety)
 
         // 50 - 24 × 0.8 = 30.8 → +25
         XCTAssertNil(result?.rejection)
         XCTAssertEqual(try repository.readPet()?.state.satiety ?? 0, 55.8, accuracy: 0.01)
+        XCTAssertEqual(analytics.events, [.petCared(stat: .satiety)])
     }
 
     /// 감소가 계속 일어나므로 "이미 100"은 경과 시간이 `0` 이하일 때만 성립한다 —
     /// 기기 시각을 미래로 옮겼다 되돌린 상황이다. 거절돼도 타임스탬프 재동기화는 저장돼야 한다.
     func test_이미_100이면_거절하지만_정산분은_저장한다() throws {
         _ = try repository.createPet(makePet(stateUpdatedAt: testBase.addingTimeInterval(60)))
-        let useCase = DefaultCarePetUseCase(petRepository: repository, now: { testBase })
+        let analytics = SpyAnalyticsTracker()
+        let useCase = DefaultCarePetUseCase(petRepository: repository, analytics: analytics, now: { testBase })
 
         let result = try useCase.execute(stat: .satiety)
 
         XCTAssertEqual(result?.rejection, .alreadyFull)
         XCTAssertEqual(try repository.readPet()?.state.satiety ?? 0, 100)
         XCTAssertEqual(try repository.readPet()?.state.updatedAt, testBase)
+        XCTAssertEqual(analytics.events, [])
     }
 
     func test_사망_상태에서_돌보기는_거절되지만_정산분은_저장한다() throws {
         _ = try repository.createPet(makePet(satiety: 50, hp: 0, stateUpdatedAt: hoursAgo(24)))
-        let useCase = DefaultCarePetUseCase(petRepository: repository, now: { testBase })
+        let analytics = SpyAnalyticsTracker()
+        let useCase = DefaultCarePetUseCase(petRepository: repository, analytics: analytics, now: { testBase })
 
         let result = try useCase.execute(stat: .satiety)
 
@@ -175,23 +180,27 @@ final class PetPersistenceTests: XCTestCase {
         // 회복분 25는 붙지 않고 감소분만 저장된다
         XCTAssertEqual(try repository.readPet()?.state.satiety ?? 0, 30.8, accuracy: 0.01)
         XCTAssertEqual(try repository.readPet()?.state.hp ?? -1, 0)
+        XCTAssertEqual(analytics.events, [])
     }
 
     // MARK: - LevelUpPetUseCase
 
     func test_경험치가_부족하면_직접_호출해도_레벨이_오르지_않는다() throws {
         _ = try repository.createPet(makePet(experience: 999, stateUpdatedAt: hoursAgo(1)))
-        let useCase = DefaultLevelUpPetUseCase(petRepository: repository, now: { testBase })
+        let analytics = SpyAnalyticsTracker()
+        let useCase = DefaultLevelUpPetUseCase(petRepository: repository, analytics: analytics, now: { testBase })
 
         let result = try useCase.execute()
 
         XCTAssertEqual(result?.rejection, .notEnoughExperience)
         XCTAssertEqual(try repository.readPet()?.level, 0)
+        XCTAssertEqual(analytics.events, [])
     }
 
     func test_레벨업은_초과_경험치를_버린다() throws {
         _ = try repository.createPet(makePet(experience: 2500, stateUpdatedAt: hoursAgo(1)))
-        let useCase = DefaultLevelUpPetUseCase(petRepository: repository, now: { testBase })
+        let analytics = SpyAnalyticsTracker()
+        let useCase = DefaultLevelUpPetUseCase(petRepository: repository, analytics: analytics, now: { testBase })
 
         let result = try useCase.execute()
 
@@ -201,6 +210,7 @@ final class PetPersistenceTests: XCTestCase {
         XCTAssertEqual(try repository.readPet()?.experience, 0)
         XCTAssertEqual(result?.info.progress ?? -1, 0, accuracy: 0.001)
         XCTAssertEqual(result?.info.canLevelUp, false)
+        XCTAssertEqual(analytics.events, [.petLeveledUp(level: 1)])
     }
 
     // MARK: - AdjustPetLevelUseCase
@@ -233,7 +243,8 @@ final class PetPersistenceTests: XCTestCase {
                 stateUpdatedAt: hoursAgo(24)
             )
         )
-        let useCase = DefaultRevivePetUseCase(petRepository: repository, now: { testBase })
+        let analytics = SpyAnalyticsTracker()
+        let useCase = DefaultRevivePetUseCase(petRepository: repository, analytics: analytics, now: { testBase })
 
         let result = try useCase.execute()
 
@@ -246,16 +257,19 @@ final class PetPersistenceTests: XCTestCase {
         // 레벨 1 요구량 2,105의 10%
         XCTAssertEqual(saved.experience, 790)
         XCTAssertEqual(saved.level, 1)
+        XCTAssertEqual(analytics.events, [.petRevived])
     }
 
     func test_살아_있으면_부활을_거절한다() throws {
         _ = try repository.createPet(makePet(stateUpdatedAt: hoursAgo(1)))
-        let useCase = DefaultRevivePetUseCase(petRepository: repository, now: { testBase })
+        let analytics = SpyAnalyticsTracker()
+        let useCase = DefaultRevivePetUseCase(petRepository: repository, analytics: analytics, now: { testBase })
 
         let result = try useCase.execute()
 
         XCTAssertEqual(result?.rejection, .alive)
         XCTAssertEqual(try repository.readPet()?.state.hp ?? -1, PetState.maxHP)
+        XCTAssertEqual(analytics.events, [])
     }
 
     // MARK: - CreatePetUseCase
