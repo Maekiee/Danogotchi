@@ -9,7 +9,7 @@ struct PhotoDTO: Decodable {
 
 extension PhotoDTO {
     func toEntity() -> PhotoEntity {
-        return PhotoEntity(
+        PhotoEntity(
             id: id,
             width: width,
             height: height,

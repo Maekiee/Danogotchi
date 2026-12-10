@@ -20,13 +20,13 @@ final class DefaultCarePetUseCase: CarePetUseCase {
 
         let rejection: PetActionRejection?
         switch pet.state.cared(stat, now: now()) {
-        case .success(let state):
+        case let .success(state):
             pet.state = state
             rejection = nil
-        case .alreadyFull(let state):
+        case let .alreadyFull(state):
             pet.state = state
             rejection = .alreadyFull
-        case .dead(let state):
+        case let .dead(state):
             pet.state = state
             rejection = .dead
         }

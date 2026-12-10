@@ -21,10 +21,10 @@ final class DefaultRevivePetUseCase: RevivePetUseCase {
         let settled: Pet
         let rejection: PetActionRejection?
         switch pet.revived(now: now()) {
-        case .success(let updated):
+        case let .success(updated):
             settled = updated
             rejection = nil
-        case .alive(let updated):
+        case let .alive(updated):
             settled = updated
             rejection = .alive
         }

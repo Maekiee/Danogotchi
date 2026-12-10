@@ -1,6 +1,6 @@
 import CoreData
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class StudyReminderUseCaseTests: XCTestCase {
     private let now = testBase

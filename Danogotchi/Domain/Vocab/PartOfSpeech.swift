@@ -9,13 +9,13 @@ enum PartOfSpeech: String, CaseIterable {
     var title: String {
         switch self {
         case .verb:
-            return "Verb"
+            "Verb"
         case .noun:
-            return "Noun"
+            "Noun"
         case .adj:
-            return "Adj."
+            "Adj."
         case .adv:
-            return "Adv."
+            "Adv."
         }
     }
 }

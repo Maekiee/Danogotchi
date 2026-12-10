@@ -1,9 +1,8 @@
-import UIKit
 import SnapKit
+import UIKit
 
 /// 돌봄 수치 이름·게이지·값 한 줄 UI
 final class CareStatRowView: UIView {
-
     private let stat: PetCareStat
 
     private let titleLabel: UILabel = {
@@ -12,6 +11,7 @@ final class CareStatRowView: UIView {
         label.textColor = AppColor.textPrimary
         return label
     }()
+
     private lazy var gaugeView = CustomProgressView(fillColor: stat.color)
     private let valueLabel: UILabel = {
         let label = UILabel()
@@ -28,7 +28,8 @@ final class CareStatRowView: UIView {
         configView()
     }
 
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 

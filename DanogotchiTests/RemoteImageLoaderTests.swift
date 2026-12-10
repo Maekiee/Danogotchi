@@ -1,6 +1,6 @@
+@testable import Danogotchi
 import UIKit
 import XCTest
-@testable import Danogotchi
 
 final class RemoteImageLoaderTests: XCTestCase {
     private final class CallCounter: @unchecked Sendable {

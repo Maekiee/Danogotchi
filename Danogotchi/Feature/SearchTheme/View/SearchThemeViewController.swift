@@ -10,7 +10,6 @@ protocol SearchThemeViewControllerDelegate: AnyObject {
 }
 
 final class SearchThemeViewController: BaseViewController {
-    
     weak var delegate: SearchThemeViewControllerDelegate?
     
     private let entryMode: SearchThemeEntryMode
@@ -39,6 +38,7 @@ final class SearchThemeViewController: BaseViewController {
         label.numberOfLines = 0
         return label
     }()
+
     private let myPhotoButton: UIButton = {
         let button = UIButton(type: .system)
         button.setImage(UIImage(systemName: "photo.on.rectangle"), for: .normal)
@@ -47,6 +47,7 @@ final class SearchThemeViewController: BaseViewController {
         button.accessibilityIdentifier = "searchTheme.myPhoto"
         return button
     }()
+
     private let textField = RoundedTextField(placeholder: String(localized: "이미지를 검색해주세요"))
     private lazy var collectionView: UICollectionView = {
         waterfallLayout.delegate = self
@@ -58,10 +59,12 @@ final class SearchThemeViewController: BaseViewController {
         view.backgroundColor = AppColor.background
         return view
     }()
+
     private lazy var  submitButton: PrimaryFillButton = {
         let button = entryMode == .onboarding ? String(localized: "시작하기") : String(localized: "수정하기")
         return PrimaryFillButton(title: button)
     }()
+
     private let savingIndicator: UIActivityIndicatorView = {
         let view = UIActivityIndicatorView(style: .large)
         view.color = AppColor.textPrimary
@@ -73,13 +76,14 @@ final class SearchThemeViewController: BaseViewController {
         mode: SearchThemeEntryMode,
         viewModel: SearchThemeViewModel
     ) {
-        self.entryMode = mode
+        entryMode = mode
         self.viewModel = viewModel
         super.init(nibName: nil, bundle: nil)
     }
     
+    @available(*, unavailable)
     @MainActor
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
@@ -194,7 +198,7 @@ extension SearchThemeViewController {
                 let offsetY = offset.y
                 return offsetY > contentHeight - scrollViewHeight - 100
             }.distinctUntilChanged()
-            .filter { $0 }
+            .filter(\.self)
             .map { _ in () }
             .bind(to: loadNextPage)
             .disposed(by: disposeBag)
@@ -250,15 +254,16 @@ extension SearchThemeViewController {
             myPhotoButton.rx.tap.asObservable(),
             navigationItem.rightBarButtonItem?.rx.tap.asObservable() ?? .empty()
         )
-            .bind(with: self) { owner, _ in
-                owner.delegate?.didTapMyPhoto()
-            }.disposed(by: disposeBag)
+        .bind(with: self) { owner, _ in
+            owner.delegate?.didTapMyPhoto()
+        }.disposed(by: disposeBag)
     }
 }
 
 // MARK: - WaterfallLayoutDelegate
+
 extension SearchThemeViewController: WaterfallLayoutDelegate {
-    func collectionView(_ collectionView: UICollectionView, heightForItemAt indexPath: IndexPath, width: CGFloat) -> CGFloat {
+    func collectionView(_: UICollectionView, heightForItemAt indexPath: IndexPath, width: CGFloat) -> CGFloat {
         guard indexPath.item < imageDataList.count else { return 200 }
         let item = imageDataList[indexPath.item]
         return width * item.aspectRatio
@@ -266,6 +271,7 @@ extension SearchThemeViewController: WaterfallLayoutDelegate {
 }
 
 // MARK: - 컬렉션 뷰
+
 extension SearchThemeViewController {
     private func configDataSource() {
         let cellRegistration = UICollectionView.CellRegistration<ThemeImageCollectionViewCell, ThemeImageViewData> {
@@ -282,10 +288,11 @@ extension SearchThemeViewController {
             collectionView,
             indexPath,
             itemIdentifier in
-            return collectionView.dequeueConfiguredReusableCell(
+            collectionView.dequeueConfiguredReusableCell(
                 using: cellRegistration,
                 for: indexPath,
-                item: itemIdentifier)
+                item: itemIdentifier
+            )
         }
     }
     

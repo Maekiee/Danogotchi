@@ -24,7 +24,7 @@ final class DefaultFetchVocabsUseCase: FetchVocabsUseCase {
     }
 
     var activeBookChanged: AsyncStream<Void> {
-        return vocabBookRepository.activeBookChanged
+        vocabBookRepository.activeBookChanged
     }
     
     @MainActor
@@ -42,16 +42,16 @@ final class DefaultFetchVocabsUseCase: FetchVocabsUseCase {
     }
 
     func executeActive() throws -> [VocabDisplayInfo] {
-        return try joinWithHistory(vocabBookRepository.readActiveBooks().learningVocabs, savedSourceIDs: savedSourceIDs())
+        try joinWithHistory(vocabBookRepository.readActiveBooks().learningVocabs, savedSourceIDs: savedSourceIDs())
     }
 
     /// 나의 단어장에 복사된 단어들의 원본 id 집합
     private func savedSourceIDs() throws -> Set<UUID> {
         guard let myBook = try vocabBookRepository.readBookSummary(key: VocabBookKey(topic: .myBook, level: nil)) else { return [] }
-        return try Set(vocabBookRepository.fetchVocabs(inBookId: myBook.id).compactMap { $0.sourceWordId })
+        return try Set(vocabBookRepository.fetchVocabs(inBookId: myBook.id).compactMap(\.sourceWordId))
     }
 
-    // 단어에 학습 기록·저장 여부 결합
+    /// 단어에 학습 기록·저장 여부 결합
     private func joinWithHistory(_ vocabs: [Vocab], savedSourceIDs: Set<UUID>) throws -> [VocabDisplayInfo] {
         let stats = try learningHistoryRepository.fetchAllHistory().statsByVocab()
         return vocabs.map { vocab in

@@ -1,9 +1,8 @@
-import XCTest
 import CoreData
 @testable import Danogotchi
+import XCTest
 
 final class PetPersistenceTests: XCTestCase {
-
     // swiftlint:disable:next implicitly_unwrapped_optional
     private var context: NSManagedObjectContext!
     // swiftlint:disable:next implicitly_unwrapped_optional
@@ -191,7 +190,7 @@ final class PetPersistenceTests: XCTestCase {
     }
 
     func test_레벨업은_초과_경험치를_버린다() throws {
-        _ = try repository.createPet(makePet(experience: 2_500, stateUpdatedAt: hoursAgo(1)))
+        _ = try repository.createPet(makePet(experience: 2500, stateUpdatedAt: hoursAgo(1)))
         let useCase = DefaultLevelUpPetUseCase(petRepository: repository, now: { testBase })
 
         let result = try useCase.execute()
@@ -228,7 +227,7 @@ final class PetPersistenceTests: XCTestCase {
         _ = try repository.createPet(
             makePet(
                 level: 1,
-                experience: 1_000,
+                experience: 1000,
                 satiety: 0, hydration: 0, fun: 0, cleanliness: 0,
                 hp: 0,
                 stateUpdatedAt: hoursAgo(24)

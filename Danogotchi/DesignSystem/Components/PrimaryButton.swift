@@ -9,23 +9,24 @@ final class PrimaryFillButton: UIButton {
         config.baseBackgroundColor = AppColor.inverse
         config.baseForegroundColor = AppColor.onInverse
         config.background.cornerRadius = AppRadius.radius20
-        self.configuration = config
+        configuration = config
 
-        self.configuration?.titleTextAttributesTransformer =
+        configuration?.titleTextAttributesTransformer =
             UIConfigurationTextAttributesTransformer { incoming in
                 var outgoing = incoming
                 outgoing.font = AppFont.title3
                 return outgoing
             }
 
-        self.configurationUpdateHandler = { button in
+        configurationUpdateHandler = { button in
             let isEnabled = button.state != .disabled
             button.configuration?.baseBackgroundColor = isEnabled ? AppColor.inverse : AppColor.gray30
             button.configuration?.baseForegroundColor = isEnabled ? AppColor.onInverse : AppColor.gray45
         }
     }
 
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 }

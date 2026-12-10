@@ -1,6 +1,6 @@
+@testable import Danogotchi
 import UIKit
 import XCTest
-@testable import Danogotchi
 
 /// start()의 성공 경로는 디스크 스토어·알림 센터에 묶여 있어, 온보딩 완료 전환과 준비 실패 경로만 검증한다
 @MainActor

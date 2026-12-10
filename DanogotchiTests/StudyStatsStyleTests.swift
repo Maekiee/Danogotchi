@@ -1,5 +1,5 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class StudyStatsStyleTests: XCTestCase {
     private let unknown = String(localized: "미분류")
@@ -11,7 +11,7 @@ final class StudyStatsStyleTests: XCTestCase {
         }
     }
 
-    // 나의 단어장은 주제 통계에서 미분류로 묶인다
+    /// 나의 단어장은 주제 통계에서 미분류로 묶인다
     func test_topicTitleFallsBackToUnknownForMyBookAndUnknownValues() {
         for id in ["myBook", "unknown", "new-topic", "", nil] {
             XCTAssertEqual(StudyStatsStyle.topicTitle(id), unknown, String(describing: id))

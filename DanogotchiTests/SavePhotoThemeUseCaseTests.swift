@@ -1,6 +1,6 @@
+@testable import Danogotchi
 import Foundation
 import XCTest
-@testable import Danogotchi
 
 final class SavePhotoThemeUseCaseTests: XCTestCase {
     func test_executePassesImageDataAndCropToRepository() async throws {
@@ -36,7 +36,7 @@ private final class RecordingThemeImageRepository: ThemeImageRepository {
     var lastSelectedRawUrl: String? { nil }
     func storedImageFileURL() -> URL? { nil }
 
-    func replace(rawUrl: String) async throws {
+    func replace(rawUrl _: String) async throws {
         XCTFail("URL 저장 경로는 쓰지 않는다")
     }
 

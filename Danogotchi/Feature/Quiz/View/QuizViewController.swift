@@ -1,7 +1,7 @@
-import UIKit
-import SnapKit
-import RxSwift
 import RxCocoa
+import RxSwift
+import SnapKit
+import UIKit
 
 protocol QuizViewControllerDelegate: AnyObject {
     func quizDidComplete(originalData: QuizData, result: QuizResult)
@@ -19,11 +19,13 @@ final class QuizViewController: BaseViewController {
         super.init(nibName: nil, bundle: nil)
     }
     
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
     // MARK: - UI 프로퍼티
+
     private let closeButton: UIButton = {
         let button = UIButton(type: .system)
         button.setImage(UIImage(systemName: "xmark"), for: .normal)
@@ -31,6 +33,7 @@ final class QuizViewController: BaseViewController {
         button.accessibilityIdentifier = "quiz.close"
         return button
     }()
+
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.text = String(localized: "단어 학습")
@@ -40,12 +43,14 @@ final class QuizViewController: BaseViewController {
         label.accessibilityIdentifier = "quiz.progressTitle"
         return label
     }()
+
     private let currentQuestionLabel: UILabel = {
         let label = UILabel()
         label.textColor = AppColor.textPrimary
         label.font = AppFont.label
         return label
     }()
+
     private let progressView = CustomProgressView()
     private let totalQuestionLabel: UILabel = {
         let label = UILabel()
@@ -53,12 +58,14 @@ final class QuizViewController: BaseViewController {
         label.font = AppFont.label
         return label
     }()
+
     private let quizQuestionCard = QuisQuestionCard()
     private let choiceButtons = (0..<4).map { index in
         let button = ChoiceButton()
         button.accessibilityIdentifier = "quiz.choice.\(index)"
         return button
     }
+
     private lazy var choiceStackView: UIStackView = {
         let stack = UIStackView()
         stack.axis = .vertical
@@ -118,7 +125,7 @@ final class QuizViewController: BaseViewController {
             make.bottom.lessThanOrEqualTo(view.safeAreaLayoutGuide).offset(-AppSpacing.space24)
         }
         
-        choiceButtons.forEach { button in
+        for button in choiceButtons {
             button.snp.makeConstraints { make in
                 make.height.equalTo(48)
             }
@@ -200,11 +207,11 @@ extension QuizViewController {
 
         output.choices
             .drive(with: self) { owner, choices in
-                owner.choiceButtons.forEach {
-                    $0.apply(.idle)
+                for choiceButton in owner.choiceButtons {
+                    choiceButton.apply(.idle)
                 }
 
-                zip(owner.choiceButtons, choices).forEach { button, title in
+                for (button, title) in zip(owner.choiceButtons, choices) {
                     button.setTitle(title, for: .normal)
                 }
             }.disposed(by: disposeBag)

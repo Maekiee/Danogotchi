@@ -1,6 +1,6 @@
 import CoreData
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 @MainActor
 final class StudyStatsMigrationTests: XCTestCase {
@@ -236,7 +236,7 @@ final class StudyStatsMigrationTests: XCTestCase {
         XCTAssertEqual(first.histories.count, 1)
         XCTAssertEqual(first.sessions.count, 1)
         try DefaultVocabRepository(context: context).deleteVocab(id: word.id)
-        context.delete(try XCTUnwrap(context.fetch(QuizSessionEntity.fetchRequest()).first))
+        try context.delete(XCTUnwrap(context.fetch(QuizSessionEntity.fetchRequest()).first))
         try context.saveOrRollback()
         let second = try await repository.fetchStatsRecords()
         XCTAssertEqual(second.histories.first?.wordSnapshot, "apple")

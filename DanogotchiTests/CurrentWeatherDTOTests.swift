@@ -1,6 +1,6 @@
+@testable import Danogotchi
 import Foundation
 import XCTest
-@testable import Danogotchi
 
 final class CurrentWeatherDTOTests: XCTestCase {
     func test_decodesSnakeCaseAndMapsFirstConditionToEntity() throws {

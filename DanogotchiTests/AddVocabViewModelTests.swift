@@ -1,8 +1,8 @@
 import CoreData
+@testable import Danogotchi
 import RxCocoa
 import RxSwift
 import XCTest
-@testable import Danogotchi
 
 @MainActor
 final class AddVocabViewModelTests: XCTestCase {
@@ -34,7 +34,7 @@ final class AddVocabViewModelTests: XCTestCase {
         XCTAssertEqual(editing.initialForm?.partOfSpeechIndex, PartOfSpeech.allCases.firstIndex(of: .adj))
     }
 
-    // 품사 정보가 없으면 첫 세그먼트로 떨어진다
+    /// 품사 정보가 없으면 첫 세그먼트로 떨어진다
     func test_editModeWithoutPartOfSpeechSelectsFirstSegment() throws {
         let untyped = try AddVocabTestScreen(editing: makeVocab(word: "x", meaning: "y", partOfSpeech: nil))
         XCTAssertEqual(untyped.initialForm?.partOfSpeechIndex, 0)
@@ -44,7 +44,7 @@ final class AddVocabViewModelTests: XCTestCase {
         let screen = try AddVocabTestScreen()
         screen.word.accept(" apple ")
         screen.meaning.accept(" 사과 ")
-        screen.segment.accept(try XCTUnwrap(PartOfSpeech.allCases.firstIndex(of: .adv)))
+        try screen.segment.accept(XCTUnwrap(PartOfSpeech.allCases.firstIndex(of: .adv)))
 
         screen.save.accept(())
 

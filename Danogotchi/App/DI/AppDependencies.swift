@@ -16,17 +16,18 @@ struct AppDependencies {
 }
 
 // MARK: - 여러 기능이 함께 쓰는 조립 — 중복을 막기 위해 한 곳에만 둔다
+
 extension AppDependencies {
     func makeVocabRepository() -> VocabRepository {
-        return DefaultVocabRepository(context: coreDataStack.viewContext)
+        DefaultVocabRepository(context: coreDataStack.viewContext)
     }
 
     func makeLearningHistoryRepository() -> LearningHistoryRepository {
-        return DefaultLearningHistoryRepository(context: coreDataStack.viewContext)
+        DefaultLearningHistoryRepository(context: coreDataStack.viewContext)
     }
 
     func makeThemeImageRepository() -> ThemeImageRepository {
-        return DefaultThemeImageRepository(
+        DefaultThemeImageRepository(
             apiClient: apiClient,
             storage: themeImageStorage,
             userSettings: userSettingsRepository,
@@ -35,7 +36,7 @@ extension AppDependencies {
     }
 
     func makeStudyReminderUseCase() -> StudyReminderUseCase {
-        return DefaultStudyReminderUseCase(
+        DefaultStudyReminderUseCase(
             userSettings: userSettingsRepository,
             learningHistoryRepository: makeLearningHistoryRepository(),
             scheduler: LocalNotificationScheduler()
@@ -43,18 +44,18 @@ extension AppDependencies {
     }
 
     func makeAppearanceModeUseCase() -> AppearanceModeUseCase {
-        return DefaultAppearanceModeUseCase(userSettings: userSettingsRepository, applier: appearanceApplier)
+        DefaultAppearanceModeUseCase(userSettings: userSettingsRepository, applier: appearanceApplier)
     }
 
     func makeOnboardingProgressUseCase() -> OnboardingProgressUseCase {
-        return DefaultOnboardingProgressUseCase(
+        DefaultOnboardingProgressUseCase(
             userSettings: userSettingsRepository,
             petRepository: petRepository
         )
     }
 
     func makeStartQuizUseCase() -> StartQuizUseCase {
-        return DefaultStartQuizUseCase(
+        DefaultStartQuizUseCase(
             vocabBookRepository: vocabBookRepository,
             learningHistoryRepository: makeLearningHistoryRepository()
         )
@@ -62,20 +63,20 @@ extension AppDependencies {
 
     func makeRemoteVocabBookRepository() -> RemoteVocabBookRepository {
         #if DEBUG
-        if let repository = UITestingSupport.makeRemoteVocabBookRepositoryIfRequested() { return repository }
+            if let repository = UITestingSupport.makeRemoteVocabBookRepositoryIfRequested() { return repository }
         #endif
         return FirestoreVocabBookRepository()
     }
 
     func makeSetActiveBookUseCase() -> SetActiveBookUseCase {
-        return DefaultSetActiveBookUseCase(
+        DefaultSetActiveBookUseCase(
             vocabBookRepository: vocabBookRepository,
             remoteVocabBookRepository: makeRemoteVocabBookRepository()
         )
     }
 
     func makeFetchVocabsUseCase() -> FetchVocabsUseCase {
-        return DefaultFetchVocabsUseCase(
+        DefaultFetchVocabsUseCase(
             vocabBookRepository: vocabBookRepository,
             remoteVocabBookRepository: makeRemoteVocabBookRepository(),
             learningHistoryRepository: makeLearningHistoryRepository()
@@ -83,7 +84,7 @@ extension AppDependencies {
     }
 
     func makeToggleSaveVocabUseCase() -> ToggleSaveVocabUseCase {
-        return DefaultToggleSaveVocabUseCase(
+        DefaultToggleSaveVocabUseCase(
             vocabBookRepository: vocabBookRepository,
             vocabRepository: makeVocabRepository()
         )
@@ -91,13 +92,13 @@ extension AppDependencies {
 
     private func makeSearchThemeRepository() -> SearchThemeRepository {
         #if DEBUG
-        if let repository = UITestingSupport.makeSearchThemeRepositoryIfRequested() { return repository }
+            if let repository = UITestingSupport.makeSearchThemeRepositoryIfRequested() { return repository }
         #endif
         return DefaultSearchThemeRepository(apiClient: apiClient)
     }
 
     func makeSearchThemeViewModel() -> SearchThemeViewModel {
-        return SearchThemeViewModel(
+        SearchThemeViewModel(
             searchThemeUseCase: DefaultSearchThemeUseCase(repository: makeSearchThemeRepository()),
             saveThemeUseCase: DefaultSaveThemeUseCase(themeImageRepository: makeThemeImageRepository()),
             reportError: reportError
@@ -108,7 +109,7 @@ extension AppDependencies {
         onThemeSaved: @escaping @MainActor @Sendable () -> Void,
         onClose: @escaping @MainActor @Sendable () -> Void = {}
     ) -> PhotoThemeFeature {
-        return PhotoThemeFeature(
+        PhotoThemeFeature(
             savePhotoThemeUseCase: DefaultSavePhotoThemeUseCase(themeImageRepository: makeThemeImageRepository()),
             reportError: reportError,
             previewPixelSize: Int(screenPixelSize.height),

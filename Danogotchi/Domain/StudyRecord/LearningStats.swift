@@ -9,12 +9,12 @@ struct LearningStats {
     }
 }
 
-extension Array where Element == LearningHistory {
+extension [LearningHistory] {
     func statsByVocab() -> [UUID: LearningStats] {
         Dictionary(grouping: self, by: { $0.vocabId })
             .mapValues { histories in
                 LearningStats(
-                    correct: histories.filter { $0.isCorrect }.count,
+                    correct: histories.filter(\.isCorrect).count,
                     total: histories.count
                 )
             }

@@ -1,6 +1,6 @@
 import CoreData
-import Foundation
 import FirebaseCrashlytics
+import Foundation
 
 enum CrashReporter {
     /// Crashlytics 전송을 허용하는 userInfo 키

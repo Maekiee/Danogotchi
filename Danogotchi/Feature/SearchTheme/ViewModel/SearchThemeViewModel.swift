@@ -1,7 +1,7 @@
 import Foundation
 import OSLog
-import RxSwift
 import RxCocoa
+import RxSwift
 
 final class SearchThemeViewModel: BaseViewModel {
     private static let networkErrorMessage = String(localized: "잠시후 다시 시도해주세요")
@@ -32,7 +32,7 @@ final class SearchThemeViewModel: BaseViewModel {
         let viewWillAppear: Observable<Void>
         let searchText: Observable<String>
         let loadNextPage: Observable<Void>
-        let textEndTrigger: Observable<()>
+        let textEndTrigger: Observable<Void>
         let selectedTheme: Observable<String?>
         let submitTapped: Observable<Void>
     }
@@ -131,7 +131,7 @@ final class SearchThemeViewModel: BaseViewModel {
 
         input.submitTapped
             .withLatestFrom(input.selectedTheme)
-            .compactMap { $0 }
+            .compactMap(\.self)
             .filter { _ in !isSaving.value }
             .bind(with: self) { owner, rawUrl in
                 isSaving.accept(true)

@@ -1,5 +1,5 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class DatabasePreparationErrorTests: XCTestCase {
     func test_taggingWrapsFailureWithStageAndKeepsCause() throws {

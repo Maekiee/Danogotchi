@@ -1,8 +1,7 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class VocabUseCaseTests: XCTestCase {
-
     func test_executeActive는_학습중_추천단어장에_이력과_저장상태를_합친다() throws {
         let sut = makeSUT()
         let myBook = try sut.books.createBook(title: "나의 단어장", bookType: .myBook, level: nil)
@@ -66,7 +65,7 @@ final class VocabUseCaseTests: XCTestCase {
 
         // 원본 단어장을 끄면 복사본이 나의 단어장 단어로 보인다
         try sut.books.setActive(id: travel.id, isActive: false)
-        XCTAssertEqual(Set(try sut.useCase.executeActive().map(\.word.id)), [copy.id, own.id])
+        XCTAssertEqual(try Set(sut.useCase.executeActive().map(\.word.id)), [copy.id, own.id])
     }
 
     func test_isActiveBook은_학습중_단어장일때만_true다() throws {

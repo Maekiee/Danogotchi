@@ -1,7 +1,7 @@
 import Combine
+@testable import Danogotchi
 import UIKit
 import XCTest
-@testable import Danogotchi
 
 final class ControlledSavePhotoThemeUseCase: SavePhotoThemeUseCase {
     private(set) var datas: [Data] = []
@@ -30,7 +30,7 @@ final class ControlledSavePhotoThemeUseCase: SavePhotoThemeUseCase {
         case .success:
             subject.send(())
             subject.send(completion: .finished)
-        case .failure(let error):
+        case let .failure(error):
             subject.send(completion: .failure(error))
         }
     }
@@ -42,5 +42,5 @@ func solidImage(color: UIColor, file: StaticString = #filePath, line: UInt = #li
         color.setFill()
         context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
     }
-    return (data, try XCTUnwrap(UIImage(data: data), file: file, line: line))
+    return try (data, XCTUnwrap(UIImage(data: data), file: file, line: line))
 }
