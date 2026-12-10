@@ -39,13 +39,14 @@ final class AppDIContainer {
             vocabBookRepository: DefaultVocabBookRepository(context: coreDataStack.viewContext),
             petRepository: DefaultPetRepository(context: coreDataStack.viewContext),
             appearanceApplier: WindowAppearanceApplier(window: window),
+            analytics: DefaultAnalyticsTracker(),
             reportError: reportError
         )
         self.databasePreparer = databasePreparer ?? CoreDataPreparer(stack: coreDataStack)
     }
 
     func makeDatabasePreparer() -> DatabasePreparing {
-        return databasePreparer
+        databasePreparer
     }
 
     /// shortcut: DB 준비 직후 한 번만 설정, 세션 중 단어 수·펫 변화 미반영, 필요 시 저장 지점에서 갱신
@@ -61,64 +62,64 @@ final class AppDIContainer {
     }
 
     func makeStudyReminderUseCase() -> StudyReminderUseCase {
-        return dependencies.makeStudyReminderUseCase()
+        dependencies.makeStudyReminderUseCase()
     }
 
     func makeOnboardingProgressUseCase() -> OnboardingProgressUseCase {
-        return dependencies.makeOnboardingProgressUseCase()
+        dependencies.makeOnboardingProgressUseCase()
     }
 
     func makeAppearanceModeUseCase() -> AppearanceModeUseCase {
-        return dependencies.makeAppearanceModeUseCase()
+        dependencies.makeAppearanceModeUseCase()
     }
 
     func makeOnboardingDIContainer() -> OnboardingDIContainer {
-        return OnboardingDIContainer(dependencies: dependencies)
+        OnboardingDIContainer(dependencies: dependencies)
     }
 
     func makeMainDIContainer() -> MainDIContainer {
-        return MainDIContainer(dependencies: dependencies)
+        MainDIContainer(dependencies: dependencies)
     }
 }
 
 #if DEBUG
-extension AppDIContainer {
-    /// UI 테스트 전용, 여행 단어장 학습 중인 메인 화면 상태 생성
-    func seedMainFlowForUITesting() throws {
-        try seedThemeSelectedForUITesting()
-        _ = try DefaultCreatePetUseCase(petRepository: dependencies.petRepository).execute(type: .sprout, name: "테스트")
-    }
+    extension AppDIContainer {
+        /// UI 테스트 전용, 여행 단어장 학습 중인 메인 화면 상태 생성
+        func seedMainFlowForUITesting() throws {
+            try seedThemeSelectedForUITesting()
+            _ = try DefaultCreatePetUseCase(petRepository: dependencies.petRepository).execute(type: .sprout, name: "테스트")
+        }
 
-    /// UI 테스트 전용, 관심사·테마만 고른 상태 생성(펫 없음)
-    func seedThemeSelectedForUITesting() throws {
-        try makeDatabasePreparer().prepareIfNeeded()
-        let travel = VocabBookKey(topic: .travel, level: .a1)
-        _ = try dependencies.vocabBookRepository.importBook(
-            key: travel, vocabs: UITestingSupport.vocabs(key: travel), isActive: true
-        )
-        dependencies.userSettingsRepository.currentThemeImageFileName = "ui-test-theme.png"
-    }
+        /// UI 테스트 전용, 관심사·테마만 고른 상태 생성(펫 없음)
+        func seedThemeSelectedForUITesting() throws {
+            try makeDatabasePreparer().prepareIfNeeded()
+            let travel = VocabBookKey(topic: .travel, level: .a1)
+            _ = try dependencies.vocabBookRepository.importBook(
+                key: travel, vocabs: UITestingSupport.vocabs(key: travel), isActive: true
+            )
+            dependencies.userSettingsRepository.currentThemeImageFileName = "ui-test-theme.png"
+        }
 
-    /// UI 테스트 전용, 주어진 이미지를 배경 테마로 저장
-    func seedThemeImageForUITesting(_ data: Data) throws {
-        let fileName = "ui-test-solid-theme.png"
-        try dependencies.themeImageStorage.save(data, fileName: fileName)
-        dependencies.userSettingsRepository.currentThemeImageFileName = fileName
-    }
+        /// UI 테스트 전용, 주어진 이미지를 배경 테마로 저장
+        func seedThemeImageForUITesting(_ data: Data) throws {
+            let fileName = "ui-test-solid-theme.png"
+            try dependencies.themeImageStorage.save(data, fileName: fileName)
+            dependencies.userSettingsRepository.currentThemeImageFileName = fileName
+        }
 
-    /// UI 테스트 전용, 레벨업 가능한 경험치 상태 생성
-    func seedPetLevelUpReadyForUITesting() throws {
-        let repository = dependencies.petRepository
-        guard let pet = try repository.readPet() else { throw CocoaError(.coderValueNotFound) }
-        _ = try repository.addExperience(Pet.requiredExperience(level: pet.level) - pet.experience)
-    }
+        /// UI 테스트 전용, 레벨업 가능한 경험치 상태 생성
+        func seedPetLevelUpReadyForUITesting() throws {
+            let repository = dependencies.petRepository
+            guard let pet = try repository.readPet() else { throw CocoaError(.coderValueNotFound) }
+            _ = try repository.addExperience(Pet.requiredExperience(level: pet.level) - pet.experience)
+        }
 
-    /// UI 테스트 전용, 펫 사망 상태 생성
-    func seedDeadPetForUITesting() throws {
-        let repository = dependencies.petRepository
-        guard var pet = try repository.readPet() else { throw CocoaError(.coderValueNotFound) }
-        pet.state.hp = 0
-        try repository.updatePet(pet)
+        /// UI 테스트 전용, 펫 사망 상태 생성
+        func seedDeadPetForUITesting() throws {
+            let repository = dependencies.petRepository
+            guard var pet = try repository.readPet() else { throw CocoaError(.coderValueNotFound) }
+            pet.state.hp = 0
+            try repository.updatePet(pet)
+        }
     }
-}
 #endif

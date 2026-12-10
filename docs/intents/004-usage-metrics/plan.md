@@ -62,10 +62,10 @@ Status: approved
   - 테스트: `AnalyticsReporterTests`. `isTestRun`의 세 경우(환경 변수, 인자, 둘 다 없음), 빈 키로 `configure`하면 만들지 않고 `track`이 아무것도 하지 않는다
   - 확인: 단위 테스트 `AnalyticsReporterTests`, `CrashReporterTests`. 개발 빌드를 시뮬레이터에서 실행해 Xcode 콘솔에 Amplitude debug 로그로 전송이 보이는지 확인하고, 사용자가 개발용 프로젝트에서 `[Amplitude] Application Installed`·`Opened`·`Screen Viewed`를 확인한다. Amplitude 첫 이벤트 연결도 여기서 끝난다.
     - 이벤트가 프로젝트에 도착했는지는 사용자가 `! npx --yes --package=@amplitude/developer-cli@0.7.0 amp events check-ingestion-by-api-key --api-key "<개발용 키>" --region us --timeout-seconds 100`로 한 번 확인한다. 키가 들어가므로 Claude가 실행하지 않는다. 결과는 최근 8시간 안에 이벤트가 하나라도 들어왔는지만 알려 준다. SDK가 최대 30초 모아 보내므로 앱을 백그라운드로 보낸 뒤 실행한다.
-- [ ] 3. 이벤트 타입과 주입 경로
+- [x] 3. 이벤트 타입과 주입 경로
   - `Domain/Common/AnalyticsTracking.swift`: `protocol AnalyticsTracking { func track(_ event: AnalyticsEvent) }`와 `struct NoopAnalyticsTracker`
-  - `Domain/Common/AnalyticsEvent.swift`: `enum AnalyticsEvent: Equatable`. spec 이벤트 목록의 11개 case(자동 수집과 화면 조회 제외). `var name: String`, `var properties: [String: AnyHashable]`. 비교 테스트를 위해 `AnyHashable`을 쓴다.
-    - 속성 값: `BookTopic`·`PetType`·`PartOfSpeech`는 `rawValue`, `VocabBookKey`는 `id`, `PetCareStat`·`AppearanceMode`는 `String(describing:)`
+  - `Domain/Common/AnalyticsEvent.swift`: `enum AnalyticsEvent: Equatable`. spec 이벤트 목록의 13개 case(자동 수집과 화면 조회 제외). `var name: String`, `var properties: [String: AnyHashable]`. 비교 테스트를 위해 `AnyHashable`을 쓴다.
+    - 속성 값: `BookTopic`·`PetType`·`PartOfSpeech`는 `rawValue`, `VocabBookKey`는 `id`, `PetCareStat`도 `rawValue`, `AppearanceMode`(Int rawValue)는 `String(describing:)`
   - `Data/Analytics/DefaultAnalyticsTracker.swift`: `AnalyticsReporter.track(name: event.name, properties: event.properties.mapValues(\.base))`. `.base`로 풀어 SDK가 JSON으로 바꿀 수 있게 한다.
   - `AppDependencies`에 `let analytics: AnalyticsTracking` 추가, `AppDIContainer`에서 `DefaultAnalyticsTracker()`를 넣는다.
   - `DanogotchiTests/AnalyticsTestSupport.swift`: `final class SpyAnalyticsTracker: AnalyticsTracking { var events: [AnalyticsEvent] }` (`AnalyticsEvent`가 `Equatable`이므로 비교 가능)
