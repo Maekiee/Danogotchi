@@ -1,6 +1,6 @@
 import SwiftUI
 
-// 최근 53주 학습 잔디 UI (열 = 주, 행 = 요일)
+/// 최근 53주 학습 잔디 UI (열 = 주, 행 = 요일)
 struct CalendarHeatmap: View {
     let calendar: StudyCalendar
     let selected: Date?
@@ -67,11 +67,11 @@ struct CalendarHeatmap: View {
         .padding(.top, Self.cell + AppSpacing.space4)
     }
 
-    // 각 달 1일이 든 열 위에 월 표시
+    /// 각 달 1일이 든 열 위에 월 표시
     private func monthLabels(_ weeks: [[Date?]]) -> some View {
         let formatter = CalendarStyle.formatter("MMM", calendar: calendar.calendar)
         let firsts = weeks.indices.compactMap { index -> (Int, Date)? in
-            weeks[index].compactMap { $0 }.first { calendar.calendar.component(.day, from: $0) == 1 }.map { (index, $0) }
+            weeks[index].compactMap(\.self).first { calendar.calendar.component(.day, from: $0) == 1 }.map { (index, $0) }
         }
         return ZStack(alignment: .topLeading) {
             ForEach(firsts, id: \.0) { index, date in

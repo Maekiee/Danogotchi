@@ -1,5 +1,5 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class NetworkErrorTests: XCTestCase {
     /// code는 Crashlytics 이슈 묶음 기준이라 case 순서가 바뀌어도 그대로여야 한다

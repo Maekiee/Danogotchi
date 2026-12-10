@@ -1,7 +1,7 @@
+@testable import Danogotchi
 import ImageIO
 import UIKit
 import XCTest
-@testable import Danogotchi
 
 final class ImageDecoderTests: XCTestCase {
     func test_heicIsValidatedAndDownsampledToPixelLimit() throws {

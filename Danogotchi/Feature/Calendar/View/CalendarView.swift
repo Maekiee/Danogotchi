@@ -12,7 +12,7 @@ struct CalendarView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: AppSpacing.space16) {
                 if let calendar = store.calendar,
-                    let month = store.displayedMonth {
+                   let month = store.displayedMonth {
                     CalendarCard {
                         CalendarHeatmap(calendar: calendar, selected: store.selectedDate) {
                             store.send(.heatmapTapped($0))
@@ -97,7 +97,7 @@ struct CalendarView: View {
         }
     }
 
-    // 월 메뉴 · 오늘 · ‹ ›, 접근성 글자 크기에서는 두 줄
+    /// 월 메뉴 · 오늘 · ‹ ›, 접근성 글자 크기에서는 두 줄
     private func controls(_ calendar: StudyCalendar, month: Date) -> some View {
         let isToday = month == calendar.currentMonth && store.selectedDate == calendar.today
         let layout = dynamicTypeSize.isAccessibilitySize
@@ -124,28 +124,28 @@ struct CalendarView: View {
                     store.send(.monthPicked(picked))
                     isPickingMonth = false
                 }, onCancel: { isPickingMonth = false })
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
             }
             HStack(spacing: AppSpacing.space8) {
                 controlButton(disabled: isToday, label: Text("오늘")
                     .font(CalendarStyle.font(AppFont.label, relativeTo: .subheadline))
                     .padding(.horizontal, AppSpacing.space12)
                     .frame(minHeight: 44)) {
-                    store.send(.todayTapped)
-                }
+                        store.send(.todayTapped)
+                    }
                 controlButton(disabled: month <= calendar.oldestMonth, label: Image(systemName: "chevron.left")
                     .font(.system(size: 16, weight: .semibold))
                     .frame(width: 44, height: 44)) {
-                    slideMonth(-1)
-                }
-                .accessibilityLabel("이전 달")
+                        slideMonth(-1)
+                    }
+                    .accessibilityLabel("이전 달")
                 controlButton(disabled: month >= calendar.currentMonth, label: Image(systemName: "chevron.right")
                     .font(.system(size: 16, weight: .semibold))
                     .frame(width: 44, height: 44)) {
-                    slideMonth(1)
-                }
-                .accessibilityLabel("다음 달")
+                        slideMonth(1)
+                    }
+                    .accessibilityLabel("다음 달")
             }
         }
     }
@@ -158,7 +158,7 @@ struct CalendarView: View {
         .disabled(disabled)
     }
 
-    // 이전·다음 달로 페이지 이동, 동작 줄이기면 애니메이션 없음
+    /// 이전·다음 달로 페이지 이동, 동작 줄이기면 애니메이션 없음
     private func slideMonth(_ offset: Int) {
         store.send(.monthMoved(offset), animation: reduceMotion ? nil : .easeInOut(duration: 0.25))
     }
@@ -190,7 +190,7 @@ struct CalendarView: View {
     }
 }
 
-// 캘린더 조작 버튼 스타일, 비활성은 40% 투명도
+/// 캘린더 조작 버튼 스타일, 비활성은 40% 투명도
 private struct CalendarControlStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 

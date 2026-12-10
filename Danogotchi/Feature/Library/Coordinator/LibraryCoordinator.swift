@@ -62,7 +62,7 @@ extension LibraryCoordinator: VocabBookDetailViewControllerDelegate {
 }
 
 extension LibraryCoordinator: UIAdaptivePresentationControllerDelegate {
-    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+    func presentationControllerDidDismiss(_: UIPresentationController) {
         delegate?.libraryCoordinatorDidFinish()
     }
 }

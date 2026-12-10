@@ -1,7 +1,7 @@
 import ComposableArchitecture
+@testable import Danogotchi
 import UIKit
 import XCTest
-@testable import Danogotchi
 
 @MainActor
 final class PhotoThemeFeatureTests: XCTestCase {

@@ -110,7 +110,7 @@ struct CalendarFeature {
         }
     }
 
-    // 최근 5개 연도~현재 달 안에서 이동, 이동 시 선택 해제
+    /// 최근 5개 연도~현재 달 안에서 이동, 이동 시 선택 해제
     private func show(month: Date, in state: inout State) {
         guard let calendar = state.calendar else { return }
         let month = calendar.month(of: month)

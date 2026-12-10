@@ -1,6 +1,6 @@
+@testable import Danogotchi
 import SwiftUI
 import XCTest
-@testable import Danogotchi
 
 final class CalendarStyleTests: XCTestCase {
     func test_percentValueRoundsAndIsZeroWithoutAnswers() {

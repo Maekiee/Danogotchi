@@ -1,8 +1,8 @@
 import CoreData
+@testable import Danogotchi
 import RxCocoa
 import RxSwift
 import XCTest
-@testable import Danogotchi
 
 @MainActor
 final class VocabBookDetailViewModelTests: XCTestCase {

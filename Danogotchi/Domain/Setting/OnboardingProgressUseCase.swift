@@ -17,10 +17,10 @@ final class DefaultOnboardingProgressUseCase: OnboardingProgressUseCase {
     }
 
     var hasSelectedTheme: Bool {
-        return userSettings.hasSelectedTheme
+        userSettings.hasSelectedTheme
     }
 
     func isComplete() throws -> Bool {
-        return try hasSelectedTheme && petRepository.readPet() != nil
+        try hasSelectedTheme && petRepository.readPet() != nil
     }
 }

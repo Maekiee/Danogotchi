@@ -1,6 +1,6 @@
 import Foundation
-import RxSwift
 import RxCocoa
+import RxSwift
 
 final class VocabBookDetailViewModel: BaseViewModel {
     private let disposeBag = DisposeBag()
@@ -139,7 +139,7 @@ final class VocabBookDetailViewModel: BaseViewModel {
         input.viewWillAppear
             .bind(with: self) { owner, _ in
                 do {
-                    isActiveBook.accept(try owner.isActiveBookUseCase.execute(key: owner.key))
+                    try isActiveBook.accept(owner.isActiveBookUseCase.execute(key: owner.key))
                 } catch {
                     owner.reportError(error)
                     alertMessage.accept(String(localized: "단어장 상태를 변경하거나 불러오지 못했어요. 다시 시도해주세요."))

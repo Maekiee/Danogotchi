@@ -32,6 +32,6 @@ protocol VocabBookRepository {
 extension VocabBookRepository {
     /// 주제·레벨이 같으면 같은 단어장으로 조회
     func readBookSummary(key: VocabBookKey) throws -> VocabBookSummary? {
-        return try readBookSummaries().first { $0.key == key }
+        try readBookSummaries().first { $0.key == key }
     }
 }

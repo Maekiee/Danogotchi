@@ -1,10 +1,9 @@
 import Foundation
 import OSLog
-import RxSwift
 import RxCocoa
+import RxSwift
 
 final class PetViewModel: BaseViewModel {
-
     private let disposeBag = DisposeBag()
     private let fetchPetStateUseCase: FetchPetStateUseCase
     private let carePetUseCase: CarePetUseCase
@@ -57,7 +56,7 @@ final class PetViewModel: BaseViewModel {
         refreshTrigger
             .bind(with: self) { owner, _ in
                 do {
-                    state.accept(try owner.fetchPetStateUseCase.execute())
+                    try state.accept(owner.fetchPetStateUseCase.execute())
                 } catch {
                     toastMessage.accept(String(localized: "상태를 불러오지 못했어요. 다시 시도해주세요."))
                 }
@@ -73,13 +72,13 @@ final class PetViewModel: BaseViewModel {
                         let weather = try await owner.fetchCurrentWeatherUseCase.getWeather()
                         weatherType.accept(weather.weatherType)
                         AppLogger.network.debug("""
-                            현재 날씨 — 도시=\(weather.cityName, privacy: .public), \
-                            종류=\(String(describing: weather.weatherType), privacy: .public), \
-                            기온=\(weather.temperature, privacy: .public)℃, \
-                            체감=\(weather.feelsLike, privacy: .public)℃, \
-                            습도=\(weather.humidity, privacy: .public)%, \
-                            상태=\(weather.description, privacy: .public)
-                            """)
+                        현재 날씨 — 도시=\(weather.cityName, privacy: .public), \
+                        종류=\(String(describing: weather.weatherType), privacy: .public), \
+                        기온=\(weather.temperature, privacy: .public)℃, \
+                        체감=\(weather.feelsLike, privacy: .public)℃, \
+                        습도=\(weather.humidity, privacy: .public)%, \
+                        상태=\(weather.description, privacy: .public)
+                        """)
                     } catch {
                         AppLogger.network.error("현재 날씨 조회 실패: \(String(describing: error), privacy: .public)")
                         owner.reportError(error)
@@ -108,9 +107,9 @@ final class PetViewModel: BaseViewModel {
             }.disposed(by: disposeBag)
 
         return Output(
-            info: state.compactMap { $0 }.asDriver(onErrorDriveWith: .empty()),
+            info: state.compactMap(\.self).asDriver(onErrorDriveWith: .empty()),
             toastMessage: toastMessage.asSignal(),
-            weatherType: weatherType.compactMap { $0 }.asDriver(onErrorDriveWith: .empty())
+            weatherType: weatherType.compactMap(\.self).asDriver(onErrorDriveWith: .empty())
         )
     }
 
@@ -120,7 +119,7 @@ final class PetViewModel: BaseViewModel {
         to state: BehaviorRelay<PetDisplayInfo?>,
         toast: PublishRelay<String>
     ) {
-        guard case .success(let result) = outcome else {
+        guard case let .success(result) = outcome else {
             toast.accept(String(localized: "저장하지 못했어요. 다시 시도해주세요."))
             return
         }
@@ -135,13 +134,13 @@ final class PetViewModel: BaseViewModel {
     private static func message(for rejection: PetActionRejection) -> String {
         switch rejection {
         case .alreadyFull:
-            return String(localized: "이미 충분해요")
+            String(localized: "이미 충분해요")
         case .dead:
-            return String(localized: "먼저 부활시켜 주세요")
+            String(localized: "먼저 부활시켜 주세요")
         case .notEnoughExperience:
-            return String(localized: "경험치가 부족해요")
+            String(localized: "경험치가 부족해요")
         case .alive:
-            return String(localized: "아직 건강해요")
+            String(localized: "아직 건강해요")
         }
     }
 }

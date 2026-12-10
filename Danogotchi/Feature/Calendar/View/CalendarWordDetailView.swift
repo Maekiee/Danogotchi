@@ -1,6 +1,6 @@
 import SwiftUI
 
-// 캘린더 단어 상세 시트, 그날 풀이만 표시
+/// 캘린더 단어 상세 시트, 그날 풀이만 표시
 struct CalendarWordDetailView: View {
     let word: VocabStats
 

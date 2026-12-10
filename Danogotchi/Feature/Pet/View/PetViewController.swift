@@ -1,7 +1,7 @@
-import UIKit
-import SnapKit
-import RxSwift
 import RxCocoa
+import RxSwift
+import SnapKit
+import UIKit
 
 protocol PetViewControllerDelegate: AnyObject {
     func petDidTapClose()
@@ -15,11 +15,13 @@ final class PetViewController: BaseViewController {
     private let reviveConfirmed = PublishRelay<Void>()
 
     // MARK: - UI 프로퍼티
+
     private let scrollView: UIScrollView = {
         let view = UIScrollView()
         view.showsVerticalScrollIndicator = false
         return view
     }()
+
     private let contentStackView: UIStackView = {
         let stack = UIStackView()
         stack.axis = .vertical
@@ -27,6 +29,7 @@ final class PetViewController: BaseViewController {
         stack.alignment = .fill
         return stack
     }()
+
     private let weatherBackgroundView = WeatherSpriteView()
     private let petContainerView = UIView()
     private let petSpriteView = PetSpriteView()
@@ -38,6 +41,7 @@ final class PetViewController: BaseViewController {
         label.accessibilityIdentifier = "pet.name"
         return label
     }()
+
     private let moodLabel: UILabel = {
         let label = UILabel()
         label.font = AppFont.headline
@@ -47,6 +51,7 @@ final class PetViewController: BaseViewController {
         label.accessibilityIdentifier = "pet.mood"
         return label
     }()
+
     private let heartBarView = HeartBarView()
     private let levelLabel: UILabel = {
         let label = UILabel()
@@ -54,6 +59,7 @@ final class PetViewController: BaseViewController {
         label.textColor = AppColor.textPrimary
         return label
     }()
+
     private let experiencePercentLabel: UILabel = {
         let label = UILabel()
         label.font = AppFont.footnote
@@ -61,6 +67,7 @@ final class PetViewController: BaseViewController {
         label.textAlignment = .right
         return label
     }()
+
     private let experienceGaugeView = CustomProgressView()
     private lazy var careRowViews = PetCareStat.allCases.map { CareStatRowView(stat: $0) }
     private let dangerLabel: UILabel = {
@@ -71,11 +78,13 @@ final class PetViewController: BaseViewController {
         label.textAlignment = .center
         return label
     }()
+
     private lazy var careButtons = PetCareStat.allCases.map { stat in
         let button = PrimaryFillButton(title: stat.actionTitle)
         button.accessibilityIdentifier = "pet.care.\(stat.rawValue)"
         return (stat: stat, button: button)
     }
+
     private let levelUpButton = PrimaryFillButton(title: String(localized: "레벨업"))
     private let reviveButton = PrimaryFillButton(title: String(localized: "부활"))
     private let debugLevelDownButton = PrimaryFillButton(title: "Lv -1")
@@ -87,8 +96,9 @@ final class PetViewController: BaseViewController {
         super.init(nibName: nil, bundle: nil)
     }
 
+    @available(*, unavailable)
     @MainActor
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
@@ -120,8 +130,8 @@ final class PetViewController: BaseViewController {
         ].forEach { contentStackView.addArrangedSubview($0) }
 
         #if DEBUG
-        contentStackView.addArrangedSubview(debugLevelSpacer)
-        contentStackView.addArrangedSubview(makeDebugLevelRow())
+            contentStackView.addArrangedSubview(debugLevelSpacer)
+            contentStackView.addArrangedSubview(makeDebugLevelRow())
         #endif
     }
 
@@ -153,16 +163,16 @@ final class PetViewController: BaseViewController {
             make.width.equalToSuperview().offset(-AppSpacing.space20 * 2)
         }
 
-        [levelUpButton, reviveButton].forEach { button in
+        for button in [levelUpButton, reviveButton] {
             button.snp.makeConstraints { make in
                 make.height.equalTo(48)
             }
         }
 
         #if DEBUG
-        debugLevelSpacer.snp.makeConstraints { make in
-            make.height.equalTo(scrollView.frameLayoutGuide.snp.height).multipliedBy(0.3)
-        }
+            debugLevelSpacer.snp.makeConstraints { make in
+                make.height.equalTo(scrollView.frameLayoutGuide.snp.height).multipliedBy(0.3)
+            }
         #endif
     }
 
@@ -185,6 +195,7 @@ final class PetViewController: BaseViewController {
 }
 
 // MARK: - 섹션 조립
+
 extension PetViewController {
     private func makeStatusRow() -> UIView {
         let row = UIStackView(arrangedSubviews: [heartBarView, moodLabel])
@@ -231,7 +242,7 @@ extension PetViewController {
         row.spacing = AppSpacing.space12
         row.distribution = .fillEqually
 
-        [debugLevelDownButton, debugLevelUpButton].forEach { button in
+        for button in [debugLevelDownButton, debugLevelUpButton] {
             button.snp.makeConstraints { make in
                 make.height.equalTo(48)
             }
@@ -240,7 +251,7 @@ extension PetViewController {
     }
 
     private func makeCareButtonGrid() -> UIView {
-        let buttons = careButtons.map { $0.button }
+        let buttons = careButtons.map(\.button)
         let rows = stride(from: 0, to: buttons.count, by: 2).map { index -> UIStackView in
             let row = UIStackView(arrangedSubviews: Array(buttons[index..<min(index + 2, buttons.count)]))
             row.axis = .horizontal
@@ -253,7 +264,7 @@ extension PetViewController {
         grid.axis = .vertical
         grid.spacing = AppSpacing.space12
 
-        buttons.forEach { button in
+        for button in buttons {
             button.snp.makeConstraints { make in
                 make.height.equalTo(48)
             }
@@ -263,6 +274,7 @@ extension PetViewController {
 }
 
 // MARK: - Bind
+
 extension PetViewController {
     private func bind() {
         let careTapped = Observable.merge(
@@ -343,13 +355,13 @@ extension PetViewController {
             ? String(localized: "레벨 \(pet.level), 최고 레벨")
             : String(localized: "레벨 \(pet.level), \(Int(info.progress * 100))퍼센트")
 
-        zip(careRowViews, PetCareStat.allCases).forEach { row, stat in
+        for (row, stat) in zip(careRowViews, PetCareStat.allCases) {
             row.update(value: pet.state[keyPath: stat.keyPath])
         }
 
         renderDanger(pet)
         
-        careButtons.forEach { pair in
+        for pair in careButtons {
             pair.button.isEnabled = !pet.isDead
                 && pet.state[keyPath: pair.stat.keyPath] < PetState.careThreshold
         }
@@ -365,7 +377,7 @@ extension PetViewController {
         dangerLabel.isHidden = dangerStats.isEmpty
         guard !dangerStats.isEmpty else { return }
 
-        let names = dangerStats.map { $0.title }.joined(separator: "·")
+        let names = dangerStats.map(\.title).joined(separator: "·")
         dangerLabel.text = String(localized: "\(names)이(가) 위험해요. 체력이 줄고 있어요.")
     }
 }

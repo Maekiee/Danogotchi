@@ -13,6 +13,6 @@ final class DefaultIsActiveBookUseCase: IsActiveBookUseCase {
     }
 
     func execute(key: VocabBookKey) throws -> Bool {
-        return try vocabBookRepository.readBookSummary(key: key)?.isActive ?? false
+        try vocabBookRepository.readBookSummary(key: key)?.isActive ?? false
     }
 }

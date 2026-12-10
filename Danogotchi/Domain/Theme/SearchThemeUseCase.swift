@@ -12,6 +12,6 @@ final class DefaultSearchThemeUseCase: SearchThemeUseCase {
     }
 
     func execute(query: String, page: Int) async throws -> SearchPhotoEntity {
-        return try await repository.searchPhotos(query: query, page: page)
+        try await repository.searchPhotos(query: query, page: page)
     }
 }

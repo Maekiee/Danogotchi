@@ -35,15 +35,14 @@ extension StudyReminder {
                   after: max(due, now),
                   matching: DateComponents(hour: inactivityHour, minute: 0),
                   matchingPolicy: .nextTime
-              )
-        else { return reminders }
+              ) else { return reminders }
 
         reminders.append(inactivity(at: fireDate, calendar: calendar))
         return reminders
     }
 
     private static var dailyReminders: [StudyReminder] {
-        return dailyHours.map { hour in
+        dailyHours.map { hour in
             StudyReminder(
                 id: Identifier.daily(hour: hour),
                 title: String(localized: "오늘의 단어 학습"),
@@ -56,7 +55,7 @@ extension StudyReminder {
 
     /// 지정 시각에 한 번 울리는 미학습 알림
     private static func inactivity(at fireDate: Date, calendar: Calendar) -> StudyReminder {
-        return StudyReminder(
+        StudyReminder(
             id: Identifier.inactivity,
             title: String(localized: "다노가 기다려요"),
             body: String(localized: "어제 학습을 쉬었어요. 단어장을 열어볼까요?"),

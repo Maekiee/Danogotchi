@@ -1,7 +1,7 @@
+@testable import Danogotchi
 import ImageIO
 import UIKit
 import XCTest
-@testable import Danogotchi
 
 final class ThemeImageRendererTests: XCTestCase {
     private let fullCrop = CGRect(x: 0, y: 0, width: 1, height: 1)

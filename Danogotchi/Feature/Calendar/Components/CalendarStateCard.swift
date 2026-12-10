@@ -1,6 +1,6 @@
 import SwiftUI
 
-// 로딩·빈·실패 상태 UI
+/// 로딩·빈·실패 상태 UI
 struct CalendarStateCard: View {
     enum Kind { case loading, empty, failed }
 

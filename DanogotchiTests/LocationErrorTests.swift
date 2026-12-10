@@ -1,5 +1,5 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class LocationErrorTests: XCTestCase {
     func test_everyCaseHasFixedDomainAndCode() {

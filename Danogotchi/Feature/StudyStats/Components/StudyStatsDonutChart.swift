@@ -1,7 +1,7 @@
 import Charts
 import SwiftUI
 
-// 주제·품사 비율 도넛 차트 UI
+/// 주제·품사 비율 도넛 차트 UI
 struct StudyStatsDonutChart: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let categories: [StudyStats.Category]
@@ -75,7 +75,7 @@ struct StudyStatsDonutChart: View {
         }
     }
 
-    // 주제는 풀이 횟수, 품사는 고유 단어 수
+    /// 주제는 풀이 횟수, 품사는 고유 단어 수
     private func count(_ value: Int) -> String {
         kind == .topic ? String(localized: "\(value)회") : String(localized: "\(value)개")
     }

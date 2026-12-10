@@ -1,5 +1,5 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class DefaultUserSettingsRepositoryTests: XCTestCase {
     private let suiteName = "UserSettingsTests.\(UUID().uuidString)"
@@ -15,7 +15,7 @@ final class DefaultUserSettingsRepositoryTests: XCTestCase {
     }
 
     func test_firstLaunchDefaults() throws {
-        let repository = DefaultUserSettingsRepository(defaults: try makeDefaults())
+        let repository = try DefaultUserSettingsRepository(defaults: makeDefaults())
 
         XCTAssertNil(repository.currentThemeUrl)
         XCTAssertNil(repository.currentThemeImageFileName)
@@ -47,7 +47,7 @@ final class DefaultUserSettingsRepositoryTests: XCTestCase {
     }
 
     func test_fileNameStreamStartsWithCurrentValueThenFollowsChanges() async throws {
-        let repository = DefaultUserSettingsRepository(defaults: try makeDefaults())
+        let repository = try DefaultUserSettingsRepository(defaults: makeDefaults())
         repository.currentThemeImageFileName = "first.heic"
 
         var iterator = repository.themeImageFileNameChanges.makeAsyncIterator()
@@ -64,7 +64,7 @@ final class DefaultUserSettingsRepositoryTests: XCTestCase {
     }
 
     func test_themeUrlChangeDoesNotEmitOnFileNameStream() async throws {
-        let repository = DefaultUserSettingsRepository(defaults: try makeDefaults())
+        let repository = try DefaultUserSettingsRepository(defaults: makeDefaults())
         var iterator = repository.themeImageFileNameChanges.makeAsyncIterator()
         _ = await iterator.next()
 

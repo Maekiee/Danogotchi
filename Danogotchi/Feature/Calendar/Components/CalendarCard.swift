@@ -1,10 +1,8 @@
 import SwiftUI
 
-// 캘린더 카드 컨테이너 UI
+/// 캘린더 카드 컨테이너 UI
 struct CalendarCard<Content: View>: View {
-    let content: Content
-
-    init(@ViewBuilder content: () -> Content) { self.content = content() }
+    @ViewBuilder let content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.space16) { content }

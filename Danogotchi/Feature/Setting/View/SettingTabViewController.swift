@@ -1,7 +1,7 @@
-import UIKit
-import SnapKit
-import RxSwift
 import RxCocoa
+import RxSwift
+import SnapKit
+import UIKit
 
 protocol SettingTabViewControllerDelegate: AnyObject {
     func didTapSearchTheme()
@@ -21,7 +21,8 @@ final class SettingTabViewController: BaseViewController {
         super.init(nibName: nil, bundle: nil)
     }
     
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
@@ -39,6 +40,7 @@ final class SettingTabViewController: BaseViewController {
         label.textColor = AppColor.textPrimary
         return label
     }()
+
     private lazy var collectionView: UICollectionView = {
         let view = UICollectionView(frame: view.bounds, collectionViewLayout: createLayout())
         view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -47,6 +49,7 @@ final class SettingTabViewController: BaseViewController {
         view.bounces = true
         return view
     }()
+
     // swiftlint:disable:next implicitly_unwrapped_optional
     var dataSource: UICollectionViewDiffableDataSource<Section, SettingMenu>!
     
@@ -65,8 +68,8 @@ final class SettingTabViewController: BaseViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         
-        if let indexPath = self.collectionView.indexPathsForSelectedItems?.first {
-            if let coordinator = self.transitionCoordinator {
+        if let indexPath = collectionView.indexPathsForSelectedItems?.first {
+            if let coordinator = transitionCoordinator {
                 coordinator.animate(alongsideTransition: { _ in
                     self.collectionView.deselectItem(at: indexPath, animated: true)
                 }, completion: { context in
@@ -75,7 +78,7 @@ final class SettingTabViewController: BaseViewController {
                     }
                 })
             } else {
-                self.collectionView.deselectItem(at: indexPath, animated: animated)
+                collectionView.deselectItem(at: indexPath, animated: animated)
             }
         }
     }
@@ -118,6 +121,7 @@ final class SettingTabViewController: BaseViewController {
 }
 
 // MARK: DiffableDataSource
+
 extension SettingTabViewController {
     private func configureDataSource() {
         let cellRegistration = UICollectionView.CellRegistration<UICollectionViewListCell, SettingMenu> { [weak self] cell, _, setting in
@@ -161,15 +165,16 @@ extension SettingTabViewController {
         }
         
         let headerRegistration = UICollectionView.SupplementaryRegistration<CustomHeaderView>(
-            elementKind: UICollectionView.elementKindSectionHeader) { [weak self] headerView, _, indexPath in
-                guard let self else { return }
-                let section = dataSource.snapshot().sectionIdentifiers[indexPath.section]
-                headerView.configure(with: section.description)
-            }
+            elementKind: UICollectionView.elementKindSectionHeader
+        ) { [weak self] headerView, _, indexPath in
+            guard let self else { return }
+            let section = dataSource.snapshot().sectionIdentifiers[indexPath.section]
+            headerView.configure(with: section.description)
+        }
         
         dataSource = UICollectionViewDiffableDataSource<Section, SettingMenu>(collectionView: collectionView) {
             collectionView, indexPath, item -> UICollectionViewCell? in
-            return collectionView.dequeueConfiguredReusableCell(
+            collectionView.dequeueConfiguredReusableCell(
                 using: cellRegistration,
                 for: indexPath,
                 item: item
@@ -179,7 +184,8 @@ extension SettingTabViewController {
         dataSource.supplementaryViewProvider = { collectionView, elementKind, indexPath -> UICollectionReusableView? in
             if elementKind == UICollectionView.elementKindSectionHeader {
                 return collectionView.dequeueConfiguredReusableSupplementary(
-                    using: headerRegistration, for: indexPath)
+                    using: headerRegistration, for: indexPath
+                )
             }
             return nil
         }
@@ -187,6 +193,7 @@ extension SettingTabViewController {
 }
 
 // MARK: - viewModel biding
+
 extension SettingTabViewController {
     private func bind() {
         let input = SettingTabViewModel.Input(
@@ -226,7 +233,7 @@ extension SettingTabViewController {
 
         output.sections
             .drive(with: self) { owner, sections in
-                sections.forEach { section in
+                for section in sections {
                     var sectionSnapshot = NSDiffableDataSourceSectionSnapshot<SettingMenu>()
                     sectionSnapshot.append(section.items)
                     owner.dataSource.apply(

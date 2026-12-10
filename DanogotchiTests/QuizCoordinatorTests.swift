@@ -1,6 +1,6 @@
+@testable import Danogotchi
 import UIKit
 import XCTest
-@testable import Danogotchi
 
 @MainActor
 final class QuizCoordinatorTests: XCTestCase {
@@ -34,7 +34,7 @@ final class QuizCoordinatorTests: XCTestCase {
         return Fixture(coordinator: coordinator, navigation: navigation, delegate: delegate, window: window, words: words)
     }
 
-    private func makeResult(_ fixture: Fixture, incorrect: [Vocab]) -> QuizResult {
+    private func makeResult(_: Fixture, incorrect: [Vocab]) -> QuizResult {
         QuizResult(correct: 4 - incorrect.count, total: 4, incorrectWords: incorrect,
                    experience: ExperienceGain(earned: 20 * (4 - incorrect.count), perfectBonus: 0))
     }

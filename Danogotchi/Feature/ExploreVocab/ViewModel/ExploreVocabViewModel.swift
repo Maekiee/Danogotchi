@@ -1,6 +1,6 @@
 import Foundation
-import RxSwift
 import RxCocoa
+import RxSwift
 
 final class ExploreVocabViewModel: BaseViewModel {
     private let disposeBag = DisposeBag()
@@ -54,7 +54,7 @@ final class ExploreVocabViewModel: BaseViewModel {
         Observable.merge(activeBookChanged, input.viewWillAppear)
             .bind(with: self) { owner, _ in
                 do {
-                    allWordItems.accept(owner.shuffledItems(try owner.fetchVocabsUseCase.executeActive()))
+                    try allWordItems.accept(owner.shuffledItems(owner.fetchVocabsUseCase.executeActive()))
                 } catch {
                     owner.reportError(error)
                     alertMessageRelay.accept(String(localized: "단어를 불러오지 못했어요. 다시 시도해주세요."))
@@ -86,7 +86,7 @@ final class ExploreVocabViewModel: BaseViewModel {
             .bind(with: self) { owner, _ in
                 do {
                     switch try owner.startQuizUseCase.execute() {
-                    case .success(let quizData):
+                    case let .success(quizData):
                         startQuizRelay.accept(quizData)
                     case .noWords:
                         alertMessageRelay.accept(String(localized: "학습할 단어가 없습니다."))

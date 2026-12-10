@@ -1,5 +1,5 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class StudyCalendarTests: XCTestCase {
     private let calendar = statsCalendar()
@@ -35,7 +35,7 @@ final class StudyCalendarTests: XCTestCase {
         XCTAssertEqual(day.level, 1)
     }
 
-    func test_midnightSplitsDaysInCalendarTimeZone() throws {
+    func test_midnightSplitsDaysInCalendarTimeZone() {
         let word = makeQuizWords(1)[0]
         let beforeMidnight = statsDate(2026, 9, 25, 23).addingTimeInterval(3599)
         let afterMidnight = statsDate(2026, 9, 26, 0)
@@ -48,8 +48,8 @@ final class StudyCalendarTests: XCTestCase {
         XCTAssertEqual(utc.days.values.first?.answerCount, 2)
     }
 
-    // 기록 유무와 상관없이 현재 연도 포함 최근 5개 연도의 1월
-    func test_oldestMonthIsJanuaryOfFourYearsBack() throws {
+    /// 기록 유무와 상관없이 현재 연도 포함 최근 5개 연도의 1월
+    func test_oldestMonthIsJanuaryOfFourYearsBack() {
         let word = makeQuizWords(1)[0]
         let stats = aggregate([makeQuizAnswer(word, createAt: statsDate(2026, 5, 11)).history])
         XCTAssertEqual(stats.oldestMonth, statsDate(2022, 1, 1, 0))
@@ -62,17 +62,17 @@ final class StudyCalendarTests: XCTestCase {
         XCTAssertEqual(empty.studiedDayCount, 0)
     }
 
-    func test_futureRecordsAreExcluded() throws {
+    func test_futureRecordsAreExcluded() {
         let word = makeQuizWords(1)[0]
         let stats = aggregate([makeQuizAnswer(word, createAt: now).history,
-                                   makeQuizAnswer(word, createAt: now.addingTimeInterval(1)).history,
-                                   makeQuizAnswer(word, createAt: statsDate(2026, 10, 1)).history])
+                               makeQuizAnswer(word, createAt: now.addingTimeInterval(1)).history,
+                               makeQuizAnswer(word, createAt: statsDate(2026, 10, 1)).history])
         XCTAssertEqual(stats.studiedDayCount, 1)
         XCTAssertEqual(stats.days[calendar.startOfDay(for: now)]?.answerCount, 1)
     }
 
-    // FetchStudyStatsUseCase 연속일 테스트를 옮겨 옴
-    func test_streakAllowsUnstudiedTodayAndResetsAfterMissingYesterday() throws {
+    /// FetchStudyStatsUseCase 연속일 테스트를 옮겨 옴
+    func test_streakAllowsUnstudiedTodayAndResetsAfterMissingYesterday() {
         let word = makeQuizWords(1)[0]
         var rows = [24, 25].map { makeQuizAnswer(word, createAt: statsDate(2026, 9, $0)).history }
         XCTAssertEqual(aggregate(rows).streak, 2)
@@ -82,7 +82,7 @@ final class StudyCalendarTests: XCTestCase {
         XCTAssertEqual(aggregate(rows).streak, 1)
     }
 
-    // 산티아고는 2024-09-08 자정에 서머타임이 시작돼 그날이 01시에 시작한다
+    /// 산티아고는 2024-09-08 자정에 서머타임이 시작돼 그날이 01시에 시작한다
     func test_streakContinuesAcrossDaylightSavingStartAtMidnight() {
         let santiago = statsCalendar("America/Santiago")
         let word = makeQuizWords(1)[0]

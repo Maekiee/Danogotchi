@@ -1,8 +1,8 @@
-import UIKit
-import SwiftUI
-import SnapKit
-import RxSwift
 import RxCocoa
+import RxSwift
+import SnapKit
+import SwiftUI
+import UIKit
 
 final class MainWordCardCollectionViewCell: UICollectionViewCell {
     var disposeBag = DisposeBag()
@@ -10,11 +10,11 @@ final class MainWordCardCollectionViewCell: UICollectionViewCell {
     private let onSaveTapRelay = PublishRelay<Void>()
 
     var onTouchTopIcon: Observable<Void> {
-        return onSpeakerTapRelay.asObservable()
+        onSpeakerTapRelay.asObservable()
     }
 
     var onSaveVocab: Observable<Void> {
-        return onSaveTapRelay.asObservable()
+        onSaveTapRelay.asObservable()
     }
     
     private var hostingController: UIHostingController<CardBlurView>?
@@ -35,7 +35,8 @@ final class MainWordCardCollectionViewCell: UICollectionViewCell {
         contentView.backgroundColor = .clear
     }
     
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     

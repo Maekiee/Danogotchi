@@ -1,6 +1,6 @@
+@testable import Danogotchi
 import UIKit
 import XCTest
-@testable import Danogotchi
 
 @MainActor
 final class WindowAppearanceApplierTests: XCTestCase {

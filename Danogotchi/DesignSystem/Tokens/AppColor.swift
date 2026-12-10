@@ -1,8 +1,8 @@
 import UIKit
 
 enum AppColor {
-
     // MARK: - Palette (Assets 컬러셋과 1:1, 원시 토큰)
+
     static let coral = named("coral")
     static let sage = named("sage")
     static let sky = named("sky")
@@ -21,6 +21,7 @@ enum AppColor {
     static let gray90 = named("gray90")
 
     // MARK: - Semantic (의미 토큰 — 컴포넌트는 이 레이어만 사용)
+
     static let background = named("backgroundColor")
     static let textPrimary = named("textColor")
     static let textSecondary = dynamic(light: gray75, dark: gray45)
@@ -34,14 +35,17 @@ enum AppColor {
     static let error = appRed
 
     // MARK: - Legacy
+
     static let appWhite = UIColor(red: 0.9608, green: 0.949, blue: 0.9216, alpha: 1.0)
     static let appGreen = UIColor(red: 0.6314, green: 0.8275, blue: 0.4314, alpha: 1.0)
     static let appRed = UIColor(red: 0.8824, green: 0.298, blue: 0.3333, alpha: 1.0)
 
     // MARK: - Dark
+
     private static let surfaceDark = UIColor(red: 0.1686, green: 0.1529, blue: 0.1255, alpha: 1.0)
 
     // MARK: - Derived
+
     static func pastel(for seed: String) -> UIColor {
         UIColor(
             hue: CGFloat(abs(seed.hashValue % 300)) / 360.0,
@@ -52,9 +56,10 @@ enum AppColor {
     }
 
     // MARK: - Helper
-    // 라이트·다크 동적 컬러 생성
+
+    /// 라이트·다크 동적 컬러 생성
     private static func dynamic(light: UIColor, dark: UIColor) -> UIColor {
-        return UIColor { trait in
+        UIColor { trait in
             (trait.userInterfaceStyle == .dark ? dark : light).resolvedColor(with: trait)
         }
     }

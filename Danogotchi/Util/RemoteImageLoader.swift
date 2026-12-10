@@ -10,7 +10,7 @@ final class RemoteImageLoader {
 
     /// 메모리에 있는 이미지 즉시 반환, 셀 재사용 시 깜빡임 방지
     func cachedImage(for url: URL) -> UIImage? {
-        return cache.object(forKey: url as NSURL)
+        cache.object(forKey: url as NSURL)
     }
 
     func load(url: URL) async -> UIImage? {

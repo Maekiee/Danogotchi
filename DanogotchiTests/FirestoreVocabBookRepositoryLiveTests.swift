@@ -1,6 +1,6 @@
+@testable import Danogotchi
 import Foundation
 import XCTest
-@testable import Danogotchi
 
 /// 실제 Firestore 문서가 아직 DTO로 디코딩되는지 본다. 테스트 호스트 앱이 FirebaseApp을 구성해 둔다
 /// 실행: TEST_RUNNER_LIVE_TESTS=1 xcodebuild … test -only-testing:DanogotchiTests/FirestoreVocabBookRepositoryLiveTests

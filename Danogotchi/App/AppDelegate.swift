@@ -1,17 +1,15 @@
-import UIKit
-import OSLog
 import FirebaseCore
 import FirebaseMessaging
 import IQKeyboardManagerSwift
+import OSLog
+import UIKit
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
-    
     func application(
         _ application: UIApplication,
-        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
+        didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        
         FirebaseApp.configure()
         CrashReporter.setUserID(DefaultInstallationIDRepository().installationID)
         CrashReporter.shouldRecord = CrashReportPolicy.shouldRecord
@@ -48,25 +46,21 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     // MARK: UISceneSession Lifecycle
     
     func application(
-        _ application: UIApplication,
+        _: UIApplication,
         configurationForConnecting connectingSceneSession: UISceneSession,
-        options: UIScene.ConnectionOptions
+        options _: UIScene.ConnectionOptions
     ) -> UISceneConfiguration {
-        return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+        UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
     }
     
-    func application(_ application: UIApplication, didDiscardSceneSessions sceneSessions: Set<UISceneSession>) {
-    }
-    
+    func application(_: UIApplication, didDiscardSceneSessions _: Set<UISceneSession>) {}
 }
 
-extension AppDelegate: UNUserNotificationCenterDelegate {
-}
+extension AppDelegate: UNUserNotificationCenterDelegate {}
 
 extension AppDelegate: MessagingDelegate {
-    
-    // 디바이스 토큰 변경 수신
-    func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
+    /// 디바이스 토큰 변경 수신
+    func messaging(_: Messaging, didReceiveRegistrationToken fcmToken: String?) {
         AppLogger.push.debug("FCM 등록 토큰 갱신 (수신: \(fcmToken != nil, privacy: .public))")
         
         let dataDict: [String: String] = ["token": fcmToken ?? ""]

@@ -46,36 +46,43 @@ final class ExploreVocabViewController: BaseViewController {
         super.init(nibName: nil, bundle: nil)
     }
 
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
     // MARK: - UI 프로퍼티
+
     private let themeBackgroundImage: UIImageView = {
         let view = UIImageView()
         view.contentMode = .scaleAspectFill
         return view
     }()
+
     private let settingTabButton: CircularIconButton = {
         let button = CircularIconButton(systemName: "gearshape")
         button.accessibilityIdentifier = "explore.setting"
         return button
     }()
+
     private let calendarButton: CircularIconButton = {
         let button = CircularIconButton(systemName: "calendar")
         button.accessibilityIdentifier = "explore.studyStats"
         return button
     }()
+
     private let openPetButton: CircularIconButton = {
         let button = CircularIconButton(assetNamed: "pet-icon")
         button.accessibilityIdentifier = "explore.pet"
         return button
     }()
+
     private let showLibraryVCButton: CircularIconButton = {
         let button = CircularIconButton(systemName: "square.grid.2x2")
         button.accessibilityIdentifier = "explore.library"
         return button
     }()
+
     let startLearningButton: UIButton = {
         var config = UIButton.Configuration.filled()
         config.title = String(localized: "학습하기")
@@ -106,6 +113,7 @@ final class ExploreVocabViewController: BaseViewController {
         button.accessibilityIdentifier = "explore.startLearning"
         return button
     }()
+
     private let collectionView: UICollectionView = {
         let view = UICollectionView(
             frame: .zero,
@@ -153,7 +161,6 @@ final class ExploreVocabViewController: BaseViewController {
     }
 
     override func configLayout() {
-        
         themeBackgroundImage.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
@@ -188,7 +195,6 @@ final class ExploreVocabViewController: BaseViewController {
             make.trailing.equalTo(view.safeAreaLayoutGuide).offset(-AppSpacing.space20)
         }
     }
-
 }
 
 extension ExploreVocabViewController {
@@ -291,6 +297,7 @@ extension ExploreVocabViewController {
 }
 
 // MARK: - CollectionView
+
 extension ExploreVocabViewController {
     private func configDataSource() {
         let cellRegistration = UICollectionView.CellRegistration<
@@ -329,7 +336,7 @@ extension ExploreVocabViewController {
             collectionView,
             indexPath,
             itemIdentifier in
-            return collectionView.dequeueConfiguredReusableCell(
+            collectionView.dequeueConfiguredReusableCell(
                 using: cellRegistration,
                 for: indexPath,
                 item: itemIdentifier
@@ -359,6 +366,7 @@ extension ExploreVocabViewController {
     }
 
     // MARK: - 무한 스크롤
+
     private var pageHeight: CGFloat { collectionView.bounds.height }
     private var middlePageStart: Int { baseItems.count * (Self.loopCopyCount / 2) }
 
@@ -404,8 +412,6 @@ extension ExploreVocabViewController {
 
         let section = NSCollectionLayoutSection(group: group)
 
-        let layout = UICollectionViewCompositionalLayout(section: section)
-
-        return layout
+        return UICollectionViewCompositionalLayout(section: section)
     }
 }

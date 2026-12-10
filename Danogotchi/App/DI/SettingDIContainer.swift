@@ -12,7 +12,7 @@ final class SettingDIContainer {
     var screenAspectRatio: CGFloat { dependencies.screenPixelSize.width / dependencies.screenPixelSize.height }
 
     func makeSettingTabViewModel() -> SettingTabViewModel {
-        return SettingTabViewModel(
+        SettingTabViewModel(
             appEnv: DefaultAppEnvProvider(installationID: DefaultInstallationIDRepository().installationID),
             studyReminderUseCase: dependencies.makeStudyReminderUseCase(),
             appearanceModeUseCase: dependencies.makeAppearanceModeUseCase()
@@ -20,13 +20,13 @@ final class SettingDIContainer {
     }
 
     func makeSearchThemeViewModel() -> SearchThemeViewModel {
-        return dependencies.makeSearchThemeViewModel()
+        dependencies.makeSearchThemeViewModel()
     }
 
     func makePhotoThemeFeature(
         onThemeSaved: @escaping @MainActor @Sendable () -> Void,
         onClose: @escaping @MainActor @Sendable () -> Void = {}
     ) -> PhotoThemeFeature {
-        return dependencies.makePhotoThemeFeature(onThemeSaved: onThemeSaved, onClose: onClose)
+        dependencies.makePhotoThemeFeature(onThemeSaved: onThemeSaved, onClose: onClose)
     }
 }

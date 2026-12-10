@@ -1,7 +1,7 @@
+@testable import Danogotchi
 import RxCocoa
 import RxSwift
 import XCTest
-@testable import Danogotchi
 
 @MainActor
 final class SearchThemeSavingTests: XCTestCase {
@@ -157,7 +157,7 @@ final class SearchThemeSavingTests: XCTestCase {
     }
 }
 
-// 저장 완료 시점을 테스트가 직접 정하도록 continuation을 붙잡아 둔다
+/// 저장 완료 시점을 테스트가 직접 정하도록 continuation을 붙잡아 둔다
 private actor ControlledSaveThemeUseCase: SaveThemeUseCase {
     private(set) var rawURLs: [String] = []
     private var pending: CheckedContinuation<Void, Error>?
@@ -188,7 +188,7 @@ private actor ControlledSaveThemeUseCase: SaveThemeUseCase {
 }
 
 private struct UnusedSearchThemeUseCase: SearchThemeUseCase {
-    func execute(query: String, page: Int) async throws -> SearchPhotoEntity {
+    func execute(query _: String, page _: Int) async throws -> SearchPhotoEntity {
         XCTFail("Saving a selected theme must not start a search")
         throw URLError(.unsupportedURL)
     }
