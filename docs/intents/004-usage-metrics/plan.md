@@ -53,14 +53,15 @@ Status: approved
 - [ ] 2. Amplitude 시작과 화면 조회
   - `Util/AnalyticsReporter.swift`: `enum AnalyticsReporter`
     - `private static var amplitude: Amplitude?`
-    - `static func configure(apiKey:userID:)`: `Configuration(apiKey:, userId:, logLevel: DEBUG면 .debug 아니면 .warn, trackingOptions: TrackingOptions().disableTrackIDFV(), autocapture: [.sessions, .appLifecycles], enableAutoCaptureRemoteConfig: false)`
+    - `static func configure(apiKey:userID:)`: `apiKey`가 빈 문자열이면 `AppLogger`로 경고만 남기고 만들지 않는다. 아니면 `Configuration(apiKey:, userId:, serverZone: .US, logLevel: DEBUG면 .debug 아니면 .warn, trackingOptions: TrackingOptions().disableTrackIDFV(), autocapture: [.sessions, .appLifecycles], enableAutoCaptureRemoteConfig: false)`
     - `static func track(name: String, properties: [String: Any])`: `amplitude?.track(eventType:eventProperties:)`. 설정 전에는 아무것도 하지 않는다.
     - `static func screenViewed(_ name: String)`: `amplitude?.track(event: ScreenViewedEvent(screenName: name))`
     - `static func isTestRun(environment:arguments:) -> Bool`: `XCTestConfigurationFilePath` 환경 변수나 `-uiTestingReset` 인자가 있으면 true
   - `CrashReporter.screenDidAppear`: 끝에 `AnalyticsReporter.screenViewed(name)` 한 줄 추가
   - `AppDelegate`: `CrashReporter.setUserID` 다음에, `isTestRun`이 아니면 `AnalyticsReporter.configure(apiKey: APIConfig.Amplitude.apiKey, userID: installationID)`. installationID는 `CrashReporter`와 같은 값을 한 번 읽어 함께 쓴다.
-  - 테스트: `AnalyticsReporterTests`. `isTestRun`의 세 경우(환경 변수, 인자, 둘 다 없음)
+  - 테스트: `AnalyticsReporterTests`. `isTestRun`의 세 경우(환경 변수, 인자, 둘 다 없음), 빈 키로 `configure`하면 만들지 않고 `track`이 아무것도 하지 않는다
   - 확인: 단위 테스트 `AnalyticsReporterTests`, `CrashReporterTests`. 개발 빌드를 시뮬레이터에서 실행해 Xcode 콘솔에 Amplitude debug 로그로 전송이 보이는지 확인하고, 사용자가 개발용 프로젝트에서 `[Amplitude] Application Installed`·`Opened`·`Screen Viewed`를 확인한다. Amplitude 첫 이벤트 연결도 여기서 끝난다.
+    - 이벤트가 프로젝트에 도착했는지는 사용자가 `! npx --yes --package=@amplitude/developer-cli@0.7.0 amp events check-ingestion-by-api-key --api-key "<개발용 키>" --region us --timeout-seconds 100`로 한 번 확인한다. 키가 들어가므로 Claude가 실행하지 않는다. 결과는 최근 8시간 안에 이벤트가 하나라도 들어왔는지만 알려 준다. SDK가 최대 30초 모아 보내므로 앱을 백그라운드로 보낸 뒤 실행한다.
 - [ ] 3. 이벤트 타입과 주입 경로
   - `Domain/Common/AnalyticsTracking.swift`: `protocol AnalyticsTracking { func track(_ event: AnalyticsEvent) }`와 `struct NoopAnalyticsTracker`
   - `Domain/Common/AnalyticsEvent.swift`: `enum AnalyticsEvent: Equatable`. spec 이벤트 목록의 11개 case(자동 수집과 화면 조회 제외). `var name: String`, `var properties: [String: AnyHashable]`. 비교 테스트를 위해 `AnyHashable`을 쓴다.
@@ -108,7 +109,7 @@ Status: approved
   - 확인: 위 테스트 전체
 - [ ] 9. 전체 확인과 PR
   - 단위 테스트 전체, 린트, 스모크 UI 테스트(`-retry-tests-on-failure -test-iterations 2`)
-  - 개발 빌드로 온보딩 → 퀴즈 완료 → 펫 돌보기 → 설정 변경을 MobileBuildMCP로 진행한다. 사용자가 개발용 프로젝트에서 이벤트와 속성, 사용자 ID, 국가를 확인한다.
+  - 개발 빌드로 온보딩 → 퀴즈 완료 → 펫 돌보기 → 설정 변경을 MobileBuildMCP로 진행한다. 사용자가 개발용 프로젝트에서 이벤트와 속성, 사용자 ID, 국가를 확인한다. 도착 여부만 먼저 볼 때는 2단계의 `amp` 확인 명령을 쓴다.
   - push와 `develop/v2.5.0` 대상 PR 생성은 사용자 확인 뒤. PR 본문에 출시 전 사용자 작업(아래 "증명"의 앱 밖 확인)을 적는다.
 
 ## 위험 (Risks)
@@ -140,4 +141,8 @@ Status: approved
 
 ## 계획 변경 기록 (Deviations)
 
-- 해당 없음
+- 2026-12-10 (구현 전, 사용자 승인): Amplitude 공식 설정 가이드(`amp skills get first-event-ios`)와 비교해 2·9단계를 고쳤다.
+  - 빈 키 처리: 키가 비면 Amplitude를 만들지 않는다. `APP_SECRETS` 누락 시 이벤트가 조용히 빠지는 위험을 로그로 드러낸다.
+  - `serverZone: .US`를 명시한다. 기본값에 기대지 않는다.
+  - 도착 확인에 `amp events check-ingestion-by-api-key`를 추가한다. 키가 들어가므로 사용자가 실행한다.
+  - 가이드의 "자동 수집은 SDK 기본값만"은 따르지 않는다. spec에서 앱 생명주기 수집을 켜기로 정했다.
