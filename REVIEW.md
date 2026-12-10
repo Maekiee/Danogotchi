@@ -1,0 +1,27 @@
+# 리뷰 지침
+
+## Important 기준
+다음만 Important로 올린다. 이름·스타일·리팩터링 제안은 최대 Nit이다.
+- 사용자 데이터(단어장·학습 기록·펫 상태)를 잃거나 깨뜨리는 변경
+- 배포된 Core Data 모델(`Model`, `ModelV2`)을 직접 고치거나, 새 모델 버전에 마이그레이션 경로가 없는 변경
+- 크래시가 나는 경로: 메인 스레드 밖 UI 갱신, Core Data 컨텍스트를 다른 스레드에서 쓰는 코드
+- `Secret/`의 키, API 키, 사용자 입력 단어가 로그·Crashlytics·Amplitude 이벤트에 들어가는 변경
+- 이전 버전 앱에서 업데이트한 사용자에게만 깨지는 동작 (UserDefaults 키 변경, 저장 형식 변경)
+
+## Nit 제한
+Nit는 리뷰당 최대 5개까지만 보고한다.
+
+## 보고하지 않을 것
+- SwiftLint·SwiftFormat이 이미 잡는 것: 포맷, 강제 언래핑, 줄 길이 등
+- `*+CoreDataClass.swift`, `*+CoreDataProperties.swift`의 생성 코드 형태
+- `Localizable.xcstrings`의 번역 문장 품질
+- PR이 건드리지 않은 기존 코드의 문제 (Pre-existing은 한 줄 요약만)
+
+## 항상 확인할 것
+- Unit·Integration·UI 테스트가 실제 API를 호출하지 않는다. 실제 API를 부르는 테스트는 `*LiveTests` 이름이고 `LIVE_TESTS=1`일 때만 돈다.
+- Integration 테스트 클래스를 추가했으면 `Unit.xctestplan`의 `skippedTests`와 `Integration.xctestplan`의 `selectedTests`에 모두 들어 있다.
+- 새 분석 이벤트의 속성에 사용자가 입력한 텍스트나 식별 가능한 정보가 없다.
+
+## 근거와 요약
+- 동작에 대한 주장에는 `파일:줄`을 붙인다. 이름만 보고 추측한 지적은 하지 않는다.
+- 요약은 지적 개수로 시작하고, 고칠 게 없으면 "고칠 것 없음"이라고 쓴다.
