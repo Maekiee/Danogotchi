@@ -101,7 +101,7 @@ extension AppDependencies {
     func makeSearchThemeViewModel() -> SearchThemeViewModel {
         SearchThemeViewModel(
             searchThemeUseCase: DefaultSearchThemeUseCase(repository: makeSearchThemeRepository()),
-            saveThemeUseCase: DefaultSaveThemeUseCase(themeImageRepository: makeThemeImageRepository()),
+            saveThemeUseCase: DefaultSaveThemeUseCase(themeImageRepository: makeThemeImageRepository(), analytics: analytics),
             reportError: reportError
         )
     }
@@ -111,7 +111,10 @@ extension AppDependencies {
         onClose: @escaping @MainActor @Sendable () -> Void = {}
     ) -> PhotoThemeFeature {
         PhotoThemeFeature(
-            savePhotoThemeUseCase: DefaultSavePhotoThemeUseCase(themeImageRepository: makeThemeImageRepository()),
+            savePhotoThemeUseCase: DefaultSavePhotoThemeUseCase(
+                themeImageRepository: makeThemeImageRepository(),
+                analytics: analytics
+            ),
             reportError: reportError,
             previewPixelSize: Int(screenPixelSize.height),
             onThemeSaved: onThemeSaved,

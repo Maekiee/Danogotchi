@@ -1,9 +1,8 @@
-import XCTest
 import CoreData
 @testable import Danogotchi
+import XCTest
 
 final class PetPersistenceTests: XCTestCase {
-
     // swiftlint:disable:next implicitly_unwrapped_optional
     private var context: NSManagedObjectContext!
     // swiftlint:disable:next implicitly_unwrapped_optional
@@ -191,7 +190,7 @@ final class PetPersistenceTests: XCTestCase {
     }
 
     func test_레벨업은_초과_경험치를_버린다() throws {
-        _ = try repository.createPet(makePet(experience: 2_500, stateUpdatedAt: hoursAgo(1)))
+        _ = try repository.createPet(makePet(experience: 2500, stateUpdatedAt: hoursAgo(1)))
         let useCase = DefaultLevelUpPetUseCase(petRepository: repository, now: { testBase })
 
         let result = try useCase.execute()
@@ -228,7 +227,7 @@ final class PetPersistenceTests: XCTestCase {
         _ = try repository.createPet(
             makePet(
                 level: 1,
-                experience: 1_000,
+                experience: 1000,
                 satiety: 0, hydration: 0, fun: 0, cleanliness: 0,
                 hp: 0,
                 stateUpdatedAt: hoursAgo(24)
@@ -262,7 +261,8 @@ final class PetPersistenceTests: XCTestCase {
     // MARK: - CreatePetUseCase
 
     func test_생성은_모든_수치를_최대로_시작한다() throws {
-        let useCase = DefaultCreatePetUseCase(petRepository: repository, now: { testBase })
+        let analytics = SpyAnalyticsTracker()
+        let useCase = DefaultCreatePetUseCase(petRepository: repository, analytics: analytics, now: { testBase })
 
         let pet = try XCTUnwrap(try useCase.execute(type: .sprout, name: "새싹"))
 
@@ -273,10 +273,12 @@ final class PetPersistenceTests: XCTestCase {
         for stat in PetCareStat.allCases {
             XCTAssertEqual(pet.state[keyPath: stat.keyPath], PetState.initialStat)
         }
+        XCTAssertEqual(analytics.events, [.petCreated(type: .sprout)])
     }
 
     func test_생성을_두_번_호출해도_펫은_한_마리다() throws {
-        let useCase = DefaultCreatePetUseCase(petRepository: repository, now: { testBase })
+        let analytics = SpyAnalyticsTracker()
+        let useCase = DefaultCreatePetUseCase(petRepository: repository, analytics: analytics, now: { testBase })
 
         let first = try XCTUnwrap(try useCase.execute(type: .sprout, name: "새싹"))
         let second = try XCTUnwrap(try useCase.execute(type: .sprout, name: "다른이름"))
@@ -284,6 +286,7 @@ final class PetPersistenceTests: XCTestCase {
         XCTAssertEqual(second.id, first.id)
         XCTAssertEqual(second.name, "새싹")
         XCTAssertEqual(petCount(), 1)
+        XCTAssertEqual(analytics.events, [.petCreated(type: .sprout)], "기존 펫이 돌아오면 기록하지 않는다")
     }
 
     // MARK: - OnboardingProgressUseCase

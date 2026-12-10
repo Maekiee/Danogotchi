@@ -1,8 +1,8 @@
 import CoreData
+@testable import Danogotchi
 import RxCocoa
 import RxSwift
 import XCTest
-@testable import Danogotchi
 
 @MainActor
 final class PersistenceViewModelTests: XCTestCase {
@@ -11,7 +11,7 @@ final class PersistenceViewModelTests: XCTestCase {
         let books = DefaultVocabBookRepository(context: context)
         let book = try books.createBook(title: "my", bookType: .myBook, level: nil)
         let vm = AddVocabViewModel(addVocabUseCase: DefaultAddVocabUseCase(vocabBookRepository: books),
-                                  updateVocabUseCase: DefaultUpdateVocabUseCase(vocabRepository: DefaultVocabRepository(context: context)))
+                                   updateVocabUseCase: DefaultUpdateVocabUseCase(vocabRepository: DefaultVocabRepository(context: context)))
         let save = PublishRelay<Void>()
         let output = vm.transform(input: .init(wordTextField: .just("apple"), meaningTextField: .just("사과"),
                                                partOfSpeechSegment: .just(0), savedButtonTapped: save.asObservable()))
@@ -69,7 +69,8 @@ final class PersistenceViewModelTests: XCTestCase {
         let remote = ControlledRemoteVocabBookRepository()
         let vm = OnboardingInterestViewModel(selectInterestUseCase: DefaultSelectInterestUseCase(
             setActiveBookUseCase: DefaultSetActiveBookUseCase(vocabBookRepository: books, remoteVocabBookRepository: remote),
-            vocabBookRepository: books
+            vocabBookRepository: books,
+            analytics: NoopAnalyticsTracker()
         ))
         let next = PublishRelay<Void>()
         let output = vm.transform(input: .init(topicSelected: .just(.travel), nextTapped: next.asObservable()))
@@ -117,7 +118,7 @@ extension PersistenceViewModelTests {
         let bag = DisposeBag()
         var ids: [UUID] = []
         var failures = 0
-        output.vocabList.drive(onNext: { ids = $0.map { $0.word.id } }).disposed(by: bag)
+        output.vocabList.drive(onNext: { ids = $0.map(\.word.id) }).disposed(by: bag)
         output.alertMessage.emit(onNext: { _ in failures += 1 }).disposed(by: bag)
         appear.accept(())
         await waitUntil { !ids.isEmpty }
@@ -186,5 +187,5 @@ private final class ControlledBookListUseCase: FetchVocabBooksUseCase {
     var result: Result<[VocabBookCardInfo], Error> = .success([])
     var activeBookChanged: AsyncStream<Void> { AsyncStream { _ in } }
     func fetchRemoteBooks() async throws -> [RemoteVocabBook] { [] }
-    func execute(remoteBooks: [RemoteVocabBook]) throws -> [VocabBookCardInfo] { try result.get() }
+    func execute(remoteBooks _: [RemoteVocabBook]) throws -> [VocabBookCardInfo] { try result.get() }
 }

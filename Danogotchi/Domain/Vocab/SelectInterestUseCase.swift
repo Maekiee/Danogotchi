@@ -8,10 +8,16 @@ protocol SelectInterestUseCase {
 final class DefaultSelectInterestUseCase: SelectInterestUseCase {
     private let setActiveBookUseCase: SetActiveBookUseCase
     private let vocabBookRepository: VocabBookRepository
+    private let analytics: AnalyticsTracking
 
-    init(setActiveBookUseCase: SetActiveBookUseCase, vocabBookRepository: VocabBookRepository) {
+    init(
+        setActiveBookUseCase: SetActiveBookUseCase,
+        vocabBookRepository: VocabBookRepository,
+        analytics: AnalyticsTracking
+    ) {
         self.setActiveBookUseCase = setActiveBookUseCase
         self.vocabBookRepository = vocabBookRepository
+        self.analytics = analytics
     }
 
     @MainActor
@@ -21,5 +27,6 @@ final class DefaultSelectInterestUseCase: SelectInterestUseCase {
         for book in try vocabBookRepository.readBookSummaries() where book.isActive && book.key != key {
             try vocabBookRepository.setActive(id: book.id, isActive: false)
         }
+        analytics.track(.interestSelected(topic: topic))
     }
 }

@@ -12,34 +12,38 @@ final class OnboardingDIContainer {
     var screenAspectRatio: CGFloat { dependencies.screenPixelSize.width / dependencies.screenPixelSize.height }
 
     func makeOnboardingProgressUseCase() -> OnboardingProgressUseCase {
-        return dependencies.makeOnboardingProgressUseCase()
+        dependencies.makeOnboardingProgressUseCase()
     }
 
     func makeOnboardingInterestViewModel() -> OnboardingInterestViewModel {
-        return OnboardingInterestViewModel(selectInterestUseCase: DefaultSelectInterestUseCase(
+        OnboardingInterestViewModel(selectInterestUseCase: DefaultSelectInterestUseCase(
             setActiveBookUseCase: dependencies.makeSetActiveBookUseCase(),
-            vocabBookRepository: dependencies.vocabBookRepository
+            vocabBookRepository: dependencies.vocabBookRepository,
+            analytics: dependencies.analytics
         ))
     }
 
     func makeSearchThemeViewModel() -> SearchThemeViewModel {
-        return dependencies.makeSearchThemeViewModel()
+        dependencies.makeSearchThemeViewModel()
     }
 
     func makePhotoThemeFeature(
         onThemeSaved: @escaping @MainActor @Sendable () -> Void,
         onClose: @escaping @MainActor @Sendable () -> Void = {}
     ) -> PhotoThemeFeature {
-        return dependencies.makePhotoThemeFeature(onThemeSaved: onThemeSaved, onClose: onClose)
+        dependencies.makePhotoThemeFeature(onThemeSaved: onThemeSaved, onClose: onClose)
     }
 
     func makeEggSelectionViewModel() -> EggSelectionViewModel {
-        return EggSelectionViewModel()
+        EggSelectionViewModel()
     }
 
     func makeOnboardingPetNameViewModel(petType: PetType) -> OnboardingPetNameViewModel {
-        return OnboardingPetNameViewModel(
-            createPetUseCase: DefaultCreatePetUseCase(petRepository: dependencies.petRepository),
+        OnboardingPetNameViewModel(
+            createPetUseCase: DefaultCreatePetUseCase(
+                petRepository: dependencies.petRepository,
+                analytics: dependencies.analytics
+            ),
             petType: petType
         )
     }

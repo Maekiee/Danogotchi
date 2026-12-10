@@ -1,8 +1,8 @@
 import CoreData
+@testable import Danogotchi
 import RxCocoa
 import RxSwift
 import XCTest
-@testable import Danogotchi
 
 @MainActor
 final class OnboardingInterestViewModelTests: XCTestCase {
@@ -130,7 +130,8 @@ private final class InterestTestScreen {
         try DatabaseSeeder.seedIfNeeded(context: context)
         viewModel = OnboardingInterestViewModel(selectInterestUseCase: DefaultSelectInterestUseCase(
             setActiveBookUseCase: DefaultSetActiveBookUseCase(vocabBookRepository: books, remoteVocabBookRepository: remote),
-            vocabBookRepository: books
+            vocabBookRepository: books,
+            analytics: NoopAnalyticsTracker()
         ))
         let output = viewModel.transform(input: .init(topicSelected: select.asObservable(), nextTapped: next.asObservable()))
         output.interestItems.drive(onNext: { [weak self] in self?.items = $0 }).disposed(by: bag)

@@ -71,7 +71,7 @@ Status: approved
   - `DanogotchiTests/AnalyticsTestSupport.swift`: `final class SpyAnalyticsTracker: AnalyticsTracking { var events: [AnalyticsEvent] }` (`AnalyticsEvent`가 `Equatable`이므로 비교 가능)
   - 테스트: `AnalyticsEventTests`. case마다 이름과 속성 키·값이 spec 표와 같다.
   - 확인: `AnalyticsEventTests`, `AppDIContainerTests`
-- [ ] 4. 온보딩 이벤트
+- [x] 4. 온보딩 이벤트
   - `SelectInterestUseCase` → `interest_selected(topic)`: 다른 단어장 끄기 루프가 끝난 뒤
   - `SaveThemeUseCase` → `theme_saved(source: search)`, `SavePhotoThemeUseCase` → `theme_saved(source: photo)`: 저장 성공 뒤
   - `CreatePetUseCase` → `pet_created(pet_type)`: `createPet`이 돌려준 펫의 `id`가 새로 만든 펫의 `id`와 같을 때만. 이미 펫이 있어 기존 펫이 돌아오면 보내지 않는다.
