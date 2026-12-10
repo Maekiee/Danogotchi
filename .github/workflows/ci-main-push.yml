@@ -5,10 +5,7 @@ on:
   push:
     branches: [main]
 
-# 같은 브랜치에서 새 실행이 시작되면 이전 실행은 취소
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+# concurrency를 두지 않음: 같은 그룹은 대기 실행도 새 push에 취소되고, release.yml은 태그 커밋의 취소를 실패로 본다
 
 # 인자 여러 개를 담아 run에서 따옴표 없이 펼쳐 씀
 env:

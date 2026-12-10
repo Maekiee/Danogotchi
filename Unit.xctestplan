@@ -22,6 +22,7 @@
         "DefaultUserSettingsRepositoryTests",
         "DefaultVocabBookRepositoryTests",
         "DefaultWeatherRepositoryTests",
+        "ImagePipelineMeasurementTests",
         "PersistenceFailureTests",
         "PetPersistenceTests",
         "RemoteImageLoaderTests",
