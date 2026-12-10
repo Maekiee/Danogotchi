@@ -1,8 +1,8 @@
 import CoreData
+@testable import Danogotchi
 import RxCocoa
 import RxSwift
 import XCTest
-@testable import Danogotchi
 
 @MainActor
 final class PetViewModelTests: XCTestCase {
@@ -46,7 +46,7 @@ final class PetViewModelTests: XCTestCase {
         XCTAssertEqual(try screen.repository.readPet()?.state.satiety ?? 0, 75, accuracy: 0.01)
     }
 
-    // 거절돼도 화면은 다시 그리고 이유를 알린다
+    /// 거절돼도 화면은 다시 그리고 이유를 알린다
     func test_careOnFullStatRedrawsAndExplains() throws {
         let screen = try PetTestScreen(pet: makePet(satiety: 100))
         screen.care.accept(.satiety)
@@ -76,7 +76,7 @@ final class PetViewModelTests: XCTestCase {
     }
 
     func test_levelUpAppliesWhenExperienceIsEnough() throws {
-        let screen = try PetTestScreen(pet: makePet(level: 0, experience: 1_000))
+        let screen = try PetTestScreen(pet: makePet(level: 0, experience: 1000))
         screen.levelUp.accept(())
         XCTAssertEqual(screen.infos.last?.pet.level, 1)
         XCTAssertEqual(screen.infos.last?.pet.experience, 0)

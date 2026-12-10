@@ -1,5 +1,5 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class SelectQuizVocabsTests: XCTestCase {
     func test_choosesLessStudiedOfTwoCandidates() {
@@ -10,7 +10,7 @@ final class SelectQuizVocabsTests: XCTestCase {
         XCTAssertEqual(result.map(\.id), [words[1].id])
     }
 
-    // 마지막 자리를 고를 때도 후보가 2개 남아 limit을 정확히 채운다 (21개가 경계)
+    /// 마지막 자리를 고를 때도 후보가 2개 남아 limit을 정확히 채운다 (21개가 경계)
     func test_returnsLimitDistinctWordsWhenAboveLimit() {
         var generator = SystemRandomNumberGenerator()
         for count in [21, 30] {

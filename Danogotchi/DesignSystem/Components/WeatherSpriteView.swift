@@ -1,8 +1,7 @@
-import UIKit
 import OSLog
+import UIKit
 
 struct WeatherSpriteSheet: Decodable {
-
     struct Clip: Decodable {
         let name: String
         let row: Int
@@ -57,7 +56,8 @@ final class WeatherSpriteView: UIView {
         layer.contentsGravity = .resize
     }
 
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 

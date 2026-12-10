@@ -1,5 +1,5 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class DefaultVocabBookRepositoryTests: XCTestCase {
     func test_readBookSummariesReturnsKeyAndActiveStateInCreationOrder() throws {

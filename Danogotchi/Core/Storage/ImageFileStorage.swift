@@ -35,8 +35,8 @@ final class ImageFileStorage {
     func removeAllExcept(fileName: String) {
         guard let directory = try? makeDirectoryIfNeeded(),
               let contents = try? fileManager.contentsOfDirectory(
-                at: directory,
-                includingPropertiesForKeys: nil
+                  at: directory,
+                  includingPropertiesForKeys: nil
               ) else { return }
 
         for fileURL in contents where fileURL.lastPathComponent != fileName {

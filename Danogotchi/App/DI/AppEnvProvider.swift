@@ -17,10 +17,10 @@ struct DefaultAppEnvProvider: AppEnvProvider {
 
     init(installationID: String) {
         let rawVersion = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "N/A"
-        self.appVersion = rawVersion
-        self.appVersionDisplay = rawVersion == "N/A" ? "N/A" : "v \(rawVersion)"
-        self.deviceModel = UIDevice.current.model
-        self.systemVersion = UIDevice.current.systemVersion
+        appVersion = rawVersion
+        appVersionDisplay = rawVersion == "N/A" ? "N/A" : "v \(rawVersion)"
+        deviceModel = UIDevice.current.model
+        systemVersion = UIDevice.current.systemVersion
         self.installationID = installationID
     }
 }

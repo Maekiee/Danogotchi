@@ -1,6 +1,6 @@
 import Foundation
 
-// 캘린더 날짜별 학습 집계
+/// 캘린더 날짜별 학습 집계
 struct StudyCalendar: Equatable, Sendable {
     struct Day: Equatable, Sendable {
         let date: Date
@@ -11,11 +11,11 @@ struct StudyCalendar: Equatable, Sendable {
 
         var level: Int {
             switch words.count {
-            case 0: return 0
-            case 1...20: return 1
-            case 21...40: return 2
-            case 41...60: return 3
-            default: return 4
+            case 0: 0
+            case 1...20: 1
+            case 21...40: 2
+            case 41...60: 3
+            default: 4
             }
         }
     }
@@ -62,7 +62,7 @@ extension StudyCalendar {
                   streak: Self.streak(days: Set(days.keys), now: now, calendar: calendar))
     }
 
-    // 연속 학습일 계산, 오늘 기록이 없으면 어제부터 집계
+    /// 연속 학습일 계산, 오늘 기록이 없으면 어제부터 집계
     private static func streak(days: Set<Date>, now: Date, calendar: Calendar) -> Int {
         // 하루 전의 시작 시각, 서머타임 대응
         func previous(_ date: Date) -> Date? {

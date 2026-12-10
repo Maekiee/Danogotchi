@@ -27,7 +27,7 @@ final class DefaultStudyReminderUseCase: StudyReminderUseCase {
     }
 
     var isEnabled: Bool {
-        return userSettings.isStudyReminderEnabled
+        userSettings.isStudyReminderEnabled
     }
 
     func setEnabled(_ isEnabled: Bool) throws {

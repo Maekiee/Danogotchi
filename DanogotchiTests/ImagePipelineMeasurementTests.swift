@@ -1,6 +1,6 @@
+@testable import Danogotchi
 import UIKit
 import XCTest
-@testable import Danogotchi
 
 /// 배경 이미지 처리 전·후 측정용. 픽스처·조건은 Fixtures/ImagePipeline/image-pipeline-fixtures.md
 /// 측정 구간: 메모리에 올라온 Data → 화면에 그릴 수 있는 이미지 (네트워크·파일 읽기 제외)
@@ -58,7 +58,7 @@ final class ImagePipelineMeasurementTests: XCTestCase {
     private func fixtures(kind: String, fileExtension: String) throws -> [Data] {
         try (1...Self.imageCount).map { index in
             let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "pipeline-\(index)-\(kind)",
-                                                                 withExtension: fileExtension))
+                                                               withExtension: fileExtension))
             return try Data(contentsOf: url)
         }
     }

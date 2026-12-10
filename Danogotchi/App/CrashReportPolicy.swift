@@ -12,19 +12,19 @@ enum CrashReportPolicy {
     static func shouldRecord(_ error: Error) -> Bool {
         switch error {
         case is CancellationError, LocationError.permissionDenied:
-            return false
-        case NetworkError.transport(let urlError):
-            return shouldRecord(urlError)
+            false
+        case let NetworkError.transport(urlError):
+            shouldRecord(urlError)
         case let urlError as URLError:
-            return !expectedURLErrorCodes.contains(urlError.code)
+            !expectedURLErrorCodes.contains(urlError.code)
         case let locationError as CLError:
-            return locationError.code != .denied && locationError.code != .locationUnknown
+            locationError.code != .denied && locationError.code != .locationUnknown
         case let notificationError as UNError:
-            return notificationError.code != .notificationsNotAllowed
+            notificationError.code != .notificationsNotAllowed
         case let firestoreError as FirestoreErrorCode:
-            return firestoreError.code != .unavailable
+            firestoreError.code != .unavailable
         default:
-            return true
+            true
         }
     }
 }

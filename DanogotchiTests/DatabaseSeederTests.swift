@@ -1,6 +1,6 @@
 import CoreData
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class DatabaseSeederTests: XCTestCase {
     func test_seedsOnlyEmptyMyBookAndIsIdempotent() throws {

@@ -37,7 +37,7 @@ final class QuizCoordinator: Coordinator {
     }
 }
 
-// 학습 화면
+/// 학습 화면
 extension QuizCoordinator: QuizViewControllerDelegate {
     func quizDidComplete(originalData: QuizData, result: QuizResult) {
         CrashReporter.log("quiz: complete")
@@ -50,7 +50,6 @@ extension QuizCoordinator: QuizViewControllerDelegate {
         vc.delegate = self
         vc.modalPresentationStyle = .fullScreen
         navigationController.present(vc, animated: true)
-        
     }
     
     func quizDidAbortAfterSaveFailure() {
@@ -62,18 +61,18 @@ extension QuizCoordinator: QuizViewControllerDelegate {
     }
 }
 
-// 퀴즈 완료
+/// 퀴즈 완료
 extension QuizCoordinator: CompleteQuizViewControllerDelegate {
     func completeQuizDidSelectAction(
         _ action: CompleteQuizViewModel.ActionType,
         originalQuizData: QuizData,
-        result: QuizResult
+        result _: QuizResult
     ) {
         switch action {
         case .nextQuiz:
             do {
                 switch try container.makeStartQuizUseCase().execute() {
-                case .success(let newQuizData):
+                case let .success(newQuizData):
                     navigationController.dismiss(animated: true) { [weak self] in
                         self?.restartQuiz(with: newQuizData)
                     }
@@ -88,7 +87,7 @@ extension QuizCoordinator: CompleteQuizViewControllerDelegate {
                 )
             }
 
-        case .retryIncorrect(let words):
+        case let .retryIncorrect(words):
             let newQuizData = QuizData(words: words, allWord: originalQuizData.allWord)
             navigationController.dismiss(animated: true) { [weak self] in
                 self?.restartQuiz(with: newQuizData)

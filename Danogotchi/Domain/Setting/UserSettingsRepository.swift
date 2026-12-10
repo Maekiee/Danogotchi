@@ -11,6 +11,6 @@ protocol UserSettingsRepository: AnyObject {
 
 extension UserSettingsRepository {
     var hasSelectedTheme: Bool {
-        return currentThemeImageFileName != nil || currentThemeUrl != nil
+        currentThemeImageFileName != nil || currentThemeUrl != nil
     }
 }

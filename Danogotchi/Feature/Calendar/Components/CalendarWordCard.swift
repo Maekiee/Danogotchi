@@ -1,6 +1,6 @@
 import SwiftUI
 
-// 날짜별 단어 카드 UI (단어장 상세 카드 모양, 북마크 없음)
+/// 날짜별 단어 카드 UI (단어장 상세 카드 모양, 북마크 없음)
 struct CalendarWordCard: View {
     let word: VocabStats
 
@@ -23,7 +23,7 @@ struct CalendarWordCard: View {
                 Spacer(minLength: 0)
                 (Text("\(CalendarStyle.percentValue(word.correct, word.total))")
                     .font(CalendarStyle.font(AppFont.largeDisplay, relativeTo: .largeTitle))
-                 + Text(verbatim: "%").font(CalendarStyle.font(AppFont.font(.bold, size: 14), relativeTo: .footnote)))
+                    + Text(verbatim: "%").font(CalendarStyle.font(AppFont.font(.bold, size: 14), relativeTo: .footnote)))
                     .monospacedDigit()
                     .fixedSize()
             }

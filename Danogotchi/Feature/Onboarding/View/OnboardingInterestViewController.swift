@@ -8,7 +8,6 @@ protocol OnboardingInterestViewControllerDelegate: AnyObject {
 }
 
 final class OnboardingInterestViewController: BaseViewController {
-
     weak var delegate: OnboardingInterestViewControllerDelegate?
 
     private let disposeBag = DisposeBag()
@@ -26,6 +25,7 @@ final class OnboardingInterestViewController: BaseViewController {
     private var dataSource: DataSource!
 
     // MARK: - UI 프로퍼티
+
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.text = String(localized: "관심 있는 주제를 골라주세요")
@@ -34,6 +34,7 @@ final class OnboardingInterestViewController: BaseViewController {
         label.numberOfLines = 0
         return label
     }()
+
     private let descriptionLabel: UILabel = {
         let label = UILabel()
         label.text = String(localized: "선택한 주제로 학습을 시작해요. 나중에 언제든 바꿀 수 있어요.")
@@ -42,6 +43,7 @@ final class OnboardingInterestViewController: BaseViewController {
         label.numberOfLines = 0
         return label
     }()
+
     private lazy var collectionView: UICollectionView = {
         let view = UICollectionView(
             frame: .zero,
@@ -52,6 +54,7 @@ final class OnboardingInterestViewController: BaseViewController {
         view.backgroundColor = AppColor.background
         return view
     }()
+
     private let nextButton = PrimaryFillButton(title: String(localized: "다음"))
     private let loadingIndicator: UIActivityIndicatorView = {
         let view = UIActivityIndicatorView(style: .large)
@@ -65,8 +68,9 @@ final class OnboardingInterestViewController: BaseViewController {
         super.init(nibName: nil, bundle: nil)
     }
 
+    @available(*, unavailable)
     @MainActor
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
@@ -165,6 +169,7 @@ extension OnboardingInterestViewController {
 }
 
 // MARK: - CollectionView
+
 extension OnboardingInterestViewController {
     private func configDataSource() {
         let cellRegistration = UICollectionView.CellRegistration<
@@ -177,7 +182,7 @@ extension OnboardingInterestViewController {
             collectionView,
             indexPath,
             itemIdentifier in
-            return collectionView.dequeueConfiguredReusableCell(
+            collectionView.dequeueConfiguredReusableCell(
                 using: cellRegistration,
                 for: indexPath,
                 item: itemIdentifier

@@ -14,7 +14,7 @@ xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination 'pl
 - 스모크 UI 테스트: `test -testPlan Smoke`
 - UI 테스트 전체: `test -only-testing:DanogotchiUITests`
 - 린트: `$(find ~/Library/Developer/Xcode/DerivedData/Danogotchi-*/SourcePackages/artifacts -path '*macos/swiftlint' -type f | head -1) lint --quiet`
-- 포맷: `swiftformat <수정한 파일>` (기존 코드에는 아직 적용하지 않았으므로 `swiftformat .`은 실행하지 않는다)
+- 포맷: `swiftformat .` (CI가 PR에서 바뀐 Swift 파일을 `swiftformat --lint`로 검사한다)
 - 실패 메시지가 로그에 없으면 `xcrun xcresulttool get test-results tests --path <xcresult 경로>`로 읽는다.
 
 ## 테스트

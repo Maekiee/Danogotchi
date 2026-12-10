@@ -1,13 +1,13 @@
 import ComposableArchitecture
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 @MainActor
 final class StudyStatsFeatureTests: XCTestCase {
     private let firstID = UUID(0)
     private let secondID = UUID(1)
 
-    func test_closeButtonTappedCallsOnCloseAndCancelsLoading() async throws {
+    func test_closeButtonTappedCallsOnCloseAndCancelsLoading() async {
         let closedCount = LockIsolated(0)
         let errorCount = LockIsolated(0)
         let stats = makeStats()
@@ -16,7 +16,7 @@ final class StudyStatsFeatureTests: XCTestCase {
                 try await Task.sleep(for: .seconds(3600))
                 return stats
             }, reportError: { _ in errorCount.withValue { $0 += 1 } },
-               onClose: { closedCount.withValue { $0 += 1 } })
+            onClose: { closedCount.withValue { $0 += 1 } })
         } withDependencies: { $0.uuid = .incrementing }
         await store.send(.appeared) { $0.loadStatus = .loading(self.firstID) }
         await store.send(.closeButtonTapped) { $0.loadStatus = .idle }
@@ -25,7 +25,7 @@ final class StudyStatsFeatureTests: XCTestCase {
         XCTAssertEqual(errorCount.value, 0)
     }
 
-    func test_appearedLoadsOnlyWhenStatsIsNil() async throws {
+    func test_appearedLoadsOnlyWhenStatsIsNil() async {
         let fetchCount = LockIsolated(0)
         let stats = makeStats()
         let store = TestStore(initialState: StudyStatsFeature.State()) {
@@ -44,7 +44,7 @@ final class StudyStatsFeatureTests: XCTestCase {
         XCTAssertEqual(fetchCount.value, 1)
     }
 
-    func test_donutSelectionsIgnoreTouchEnd() async throws {
+    func test_donutSelectionsIgnoreTouchEnd() async {
         let stats = makeStats()
         var state = StudyStatsFeature.State()
         state.stats = stats
@@ -57,7 +57,7 @@ final class StudyStatsFeatureTests: XCTestCase {
         await store.send(.partSelected(nil))
     }
 
-    func test_refreshCancelsPreviousRequestAndIgnoresItsLateResponse() async throws {
+    func test_refreshCancelsPreviousRequestAndIgnoresItsLateResponse() async {
         let attempts = LockIsolated(0)
         let errorCount = LockIsolated(0)
         let stats = makeStats()
@@ -80,7 +80,7 @@ final class StudyStatsFeatureTests: XCTestCase {
         XCTAssertEqual(errorCount.value, 0)
     }
 
-    func test_failedLoadRetriesAndCanLoadEmptyStats() async throws {
+    func test_failedLoadRetriesAndCanLoadEmptyStats() async {
         let attempts = LockIsolated(0)
         let errors = LockIsolated<[NSError]>([])
         let stats = makeStats()
@@ -105,7 +105,7 @@ final class StudyStatsFeatureTests: XCTestCase {
         XCTAssertEqual(errors.value.count, 1)
     }
 
-    func test_wordsTappedSendsAllWords() async throws {
+    func test_wordsTappedSendsAllWords() async {
         let words = makeQuizWords(2)
         let rows = [makeQuizAnswer(words[0], createAt: statsDate()).history,
                     makeQuizAnswer(words[1], isCorrect: false, createAt: statsDate()).history]
@@ -115,7 +115,7 @@ final class StudyStatsFeatureTests: XCTestCase {
         state.stats = stats
         let store = TestStore(initialState: state) {
             StudyStatsFeature(fetch: { _ in stats }, reportError: { _ in }, onClose: {},
-                               onNavigate: { route in destinations.withValue { $0.append(route) } })
+                              onNavigate: { route in destinations.withValue { $0.append(route) } })
         }
         await store.send(.wordsTapped)
         await store.finish()
@@ -123,7 +123,7 @@ final class StudyStatsFeatureTests: XCTestCase {
         XCTAssertEqual(destinations.value, [.words(stats.words)])
     }
 
-    func test_reloadResetsDonutSelections() async throws {
+    func test_reloadResetsDonutSelections() async {
         let stats = makeStats()
         var state = StudyStatsFeature.State()
         state.stats = stats

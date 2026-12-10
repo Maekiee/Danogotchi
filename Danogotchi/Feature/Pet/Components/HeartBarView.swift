@@ -1,8 +1,7 @@
-import UIKit
 import SnapKit
+import UIKit
 
 final class HeartBarView: UIView {
-
     private static let slotSize: CGFloat = 20
 
     private let stackView: UIStackView = {
@@ -20,13 +19,14 @@ final class HeartBarView: UIView {
         configLayout()
     }
 
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
     private func configHierarchy() {
         addSubview(stackView)
-        (0..<PetState.heartCount).forEach { _ in
+        for _ in 0..<PetState.heartCount {
             stackView.addArrangedSubview(makeSlot())
         }
     }
@@ -80,11 +80,11 @@ final class HeartBarView: UIView {
 private extension PetHeartFill {
     var widthRatio: CGFloat {
         switch self {
-        case .empty: return 0
-        case .oneThird: return 1.0 / 3
-        case .half: return 1.0 / 2
-        case .twoThirds: return 2.0 / 3
-        case .full: return 1
+        case .empty: 0
+        case .oneThird: 1.0 / 3
+        case .half: 1.0 / 2
+        case .twoThirds: 2.0 / 3
+        case .full: 1
         }
     }
 }

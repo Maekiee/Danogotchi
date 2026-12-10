@@ -1,5 +1,5 @@
-import Foundation
 @testable import Danogotchi
+import Foundation
 
 func makeQuizAnswer(_ word: Vocab, isCorrect: Bool = true, id: UUID = UUID(),
                     createAt: Date = Date(), session: QuizSession? = nil, questionIndex: Int = 0) -> QuizAnswer {

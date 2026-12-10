@@ -1,5 +1,5 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class CrashContextTests: XCTestCase {
     func test_vocabCountBucketBoundaries() {
@@ -21,7 +21,7 @@ final class CrashContextTests: XCTestCase {
     /// 저장된 HP가 남아 있어도 지금 기준으로 정산하면 죽은 펫은 dead다
     func test_petStageSettlesElapsedTimeWithoutSaving() {
         let neglected = makePet(level: 2, satiety: 0, hydration: 0, fun: 0, cleanliness: 0, hp: 1,
-                                stateUpdatedAt: hoursAgo(1_000))
+                                stateUpdatedAt: hoursAgo(1000))
 
         XCTAssertEqual(CrashContext.petStage(neglected, now: testBase), "dead")
         XCTAssertEqual(neglected.state.hp, 1, "값 타입이라 원본은 바뀌지 않는다")

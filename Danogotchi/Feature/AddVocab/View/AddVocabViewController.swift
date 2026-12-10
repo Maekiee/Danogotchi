@@ -1,7 +1,7 @@
-import UIKit
-import SnapKit
-import RxSwift
 import RxCocoa
+import RxSwift
+import SnapKit
+import UIKit
 
 protocol AddVocabViewControllerDelegate: AnyObject {
     func addVocabDidFinishEditing()
@@ -17,12 +17,14 @@ final class AddVocabViewController: BaseViewController {
         super.init(nibName: nil, bundle: nil)
     }
 
+    @available(*, unavailable)
     @MainActor
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
     // MARK: - UI 프로퍼티
+
     private let wordTextField = RoundedTextField(placeholder: String(localized: "단어"))
     private let meaningTextField = RoundedTextField(placeholder: String(localized: "뜻"))
     private let partOfSpeechSegmentedControl = AddVocabViewController.makePartOfSpeechSegmentedControl()
@@ -91,9 +93,10 @@ final class AddVocabViewController: BaseViewController {
 }
 
 // MARK: - UI 팩토리
+
 extension AddVocabViewController {
     private static func makePartOfSpeechSegmentedControl() -> UISegmentedControl {
-        let control = UISegmentedControl(items: PartOfSpeech.allCases.map { $0.title })
+        let control = UISegmentedControl(items: PartOfSpeech.allCases.map(\.title))
         control.selectedSegmentIndex = 0
         control.backgroundColor = AppColor.card
         control.selectedSegmentTintColor = AppColor.inverse
@@ -115,6 +118,7 @@ extension AddVocabViewController {
 }
 
 // MARK: - 바인딩
+
 extension AddVocabViewController {
     private func bind() {
         let input = AddVocabViewModel.Input(

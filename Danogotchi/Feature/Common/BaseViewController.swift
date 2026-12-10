@@ -1,6 +1,6 @@
-import UIKit
 import OSLog
 import Toast
+import UIKit
 
 class BaseViewController: UIViewController, UIConfigurationLayout, ToastPresentable {
     override func viewDidLoad() {
@@ -19,9 +19,9 @@ class BaseViewController: UIViewController, UIConfigurationLayout, ToastPresenta
         AppLogger.lifecycle.debug("☑️ Deinit 해제: \(String(describing: type(of: self)), privacy: .public) ☑️")
     }
     
-    func configHierarchy() { }
-    func configLayout() { }
-    func configView() { }
+    func configHierarchy() {}
+    func configLayout() {}
+    func configView() {}
 }
 
 extension ToastPresentable where Self: UIViewController {

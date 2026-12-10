@@ -11,21 +11,23 @@ final class MainDIContainer {
     var backgroundMaxPixelSize: Int { Int(dependencies.screenPixelSize.height) }
 
     // MARK: - 자식 기능 컨테이너
+
     func makeLibraryDIContainer() -> LibraryDIContainer {
-        return LibraryDIContainer(dependencies: dependencies)
+        LibraryDIContainer(dependencies: dependencies)
     }
 
     func makeSettingDIContainer() -> SettingDIContainer {
-        return SettingDIContainer(dependencies: dependencies)
+        SettingDIContainer(dependencies: dependencies)
     }
 
     func makeQuizDIContainer() -> QuizDIContainer {
-        return QuizDIContainer(dependencies: dependencies)
+        QuizDIContainer(dependencies: dependencies)
     }
 
     // MARK: - Explore
+
     func makeExploreVocabViewModel() -> ExploreVocabViewModel {
-        return ExploreVocabViewModel(
+        ExploreVocabViewModel(
             fetchVocabsUseCase: dependencies.makeFetchVocabsUseCase(),
             startQuizUseCase: dependencies.makeStartQuizUseCase(),
             toggleSaveVocabUseCase: dependencies.makeToggleSaveVocabUseCase(),
@@ -41,6 +43,7 @@ final class MainDIContainer {
     }
 
     // MARK: - Pet
+
     func makePetViewModel() -> PetViewModel {
         let petRepository = dependencies.petRepository
         return PetViewModel(
@@ -56,7 +59,7 @@ final class MainDIContainer {
 
     private func makeFetchCurrentWeatherUseCase() -> FetchCurrentWeatherUseCase {
         #if DEBUG
-        if let useCase = UITestingSupport.makeFetchCurrentWeatherUseCaseIfRequested() { return useCase }
+            if let useCase = UITestingSupport.makeFetchCurrentWeatherUseCaseIfRequested() { return useCase }
         #endif
         return DefaultFetchCurrentWeatherUseCase(
             locationProvider: DeviceLocationProvider(),
@@ -65,14 +68,15 @@ final class MainDIContainer {
     }
 
     // MARK: - StudyStats
+
     func makeStudyStatsFeature(
         onClose: @escaping @MainActor @Sendable () -> Void,
         onNavigate: @escaping @MainActor @Sendable (StudyStatsDestination) -> Void
     ) -> StudyStatsFeature {
         #if DEBUG
-        if let feature = UITestingSupport.makeStudyStatsFeatureIfRequested(onClose: onClose, onNavigate: onNavigate) {
-            return feature
-        }
+            if let feature = UITestingSupport.makeStudyStatsFeatureIfRequested(onClose: onClose, onNavigate: onNavigate) {
+                return feature
+            }
         #endif
         let useCase: FetchStudyStatsUseCase = DefaultFetchStudyStatsUseCase(repository: makeStatsHistoryRepository())
         return StudyStatsFeature(
@@ -87,14 +91,15 @@ final class MainDIContainer {
     }
     
     // MARK: 캘린더
+
     func makeCalendarFeature(
         onClose: @escaping @MainActor @Sendable () -> Void,
         onNavigate: @escaping @MainActor @Sendable (StudyStatsDestination) -> Void
     ) -> CalendarFeature {
         #if DEBUG
-        if let feature = UITestingSupport.makeCalendarFeatureIfRequested(onClose: onClose, onNavigate: onNavigate) {
-            return feature
-        }
+            if let feature = UITestingSupport.makeCalendarFeatureIfRequested(onClose: onClose, onNavigate: onNavigate) {
+                return feature
+            }
         #endif
         let useCase: FetchCalendarUseCase = DefaultFetchCalendarUseCase(repository: makeStatsHistoryRepository())
         return CalendarFeature(
@@ -108,9 +113,9 @@ final class MainDIContainer {
         )
     }
 
-    // 캘린더·학습 통계 공용 기록 저장소, 화면마다 전용 읽기 context 사용
+    /// 캘린더·학습 통계 공용 기록 저장소, 화면마다 전용 읽기 context 사용
     private func makeStatsHistoryRepository() -> LearningHistoryRepository {
-        return DefaultLearningHistoryRepository(
+        DefaultLearningHistoryRepository(
             context: dependencies.coreDataStack.viewContext,
             statsContext: dependencies.coreDataStack.newBackgroundContext()
         )

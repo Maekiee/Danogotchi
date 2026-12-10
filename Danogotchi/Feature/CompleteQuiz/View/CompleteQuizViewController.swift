@@ -1,7 +1,7 @@
-import UIKit
-import SnapKit
-import RxSwift
 import RxCocoa
+import RxSwift
+import SnapKit
+import UIKit
 
 protocol CompleteQuizViewControllerDelegate: AnyObject {
     func completeQuizDidSelectAction(
@@ -23,16 +23,18 @@ final class CompleteQuizViewController: BaseViewController {
     init(viewModel: CompleteQuizViewModel, originalQuizData: QuizData, result: QuizResult) {
         self.viewModel = viewModel
         self.originalQuizData = originalQuizData
-        self.currentResult = result
+        currentResult = result
         super.init(nibName: nil, bundle: nil)
     }
     
+    @available(*, unavailable)
     @MainActor
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
     // MARK: - UI 프로퍼티
+
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.text = String(localized: "학습 완료!")
@@ -63,7 +65,6 @@ final class CompleteQuizViewController: BaseViewController {
         configView()
         
         bind()
-       
     }
     
     override func configHierarchy() {
@@ -91,8 +92,8 @@ final class CompleteQuizViewController: BaseViewController {
             make.horizontalEdges.equalToSuperview().inset(AppSpacing.space24)
         }
 
-        [primaryButton, secondaryButton].forEach {
-            $0.snp.makeConstraints { make in
+        for item in [primaryButton, secondaryButton] {
+            item.snp.makeConstraints { make in
                 make.height.equalTo(52)
             }
         }

@@ -9,6 +9,7 @@ enum APIConfig {
     }
     
     // MARK: - Unsplash
+
     enum Unsplash {
         private static let domain: String = APIConfig.value("UnsplashBaseURL")
         private static let apiKeys: [String] = APIConfig.value("UnsplashAPIKeys")
@@ -23,6 +24,7 @@ enum APIConfig {
     }
     
     // MARK: - OpenWeatherMap
+
     enum Weather {
         private static let domain: String = APIConfig.value("WeatherBaseURL")
         

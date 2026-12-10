@@ -1,13 +1,13 @@
-import UIKit
-import SnapKit
-import RxSwift
 import RxCocoa
+import RxSwift
+import SnapKit
+import UIKit
 
 final class VocabTopicCardCollectionViewCell: UICollectionViewCell {
     var disposeBag = DisposeBag()
     
     var buttonTap: ControlEvent<Void> {
-        return button.rx.tap
+        button.rx.tap
     }
     
     private let textLabel: UILabel = {
@@ -16,6 +16,7 @@ final class VocabTopicCardCollectionViewCell: UICollectionViewCell {
         label.font = AppFont.largeDisplay
         return label
     }()
+
     private let icon: UIImageView = {
         let imageView = UIImageView()
         imageView.contentMode = .scaleAspectFit
@@ -23,6 +24,7 @@ final class VocabTopicCardCollectionViewCell: UICollectionViewCell {
         imageView.tintColor = AppColor.textPrimary
         return imageView
     }()
+
     private let button: UIButton = {
         var config = UIButton.Configuration.plain()
         config.image = UIImage(
@@ -42,6 +44,7 @@ final class VocabTopicCardCollectionViewCell: UICollectionViewCell {
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
+
     private let activeIcon: UIImageView = {
         let imageView = UIImageView()
         imageView.image = UIImage(
@@ -66,10 +69,10 @@ final class VocabTopicCardCollectionViewCell: UICollectionViewCell {
         configHierarchy()
         configLayout()
         configView()
-        
     }
     
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
@@ -120,5 +123,4 @@ final class VocabTopicCardCollectionViewCell: UICollectionViewCell {
         button.accessibilityLabel = item.key.topic.title
         button.accessibilityValue = item.isActive ? String(localized: "학습중") : nil
     }
-    
 }

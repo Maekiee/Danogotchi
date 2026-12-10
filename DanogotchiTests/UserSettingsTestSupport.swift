@@ -1,5 +1,5 @@
-import Foundation
 @testable import Danogotchi
+import Foundation
 
 final class TestUserSettings: UserSettingsRepository {
     var currentThemeUrl: String?
@@ -14,6 +14,7 @@ final class TestUserSettings: UserSettingsRepository {
             fileNames.send(currentThemeImageFileName)
         }
     }
+
     var themeImageFileNameChanges: AsyncStream<String?> {
         fileNames.stream(current: { self.currentThemeImageFileName })
     }

@@ -1,6 +1,6 @@
+@testable import Danogotchi
 import Foundation
 import XCTest
-@testable import Danogotchi
 
 private struct TestEndpoint: Endpoint {
     let baseURL: String
@@ -45,10 +45,10 @@ final class ApiClientTests: XCTestCase {
                 XCTFail("Expected HTTP error for \(status)")
             } catch let error as NetworkError {
                 switch (status, error) {
-                case (400, .badRequest(let messages)), (403, .forbidden(let messages)), (404, .notFound(let messages)):
+                case let (400, .badRequest(messages)), let (403, .forbidden(messages)), let (404, .notFound(messages)):
                     XCTAssertEqual(messages, ["test failure"])
                 case (401, .unauthorized): break
-                case (503, .serviceUnavailable(let code)): XCTAssertEqual(code, 503)
+                case let (503, .serviceUnavailable(code)): XCTAssertEqual(code, 503)
                 default: XCTFail("Unexpected error: \(error)")
                 }
             } catch { XCTFail("Unexpected error: \(error)") }
@@ -78,7 +78,7 @@ final class ApiClientTests: XCTestCase {
         do {
             _ = try await fixture.client.data(from: fixture.url)
             XCTFail("Expected failure")
-        } catch NetworkError.transport(let error) {
+        } catch let NetworkError.transport(error) {
             XCTAssertEqual(error.code, .notConnectedToInternet)
         } catch { XCTFail("Unexpected error: \(error)") }
     }
@@ -90,7 +90,7 @@ final class ApiClientTests: XCTestCase {
         do {
             _ = try await fixture.client.request(TestEndpoint(baseURL: fixture.url.absoluteString), responseType: Payload.self)
             XCTFail("Expected failure")
-        } catch NetworkError.transport(let error) {
+        } catch let NetworkError.transport(error) {
             XCTAssertEqual(error.code, .notConnectedToInternet)
         } catch { XCTFail("Unexpected error: \(error)") }
     }

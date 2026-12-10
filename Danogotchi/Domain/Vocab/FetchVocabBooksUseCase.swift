@@ -21,11 +21,11 @@ final class DefaultFetchVocabBooksUseCase: FetchVocabBooksUseCase {
     }
 
     var activeBookChanged: AsyncStream<Void> {
-        return vocabBookRepository.activeBookChanged
+        vocabBookRepository.activeBookChanged
     }
 
     func fetchRemoteBooks() async throws -> [RemoteVocabBook] {
-        return try await remoteVocabBookRepository.fetchBooks()
+        try await remoteVocabBookRepository.fetchBooks()
     }
 
     func execute(remoteBooks: [RemoteVocabBook]) throws -> [VocabBookCardInfo] {

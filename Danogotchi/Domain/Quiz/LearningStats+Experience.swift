@@ -1,13 +1,13 @@
 import Foundation
 
 /// 정답 1회 경험치, nil은 푼 적 없는 단어
-extension Optional where Wrapped == LearningStats {
+extension LearningStats? {
     var experienceReward: Int {
         let base = 10
         let noveltyMax = 10
         let difficultyMax = 20
 
-        guard case .some(let stats) = self, stats.total > 0 else {
+        guard case let .some(stats) = self, stats.total > 0 else {
             return base + noveltyMax
         }
         let novelty = max(0, noveltyMax - stats.total * 2)

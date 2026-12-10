@@ -55,7 +55,7 @@ extension DeviceLocationProvider: @preconcurrency CLLocationManagerDelegate {
         requestLocationIfAuthorized(manager)
     }
     
-    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+    func locationManager(_: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let location = locations.last else { return }
         resume(with: .success(
             Coordinate(
@@ -65,7 +65,7 @@ extension DeviceLocationProvider: @preconcurrency CLLocationManagerDelegate {
         ))
     }
     
-    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+    func locationManager(_: CLLocationManager, didFailWithError error: Error) {
         resume(with: .failure(error))
     }
 }

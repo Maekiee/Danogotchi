@@ -15,50 +15,51 @@ enum NetworkError: Error {
 extension NetworkError {
     var errorMessage: [String] {
         switch self {
-        case .badRequest(let messages), .forbidden(let messages), .notFound(let messages):
-            return messages
+        case let .badRequest(messages), let .forbidden(messages), let .notFound(messages):
+            messages
         default:
-            return []
+            []
         }
     }
     
     var isCancelled: Bool {
-        if case .transport(let error) = self { return error.code == .cancelled }
+        if case let .transport(error) = self { return error.code == .cancelled }
         return false
     }
 }
 
 // MARK: - Crashlytics 이슈 묶음 — code는 case 순서와 무관한 고정 값
+
 extension NetworkError: CustomNSError {
     static var errorDomain: String { "danogotchi.network" }
 
     var errorCode: Int {
         switch self {
-        case .invalidURL: return 1
-        case .transport: return 2
-        case .unauthorized: return 3
-        case .badRequest: return 4
-        case .forbidden: return 5
-        case .notFound: return 6
-        case .serviceUnavailable: return 7
-        case .decoding: return 8
-        case .unknown: return 9
+        case .invalidURL: 1
+        case .transport: 2
+        case .unauthorized: 3
+        case .badRequest: 4
+        case .forbidden: 5
+        case .notFound: 6
+        case .serviceUnavailable: 7
+        case .decoding: 8
+        case .unknown: 9
         }
     }
 
     var errorUserInfo: [String: Any] {
         switch self {
-        case .transport(let error):
+        case let .transport(error):
             return [CrashReporter.InfoKey.urlErrorCode: error.code.rawValue, NSUnderlyingErrorKey: error]
-        case .serviceUnavailable(let statusCode):
+        case let .serviceUnavailable(statusCode):
             return [CrashReporter.InfoKey.httpStatus: statusCode]
-        case .decoding(let error):
+        case let .decoding(error):
             let (kind, path) = Self.describe(error)
             return [
                 CrashReporter.InfoKey.decodingKind: kind,
                 CrashReporter.InfoKey.codingPath: path.map(\.stringValue).joined(separator: ".")
             ]
-        case .unknown(let error):
+        case let .unknown(error):
             return [NSUnderlyingErrorKey: error]
         case .invalidURL, .unauthorized, .badRequest, .forbidden, .notFound:
             return [:]
@@ -67,11 +68,11 @@ extension NetworkError: CustomNSError {
 
     private static func describe(_ error: DecodingError) -> (kind: String, path: [CodingKey]) {
         switch error {
-        case .typeMismatch(_, let context): return ("typeMismatch", context.codingPath)
-        case .valueNotFound(_, let context): return ("valueNotFound", context.codingPath)
-        case let .keyNotFound(key, context): return ("keyNotFound", context.codingPath + [key])
-        case .dataCorrupted(let context): return ("dataCorrupted", context.codingPath)
-        @unknown default: return ("unknown", [])
+        case let .typeMismatch(_, context): ("typeMismatch", context.codingPath)
+        case let .valueNotFound(_, context): ("valueNotFound", context.codingPath)
+        case let .keyNotFound(key, context): ("keyNotFound", context.codingPath + [key])
+        case let .dataCorrupted(context): ("dataCorrupted", context.codingPath)
+        @unknown default: ("unknown", [])
         }
     }
 }

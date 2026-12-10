@@ -40,7 +40,7 @@ func averageColor(_ image: CGImage) throws -> [Bool] {
 func assertPixel(_ image: CGImage, x: CGFloat, y: CGFloat, rgb: [Double],
                  file: StaticString = #filePath, line: UInt = #line) throws {
     let sample = try XCTUnwrap(image.cropping(to: CGRect(x: floor(CGFloat(image.width) * x),
-                                                        y: floor(CGFloat(image.height) * y), width: 1, height: 1)),
+                                                         y: floor(CGFloat(image.height) * y), width: 1, height: 1)),
                                file: file, line: line)
     let pixel = try rgbaPixels(of: sample, file: file, line: line)
     for channel in 0..<3 {
@@ -49,7 +49,7 @@ func assertPixel(_ image: CGImage, x: CGFloat, y: CGFloat, rgb: [Double],
     XCTAssertEqual(pixel[3], 255, file: file, line: line)
 }
 
-// 크기뿐 아니라 실제로 그린 색상도 확인해 검은 이미지가 성공으로 처리되지 않게 한다.
+/// 크기뿐 아니라 실제로 그린 색상도 확인해 검은 이미지가 성공으로 처리되지 않게 한다.
 func assertPatternPixels(_ image: CGImage, file: StaticString = #filePath, line: UInt = #line) throws {
     let width = image.width
     let height = image.height

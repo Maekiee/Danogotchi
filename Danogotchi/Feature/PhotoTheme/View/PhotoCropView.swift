@@ -5,7 +5,7 @@ struct PhotoCropView: UIViewRepresentable {
     let image: UIImage
     let onCropChanged: (CGRect) -> Void
 
-    func makeUIView(context: Context) -> PhotoCropScrollView {
+    func makeUIView(context _: Context) -> PhotoCropScrollView {
         PhotoCropScrollView(frame: .zero)
     }
 
@@ -61,7 +61,8 @@ final class PhotoCropScrollView: UIScrollView, UIScrollViewDelegate {
         ]
     }
 
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
@@ -95,7 +96,7 @@ final class PhotoCropScrollView: UIScrollView, UIScrollViewDelegate {
         minimumZoomScale = minimum
         maximumZoomScale = fillZoomScale * 4
         contentInset = UIEdgeInsets(top: bounds.height, left: bounds.width,
-                                   bottom: bounds.height, right: bounds.width)
+                                    bottom: bounds.height, right: bounds.width)
         setZoomScale(min(maximumZoomScale, max(minimum, fillZoomScale * relativeZoom)), animated: false)
         contentSize = imageView.frame.size
         setContentOffset(clampedOffset(CGPoint(
@@ -108,9 +109,9 @@ final class PhotoCropScrollView: UIScrollView, UIScrollViewDelegate {
         reportCrop()
     }
 
-    func viewForZooming(in scrollView: UIScrollView) -> UIView? { imageView }
-    func scrollViewDidZoom(_ scrollView: UIScrollView) { reportCrop() }
-    func scrollViewDidScroll(_ scrollView: UIScrollView) { reportCrop() }
+    func viewForZooming(in _: UIScrollView) -> UIView? { imageView }
+    func scrollViewDidZoom(_: UIScrollView) { reportCrop() }
+    func scrollViewDidScroll(_: UIScrollView) { reportCrop() }
 
     private func clampedOffset(_ offset: CGPoint) -> CGPoint {
         CGPoint(x: min(max(-contentInset.left, offset.x), contentSize.width - bounds.width + contentInset.right),
@@ -147,7 +148,7 @@ final class PhotoCropScrollView: UIScrollView, UIScrollViewDelegate {
     private func moveSelection(x: CGFloat, y: CGFloat) -> Bool {
         guard isUserInteractionEnabled else { return false }
         setContentOffset(clampedOffset(CGPoint(x: contentOffset.x + bounds.width * x,
-                                              y: contentOffset.y + bounds.height * y)), animated: false)
+                                               y: contentOffset.y + bounds.height * y)), animated: false)
         return true
     }
 
@@ -155,23 +156,26 @@ final class PhotoCropScrollView: UIScrollView, UIScrollViewDelegate {
     override func accessibilityDecrement() { changeZoom(by: 0.8) }
     override func accessibilityScroll(_ direction: UIAccessibilityScrollDirection) -> Bool {
         switch direction {
-        case .left: return moveSelection(x: -0.1, y: 0)
-        case .right: return moveSelection(x: 0.1, y: 0)
-        case .up: return moveSelection(x: 0, y: -0.1)
-        case .down: return moveSelection(x: 0, y: 0.1)
-        default: return false
+        case .left: moveSelection(x: -0.1, y: 0)
+        case .right: moveSelection(x: 0.1, y: 0)
+        case .up: moveSelection(x: 0, y: -0.1)
+        case .down: moveSelection(x: 0, y: 0.1)
+        default: false
         }
     }
+
     @objc private func zoomIn() -> Bool {
         guard isUserInteractionEnabled else { return false }
         accessibilityIncrement()
         return true
     }
+
     @objc private func zoomOut() -> Bool {
         guard isUserInteractionEnabled else { return false }
         accessibilityDecrement()
         return true
     }
+
     @objc private func moveLeft() -> Bool { moveSelection(x: -0.1, y: 0) }
     @objc private func moveRight() -> Bool { moveSelection(x: 0.1, y: 0) }
     @objc private func moveUp() -> Bool { moveSelection(x: 0, y: -0.1) }

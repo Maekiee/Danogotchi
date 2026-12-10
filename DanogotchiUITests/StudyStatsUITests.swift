@@ -121,7 +121,7 @@ final class StudyStatsUITests: XCTestCase {
         XCTAssertFalse(app.buttons["닫기"].exists)
     }
 
-    // 누적 학습 단어 화면을 열고 정렬 버튼 반환
+    /// 누적 학습 단어 화면을 열고 정렬 버튼 반환
     private func openWords(in app: XCUIApplication) -> XCUIElement {
         let more = app.buttons["누적 학습 단어 더보기"]
         XCTAssertTrue(more.waitForExistence(timeout: 5))
@@ -142,7 +142,7 @@ final class StudyStatsUITests: XCTestCase {
             .firstMatch
     }
 
-    // 짧은 탭은 스크롤 뷰 안 차트 선택 제스처로 인식되지 않아 길게 누른 뒤 뗌
+    /// 짧은 탭은 스크롤 뷰 안 차트 선택 제스처로 인식되지 않아 길게 누른 뒤 뗌
     private func press(_ element: XCUIElement) {
         XCTAssertTrue(element.waitForExistence(timeout: 5))
         element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.5)

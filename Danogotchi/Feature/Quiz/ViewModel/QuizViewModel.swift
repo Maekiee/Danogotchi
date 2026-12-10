@@ -1,7 +1,7 @@
 import Foundation
 import OSLog
-import RxSwift
 import RxCocoa
+import RxSwift
 
 final class QuizViewModel: BaseViewModel {
     private let disposeBag = DisposeBag()
@@ -46,9 +46,9 @@ final class QuizViewModel: BaseViewModel {
         self.earnExperienceUseCase = earnExperienceUseCase
         self.studyReminderUseCase = studyReminderUseCase
         self.reportError = reportError
-        self.session = QuizSession(id: UUID(), startedAt: Date(), questionCount: quizData.words.count)
-        self.quizDataRelay = BehaviorRelay(value: quizData)
-        self.currentIndex = BehaviorRelay(value: 0)
+        session = QuizSession(id: UUID(), startedAt: Date(), questionCount: quizData.words.count)
+        quizDataRelay = BehaviorRelay(value: quizData)
+        currentIndex = BehaviorRelay(value: 0)
     }
 
     struct Input {
@@ -130,7 +130,7 @@ final class QuizViewModel: BaseViewModel {
             .asDriver(onErrorJustReturn: 1)
 
         let totalQuestionCount = quizDataRelay.asDriver()
-            .map { $0.words.count }
+            .map(\.words.count)
 
         let questionWord = currentQuizData
             .compactMap { $0?.0.word }
@@ -208,23 +208,23 @@ final class QuizViewModel: BaseViewModel {
         endSessionTrigger.accept(())
     }
 
-    // 오류 분류, 대상 부재·기록 충돌은 재시도 불가
+    /// 오류 분류, 대상 부재·기록 충돌은 재시도 불가
     private static func failure(for error: Error) -> SaveFailure {
         error is PersistenceError || error is StudyStatsDataError ? .unrecoverable : .retryable
     }
 
-    // 정답 단어 데이터, 오답 데이터, 정답 뜻 인덱스
+    /// 정답 단어 데이터, 오답 데이터, 정답 뜻 인덱스
     private func makeCurrentQuizData() -> Observable<(Vocab, [String], Int)?> {
         Observable.combineLatest(
             currentIndex,
             quizDataRelay
         ).map { [weak self] index, quizData -> (Vocab, [String], Int)? in
-            guard let self else { return nil }
-            guard index < quizData.words.count else { return nil }
+            guard let self, index < quizData.words.count else { return nil }
 
             let word = quizData.words[index]
             let (choices, correctIndex) = generateChoices(
-                for: word, allWords: quizData.allWord)
+                for: word, allWords: quizData.allWord
+            )
             return (word, choices, correctIndex)
         }.share(replay: 1, scope: .whileConnected)
     }
@@ -242,7 +242,7 @@ final class QuizViewModel: BaseViewModel {
             .filter { $0.id != word.id }
             .shuffled()
             .prefix(3)
-            .map { $0.meaning }
+            .map(\.meaning)
         
         wrongChoices.append(word.meaning)
         

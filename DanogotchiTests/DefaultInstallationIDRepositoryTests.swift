@@ -1,5 +1,5 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class DefaultInstallationIDRepositoryTests: XCTestCase {
     private let suiteName = "InstallationIDTests.\(UUID().uuidString)"

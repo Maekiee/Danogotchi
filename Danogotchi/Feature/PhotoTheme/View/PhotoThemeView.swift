@@ -15,10 +15,10 @@ struct PhotoThemeView: View {
                 PhotoCropView(image: image) { rect in
                     store.send(.cropChanged(rect, image))
                 }
-                    .aspectRatio(targetAspectRatio, contentMode: .fit)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .clipped()
-                    .ignoresSafeArea()
+                .aspectRatio(targetAspectRatio, contentMode: .fit)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipped()
+                .ignoresSafeArea()
             } else {
                 emptyState
             }
@@ -39,7 +39,7 @@ struct PhotoThemeView: View {
             matching: .images
         )
         .alert("알림", isPresented: isAlertPresented) {
-            Button("확인", role: .cancel) { }
+            Button("확인", role: .cancel) {}
         } message: {
             Text(store.alertMessage ?? "")
         }
@@ -121,22 +121,23 @@ private extension PhotoThemeView {
 }
 
 // MARK: - Preview
-#if DEBUG
-private struct PreviewSavePhotoThemeUseCase: SavePhotoThemeUseCase {
-    func execute(imageData: Data, crop: PhotoThemeCrop) async throws {}
-}
 
-#Preview("PhotoThemeView") {
-    PhotoThemeView(
-        store: Store(initialState: PhotoThemeFeature.State()) {
-            PhotoThemeFeature(
-                savePhotoThemeUseCase: PreviewSavePhotoThemeUseCase(),
-                reportError: { _ in },
-                previewPixelSize: 2556,
-                onThemeSaved: {}
-            )
-        },
-        targetAspectRatio: 1179 / 2556
-    )
-}
+#if DEBUG
+    private struct PreviewSavePhotoThemeUseCase: SavePhotoThemeUseCase {
+        func execute(imageData _: Data, crop _: PhotoThemeCrop) async throws {}
+    }
+
+    #Preview("PhotoThemeView") {
+        PhotoThemeView(
+            store: Store(initialState: PhotoThemeFeature.State()) {
+                PhotoThemeFeature(
+                    savePhotoThemeUseCase: PreviewSavePhotoThemeUseCase(),
+                    reportError: { _ in },
+                    previewPixelSize: 2556,
+                    onThemeSaved: {}
+                )
+            },
+            targetAspectRatio: 1179 / 2556
+        )
+    }
 #endif

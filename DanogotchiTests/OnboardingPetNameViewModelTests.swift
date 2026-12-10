@@ -1,8 +1,8 @@
 import CoreData
+@testable import Danogotchi
 import RxCocoa
 import RxSwift
 import XCTest
-@testable import Danogotchi
 
 @MainActor
 final class OnboardingPetNameViewModelTests: XCTestCase {
@@ -59,7 +59,7 @@ final class OnboardingPetNameViewModelTests: XCTestCase {
         XCTAssertEqual(try screen.repository.readPet()?.name, "새싹이")
     }
 
-    // 공백을 지운 뒤 길이를 재므로 앞뒤 공백은 상한에 포함되지 않는다
+    /// 공백을 지운 뒤 길이를 재므로 앞뒤 공백은 상한에 포함되지 않는다
     func test_outerWhitespaceIsNotCountedTowardLimit() throws {
         let screen = PetNameTestScreen()
         let ten = String(repeating: "가", count: maxLength)

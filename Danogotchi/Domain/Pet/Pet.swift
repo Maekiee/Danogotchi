@@ -15,10 +15,9 @@ struct Pet {
 
 /// 레벨별 요구 경험치와 레벨업 조건 판정
 extension Pet {
-
     static let maxLevel = 7
 
-    private static let levelRequirements = [1_000, 2_105, 3_347, 5_063, 7_423, 10_639, 36_189]
+    private static let levelRequirements = [1000, 2105, 3347, 5063, 7423, 10639, 36189]
 
     /// 다음 레벨까지 필요한 경험치, 최고 레벨은 마지막 요구량 반환
     static func requiredExperience(level: Int) -> Int {
@@ -42,7 +41,6 @@ extension Pet {
 // MARK: - 부활
 
 extension Pet {
-
     static let revivePenaltyRate = 0.1
 
     /// 사망 상태에서만 HP·돌봄 수치 복구, 경험치 페널티 적용

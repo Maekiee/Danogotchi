@@ -1,6 +1,6 @@
+@testable import Danogotchi
 import Foundation
 import XCTest
-@testable import Danogotchi
 
 /// 실제 DefaultApiClient가 baseURL host로 보내는 요청을 handler가 받는다 — 리포지토리 통합 테스트용
 func makeStubbedApiClient(
@@ -36,7 +36,7 @@ final class StubURLProtocol: URLProtocol, @unchecked Sendable {
         handlers.removeValue(forKey: host)
     }
 
-    override static func canInit(with request: URLRequest) -> Bool { true }
+    override static func canInit(with _: URLRequest) -> Bool { true }
     override static func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
         Self.lock.lock()
@@ -53,5 +53,6 @@ final class StubURLProtocol: URLProtocol, @unchecked Sendable {
             client?.urlProtocol(self, didFailWithError: error)
         }
     }
+
     override func stopLoading() {}
 }

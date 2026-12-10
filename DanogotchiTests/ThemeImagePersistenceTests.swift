@@ -1,14 +1,14 @@
+@testable import Danogotchi
 import ImageIO
 import UIKit
 import XCTest
-@testable import Danogotchi
 
 private final class TemporaryImageFileManager: FileManager, @unchecked Sendable {
     let root: URL
     var failsDirectoryLookup = false
     init(root: URL) { self.root = root; super.init() }
-    override func url(for directory: FileManager.SearchPathDirectory, in domain: FileManager.SearchPathDomainMask,
-                      appropriateFor url: URL?, create shouldCreate: Bool) throws -> URL {
+    override func url(for _: FileManager.SearchPathDirectory, in _: FileManager.SearchPathDomainMask,
+                      appropriateFor _: URL?, create _: Bool) throws -> URL {
         if failsDirectoryLookup { throw CocoaError(.fileWriteOutOfSpace) }
         return root
     }
@@ -22,9 +22,11 @@ private actor ImageApiStub: ApiClient {
         self.responses = responses
         self.requestReceived = requestReceived
     }
-    nonisolated func request<T: Decodable>(_ endpoint: Endpoint, responseType: T.Type) async throws -> T {
+
+    nonisolated func request<T: Decodable>(_: Endpoint, responseType _: T.Type) async throws -> T {
         throw URLError(.unsupportedURL)
     }
+
     func data(from url: URL) async throws -> Data {
         urls.append(url)
         if let requestReceived, urls.count <= requestReceived.expectedFulfillmentCount {
@@ -263,7 +265,7 @@ final class ThemeImagePersistenceTests: XCTestCase {
         attempts.expectedFulfillmentCount = 2
         let data = imageData(color: .blue)
         let fixture = try Fixture(responses: [.failure(URLError(.notConnectedToInternet)),
-                                             .failure(URLError(.notConnectedToInternet)), .success(data)],
+                                              .failure(URLError(.notConnectedToInternet)), .success(data)],
                                   requestReceived: attempts)
         defer { fixture.cleanup() }
         try FileManager.default.removeItem(at: fixture.previousFile)
@@ -328,7 +330,7 @@ final class ThemeImagePersistenceTests: XCTestCase {
         await fulfillment(of: [readable, published], timeout: 2)
 
         let file = try XCTUnwrap(fixture.repository.storedImageFileURL())
-        XCTAssertEqual(ImageDecoder.validate(try Data(contentsOf: file)), file.pathExtension)
+        XCTAssertEqual(try ImageDecoder.validate(Data(contentsOf: file)), file.pathExtension)
         XCTAssertTrue(["heic", "jpg"].contains(file.pathExtension))
         XCTAssertNotEqual(file, fixture.previousFile)
         XCTAssertFalse(FileManager.default.fileExists(atPath: fixture.previousFile.path))
@@ -511,6 +513,7 @@ final class ThemeImagePersistenceTests: XCTestCase {
                 targetPixelSize: UIScreen.main.nativeBounds.size
             )
         }
+
         func cleanup() { try? FileManager.default.removeItem(at: root) }
     }
 }

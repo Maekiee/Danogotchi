@@ -1,7 +1,7 @@
+@testable import Danogotchi
 import RxCocoa
 import RxSwift
 import XCTest
-@testable import Danogotchi
 
 @MainActor
 final class CompleteQuizViewModelTests: XCTestCase {
@@ -37,7 +37,7 @@ final class CompleteQuizViewModelTests: XCTestCase {
         XCTAssertEqual(screen.isEndLearningHidden, false)
 
         screen.secondaryTap.accept(())
-        guard case .retryIncorrect(let retried)? = screen.secondaryActions.last else {
+        guard case let .retryIncorrect(retried)? = screen.secondaryActions.last else {
             return XCTFail("오답이 있으면 보조 버튼은 재풀이다: \(String(describing: screen.secondaryActions.last))")
         }
         XCTAssertEqual(retried, incorrect)

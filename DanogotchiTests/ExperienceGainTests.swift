@@ -1,5 +1,5 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class ExperienceGainTests: XCTestCase {
     func test_perfectBonusRequiresNonEmptyPerfectSession() {

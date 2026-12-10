@@ -1,6 +1,6 @@
 import CoreGraphics
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class PhotoThemeCropTests: XCTestCase {
     func test_areaOverlappingTheSourceIsAccepted() {

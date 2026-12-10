@@ -1,9 +1,9 @@
 import ComposableArchitecture
+import MessageUI
+import OSLog
+import SafariServices
 import SwiftUI
 import UIKit
-import OSLog
-import MessageUI
-import SafariServices
 
 protocol SettingCoordinatorDelegate: AnyObject {
     func settingCoordinatorDidFinish()
@@ -37,7 +37,7 @@ final class SettingCoordinator: NSObject, Coordinator {
 }
 
 extension SettingCoordinator: UIAdaptivePresentationControllerDelegate {
-    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+    func presentationControllerDidDismiss(_: UIPresentationController) {
         delegate?.settingCoordinatorDidFinish()
     }
 }
@@ -89,7 +89,6 @@ extension SettingCoordinator: SettingTabViewControllerDelegate {
             delegate?.settingCoordinatorDidFinish()
         }
     }
-    
 }
 
 extension SettingCoordinator: SearchThemeViewControllerDelegate {
@@ -115,6 +114,7 @@ extension SettingCoordinator: SearchThemeViewControllerDelegate {
 }
 
 // MARK: - 문의 메일
+
 extension SettingCoordinator: MFMailComposeViewControllerDelegate {
     func mailComposeController(
         _ controller: MFMailComposeViewController,

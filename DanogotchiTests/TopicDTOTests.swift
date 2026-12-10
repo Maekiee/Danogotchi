@@ -1,5 +1,5 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class TopicDTOTests: XCTestCase {
     func test_topicDecodesAndUnknownTopicOrLevelIsExcluded() throws {

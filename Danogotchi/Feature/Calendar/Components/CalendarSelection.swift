@@ -1,6 +1,6 @@
 import SwiftUI
 
-// 안내 박스 UI
+/// 안내 박스 UI
 struct CalendarSelection: View {
     let text: String
 
