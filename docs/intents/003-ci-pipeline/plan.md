@@ -235,7 +235,7 @@ env:
   - 5단계의 `release-build` 명령을 로컬에서 그대로 실행한다. `BUILD SUCCEEDED`가 나와야 한다.
   - Release 구성이라 Crashlytics 스크립트가 이 빌드의 dSYM을 올린다(spec 우려사항). 그래서 실행하기 전에 확인받는다. 사용자가 원하지 않으면 건너뛰고 v2.5.0 main PR에서 처음 확인한다.
 
-- [ ] **8. develop PR을 올리고 CI를 확인한다** (A1). ⚠️ push와 PR 생성 전에 확인받는다.
+- [x] **8. develop PR을 올리고 CI를 확인한다** (A1). ⚠️ push와 PR 생성 전에 확인받는다.
   - `ci/pipeline`을 push하고 `develop/v2.5.0`으로 PR을 만든다. 본문은 문제, 결과 동작, 검증 순서로 쓴다.
   - 확인: `ci-develop-pr.yml`이 돈다.
     - `changes`가 `code=true`다. `.github/`와 플랜 파일이 바뀌었기 때문이다.
