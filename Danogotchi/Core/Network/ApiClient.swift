@@ -14,7 +14,7 @@ final class DefaultApiClient: ApiClient {
         self.session = session
     }
     
-    func request<T>(_ endpoint: Endpoint, responseType: T.Type) async throws -> T where T: Decodable {
+    func request<T: Decodable>(_ endpoint: Endpoint, responseType _: T.Type) async throws -> T {
         let url = try makeRequest(endpoint)
         let data: Data
         let response: URLResponse

@@ -1,6 +1,6 @@
+@testable import Danogotchi
 import Foundation
 import XCTest
-@testable import Danogotchi
 
 /// 실제 Unsplash 응답이 아직 DTO로 디코딩되고, CDN 이미지가 테마 파일로 저장되는지 본다
 /// 실행: TEST_RUNNER_LIVE_TESTS=1 xcodebuild … test -only-testing:DanogotchiTests/DefaultSearchThemeRepositoryLiveTests
@@ -30,7 +30,7 @@ final class DefaultSearchThemeRepositoryLiveTests: XCTestCase {
 
         XCTAssertEqual(settings.currentThemeUrl, photo.urls.raw)
         let file = try XCTUnwrap(themeRepository.storedImageFileURL())
-        XCTAssertNotNil(ImageDecoder.validate(try Data(contentsOf: file)))
+        XCTAssertNotNil(try ImageDecoder.validate(Data(contentsOf: file)))
     }
 }
 
@@ -38,8 +38,8 @@ final class DefaultSearchThemeRepositoryLiveTests: XCTestCase {
 private final class RootedFileManager: FileManager, @unchecked Sendable {
     let root: URL
     init(root: URL) { self.root = root; super.init() }
-    override func url(for directory: FileManager.SearchPathDirectory, in domain: FileManager.SearchPathDomainMask,
-                      appropriateFor url: URL?, create shouldCreate: Bool) throws -> URL {
+    override func url(for _: FileManager.SearchPathDirectory, in _: FileManager.SearchPathDomainMask,
+                      appropriateFor _: URL?, create _: Bool) throws -> URL {
         root
     }
 }

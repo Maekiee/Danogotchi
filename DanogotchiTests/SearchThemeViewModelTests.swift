@@ -1,7 +1,7 @@
+@testable import Danogotchi
 import RxCocoa
 import RxSwift
 import XCTest
-@testable import Danogotchi
 
 @MainActor
 final class SearchThemeViewModelTests: XCTestCase {
@@ -191,7 +191,7 @@ final class SearchThemeViewModelTests: XCTestCase {
     }
 }
 
-// 취소를 무시하고 응답하는 서버도 재현할 수 있도록 continuation을 직접 완료한다.
+/// 취소를 무시하고 응답하는 서버도 재현할 수 있도록 continuation을 직접 완료한다.
 private actor ControlledSearchRepository: SearchThemeRepository {
     private let requests: [XCTestExpectation]
     private var pending: [Int: CheckedContinuation<SearchPhotoEntity, Error>] = [:]
@@ -274,7 +274,7 @@ private final class SearchThemeTestScreen {
 }
 
 private struct UnusedSaveThemeUseCase: SaveThemeUseCase {
-    func execute(rawUrl: String) async throws {
+    func execute(rawUrl _: String) async throws {
         XCTFail("Search must not save a theme")
     }
 }

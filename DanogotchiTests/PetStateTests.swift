@@ -1,8 +1,7 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class PetStateTests: XCTestCase {
-
     // MARK: - 돌봄 수치 감소
 
     func test_경과시간이_0이면_수치가_변하지_않는다() {
@@ -184,7 +183,7 @@ final class PetStateTests: XCTestCase {
     // MARK: - 돌보기
 
     func test_돌보기는_정산_후_대상_수치를_25_올린다() {
-        guard case .success(let state) = makeState(satiety: 50).cared(.satiety, now: hoursLater(10)) else {
+        guard case let .success(state) = makeState(satiety: 50).cared(.satiety, now: hoursLater(10)) else {
             return XCTFail("성공해야 한다")
         }
         XCTAssertEqual(state.satiety, 67, accuracy: 0.001)
@@ -192,7 +191,7 @@ final class PetStateTests: XCTestCase {
     }
 
     func test_돌보기는_100을_넘지_않는다() {
-        guard case .success(let state) = makeState(satiety: 79).cared(.satiety, now: hoursLater(1)) else {
+        guard case let .success(state) = makeState(satiety: 79).cared(.satiety, now: hoursLater(1)) else {
             return XCTFail("성공해야 한다")
         }
         XCTAssertEqual(state.satiety, PetState.maxStat, accuracy: 0.001)
@@ -201,7 +200,7 @@ final class PetStateTests: XCTestCase {
     func test_이미_80_이상이면_안내하되_정산_결과는_저장한다() {
         let past = testBase.addingTimeInterval(-3600)
         let state = makeState(satiety: PetState.careThreshold)
-        guard case .alreadyFull(let cared) = state.cared(.satiety, now: past) else {
+        guard case let .alreadyFull(cared) = state.cared(.satiety, now: past) else {
             return XCTFail("alreadyFull이어야 한다")
         }
         XCTAssertEqual(cared.satiety, PetState.careThreshold, accuracy: 0.001)
@@ -209,7 +208,7 @@ final class PetStateTests: XCTestCase {
     }
 
     func test_사망한_펫은_돌볼_수_없지만_정산_결과는_저장한다() {
-        guard case .dead(let state) = makeState().cared(.satiety, now: hoursLater(200)) else {
+        guard case let .dead(state) = makeState().cared(.satiety, now: hoursLater(200)) else {
             return XCTFail("dead여야 한다")
         }
         XCTAssertEqual(state.hp, 0, accuracy: 0.001)

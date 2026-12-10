@@ -1,6 +1,6 @@
+@testable import Danogotchi
 import Foundation
 import XCTest
-@testable import Danogotchi
 
 final class ApiRouterTests: XCTestCase {
     func test_weatherRouterBuildsCurrentWeatherQuery() throws {

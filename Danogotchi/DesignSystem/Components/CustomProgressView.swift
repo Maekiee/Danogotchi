@@ -1,16 +1,16 @@
-import UIKit
-import SnapKit
-import RxSwift
 import RxCocoa
+import RxSwift
+import SnapKit
+import UIKit
 
 final class CustomProgressView: UIView {
-    
     private let trackView: UIView = {
         let view = UIView()
         view.backgroundColor = AppColor.surface
         view.applyBorder(width: AppBorder.thin, color: AppColor.outline)
         return view
     }()
+
     private let progressFillView = UIView()
     
     private var progressWidthConstraint: Constraint?
@@ -23,7 +23,8 @@ final class CustomProgressView: UIView {
         setupLayout()
     }
     
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
@@ -67,14 +68,14 @@ final class CustomProgressView: UIView {
                 self.trackView.layoutIfNeeded()
             }
         } else {
-            self.trackView.layoutIfNeeded()
+            trackView.layoutIfNeeded()
         }
     }
 }
 
 extension Reactive where Base: CustomProgressView {
     var progress: Binder<Float> {
-        return Binder(self.base) { view, progress in
+        Binder(base) { view, progress in
             view.setProgress(progress, animated: true)
         }
     }

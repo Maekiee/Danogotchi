@@ -1,8 +1,7 @@
-import UIKit
 import OSLog
+import UIKit
 
 struct PetSpriteSheet: Decodable {
-
     struct Clip: Decodable {
         let name: String
         let row: Int
@@ -88,15 +87,15 @@ final class PetSpriteView: UIView {
         layer.contentsGravity = .resizeAspect
     }
 
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
     func render(sheetName: String, clip: PetSpriteClip) {
         let isSameState = current?.sheetName == sheetName && current?.clip == clip
-        guard !isSameState || layer.animation(forKey: Self.animationKey) == nil else { return }
-
-        guard let frames = frames(sheetName: sheetName, clip: clip),
+        guard !isSameState || layer.animation(forKey: Self.animationKey) == nil,
+              let frames = frames(sheetName: sheetName, clip: clip),
               let firstFrame = frames.rects.first else { return }
 
         current = (sheetName, clip)
@@ -109,7 +108,7 @@ final class PetSpriteView: UIView {
         )
     }
     
-    // 애니메이션 없는 정적 이미지 표시
+    /// 애니메이션 없는 정적 이미지 표시
     func renderStill(sheetName: String, clip: PetSpriteClip, frameIndex: Int) {
         guard let frames = frames(sheetName: sheetName, clip: clip),
               frames.rects.indices.contains(frameIndex) else { return }
@@ -118,8 +117,7 @@ final class PetSpriteView: UIView {
     }
 
     /// 시트와 클립을 유닛 사각형 목록으로 변환
-    private func frames(sheetName: String, clip: PetSpriteClip
-    ) -> (sheet: CGImage, rects: [CGRect], info: PetSpriteSheet.Clip)? {
+    private func frames(sheetName: String, clip: PetSpriteClip) -> (sheet: CGImage, rects: [CGRect], info: PetSpriteSheet.Clip)? {
         guard let manifest = PetSpriteSheet.manifest,
               let info = manifest.clip(clip),
               let sheet = UIImage(named: sheetName)?.cgImage else {

@@ -8,13 +8,13 @@ protocol OnboardingPetNameViewControllerDelegate: AnyObject {
 }
 
 final class OnboardingPetNameViewController: BaseViewController {
-
     weak var delegate: OnboardingPetNameViewControllerDelegate?
 
     private let disposeBag = DisposeBag()
     private let viewModel: OnboardingPetNameViewModel
 
     // MARK: - UI 프로퍼티
+
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.text = String(localized: "이름을 지어주세요")
@@ -23,6 +23,7 @@ final class OnboardingPetNameViewController: BaseViewController {
         label.numberOfLines = 0
         return label
     }()
+
     private let nameTextField = RoundedTextField(placeholder: String(localized: "이름"))
     private let errorLabel: UILabel = {
         let label = UILabel()
@@ -31,6 +32,7 @@ final class OnboardingPetNameViewController: BaseViewController {
         label.numberOfLines = 0
         return label
     }()
+
     private let doneButton = PrimaryFillButton(title: String(localized: "완료"))
 
     init(viewModel: OnboardingPetNameViewModel) {
@@ -38,8 +40,9 @@ final class OnboardingPetNameViewController: BaseViewController {
         super.init(nibName: nil, bundle: nil)
     }
 
+    @available(*, unavailable)
     @MainActor
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 

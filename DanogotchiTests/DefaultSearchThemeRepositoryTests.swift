@@ -1,6 +1,6 @@
+@testable import Danogotchi
 import Foundation
 import XCTest
-@testable import Danogotchi
 
 /// 실제 ApiClient·라우터·DTO를 거쳐 엔티티가 되는지 본다 — 서버만 StubURLProtocol로 대신한다
 final class DefaultSearchThemeRepositoryTests: XCTestCase {

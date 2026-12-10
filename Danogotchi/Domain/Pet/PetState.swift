@@ -31,13 +31,13 @@ struct PetState {
     static func hourlyDecay(_ stat: PetCareStat) -> Double {
         switch stat {
         case .satiety:
-            return 0.8
+            0.8
         case .hydration:
-            return 1.0
+            1.0
         case .fun:
-            return 0.6
+            0.6
         case .cleanliness:
-            return 0.4
+            0.4
         }
     }
 }
@@ -45,7 +45,6 @@ struct PetState {
 // MARK: - 정산
 
 extension PetState {
-
     /// 경과 시간만큼 돌봄 수치와 HP 정산, 모든 액션에서 먼저 호출
     func settled(now: Date) -> PetState {
         var settled = self
@@ -110,7 +109,6 @@ extension PetState {
 // MARK: - 기분
 
 extension PetState {
-
     var mood: PetMood {
         let values = PetCareStat.allCases.map { (stat: $0, value: self[keyPath: $0.keyPath]) }
         let low = values.filter { $0.value <= Self.healthyThreshold }
@@ -138,7 +136,6 @@ extension PetState {
 // MARK: - 돌보기
 
 extension PetState {
-
     /// 정산 후 대상 수치 회복, 결과와 무관하게 저장 필요
     func cared(_ stat: PetCareStat, now: Date) -> PetCareResult {
         var state = settled(now: now)
@@ -154,7 +151,6 @@ extension PetState {
 // MARK: - 부활
 
 extension PetState {
-
     /// HP 회복, 돌봄 수치를 reviveFloor까지 회복
     func restored() -> PetState {
         var restored = self
@@ -170,7 +166,6 @@ extension PetState {
 
 /// HP 기반 하트 표시 계산
 extension PetState {
-
     static let unitsPerHeart = 4
 
     static var heartCount: Int {

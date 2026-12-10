@@ -29,7 +29,7 @@ final class SettingUITests: XCTestCase {
         XCTAssertEqual(toggle.value as? String, "0")
     }
 
-    // 시뮬레이터에는 메일 계정이 없어 안내 알림이 뜬다
+    /// 시뮬레이터에는 메일 계정이 없어 안내 알림이 뜬다
     func test_inquiryWithoutMailAccountShowsGuidance() {
         let app = XCUIApplication.launchMainFlow()
         _ = openSetting(in: app)
@@ -53,7 +53,7 @@ final class SettingUITests: XCTestCase {
         XCTAssertTrue(app.buttons["explore.library"].waitForExistence(timeout: 5))
     }
 
-    // 페이지 내용은 외부 서버라 보지 않고, 앱 안 브라우저가 뜨고 닫히는지만 본다
+    /// 페이지 내용은 외부 서버라 보지 않고, 앱 안 브라우저가 뜨고 닫히는지만 본다
     func test_privacyPolicyOpensInAppBrowserAndCloseReturns() {
         let app = XCUIApplication.launchMainFlow()
         let close = openSetting(in: app)

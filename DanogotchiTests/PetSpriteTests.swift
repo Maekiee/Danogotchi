@@ -1,10 +1,9 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 /// 매니페스트(`pet.json`)와 시트 에셋이 어긋나면 화면에 빈 칸이 조용히 렌더된다.
 /// 그 불일치를 테스트에서 잡는 게 이 파일의 목적이다.
 final class PetSpriteTests: XCTestCase {
-
     private func loadManifest() throws -> PetSpriteSheet {
         try XCTUnwrap(PetSpriteSheet.manifest, "pet.json을 번들에서 읽지 못했다")
     }
@@ -50,7 +49,7 @@ final class PetSpriteTests: XCTestCase {
 
         XCTAssertEqual(rects.count, clipInfo.frameCount)
         // 같은 클립은 같은 행에 머문다
-        XCTAssertEqual(Set(rects.map { $0.minY }).count, 1)
+        XCTAssertEqual(Set(rects.map(\.minY)).count, 1)
 
         // 프레임 폭만큼 오른쪽으로 한 칸씩 나아간다
         let width = CGFloat(manifest.frameWidth) / CGFloat(sheet.width)

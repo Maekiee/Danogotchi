@@ -117,7 +117,7 @@ struct StudyStatsView: View {
         .accessibilityElement(children: .combine)
     }
 
-    // 카드 밖 왼쪽 위에 제목이 있는 차트 영역
+    /// 카드 밖 왼쪽 위에 제목이 있는 차트 영역
     private func chartSection(_ title: LocalizedStringKey, @ViewBuilder chart: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: AppSpacing.space8) {
             Text(title)

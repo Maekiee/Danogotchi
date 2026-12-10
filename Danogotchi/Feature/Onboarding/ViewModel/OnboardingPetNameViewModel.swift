@@ -1,6 +1,6 @@
 import Foundation
-import RxSwift
 import RxCocoa
+import RxSwift
 
 final class OnboardingPetNameViewModel: BaseViewModel {
     private let disposeBag = DisposeBag()
@@ -48,7 +48,7 @@ final class OnboardingPetNameViewModel: BaseViewModel {
 
         input.doneTapped
             .withLatestFrom(validName)
-            .compactMap { $0 }
+            .compactMap(\.self)
             .bind(with: self) { owner, name in
                 do {
                     guard try owner.createPetUseCase.execute(type: owner.petType, name: name) != nil else {

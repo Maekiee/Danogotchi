@@ -1,5 +1,5 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class AsyncBroadcasterTests: XCTestCase {
     func test_모든_구독자가_같은_값을_받는다() async {

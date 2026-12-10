@@ -10,3 +10,5 @@ udid=$(xcrun simctl list devices available -j |
   jq -r --arg rt "$runtime" --arg n "$name" '.devices[$rt][]? | select(.name == $n) | .udid' | head -1)
 if [ -z "$udid" ]; then echo "::error::시뮬레이터를 찾지 못했습니다: $1"; exit 1; fi
 xcrun simctl bootstatus "$udid" -b
+# 기본 사진이 준비되지 않은 채 부팅되는 러너가 있어, 사진첩 UI 테스트가 고를 사진을 직접 넣음
+xcrun simctl addmedia "$udid" "$(dirname "$0")/../../DanogotchiTests/Fixtures/ImagePipeline/pipeline-4-original.jpg"

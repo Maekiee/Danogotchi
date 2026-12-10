@@ -3,18 +3,17 @@ import UIKit
 extension AppearanceMode {
     var userInterfaceStyle: UIUserInterfaceStyle {
         switch self {
-        case .system: return .unspecified
-        case .light: return .light
-        case .dark: return .dark
+        case .system: .unspecified
+        case .light: .light
+        case .dark: .dark
         }
     }
 
     var icon: UIImage? {
-        let name: String
-        switch self {
-        case .system: name = "circle.lefthalf.filled"
-        case .light: name = "sun.max"
-        case .dark: name = "moon"
+        let name = switch self {
+        case .system: "circle.lefthalf.filled"
+        case .light: "sun.max"
+        case .dark: "moon"
         }
         let image = UIImage(systemName: name)
         image?.accessibilityLabel = title
@@ -23,9 +22,9 @@ extension AppearanceMode {
 
     var title: String {
         switch self {
-        case .system: return String(localized: "시스템")
-        case .light: return String(localized: "라이트")
-        case .dark: return String(localized: "다크")
+        case .system: String(localized: "시스템")
+        case .light: String(localized: "라이트")
+        case .dark: String(localized: "다크")
         }
     }
 }

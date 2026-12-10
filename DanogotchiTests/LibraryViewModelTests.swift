@@ -1,7 +1,7 @@
+@testable import Danogotchi
 import RxCocoa
 import RxSwift
 import XCTest
-@testable import Danogotchi
 
 @MainActor
 final class LibraryViewModelTests: XCTestCase {

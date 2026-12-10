@@ -12,7 +12,7 @@ struct VocabBook: Hashable {
     var key: VocabBookKey { VocabBookKey(topic: bookType, level: level) }
 }
 
-extension Array where Element == VocabBook {
+extension [VocabBook] {
     var learningVocabs: [Vocab] {
         let vocabs = filter(\.isActive).flatMap(\.vocabList)
         let ids = Set(vocabs.map(\.id))

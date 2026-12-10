@@ -1,9 +1,9 @@
-import UIKit
 import SnapKit
+import UIKit
 
 final class QuisQuestionCard: UIView {
-    
     // MARK: - UI Components
+
     private let containerView: UIView = {
         let view = UIView()
         view.backgroundColor = AppColor.appWhite
@@ -33,17 +33,19 @@ final class QuisQuestionCard: UIView {
     }()
     
     // MARK: - Public Properties
+
     var text: String? {
-        get { return titleLabel.text }
+        get { titleLabel.text }
         set { titleLabel.text = newValue }
     }
 
     var cardBackgroundColor: UIColor? {
-        get { return containerView.backgroundColor }
+        get { containerView.backgroundColor }
         set { containerView.backgroundColor = newValue }
     }
     
     // MARK: - Initialization
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         setupHierarchy()
@@ -51,16 +53,17 @@ final class QuisQuestionCard: UIView {
         setupView()
     }
     
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
     // MARK: - Setup
+
     private func setupHierarchy() {
         addSubview(containerView)
         containerView.addSubview(circleView)
         containerView.addSubview(titleLabel)
-        
     }
     
     private func setupLayout() {

@@ -1,8 +1,7 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class StudyReminderTests: XCTestCase {
-
     private let calendar = Calendar(identifier: .gregorian)
 
     private func date(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
@@ -20,7 +19,7 @@ final class StudyReminderTests: XCTestCase {
         )
 
         XCTAssertEqual(reminders.count, 2)
-        XCTAssertEqual(reminders.map { $0.dateComponents.hour }, [8, 18])
+        XCTAssertEqual(reminders.map(\.dateComponents.hour), [8, 18])
         XCTAssertTrue(reminders.allSatisfy(\.repeats))
         // 반복 알림이므로 날짜는 지정하지 않는다
         XCTAssertTrue(reminders.allSatisfy { $0.dateComponents.day == nil })

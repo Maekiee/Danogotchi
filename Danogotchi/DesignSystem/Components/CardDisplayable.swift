@@ -8,7 +8,7 @@ protocol CardDisplayable {
     var cardPartOfSpeech: String? { get }
 }
 
-// Domain이 DesignSystem을 모르도록 표현 계층에서 채택
+/// Domain이 DesignSystem을 모르도록 표현 계층에서 채택
 extension VocabDisplayInfo: CardDisplayable {
     var cardTitle: String { word.word }
     var cardSubtitle: String { word.meaning }

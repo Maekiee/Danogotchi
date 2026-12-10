@@ -1,18 +1,18 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class StudyStatsTests: XCTestCase {
     private let now = statsDate()
 
-    // 기준값 없는 measure는 느려져도 실패하지 않아 한 번만 집계
+    /// 기준값 없는 measure는 느려져도 실패하지 않아 한 번만 집계
     func test_largeSyntheticHistoryAggregatesEveryAnswerAndWord() {
         let words = makeQuizWords(500)
-        let rows = (0..<30_000).map { index in
+        let rows = (0..<30000).map { index in
             LearningHistory(id: UUID(), vocabId: words[index % words.count].id,
                             isCorrect: index % 3 != 0, createAt: now.addingTimeInterval(-Double(index)))
         }
         let stats = aggregate(rows)
-        XCTAssertEqual(stats.totalAnswers, 30_000)
+        XCTAssertEqual(stats.totalAnswers, 30000)
         XCTAssertEqual(stats.words.count, 500)
     }
 
@@ -101,7 +101,7 @@ final class StudyStatsTests: XCTestCase {
         StudyStats(records: .init(histories: rows, sessions: []), now: now)
     }
 
-    // 한 단어의 풀이 total회 중 앞 correct회 정답
+    /// 한 단어의 풀이 total회 중 앞 correct회 정답
     private func answers(_ id: UUID, correct: Int, total: Int, at date: Date? = nil,
                          topic: String? = nil, part: String? = nil) -> [LearningHistory] {
         (0..<total).map {

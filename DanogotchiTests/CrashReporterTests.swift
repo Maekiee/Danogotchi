@@ -1,6 +1,6 @@
 import CoreData
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class CrashReporterTests: XCTestCase {
     func test_sanitizedDropsRequestURLAndKeepsAllowedKeys() throws {
@@ -74,5 +74,5 @@ private struct StubKey: CodingKey {
     var intValue: Int? { nil }
     init(_ value: String) { stringValue = value }
     init?(stringValue: String) { self.stringValue = stringValue }
-    init?(intValue: Int) { return nil }
+    init?(intValue _: Int) { nil }
 }

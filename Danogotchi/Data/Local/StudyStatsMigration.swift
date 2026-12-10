@@ -106,21 +106,21 @@ enum StudyStatsMigration {
 
     private static func topicIdentifier(_ value: String?) -> String? {
         switch value {
-        case "travel", "Travel", "여행": return "travel"
-        case "business", "Business", "비즈니스": return "business"
-        case "emotion", "Emotion", "감정": return "emotion"
-        case "life", "Life", "daily", "일상": return "life"
-        default: return nil
+        case "travel", "Travel", "여행": "travel"
+        case "business", "Business", "비즈니스": "business"
+        case "emotion", "Emotion", "감정": "emotion"
+        case "life", "Life", "daily", "일상": "life"
+        default: nil
         }
     }
 
     private static func partIdentifier(_ value: String?) -> String? {
         switch value {
-        case "noun", "Noun", "명사": return "noun"
-        case "verb", "Verb", "동사": return "verb"
-        case "adj", "Adj.", "adjective", "형용사": return "adj"
-        case "adv", "Adv.", "adverb", "부사": return "adv"
-        default: return nil
+        case "noun", "Noun", "명사": "noun"
+        case "verb", "Verb", "동사": "verb"
+        case "adj", "Adj.", "adjective", "형용사": "adj"
+        case "adv", "Adv.", "adverb", "부사": "adv"
+        default: nil
         }
     }
 }

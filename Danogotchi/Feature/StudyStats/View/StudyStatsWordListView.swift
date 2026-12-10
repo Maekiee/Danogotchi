@@ -61,7 +61,7 @@ struct StudyStatsWordListView: View {
         } label: {
             HStack(spacing: AppSpacing.space8) {
                 Image(systemName: "arrow.up.arrow.down").accessibilityHidden(true)
-                Text([title(order), part.map(title)].compactMap { $0 }.joined(separator: " · "))
+                Text([title(order), part.map(title)].compactMap(\.self).joined(separator: " · "))
             }
             .font(StudyStatsStyle.font(AppFont.label, relativeTo: .subheadline))
             .foregroundStyle(Color(AppColor.textPrimary))
@@ -75,8 +75,8 @@ struct StudyStatsWordListView: View {
 
     private func title(_ order: VocabStats.Order) -> String {
         switch order {
-        case .highAccuracy: return String(localized: "정답률 높은순")
-        case .lowAccuracy: return String(localized: "정답률 낮은순")
+        case .highAccuracy: String(localized: "정답률 높은순")
+        case .lowAccuracy: String(localized: "정답률 낮은순")
         }
     }
 

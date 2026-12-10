@@ -1,5 +1,5 @@
-import Foundation
 import CoreData
+import Foundation
 
 final class DefaultPetRepository {
     private let context: NSManagedObjectContext
@@ -18,7 +18,6 @@ final class DefaultPetRepository {
 
         return try context.fetch(request).first
     }
-
 }
 
 extension DefaultPetRepository: PetRepository {
@@ -35,7 +34,7 @@ extension DefaultPetRepository: PetRepository {
     }
 
     func readPet() throws -> Pet? {
-        return try fetchPetEntity()?.toDomain()
+        try fetchPetEntity()?.toDomain()
     }
 
     func updatePet(_ pet: Pet) throws {

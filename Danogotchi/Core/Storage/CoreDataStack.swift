@@ -22,7 +22,7 @@ final class CoreDataStack {
     }
 
     func newBackgroundContext() -> NSManagedObjectContext {
-        return container.newBackgroundContext()
+        container.newBackgroundContext()
     }
 
     func prepareStore() throws {

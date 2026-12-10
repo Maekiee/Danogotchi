@@ -19,15 +19,11 @@ final class WaterfallLayout: UICollectionViewLayout {
     }
     
     override var collectionViewContentSize: CGSize {
-        return CGSize(width: contentWidth, height: contentHeight)
+        CGSize(width: contentWidth, height: contentHeight)
     }
     
     override func prepare() {
-        guard let collectionView else { return }
-        
-        guard collectionView.numberOfSections > 0 else { return }
-        
-        guard cache.isEmpty else { return }
+        guard let collectionView, collectionView.numberOfSections > 0, cache.isEmpty else { return }
         
         let columnWidth = contentWidth / CGFloat(numberOfColumns)
         var xOffset: [CGFloat] = []
@@ -68,11 +64,11 @@ final class WaterfallLayout: UICollectionViewLayout {
     }
     
     override func layoutAttributesForElements(in rect: CGRect) -> [UICollectionViewLayoutAttributes]? {
-        return cache.filter { $0.frame.intersects(rect) }
+        cache.filter { $0.frame.intersects(rect) }
     }
     
     override func layoutAttributesForItem(at indexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
-        return cache[indexPath.item]
+        cache[indexPath.item]
     }
     
     override func invalidateLayout() {

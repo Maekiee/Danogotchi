@@ -2,7 +2,6 @@ import UIKit
 
 /// 4지선다 답안 버튼, 정답 공개 시 correct·wrong으로 전환
 final class ChoiceButton: UIButton {
-
     enum Style {
         case idle
         case correct
@@ -15,7 +14,8 @@ final class ChoiceButton: UIButton {
         apply(.idle)
     }
 
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 

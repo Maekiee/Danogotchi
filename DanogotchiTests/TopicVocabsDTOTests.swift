@@ -1,5 +1,5 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class TopicVocabsDTOTests: XCTestCase {
     func test_wordsKeepServerIdAndOrderAndPickMeaningByLanguage() throws {

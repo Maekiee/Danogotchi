@@ -1,14 +1,14 @@
-import UIKit
 import SnapKit
+import UIKit
 
 final class OnboardingInterestCollectionViewCell: UICollectionViewCell {
-
     private let icon: UIImageView = {
         let imageView = UIImageView()
         imageView.contentMode = .scaleAspectFit
         imageView.clipsToBounds = true
         return imageView
     }()
+
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.font = AppFont.label
@@ -23,7 +23,8 @@ final class OnboardingInterestCollectionViewCell: UICollectionViewCell {
         configView()
     }
 
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 

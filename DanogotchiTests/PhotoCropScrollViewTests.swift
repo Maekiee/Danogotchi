@@ -1,12 +1,12 @@
+@testable import Danogotchi
 import UIKit
 import XCTest
-@testable import Danogotchi
 
 @MainActor
 final class PhotoCropScrollViewTests: XCTestCase {
     func test_initialCenterCropZoomAndMovementMatchImageCoordinates() throws {
         let view = try makeView()
-        assertCrop(try XCTUnwrap(view.cropRect), CGRect(x: 0.375, y: 0, width: 0.25, height: 1))
+        try assertCrop(XCTUnwrap(view.cropRect), CGRect(x: 0.375, y: 0, width: 0.25, height: 1))
         XCTAssertEqual(view.minimumZoomScale, 0.0625, accuracy: 0.0001)
         XCTAssertEqual(view.maximumZoomScale, 4, accuracy: 0.0001)
         XCTAssertEqual(view.backgroundColor, .black)
@@ -15,7 +15,7 @@ final class PhotoCropScrollViewTests: XCTestCase {
 
         view.setZoomScale(2, animated: false)
         view.setContentOffset(CGPoint(x: 400, y: 160), animated: false)
-        assertCrop(try XCTUnwrap(view.cropRect), CGRect(x: 0.625, y: 0.5, width: 0.125, height: 0.5))
+        try assertCrop(XCTUnwrap(view.cropRect), CGRect(x: 0.625, y: 0.5, width: 0.125, height: 0.5))
     }
 
     func test_sameImageAndLayoutPreserveSelectionButNewImageResetsIt() throws {
@@ -30,16 +30,16 @@ final class PhotoCropScrollViewTests: XCTestCase {
         view.setImage(image)
         view.setNeedsLayout()
         view.layoutIfNeeded()
-        assertCrop(try XCTUnwrap(view.cropRect), crop)
+        try assertCrop(XCTUnwrap(view.cropRect), crop)
 
         view.frame.size = CGSize(width: 160, height: 320)
         view.setNeedsLayout()
         view.layoutIfNeeded()
-        assertCrop(try XCTUnwrap(view.cropRect), crop)
+        try assertCrop(XCTUnwrap(view.cropRect), crop)
 
-        view.setImage(try fixtureImage())
+        try view.setImage(fixtureImage())
         view.layoutIfNeeded()
-        assertCrop(try XCTUnwrap(view.cropRect), CGRect(x: 0.375, y: 0, width: 0.25, height: 1))
+        try assertCrop(XCTUnwrap(view.cropRect), CGRect(x: 0.375, y: 0, width: 0.25, height: 1))
     }
 
     func test_initialImageCanMoveInEveryDirectionWithoutSnappingBack() throws {
@@ -52,7 +52,7 @@ final class PhotoCropScrollViewTests: XCTestCase {
             XCTAssertNotEqual(moved, initial)
             view.setNeedsLayout()
             view.layoutIfNeeded()
-            assertCrop(try XCTUnwrap(view.cropRect), moved)
+            try assertCrop(XCTUnwrap(view.cropRect), moved)
             XCTAssertEqual(view.zoomScale, 1)
         }
     }
@@ -64,8 +64,8 @@ final class PhotoCropScrollViewTests: XCTestCase {
         for _ in 0..<30 { view.accessibilityDecrement() }
         XCTAssertEqual(view.zoomScale, view.minimumZoomScale, accuracy: 0.0001)
         // 최소 배율에선 contentOffset 1픽셀(1/3pt)이 이미지 폭의 1/60이라 원점만 느슨하게 본다
-        assertCrop(try XCTUnwrap(view.cropRect), CGRect(x: -1.5, y: -7.5, width: 4, height: 16),
-                   originAccuracy: 0.1)
+        try assertCrop(XCTUnwrap(view.cropRect), CGRect(x: -1.5, y: -7.5, width: 4, height: 16),
+                       originAccuracy: 0.1)
         for direction in [UIAccessibilityScrollDirection.left, .right, .up, .down] {
             let before = try XCTUnwrap(view.cropRect)
             XCTAssertTrue(view.accessibilityScroll(direction))
@@ -104,7 +104,7 @@ final class PhotoCropScrollViewTests: XCTestCase {
         view.accessibilityDecrement()
         XCTAssertFalse(view.accessibilityScroll(.up))
         XCTAssertFalse(view.isScrollEnabled)
-        assertCrop(try XCTUnwrap(view.cropRect), before)
+        try assertCrop(XCTUnwrap(view.cropRect), before)
         view.isUserInteractionEnabled = true
         XCTAssertTrue(view.isScrollEnabled)
         XCTAssertTrue(view.accessibilityScroll(.up))
@@ -153,7 +153,7 @@ final class PhotoCropScrollViewTests: XCTestCase {
             var colors: [[UInt8]] = []
             for image in [preview, saved] {
                 let pixelImage = try XCTUnwrap(image.cropping(to: CGRect(origin: point, size: CGSize(width: 1, height: 1))))
-                colors.append(try rgbaPixels(of: pixelImage))
+                try colors.append(rgbaPixels(of: pixelImage))
             }
             for channel in 0..<4 {
                 XCTAssertEqual(Double(colors[0][channel]), Double(colors[1][channel]), accuracy: 20, "\(point)")
@@ -163,7 +163,7 @@ final class PhotoCropScrollViewTests: XCTestCase {
 
     private func makeView() throws -> PhotoCropScrollView {
         let view = PhotoCropScrollView(frame: CGRect(x: 0, y: 0, width: 80, height: 160))
-        view.setImage(try fixtureImage())
+        try view.setImage(fixtureImage())
         view.layoutIfNeeded()
         return view
     }

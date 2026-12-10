@@ -1,5 +1,5 @@
-import Foundation
 import CoreData
+import Foundation
 
 final class DefaultVocabRepository {
     private let context: NSManagedObjectContext
@@ -8,7 +8,7 @@ final class DefaultVocabRepository {
         self.context = context
     }
     
-    // CoreData 단어 엔티티 조회
+    /// CoreData 단어 엔티티 조회
     private func fetchEntity(id: UUID) throws -> VocabEntity? {
         let request = VocabEntity.fetchRequest()
         request.predicate = NSPredicate(format: "id == %@", id as CVarArg)
@@ -16,7 +16,6 @@ final class DefaultVocabRepository {
         
         return try context.fetch(request).first
     }
-    
 }
 
 extension DefaultVocabRepository: VocabRepository {
@@ -44,11 +43,11 @@ extension DefaultVocabRepository: VocabRepository {
     }
 
     func countAllVocabs() throws -> Int {
-        return try context.count(for: VocabEntity.fetchRequest())
+        try context.count(for: VocabEntity.fetchRequest())
     }
 
     func readVocab(id: UUID) throws -> Vocab? {
-        return try fetchEntity(id: id)?.toDomain()
+        try fetchEntity(id: id)?.toDomain()
     }
     
     func updateVocab(id: UUID, word: String?, meaning: String?, partOfSpeech: PartOfSpeech?) throws {

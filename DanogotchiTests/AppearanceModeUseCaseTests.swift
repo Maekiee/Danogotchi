@@ -1,5 +1,5 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class AppearanceModeUseCaseTests: XCTestCase {
     private final class RecordingAppearanceApplier: AppearanceApplying {

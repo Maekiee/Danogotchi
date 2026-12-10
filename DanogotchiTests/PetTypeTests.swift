@@ -1,8 +1,7 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class PetTypeTests: XCTestCase {
-
     func test_시트_이름은_모든_레벨에서_번들의_실제_이미지로_로드된다() {
         for type in PetType.allCases {
             for level in 0...Pet.maxLevel {

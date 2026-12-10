@@ -7,10 +7,10 @@ struct ThemeImageViewData: Hashable {
     let aspectRatio: CGFloat
     
     init(from entity: PhotoEntity) {
-        self.id = entity.id
-        self.thumbnailUrl = entity.urls.small
-        self.themeImageUrl = entity.urls.raw
-        self.aspectRatio = CGFloat(entity.height) / CGFloat(entity.width)
+        id = entity.id
+        thumbnailUrl = entity.urls.small
+        themeImageUrl = entity.urls.raw
+        aspectRatio = CGFloat(entity.height) / CGFloat(entity.width)
     }
     
     func hash(into hasher: inout Hasher) {

@@ -82,9 +82,9 @@ extension XCUIElement {
     }
 }
 
+@MainActor
 extension XCTestCase {
     /// 결과 번들에 남겨 화면을 눈으로 확인한다
-    @MainActor
     func attachScreen(_ app: XCUIApplication, name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name

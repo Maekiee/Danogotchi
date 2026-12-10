@@ -1,6 +1,6 @@
 import SwiftUI
 
-// 요일 머리글과 달마다 한 페이지인 6행 달력 UI
+/// 요일 머리글과 달마다 한 페이지인 6행 달력 UI
 struct CalendarMonthGrid: View {
     let calendar: StudyCalendar
     let month: Date
@@ -21,7 +21,7 @@ struct CalendarMonthGrid: View {
         return result
     }
 
-    // 첫 주 시작일부터 42일, 앞뒤는 이웃 달
+    /// 첫 주 시작일부터 42일, 앞뒤는 이웃 달
     private func dates(in page: Date) -> [Date] {
         let cal = calendar.calendar
         let offset = (cal.component(.weekday, from: page) - cal.firstWeekday + 7) % 7
@@ -109,7 +109,7 @@ struct CalendarMonthGrid: View {
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(day.map { String(localized: "\(label), 학습 단어 \($0.words.count)개") }
-                                    ?? String(localized: "\(label), 학습 안 함"))
+                    ?? String(localized: "\(label), 학습 안 함"))
                 .accessibilityValue(isToday ? String(localized: "오늘") : "")
                 .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         }

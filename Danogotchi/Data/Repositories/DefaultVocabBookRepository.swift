@@ -1,5 +1,5 @@
-import Foundation
 import CoreData
+import Foundation
 
 final class DefaultVocabBookRepository {
     private let context: NSManagedObjectContext
@@ -16,12 +16,11 @@ final class DefaultVocabBookRepository {
 
         return try context.fetch(request).first
     }
-
 }
 
 extension DefaultVocabBookRepository: VocabBookRepository {
     var activeBookChanged: AsyncStream<Void> {
-        return activeBookChangedBroadcaster.stream()
+        activeBookChangedBroadcaster.stream()
     }
 
     func readActiveBooks() throws -> [VocabBook] {
@@ -116,7 +115,7 @@ extension DefaultVocabBookRepository: VocabBookRepository {
     }
     
     func readBook(id: UUID) throws -> VocabBook? {
-        return try fetchBookEntity(id: id)?.toDomain()
+        try fetchBookEntity(id: id)?.toDomain()
     }
     
     func updateBook(id: UUID, title: String) throws {

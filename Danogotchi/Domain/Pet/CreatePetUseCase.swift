@@ -16,7 +16,7 @@ final class DefaultCreatePetUseCase: CreatePetUseCase {
 
     /// PetState 상수로 초기 수치 설정, 이름 검증은 입력 화면 책임
     func execute(type: PetType, name: String) throws -> Pet? {
-        let now = self.now()
+        let now = now()
         let pet = Pet(
             id: UUID(),
             type: type,

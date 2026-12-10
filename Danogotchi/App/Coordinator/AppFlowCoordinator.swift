@@ -10,7 +10,7 @@ final class AppFlowCoordinator: Coordinator {
     
     init(window: UIWindow, container: AppDIContainer) {
         self.window = window
-        self.navigationController = UINavigationController()
+        navigationController = UINavigationController()
         self.container = container
     }
 }
@@ -59,7 +59,7 @@ extension AppFlowCoordinator {
 
     func switchToMainScene() {
         startMainFlow()
-        UIView.transition(with: window, duration: 0.3, options: .transitionCrossDissolve) { }
+        UIView.transition(with: window, duration: 0.3, options: .transitionCrossDissolve) {}
     }
     
     private func startMainFlow() {

@@ -1,10 +1,9 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 /// 매니페스트(`weather.json`)와 시트 에셋이 어긋나면 화면에 빈 칸이 조용히 렌더된다.
 /// 실제로 한 번 어긋나 있었다 — 그 불일치를 테스트에서 잡는 게 이 파일의 목적이다.
 final class WeatherSpriteTests: XCTestCase {
-
     private func loadManifest() throws -> WeatherSpriteSheet {
         try XCTUnwrap(WeatherSpriteSheet.manifest, "weather.json을 번들에서 읽지 못했다")
     }
@@ -47,7 +46,7 @@ final class WeatherSpriteTests: XCTestCase {
 
         XCTAssertEqual(rects.count, clip.frameCount)
         // 같은 클립은 같은 행에 머문다
-        XCTAssertEqual(Set(rects.map { $0.minY }).count, 1)
+        XCTAssertEqual(Set(rects.map(\.minY)).count, 1)
 
         let width = CGFloat(manifest.frameWidth) / CGFloat(sheet.width)
         let height = CGFloat(manifest.frameHeight) / CGFloat(sheet.height)
@@ -172,9 +171,9 @@ final class WeatherSpriteTests: XCTestCase {
 
         // 아트 행이 없는 케이스가 늘면 빈 칸이 렌더된다
         XCTAssertEqual(
-            Set(manifest.clips.map { $0.name }),
-            Set(WeatherType.allCases.map { $0.rawValue })
+            Set(manifest.clips.map(\.name)),
+            Set(WeatherType.allCases.map(\.rawValue))
         )
-        XCTAssertEqual(Set(manifest.clips.map { $0.row }).count, manifest.clips.count)
+        XCTAssertEqual(Set(manifest.clips.map(\.row)).count, manifest.clips.count)
     }
 }

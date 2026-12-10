@@ -18,7 +18,7 @@ final class DefaultAppearanceModeUseCase: AppearanceModeUseCase {
     }
 
     var current: AppearanceMode {
-        return userSettings.appearanceMode
+        userSettings.appearanceMode
     }
 
     func set(_ mode: AppearanceMode) {

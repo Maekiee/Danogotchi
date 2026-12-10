@@ -1,6 +1,6 @@
 import Foundation
-import RxSwift
 import RxCocoa
+import RxSwift
 
 final class OnboardingInterestViewModel: BaseViewModel {
     private let disposeBag = DisposeBag()
@@ -48,7 +48,7 @@ final class OnboardingInterestViewModel: BaseViewModel {
 
         input.nextTapped
             .withLatestFrom(selectedTopic)
-            .compactMap { $0 }
+            .compactMap(\.self)
             .filter { _ in !isLoading.value }
             .bind(with: self) { owner, topic in
                 isLoading.accept(true)
