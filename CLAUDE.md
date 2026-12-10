@@ -48,5 +48,5 @@ xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination 'pl
 
 - SwiftLint가 잡지 못하는 의존 방향도 지킨다: `Domain`은 `Util`을, `Core`와 `Util`은 `Domain`을, `DesignSystem`은 `Feature`를 쓰지 않는다.
 - Xcode 프로젝트가 폴더와 자동 동기화되므로 파일을 추가할 때 `project.pbxproj`를 고치지 않는다.
-- `Danogotchi/App/Secret/`은 Git에 없어서 새 worktree에서는 빌드가 실패한다. 기존 작업 폴더에서 복사해야 한다.
+- `Danogotchi/App/Secret/`은 Git에 없다. 새 worktree에는 기존 작업 폴더의 로컬 훅 `.git/hooks/post-checkout`이 복사해 준다. 훅이 없거나 훅보다 먼저 만든 worktree는 사람이 직접 복사해야 빌드된다. Claude는 이 폴더를 읽거나 복사하지 않는다.
 - `Secret/`의 파일을 바꾸면 GitHub secret `APP_SECRETS`도 갱신해야 CI와 배포에 반영된다.
