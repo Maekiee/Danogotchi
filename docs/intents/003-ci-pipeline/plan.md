@@ -20,6 +20,7 @@ Status: approved
 - `fastlane/Fastfile` (modified, 5)
 - `docs/test-types.md` (modified, 5)
 - `.github/workflows/release.yml` (modified, 6)
+- `.github/scripts/boot-simulator.sh` (new, 8, 계획 변경 기록 참고)
 
 spec 설계의 Format 검사와 태그 커밋 CI 확인은 YAML 안에 쓰지 않고 스크립트 파일(2·3단계)로 뺀다. spec 성공 기준에 있는 로컬 확인을 하려면 스크립트를 로컬에서 실행할 수 있어야 하기 때문이다.
 
@@ -287,3 +288,8 @@ env:
 - 2026-12-09, 8단계: UI·Live 단계는 테스트 시간 제한을 60초 대신 180초로 둔다(`UI_TEST_OPTIONS`). Unit·Integration은 60초 그대로다.
   - 이유: 첫 CI 실행(run 48258002745)에서 UI 테스트 6개(CalendarUITests 4개, QuizFlowUITests 2개)가 재시도까지 60초 제한에 걸려 실패했다.
   - CI에서는 앱 실행에만 중간값 10초, 최대 51초가 걸렸고, 통과한 테스트도 최대 56초였다. 진행 기록상 멈춘 것이 아니라 느렸다.
+- 2026-12-10, 8단계: 시뮬레이터 테스트 전에 `.github/scripts/boot-simulator.sh`로 시뮬레이터를 미리 부팅하고 부팅이 끝날 때까지 기다린다(`simctl bootstatus -b`).
+  - 적용: develop PR·main PR의 `test`, main PR의 `live`, main push의 `unit` job은 빌드 전에, main PR의 두 번째 기기(iPhone 18 Pro Max)는 그 UI 단계 직전에 부팅한다.
+  - 이유: run 48462584429에서 Unit이 "The test runner hung before establishing connection."으로 실패했다. 테스트는 하나도 실행되지 않았다.
+  - 첨부 spindump상 앱 메인 스레드가 시작 중 `StudyReminderUseCase.refresh()`의 `UNUserNotificationCenter.removePendingNotificationRequests` 동기 XPC에서 5분 넘게 멈췄다. 시뮬레이터는 6초 만에 Booted로 보였지만 시스템 서비스는 아직 준비되지 않았다.
+  - `SystemSpeechSynthesizerTests`가 음성 조회에서 멈춘 것(PR #27로 수정)과 같은 종류의 문제다.

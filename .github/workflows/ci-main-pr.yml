@@ -18,6 +18,7 @@ env:
   # UI 테스트는 CI에서 앱 실행에만 최대 50초가 걸려 3분까지 허용
   UI_TEST_OPTIONS: -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 180
   DESTINATION: platform=iOS Simulator,name=iPhone 17e,OS=27.2
+  LARGE_DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro Max,OS=27.2
 
 jobs:
   changes:
@@ -66,6 +67,10 @@ jobs:
         with:
           app-secrets: ${{ secrets.APP_SECRETS }}
 
+      # 막 부팅된 시뮬레이터는 시스템 서비스가 늦게 준비되어 앱 시작이 멈추므로 미리 부팅
+      - name: Boot simulator
+        run: .github/scripts/boot-simulator.sh "$DESTINATION"
+
       # 빌드는 한 번만 하고 아래 테스트가 함께 씀
       - name: Build for testing
         run: xcodebuild $XCODEBUILD build-for-testing -destination "$DESTINATION"
@@ -80,8 +85,11 @@ jobs:
       - name: UI (iPhone 17e)
         run: xcodebuild $XCODEBUILD $UI_TEST_OPTIONS test-without-building -destination "$DESTINATION" -only-testing:DanogotchiUITests -retry-tests-on-failure -test-iterations 2 -resultBundlePath results/UI-iPhone17e.xcresult
 
+      - name: Boot iPhone 18 Pro Max
+        run: .github/scripts/boot-simulator.sh "$LARGE_DESTINATION"
+
       - name: UI (iPhone 18 Pro Max)
-        run: xcodebuild $XCODEBUILD $UI_TEST_OPTIONS test-without-building -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max,OS=27.2' -only-testing:DanogotchiUITests -retry-tests-on-failure -test-iterations 2 -resultBundlePath results/UI-iPhone18ProMax.xcresult
+        run: xcodebuild $XCODEBUILD $UI_TEST_OPTIONS test-without-building -destination "$LARGE_DESTINATION" -only-testing:DanogotchiUITests -retry-tests-on-failure -test-iterations 2 -resultBundlePath results/UI-iPhone18ProMax.xcresult
 
       # 실패 문구는 xcresult에만 남음
       - name: Keep test results
@@ -104,6 +112,10 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           app-secrets: ${{ secrets.APP_SECRETS }}
+
+      # 막 부팅된 시뮬레이터는 시스템 서비스가 늦게 준비되어 앱 시작이 멈추므로 미리 부팅
+      - name: Boot simulator
+        run: .github/scripts/boot-simulator.sh "$DESTINATION"
 
       - name: Build for testing
         run: xcodebuild $XCODEBUILD build-for-testing -destination "$DESTINATION"

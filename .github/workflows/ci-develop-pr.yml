@@ -65,6 +65,10 @@ jobs:
         with:
           app-secrets: ${{ secrets.APP_SECRETS }}
 
+      # 막 부팅된 시뮬레이터는 시스템 서비스가 늦게 준비되어 앱 시작이 멈추므로 미리 부팅
+      - name: Boot simulator
+        run: .github/scripts/boot-simulator.sh "$DESTINATION"
+
       # 빌드는 한 번만 하고 아래 테스트가 함께 씀
       - name: Build for testing
         run: xcodebuild $XCODEBUILD build-for-testing -destination "$DESTINATION"
