@@ -1,8 +1,8 @@
 import CoreData
+@testable import Danogotchi
 import RxCocoa
 import RxSwift
 import XCTest
-@testable import Danogotchi
 
 @MainActor
 final class VocabBookDetailViewModelTests: XCTestCase {
@@ -180,9 +180,17 @@ private final class BookDetailTestScreen {
             key: key,
             fetchVocabsUseCase: DefaultFetchVocabsUseCase(vocabBookRepository: books, remoteVocabBookRepository: remote,
                                                           learningHistoryRepository: DefaultLearningHistoryRepository(context: context)),
-            toggleSaveVocabUseCase: DefaultToggleSaveVocabUseCase(vocabBookRepository: books, vocabRepository: wordsRepository),
+            toggleSaveVocabUseCase: DefaultToggleSaveVocabUseCase(
+                vocabBookRepository: books,
+                vocabRepository: wordsRepository,
+                analytics: NoopAnalyticsTracker()
+            ),
             deleteVocabUseCase: DefaultDeleteVocabUseCase(vocabRepository: wordsRepository),
-            setActiveBookUseCase: DefaultSetActiveBookUseCase(vocabBookRepository: books, remoteVocabBookRepository: remote),
+            setActiveBookUseCase: DefaultSetActiveBookUseCase(
+                vocabBookRepository: books,
+                remoteVocabBookRepository: remote,
+                analytics: NoopAnalyticsTracker()
+            ),
             isActiveBookUseCase: DefaultIsActiveBookUseCase(vocabBookRepository: books),
             reportError: { [reporter] in reporter.record($0) }
         )

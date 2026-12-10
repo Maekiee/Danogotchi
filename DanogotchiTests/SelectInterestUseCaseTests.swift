@@ -10,7 +10,11 @@ final class SelectInterestUseCaseTests: XCTestCase {
         remote.vocabsError = URLError(.notConnectedToInternet)
         let analytics = SpyAnalyticsTracker()
         let useCase = DefaultSelectInterestUseCase(
-            setActiveBookUseCase: DefaultSetActiveBookUseCase(vocabBookRepository: books, remoteVocabBookRepository: remote),
+            setActiveBookUseCase: DefaultSetActiveBookUseCase(
+                vocabBookRepository: books,
+                remoteVocabBookRepository: remote,
+                analytics: NoopAnalyticsTracker()
+            ),
             vocabBookRepository: books,
             analytics: analytics
         )
@@ -33,7 +37,8 @@ final class SelectInterestUseCaseTests: XCTestCase {
         let useCase = DefaultSelectInterestUseCase(
             setActiveBookUseCase: DefaultSetActiveBookUseCase(
                 vocabBookRepository: books,
-                remoteVocabBookRepository: ControlledRemoteVocabBookRepository()
+                remoteVocabBookRepository: ControlledRemoteVocabBookRepository(),
+                analytics: NoopAnalyticsTracker()
             ),
             vocabBookRepository: books,
             analytics: analytics

@@ -10,7 +10,7 @@ final class PersistenceViewModelTests: XCTestCase {
         let context = makeFailingSaveContext()
         let books = DefaultVocabBookRepository(context: context)
         let book = try books.createBook(title: "my", bookType: .myBook, level: nil)
-        let vm = AddVocabViewModel(addVocabUseCase: DefaultAddVocabUseCase(vocabBookRepository: books),
+        let vm = AddVocabViewModel(addVocabUseCase: DefaultAddVocabUseCase(vocabBookRepository: books, analytics: NoopAnalyticsTracker()),
                                    updateVocabUseCase: DefaultUpdateVocabUseCase(vocabRepository: DefaultVocabRepository(context: context)))
         let save = PublishRelay<Void>()
         let output = vm.transform(input: .init(wordTextField: .just("apple"), meaningTextField: .just("사과"),
@@ -41,7 +41,10 @@ final class PersistenceViewModelTests: XCTestCase {
         let words = DefaultVocabRepository(context: context)
         let word = try words.createVocab(vocab: "old", meaning: "뜻")
         let vm = AddVocabViewModel(
-            addVocabUseCase: DefaultAddVocabUseCase(vocabBookRepository: DefaultVocabBookRepository(context: context)),
+            addVocabUseCase: DefaultAddVocabUseCase(
+                vocabBookRepository: DefaultVocabBookRepository(context: context),
+                analytics: NoopAnalyticsTracker()
+            ),
             updateVocabUseCase: DefaultUpdateVocabUseCase(vocabRepository: words),
             editingVocab: word
         )
@@ -68,7 +71,11 @@ final class PersistenceViewModelTests: XCTestCase {
         _ = try books.createBook(title: "travel", bookType: .travel, level: .a1)
         let remote = ControlledRemoteVocabBookRepository()
         let vm = OnboardingInterestViewModel(selectInterestUseCase: DefaultSelectInterestUseCase(
-            setActiveBookUseCase: DefaultSetActiveBookUseCase(vocabBookRepository: books, remoteVocabBookRepository: remote),
+            setActiveBookUseCase: DefaultSetActiveBookUseCase(
+                vocabBookRepository: books,
+                remoteVocabBookRepository: remote,
+                analytics: NoopAnalyticsTracker()
+            ),
             vocabBookRepository: books,
             analytics: NoopAnalyticsTracker()
         ))
@@ -105,9 +112,17 @@ extension PersistenceViewModelTests {
             key: VocabBookKey(topic: .myBook, level: nil),
             fetchVocabsUseCase: DefaultFetchVocabsUseCase(vocabBookRepository: books, remoteVocabBookRepository: remote,
                                                           learningHistoryRepository: DefaultLearningHistoryRepository(context: context)),
-            toggleSaveVocabUseCase: DefaultToggleSaveVocabUseCase(vocabBookRepository: books, vocabRepository: words),
+            toggleSaveVocabUseCase: DefaultToggleSaveVocabUseCase(
+                vocabBookRepository: books,
+                vocabRepository: words,
+                analytics: NoopAnalyticsTracker()
+            ),
             deleteVocabUseCase: DefaultDeleteVocabUseCase(vocabRepository: words),
-            setActiveBookUseCase: DefaultSetActiveBookUseCase(vocabBookRepository: books, remoteVocabBookRepository: remote),
+            setActiveBookUseCase: DefaultSetActiveBookUseCase(
+                vocabBookRepository: books,
+                remoteVocabBookRepository: remote,
+                analytics: NoopAnalyticsTracker()
+            ),
             isActiveBookUseCase: DefaultIsActiveBookUseCase(vocabBookRepository: books),
             reportError: { _ in }
         )

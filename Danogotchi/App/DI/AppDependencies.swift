@@ -73,7 +73,8 @@ extension AppDependencies {
     func makeSetActiveBookUseCase() -> SetActiveBookUseCase {
         DefaultSetActiveBookUseCase(
             vocabBookRepository: vocabBookRepository,
-            remoteVocabBookRepository: makeRemoteVocabBookRepository()
+            remoteVocabBookRepository: makeRemoteVocabBookRepository(),
+            analytics: analytics
         )
     }
 
@@ -88,7 +89,8 @@ extension AppDependencies {
     func makeToggleSaveVocabUseCase() -> ToggleSaveVocabUseCase {
         DefaultToggleSaveVocabUseCase(
             vocabBookRepository: vocabBookRepository,
-            vocabRepository: makeVocabRepository()
+            vocabRepository: makeVocabRepository(),
+            analytics: analytics
         )
     }
 

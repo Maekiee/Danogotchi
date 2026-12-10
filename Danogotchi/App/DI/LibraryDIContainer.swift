@@ -8,7 +8,7 @@ final class LibraryDIContainer {
     }
 
     func makeLibraryViewModel() -> LibraryViewModel {
-        return LibraryViewModel(
+        LibraryViewModel(
             fetchVocabBooksUseCase: DefaultFetchVocabBooksUseCase(
                 vocabBookRepository: dependencies.vocabBookRepository,
                 remoteVocabBookRepository: dependencies.makeRemoteVocabBookRepository()
@@ -18,7 +18,7 @@ final class LibraryDIContainer {
     }
 
     func makeVocabDetailViewModel(key: VocabBookKey) -> VocabBookDetailViewModel {
-        return VocabBookDetailViewModel(
+        VocabBookDetailViewModel(
             key: key,
             fetchVocabsUseCase: dependencies.makeFetchVocabsUseCase(),
             toggleSaveVocabUseCase: dependencies.makeToggleSaveVocabUseCase(),
@@ -30,8 +30,11 @@ final class LibraryDIContainer {
     }
 
     func makeAddVocabViewModel(editingVocab: Vocab? = nil) -> AddVocabViewModel {
-        return AddVocabViewModel(
-            addVocabUseCase: DefaultAddVocabUseCase(vocabBookRepository: dependencies.vocabBookRepository),
+        AddVocabViewModel(
+            addVocabUseCase: DefaultAddVocabUseCase(
+                vocabBookRepository: dependencies.vocabBookRepository,
+                analytics: dependencies.analytics
+            ),
             updateVocabUseCase: DefaultUpdateVocabUseCase(vocabRepository: dependencies.makeVocabRepository()),
             editingVocab: editingVocab
         )

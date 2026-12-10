@@ -125,7 +125,11 @@ extension PersistenceFailureTests {
         let remote = ControlledRemoteVocabBookRepository()
         let serverWords = makeServerVocabs(travelA1, words: ["airport", "depart"])
         remote.vocabs[travelA1] = serverWords
-        let useCase = DefaultSetActiveBookUseCase(vocabBookRepository: books, remoteVocabBookRepository: remote)
+        let useCase = DefaultSetActiveBookUseCase(
+            vocabBookRepository: books,
+            remoteVocabBookRepository: remote,
+            analytics: NoopAnalyticsTracker()
+        )
         context.failsSave = true
 
         do {

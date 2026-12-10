@@ -1,8 +1,7 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class VocabUseCaseTests: XCTestCase {
-
     func test_executeActive는_학습중_추천단어장에_이력과_저장상태를_합친다() throws {
         let sut = makeSUT()
         let myBook = try sut.books.createBook(title: "나의 단어장", bookType: .myBook, level: nil)
@@ -66,7 +65,7 @@ final class VocabUseCaseTests: XCTestCase {
 
         // 원본 단어장을 끄면 복사본이 나의 단어장 단어로 보인다
         try sut.books.setActive(id: travel.id, isActive: false)
-        XCTAssertEqual(Set(try sut.useCase.executeActive().map(\.word.id)), [copy.id, own.id])
+        XCTAssertEqual(try Set(sut.useCase.executeActive().map(\.word.id)), [copy.id, own.id])
     }
 
     func test_isActiveBook은_학습중_단어장일때만_true다() throws {
@@ -109,6 +108,7 @@ final class VocabUseCaseTests: XCTestCase {
         XCTAssertEqual(words.map(\.id), serverWords.map(\.id))
         XCTAssertEqual(words.map(\.word), ["meeting", "invoice"])
         XCTAssertEqual(sut.remote.fetchedKeys, [businessA1])
+        XCTAssertEqual(sut.analytics.events, [.vocabBookToggled(key: businessA1, isActive: true)])
     }
 
     @MainActor
@@ -122,6 +122,26 @@ final class VocabUseCaseTests: XCTestCase {
         XCTAssertTrue(book.isActive)
         XCTAssertEqual(try sut.books.fetchVocabs(inBookId: book.id).map(\.id), loaded.map(\.id))
         XCTAssertTrue(sut.remote.fetchedKeys.isEmpty)
+        XCTAssertEqual(sut.analytics.events, [.vocabBookToggled(key: businessA1, isActive: true)])
+    }
+
+    @MainActor
+    func test_setActiveBook은_받은_단어장을_끄면_끈_상태로_기록한다() async throws {
+        let sut = makeSUT()
+        _ = try sut.books.importBook(key: travelA1, vocabs: makeServerVocabs(travelA1, words: ["airport"]), isActive: true)
+
+        try await sut.setActive.execute(key: travelA1, isActive: false, loaded: [])
+
+        XCTAssertEqual(sut.analytics.events, [.vocabBookToggled(key: travelA1, isActive: false)])
+    }
+
+    @MainActor
+    func test_setActiveBook은_받지_않은_단어장을_끄면_바뀐_게_없어_기록하지_않는다() async throws {
+        let sut = makeSUT()
+
+        try await sut.setActive.execute(key: travelA1, isActive: false, loaded: [])
+
+        XCTAssertEqual(sut.analytics.events, [])
     }
 
     @MainActor
@@ -136,6 +156,7 @@ final class VocabUseCaseTests: XCTestCase {
             XCTAssertEqual(error as? VocabBookDownloadError, .emptyBook)
         }
         XCTAssertTrue(try sut.books.readBookSummaries().isEmpty)
+        XCTAssertEqual(sut.analytics.events, [])
     }
 
     @MainActor
@@ -230,27 +251,50 @@ final class VocabUseCaseTests: XCTestCase {
         XCTAssertEqual(sut.remote.fetchedKeys, [businessA1])
     }
 
+    func test_addVocab은_나의_단어장에_저장하고_품사를_기록한다() throws {
+        let sut = makeSUT()
+        _ = try sut.books.createBook(title: "나의 단어장", bookType: .myBook, level: nil)
+        let useCase = DefaultAddVocabUseCase(vocabBookRepository: sut.books, analytics: sut.analytics)
+
+        _ = try useCase.execute(word: "apple", meaning: "사과", partOfSpeech: .noun)
+
+        XCTAssertEqual(sut.analytics.events, [.vocabAdded(partOfSpeech: .noun)])
+    }
+
+    func test_addVocab은_나의_단어장이_없으면_기록하지_않는다() {
+        let sut = makeSUT()
+        let useCase = DefaultAddVocabUseCase(vocabBookRepository: sut.books, analytics: sut.analytics)
+
+        XCTAssertThrowsError(try useCase.execute(word: "apple", meaning: "사과", partOfSpeech: .noun))
+        XCTAssertEqual(sut.analytics.events, [])
+    }
+
     func test_toggleSaveVocab은_저장과_해제를_번갈아_한다() throws {
         let sut = makeSUT()
         let myBook = try sut.books.createBook(title: "나의 단어장", bookType: .myBook, level: nil)
         let word = try addTravelWord(to: sut.books)
-        let useCase = DefaultToggleSaveVocabUseCase(vocabBookRepository: sut.books, vocabRepository: sut.words)
+        let useCase = DefaultToggleSaveVocabUseCase(vocabBookRepository: sut.books, vocabRepository: sut.words, analytics: sut.analytics)
 
         XCTAssertTrue(try useCase.execute(vocab: word))
         XCTAssertEqual(try sut.books.findVocab(inBookId: myBook.id, sourceWordId: word.id)?.word, word.word)
 
         XCTAssertFalse(try useCase.execute(vocab: word))
         XCTAssertNil(try sut.books.findVocab(inBookId: myBook.id, sourceWordId: word.id))
+        XCTAssertEqual(sut.analytics.events, [
+            .recommendedVocabToggled(isSaved: true),
+            .recommendedVocabToggled(isSaved: false)
+        ])
     }
 
     func test_toggleSaveVocab은_나의_단어장이_없으면_entityNotFound를_던진다() throws {
         let sut = makeSUT()
         let word = try addTravelWord(to: sut.books)
-        let useCase = DefaultToggleSaveVocabUseCase(vocabBookRepository: sut.books, vocabRepository: sut.words)
+        let useCase = DefaultToggleSaveVocabUseCase(vocabBookRepository: sut.books, vocabRepository: sut.words, analytics: sut.analytics)
 
         XCTAssertThrowsError(try useCase.execute(vocab: word)) { error in
             XCTAssertEqual(error as? PersistenceError, .entityNotFound)
         }
+        XCTAssertEqual(sut.analytics.events, [])
     }
 
     func test_fetchVocabBooks는_나의_단어장_서버_순서_서버에_없는_받은_단어장_순으로_합친다() throws {
@@ -308,6 +352,7 @@ final class VocabUseCaseTests: XCTestCase {
         let remote: ControlledRemoteVocabBookRepository
         let histories: DefaultLearningHistoryRepository
         let words: DefaultVocabRepository
+        let analytics: SpyAnalyticsTracker
     }
 
     private func makeSUT() -> SUT {
@@ -315,17 +360,19 @@ final class VocabUseCaseTests: XCTestCase {
         let books = DefaultVocabBookRepository(context: context)
         let remote = ControlledRemoteVocabBookRepository()
         let histories = DefaultLearningHistoryRepository(context: context)
+        let analytics = SpyAnalyticsTracker()
         return SUT(
             useCase: DefaultFetchVocabsUseCase(
                 vocabBookRepository: books,
                 remoteVocabBookRepository: remote,
                 learningHistoryRepository: histories
             ),
-            setActive: DefaultSetActiveBookUseCase(vocabBookRepository: books, remoteVocabBookRepository: remote),
+            setActive: DefaultSetActiveBookUseCase(vocabBookRepository: books, remoteVocabBookRepository: remote, analytics: analytics),
             books: books,
             remote: remote,
             histories: histories,
-            words: DefaultVocabRepository(context: context)
+            words: DefaultVocabRepository(context: context),
+            analytics: analytics
         )
     }
 

@@ -88,7 +88,7 @@ Status: approved
   - DI: `AppDependencies.makeStartQuizUseCase`, `QuizDIContainer.makeQuizViewModel`
   - 영향받는 테스트: `StartQuizUseCaseTests`, `EarnExperienceUseCaseTests`, `StudyStatsPersistenceTests`, `PetPersistenceTests`, `PersistenceFailureTests`
   - 확인: 위 테스트 전체, `QuizViewModelTests`
-- [ ] 6. 단어 이벤트
+- [x] 6. 단어 이벤트
   - `AddVocabUseCase` → `vocab_added(part_of_speech)`
   - `ToggleSaveVocabUseCase` → `recommended_vocab_toggled(is_saved)`: 반환값을 그대로 속성으로
   - `SetActiveBookUseCase` → `vocab_book_toggled(book, is_active)`: 저장한 세 경로(기존 단어장 변경, 내려받은 뒤 기존 단어장 변경, 새로 가져오기). `guard isActive else { return }`처럼 바뀐 게 없는 경로는 보내지 않는다.
