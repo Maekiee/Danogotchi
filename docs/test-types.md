@@ -1,6 +1,6 @@
 # 테스트 종류
 
-테스트 종류별 정의와 실행 시점을 정리한다. CI(`ci.yml`, `release.yml`)는 실행 시점표의 CI 칸을 따른다.
+테스트 종류별 정의와 실행 시점을 정리한다. CI(`ci-develop-pr.yml`, `ci-main-pr.yml`, `ci-main-push.yml`, `release.yml`)는 실행 시점표의 CI 칸을 따른다.
 
 스킴은 `Danogotchi-dev`와 `Danogotchi`로 나뉘지만, 공개 API라 테스트용 API가 없고 데이터는 로컬 DB에 저장한다. 그래서 두 스킴이 같은 API를 호출하고, 자동 테스트는 Live를 빼고 실제 API를 호출하지 않는다.
 

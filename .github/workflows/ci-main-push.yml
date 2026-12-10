@@ -1,0 +1,78 @@
+name: CI (main push)
+
+# docs/test-types.md 실행 시점표 6열, release.yml이 이 파일 이름으로 태그 커밋의 결과를 확인
+on:
+  push:
+    branches: [main]
+
+# 같은 브랜치에서 새 실행이 시작되면 이전 실행은 취소
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# 인자 여러 개를 담아 run에서 따옴표 없이 펼쳐 씀
+env:
+  XCODEBUILD: -project Danogotchi.xcodeproj -scheme Danogotchi-dev -skipMacroValidation -skipPackagePluginValidation -quiet
+  # CI 러너의 시뮬레이터 클론 멈춤 방지, 멈춘 테스트는 1분 뒤 실패
+  TEST_OPTIONS: -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 60
+  DESTINATION: platform=iOS Simulator,name=iPhone 17,OS=27.2
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.changes.outputs.code }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0   # 비교 기준 커밋이 필요함
+      - id: changes
+        uses: ./.github/actions/changes
+
+  unit:
+    needs: changes
+    # skip된 job은 통과로 처리, changes 실패 시에는 실행
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: ./.github/actions/setup
+        with:
+          app-secrets: ${{ secrets.APP_SECRETS }}
+
+      # 막 부팅된 시뮬레이터는 시스템 서비스가 늦게 준비되어 앱 시작이 멈추므로 미리 부팅
+      - name: Boot simulator
+        run: .github/scripts/boot-simulator.sh "$DESTINATION"
+
+      - name: Unit
+        run: xcodebuild $XCODEBUILD $TEST_OPTIONS test -destination "$DESTINATION" -testPlan Unit -resultBundlePath results/Unit.xcresult
+
+      # 실패 문구는 xcresult에만 남음
+      - name: Keep test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: xcresult-${{ github.job }}
+          path: results/
+          if-no-files-found: ignore
+
+  release-build:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: ./.github/actions/setup
+        with:
+          app-secrets: ${{ secrets.APP_SECRETS }}
+
+      # 배포와 같은 스킴·구성, 서명 없이 빌드만 확인
+      - name: Build (Release)
+        run: >-
+          xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi -configuration Release
+          -destination 'generic/platform=iOS' -skipMacroValidation -skipPackagePluginValidation -quiet
+          CODE_SIGNING_ALLOWED=NO build

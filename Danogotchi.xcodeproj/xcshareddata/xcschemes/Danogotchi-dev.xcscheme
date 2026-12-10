@@ -36,6 +36,12 @@
          <TestPlanReference
             reference = "container:Smoke.xctestplan">
          </TestPlanReference>
+         <TestPlanReference
+            reference = "container:Unit.xctestplan">
+         </TestPlanReference>
+         <TestPlanReference
+            reference = "container:Integration.xctestplan">
+         </TestPlanReference>
       </TestPlans>
    </TestAction>
    <LaunchAction
