@@ -12,7 +12,7 @@ concurrency:
 
 # 인자 여러 개를 담아 run에서 따옴표 없이 펼쳐 씀
 env:
-  XCODEBUILD: -project Danogotchi.xcodeproj -scheme Danogotchi-dev -skipMacroValidation -skipPackagePluginValidation -quiet
+  XCODEBUILD: -project Danogotchi.xcodeproj -scheme Danogotchi-dev -skipMacroValidation -skipPackagePluginValidation -clonedSourcePackagesDirPath .spm -quiet
   # CI 러너의 시뮬레이터 클론 멈춤 방지, 멈춘 테스트는 1분 뒤 실패
   TEST_OPTIONS: -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 60
   # UI 테스트는 CI에서 앱 실행에만 최대 50초가 걸려 3분까지 허용
@@ -64,6 +64,8 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           app-secrets: ${{ secrets.APP_SECRETS }}
+
+      - uses: ./.github/actions/packages
 
       # 막 부팅된 시뮬레이터는 시스템 서비스가 늦게 준비되어 앱 시작이 멈추므로 미리 부팅
       - name: Boot simulator
