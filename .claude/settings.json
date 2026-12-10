@@ -3,7 +3,8 @@
     "deny": [
       "Read(/Danogotchi/App/Secret/**)",
       "Edit(/Danogotchi/Data/Local/Model.xcdatamodeld/Model.xcdatamodel/**)",
-      "Edit(/Danogotchi/Data/Local/Model.xcdatamodeld/ModelV2.xcdatamodel/**)"
+      "Edit(/Danogotchi/Data/Local/Model.xcdatamodeld/ModelV2.xcdatamodel/**)",
+      "Bash(gh pr merge *)"
     ],
     "ask": [
       "Edit(/DanogotchiUITests/**)"
