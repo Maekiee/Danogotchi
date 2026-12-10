@@ -1,12 +1,11 @@
 import AVFoundation
-import XCTest
 @testable import Danogotchi
+import XCTest
 
-/// 실제 음성 출력 완료는 시뮬레이터 음성 유무에 좌우되므로 종료 전이는 delegate를 직접 호출해 확인한다
+/// 음성 서비스는 CI 시뮬레이터에서 응답하지 않을 수 있으므로 소리 없이 상태만 확인하고 종료 전이는 delegate를 직접 호출한다
 final class SystemSpeechSynthesizerTests: XCTestCase {
     func test_speakingTextStartsNilThenFollowsSpeakAndFinish() async {
-        let synthesizer = SystemSpeechSynthesizer()
-        defer { synthesizer.stop() }
+        let synthesizer = SystemSpeechSynthesizer(playsAudio: false)
         var iterator = synthesizer.speakingText.makeAsyncIterator()
 
         let initial = await iterator.next()
@@ -22,8 +21,7 @@ final class SystemSpeechSynthesizerTests: XCTestCase {
     }
 
     func test_cancelClearsSpeakingText() async {
-        let synthesizer = SystemSpeechSynthesizer()
-        defer { synthesizer.stop() }
+        let synthesizer = SystemSpeechSynthesizer(playsAudio: false)
         var iterator = synthesizer.speakingText.makeAsyncIterator()
         _ = await iterator.next()
 
@@ -36,8 +34,7 @@ final class SystemSpeechSynthesizerTests: XCTestCase {
     }
 
     func test_lateSubscriberReceivesCurrentlySpeakingText() async {
-        let synthesizer = SystemSpeechSynthesizer()
-        defer { synthesizer.stop() }
+        let synthesizer = SystemSpeechSynthesizer(playsAudio: false)
         synthesizer.speak("cherry")
 
         // 셀이 재사용되어 늦게 구독해도 현재 발음 중인 단어를 바로 안다
