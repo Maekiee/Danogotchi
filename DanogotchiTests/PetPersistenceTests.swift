@@ -320,7 +320,8 @@ final class PetPersistenceTests: XCTestCase {
     private func makeEarnExperienceUseCase() -> DefaultEarnExperienceUseCase {
         DefaultEarnExperienceUseCase(
             learningHistoryRepository: DefaultLearningHistoryRepository(context: context),
-            petRepository: repository
+            petRepository: repository,
+            analytics: NoopAnalyticsTracker()
         )
     }
 

@@ -1,6 +1,6 @@
 import CoreData
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class PersistenceFailureTests: XCTestCase {
     func test_failedUpdateRollsBackAndCanRetry() throws {
@@ -94,7 +94,8 @@ extension PersistenceFailureTests {
         let word = try words.createVocab(vocab: "apple", meaning: "사과")
         let history = DefaultLearningHistoryRepository(context: context)
         let useCase = DefaultEarnExperienceUseCase(learningHistoryRepository: history,
-                                                    petRepository: DefaultPetRepository(context: context))
+                                                   petRepository: DefaultPetRepository(context: context),
+                                                   analytics: NoopAnalyticsTracker())
         let answer = makeQuizAnswer(word)
         context.failsSave = true
         XCTAssertThrowsError(try useCase.record(answer))

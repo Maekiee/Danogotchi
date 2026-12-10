@@ -1,6 +1,6 @@
 import CoreData
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 @MainActor
 final class StudyStatsPersistenceTests: XCTestCase {
@@ -23,7 +23,8 @@ final class StudyStatsPersistenceTests: XCTestCase {
         let repository = DefaultLearningHistoryRepository(context: context)
         let useCase = DefaultEarnExperienceUseCase(
             learningHistoryRepository: repository,
-            petRepository: DefaultPetRepository(context: context)
+            petRepository: DefaultPetRepository(context: context),
+            analytics: NoopAnalyticsTracker()
         )
         let answer = makeQuizAnswer(word)
         XCTAssertEqual(try useCase.record(answer), 20)
@@ -40,7 +41,7 @@ final class StudyStatsPersistenceTests: XCTestCase {
         try repository.addHistory(answer)
         let sameQuestion = makeQuizAnswer(word, createAt: answer.history.createAt, session: answer.session)
         let changedAnswer = makeQuizAnswer(word, isCorrect: false, id: answer.history.id,
-                                          createAt: answer.history.createAt, session: answer.session)
+                                           createAt: answer.history.createAt, session: answer.session)
         let changedSession = QuizSession(id: answer.session.id, startedAt: answer.session.startedAt, questionCount: 2)
         for conflict in [sameQuestion, changedAnswer, makeQuizAnswer(word, createAt: answer.history.createAt, session: changedSession)] {
             XCTAssertThrowsError(try repository.addHistory(conflict))
@@ -95,7 +96,7 @@ final class StudyStatsPersistenceTests: XCTestCase {
         let second = makeQuizAnswer(word, session: session, questionIndex: 1)
         try repository.addHistory(first)
         try repository.addHistory(second)
-        context.delete(try XCTUnwrap(context.fetch(QuizSessionEntity.fetchRequest()).first))
+        try context.delete(XCTUnwrap(context.fetch(QuizSessionEntity.fetchRequest()).first))
         try context.saveOrRollback()
         let rows = try repository.fetchAllHistory()
         XCTAssertEqual(rows.count, 2)
@@ -107,7 +108,7 @@ final class StudyStatsPersistenceTests: XCTestCase {
         try repository.addHistory(third)
         let request = LearningHistoryEntity.fetchRequest()
         request.predicate = NSPredicate(format: "id == %@", third.history.id as CVarArg)
-        context.delete(try XCTUnwrap(context.fetch(request).first))
+        try context.delete(XCTUnwrap(context.fetch(request).first))
         try context.saveOrRollback()
         XCTAssertEqual(try context.count(for: QuizSessionEntity.fetchRequest()), 1)
         XCTAssertEqual(try repository.fetchAllHistory().count, 2)
@@ -119,10 +120,12 @@ final class StudyStatsPersistenceTests: XCTestCase {
         _ = try pets.createPet(makePet())
         let word = try DefaultVocabRepository(context: context).createVocab(vocab: "apple", meaning: "사과")
         let history = DefaultLearningHistoryRepository(context: context)
-        let useCase = DefaultEarnExperienceUseCase(learningHistoryRepository: history, petRepository: pets)
+        let analytics = SpyAnalyticsTracker()
+        let useCase = DefaultEarnExperienceUseCase(learningHistoryRepository: history, petRepository: pets, analytics: analytics)
         let earned = try useCase.record(makeQuizAnswer(word))
         context.failsSave = true
         XCTAssertThrowsError(try useCase.commit(earned: earned, correct: 1, total: 1))
+        XCTAssertEqual(analytics.events, [], "저장 실패면 퀴즈 완료를 기록하지 않는다")
         // 집계는 회차를 쓰지 않으므로 저장소가 읽은 회차·답변으로 확인
         let records = try await history.fetchStatsRecords()
         XCTAssertEqual(records.sessions.count, 1)

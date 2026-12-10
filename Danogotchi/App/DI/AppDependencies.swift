@@ -58,7 +58,8 @@ extension AppDependencies {
     func makeStartQuizUseCase() -> StartQuizUseCase {
         DefaultStartQuizUseCase(
             vocabBookRepository: vocabBookRepository,
-            learningHistoryRepository: makeLearningHistoryRepository()
+            learningHistoryRepository: makeLearningHistoryRepository(),
+            analytics: analytics
         )
     }
 

@@ -81,7 +81,7 @@ Status: approved
     - `AppDIContainer.seedMainFlowForUITesting`: `NoopAnalyticsTracker()`
   - 영향받는 테스트: `SelectInterestUseCaseTests`, `OnboardingInterestViewModelTests`, `PersistenceViewModelTests`, `SaveThemeUseCaseTests`, `SavePhotoThemeUseCaseTests`, `PetPersistenceTests`, `OnboardingPetNameViewModelTests`
   - 확인: 위 테스트 전체
-- [ ] 5. 퀴즈 이벤트
+- [x] 5. 퀴즈 이벤트
   - `StartQuizUseCase` → `quiz_started(word_count)`: `.success`를 돌려주는 두 경로 모두. `word_count`는 `QuizData.words.count`
   - `EarnExperienceUseCase.commit` → `quiz_completed(total, correct, accuracy)`: `addExperience` 성공 뒤. `accuracy`는 `total > 0`이면 `correct * 100 / total`, 아니면 0
     - `commitFailed` 뒤 재시도는 성공한 한 번만 기록되므로 중복되지 않는다.
