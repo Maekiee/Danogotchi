@@ -68,12 +68,20 @@ jobs:
       - uses: ./.github/actions/packages
 
       # 막 부팅된 시뮬레이터는 시스템 서비스가 늦게 준비되어 앱 시작이 멈추므로 미리 부팅
-      - name: Boot simulator
-        run: .github/scripts/boot-simulator.sh "$DESTINATION"
+      # 부팅(4~10분)을 빌드와 동시에 돌려 기다리는 시간을 빌드 안에 묻음, 끝나면 종료 코드를 파일로 남김
+      - name: Boot simulator (start)
+        run: nohup bash -c '.github/scripts/boot-simulator.sh "$DESTINATION"; echo $? > "$RUNNER_TEMP/boot.status"' > "$RUNNER_TEMP/boot.log" 2>&1 &
 
       # 빌드는 한 번만 하고 아래 테스트가 함께 씀
       - name: Build for testing
         run: xcodebuild $XCODEBUILD build-for-testing -destination "$DESTINATION"
+
+      - name: Wait for simulator
+        timeout-minutes: 15
+        run: |
+          until [ -f "$RUNNER_TEMP/boot.status" ]; do sleep 5; done
+          cat "$RUNNER_TEMP/boot.log"
+          exit "$(cat "$RUNNER_TEMP/boot.status")"
 
       - name: Unit
         run: xcodebuild $XCODEBUILD $TEST_OPTIONS test-without-building -destination "$DESTINATION" -testPlan Unit -resultBundlePath results/Unit.xcresult
