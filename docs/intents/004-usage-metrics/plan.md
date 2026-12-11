@@ -136,7 +136,7 @@ Status: approved
 - 개발 빌드: MobileBuildMCP로 9단계 흐름을 진행하고 스크린샷을 남긴다. 사용자가 개발용 프로젝트에서 spec 표의 이벤트가 installationID 사용자와 국가와 함께 보이는지 확인한다.
 - 앱 밖 확인(사용자, 출시 전)
   - TestFlight 빌드 이벤트가 출시용 프로젝트에만 들어온다.
-  - Amplitude 프로젝트가 IP 원본을 저장하지 않는다.
+  - Amplitude 프로젝트가 IP 원본을 저장하지 않는다. 지역·도시 계산을 끌 수 있으면 끈다.
   - App Store 개인정보 항목과 개인정보 처리방침을 갱신했다.
 
 ## 계획 변경 기록 (Deviations)
