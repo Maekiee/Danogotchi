@@ -5,10 +5,7 @@ on:
   push:
     branches: [main]
 
-# 같은 브랜치에서 새 실행이 시작되면 이전 실행은 취소
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+# concurrency를 두지 않음: 같은 그룹은 대기 실행도 새 push에 취소되고, release.yml은 태그 커밋의 취소를 실패로 본다
 
 # 인자 여러 개를 담아 run에서 따옴표 없이 펼쳐 씀
 env:
@@ -42,6 +39,8 @@ jobs:
         with:
           app-secrets: ${{ secrets.APP_SECRETS }}
 
+      - uses: ./.github/actions/packages
+
       # 막 부팅된 시뮬레이터는 시스템 서비스가 늦게 준비되어 앱 시작이 멈추므로 미리 부팅
       - name: Boot simulator
         run: .github/scripts/boot-simulator.sh "$DESTINATION"
@@ -69,6 +68,8 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           app-secrets: ${{ secrets.APP_SECRETS }}
+
+      - uses: ./.github/actions/packages
 
       # 배포와 같은 스킴·구성, 서명 없이 빌드만 확인
       - name: Build (Release)
