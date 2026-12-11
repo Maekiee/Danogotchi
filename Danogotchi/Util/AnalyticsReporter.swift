@@ -43,7 +43,10 @@ enum AnalyticsReporter {
     }
 
     /// 단위 테스트 호스트·UI 테스트 실행이면 전송하지 않음
+    /// UI 테스트는 `-uiTesting*` 인자나 `*_UI_TEST` 환경 변수(StudyStats·Calendar)로 앱을 띄움
     static func isTestRun(environment: [String: String], arguments: [String]) -> Bool {
-        environment["XCTestConfigurationFilePath"] != nil || arguments.contains("-uiTestingReset")
+        environment["XCTestConfigurationFilePath"] != nil
+            || arguments.contains { $0.hasPrefix("-uiTesting") }
+            || environment.keys.contains { $0.hasSuffix("_UI_TEST") }
     }
 }

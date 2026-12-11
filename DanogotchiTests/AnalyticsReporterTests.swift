@@ -13,6 +13,11 @@ final class AnalyticsReporterTests: XCTestCase {
         XCTAssertTrue(AnalyticsReporter.isTestRun(environment: [:], arguments: ["Danogotchi", "-uiTestingReset"]))
     }
 
+    func test_isTestRunWhenScenarioUITestEnvironmentExists() {
+        XCTAssertTrue(AnalyticsReporter.isTestRun(environment: ["STUDY_STATS_UI_TEST": "empty"], arguments: ["Danogotchi"]))
+        XCTAssertTrue(AnalyticsReporter.isTestRun(environment: ["CALENDAR_UI_TEST": "empty"], arguments: ["Danogotchi"]))
+    }
+
     func test_isNotTestRunForNormalLaunch() {
         XCTAssertFalse(AnalyticsReporter.isTestRun(environment: [:], arguments: ["Danogotchi"]))
     }
