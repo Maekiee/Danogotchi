@@ -13,13 +13,15 @@ Status: approved
 ## 사용자 시나리오와 인수 조건 (User stories & acceptance criteria)
 
 - 개발자는 Amplitude에서 온보딩 퍼널을 본다.
-  - 인수 조건: 설치 → 관심사 선택 → 테마 저장 → 알 선택 → 펫 생성 → 첫 퀴즈 완료의 단계별 전환율을 아래 이벤트만으로 만들 수 있다.
+  - 인수 조건: 관심사 선택 화면 조회 → 관심사 선택 → 테마 저장 → 알 선택 → 펫 생성 → 첫 퀴즈 완료의 단계별 전환율을 아래 이벤트만으로 만들 수 있다.
+  - 퍼널 시작은 `[Amplitude] Application Installed`가 아니라 관심사 선택 화면 조회다. 기존 사용자는 업데이트 후 첫 실행에도 `Application Installed`가 기록되지만, 온보딩 화면은 보지 않는다.
 - 개발자는 학습 참여를 본다.
   - 인수 조건: 퀴즈 시작 수, 완료 수, 완료한 퀴즈의 정답률, 하루 퀴즈 완료 수를 볼 수 있다.
 - 개발자는 기능 사용률을 본다.
   - 인수 조건: 화면별 조회 사용자 수와 핵심 행동(단어 추가, 펫 돌보기 등) 사용자 수를 볼 수 있다.
 - 개발자는 리텐션을 본다.
-  - 인수 조건: 설치 후 앱을 다시 실행한 사용자 비율을 D1·D7·D30으로 볼 수 있다.
+  - 인수 조건: 펫을 만든(`pet_created`) 사용자가 앱을 다시 실행한(`[Amplitude] Application Opened`) 비율을 D1·D7·D30으로 볼 수 있다.
+  - 신규 사용자 리텐션의 시작 이벤트는 `pet_created`다. 같은 이유로 `Application Installed`를 시작 이벤트로 쓰지 않는다.
 - 개발자는 위 지표를 국가별로 나눠 본다.
   - 인수 조건: 모든 이벤트에 Amplitude가 IP로 계산한 국가가 붙는다.
 - 개발자는 개발 빌드(Danogotchi-dev)로 앱을 조작하고, 이벤트가 개발용 프로젝트에 들어오는지 확인한다.
@@ -42,7 +44,7 @@ Status: approved
 
 | 이벤트 | 보내는 곳 | 속성 | 쓰는 지표 |
 |---|---|---|---|
-| `[Amplitude] Application Installed` | SDK 자동 수집 | - | 온보딩 퍼널 |
+| `[Amplitude] Application Installed` | SDK 자동 수집 | - | 지표 기준으로 쓰지 않음(업데이트한 기존 사용자도 기록됨) |
 | `[Amplitude] Application Opened` | SDK 자동 수집 | - | 리텐션 |
 | `[Amplitude] Screen Viewed` | `CrashReporter.screenDidAppear` (`ScreenViewedEvent`) | `[Amplitude] Screen Name` | 기능 사용률, 온보딩 퍼널(알 선택 단계) |
 | `interest_selected` | `SelectInterestUseCase` | `topic` | 온보딩 퍼널 |
@@ -59,6 +61,7 @@ Status: approved
 | `study_reminder_toggled` | `StudyReminderUseCase.setEnabled` | `is_enabled` | 기능 사용률 |
 | `appearance_mode_changed` | `AppearanceModeUseCase.set` | `mode` | 기능 사용률 |
 
+- 온보딩 퍼널의 첫 단계는 `[Amplitude] Screen Viewed`(`[Amplitude] Screen Name` = `OnboardingInterestViewController`)로 잰다.
 - 온보딩 퍼널의 알 선택 단계는 UseCase가 없으므로 `[Amplitude] Screen Viewed`(`[Amplitude] Screen Name` = `OnboardingPetNameViewController`)로 잰다.
 - 하루 학습 횟수와 연속 학습일은 `quiz_completed`로 Amplitude에서 계산한다. 따로 이벤트를 두지 않는다.
 
@@ -160,7 +163,7 @@ Status: approved
 
 - 사용자를 어떻게 식별할 것인가? → 확정: installationID를 사용자 ID로 쓴다. Crashlytics와 같은 값이다.
 - 지표마다 필요한 이벤트와 속성, 핵심 이벤트와 화면 이벤트의 경계 → 확정: 위 이벤트 목록. 저장·처리가 있는 행동은 UseCase 이벤트로, 보기만 하는 기능은 `[Amplitude] Screen Viewed`로 잰다.
-- 리텐션의 "다시 왔다" → 확정: 앱 실행(`[Amplitude] Application Opened`)
+- 리텐션의 "다시 왔다" → 확정: 앱 실행(`[Amplitude] Application Opened`). 시작 이벤트는 `pet_created`(2026-12-11 수정)
 - App Store 개인정보 항목과 개인정보 처리 안내, 수집 끄기 → 확정: 수집 끄기 설정은 넣지 않는다. 개인정보 항목과 처리방침만 갱신한다.
 
 ## 승인 (Sign-off)
@@ -168,4 +171,5 @@ Status: approved
 2026-12-10 Maekiee
 
 - 2026-12-10 수정(승인 후 사용자 요청): 원격 설정 끄기, 화면 조회를 `[Amplitude] Screen Viewed`로 변경, 국가별 지표를 위해 IP 수집 유지
+- 2026-12-11 수정(코드 리뷰 지적, 사용자 결정): SDK가 업데이트한 기존 사용자의 첫 실행도 `Application Installed`로 기록하므로, 온보딩 퍼널은 관심사 선택 화면 조회부터, 신규 사용자 리텐션은 `pet_created`부터 센다. 코드는 바꾸지 않는다.
 
