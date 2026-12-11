@@ -94,7 +94,8 @@ extension PersistenceFailureTests {
         let word = try words.createVocab(vocab: "apple", meaning: "사과")
         let history = DefaultLearningHistoryRepository(context: context)
         let useCase = DefaultEarnExperienceUseCase(learningHistoryRepository: history,
-                                                   petRepository: DefaultPetRepository(context: context))
+                                                   petRepository: DefaultPetRepository(context: context),
+                                                   analytics: NoopAnalyticsTracker())
         let answer = makeQuizAnswer(word)
         context.failsSave = true
         XCTAssertThrowsError(try useCase.record(answer))
@@ -124,7 +125,11 @@ extension PersistenceFailureTests {
         let remote = ControlledRemoteVocabBookRepository()
         let serverWords = makeServerVocabs(travelA1, words: ["airport", "depart"])
         remote.vocabs[travelA1] = serverWords
-        let useCase = DefaultSetActiveBookUseCase(vocabBookRepository: books, remoteVocabBookRepository: remote)
+        let useCase = DefaultSetActiveBookUseCase(
+            vocabBookRepository: books,
+            remoteVocabBookRepository: remote,
+            analytics: NoopAnalyticsTracker()
+        )
         context.failsSave = true
 
         do {

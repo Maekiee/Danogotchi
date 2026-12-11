@@ -8,9 +8,15 @@ final class SelectInterestUseCaseTests: XCTestCase {
         let remote = ControlledRemoteVocabBookRepository()
         _ = try books.importBook(key: travelA1, vocabs: makeServerVocabs(travelA1, words: ["airport"]), isActive: true)
         remote.vocabsError = URLError(.notConnectedToInternet)
+        let analytics = SpyAnalyticsTracker()
         let useCase = DefaultSelectInterestUseCase(
-            setActiveBookUseCase: DefaultSetActiveBookUseCase(vocabBookRepository: books, remoteVocabBookRepository: remote),
-            vocabBookRepository: books
+            setActiveBookUseCase: DefaultSetActiveBookUseCase(
+                vocabBookRepository: books,
+                remoteVocabBookRepository: remote,
+                analytics: NoopAnalyticsTracker()
+            ),
+            vocabBookRepository: books,
+            analytics: analytics
         )
 
         do {
@@ -21,5 +27,25 @@ final class SelectInterestUseCaseTests: XCTestCase {
         }
         XCTAssertEqual(try books.readBookSummaries().map(\.key), [travelA1])
         XCTAssertEqual(try books.readActiveBooks().map(\.key), [travelA1])
+        XCTAssertEqual(analytics.events, [])
+    }
+
+    func test_successTracksInterestSelectedOnce() async throws {
+        let books = DefaultVocabBookRepository(context: makeInMemoryContext())
+        _ = try books.importBook(key: travelA1, vocabs: makeServerVocabs(travelA1, words: ["airport"]), isActive: false)
+        let analytics = SpyAnalyticsTracker()
+        let useCase = DefaultSelectInterestUseCase(
+            setActiveBookUseCase: DefaultSetActiveBookUseCase(
+                vocabBookRepository: books,
+                remoteVocabBookRepository: ControlledRemoteVocabBookRepository(),
+                analytics: NoopAnalyticsTracker()
+            ),
+            vocabBookRepository: books,
+            analytics: analytics
+        )
+
+        try await useCase.execute(topic: .travel)
+
+        XCTAssertEqual(analytics.events, [.interestSelected(topic: .travel)])
     }
 }

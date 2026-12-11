@@ -17,8 +17,10 @@ final class OnboardingDIContainer {
 
     func makeOnboardingInterestViewModel() -> OnboardingInterestViewModel {
         OnboardingInterestViewModel(selectInterestUseCase: DefaultSelectInterestUseCase(
-            setActiveBookUseCase: dependencies.makeSetActiveBookUseCase(),
-            vocabBookRepository: dependencies.vocabBookRepository
+            // 온보딩에서는 vocab_book_toggled를 보내지 않음, interest_selected만 기록
+            setActiveBookUseCase: dependencies.makeSetActiveBookUseCase(analytics: NoopAnalyticsTracker()),
+            vocabBookRepository: dependencies.vocabBookRepository,
+            analytics: dependencies.analytics
         ))
     }
 
@@ -39,7 +41,10 @@ final class OnboardingDIContainer {
 
     func makeOnboardingPetNameViewModel(petType: PetType) -> OnboardingPetNameViewModel {
         OnboardingPetNameViewModel(
-            createPetUseCase: DefaultCreatePetUseCase(petRepository: dependencies.petRepository),
+            createPetUseCase: DefaultCreatePetUseCase(
+                petRepository: dependencies.petRepository,
+                analytics: dependencies.analytics
+            ),
             petType: petType
         )
     }

@@ -20,8 +20,20 @@ final class StartQuizUseCaseTests: XCTestCase {
         XCTAssertEqual(Set(quiz.words.map(\.id)).count, 4)
     }
 
+    func test_successTracksQuizStartedWithWordCount() throws {
+        let analytics = SpyAnalyticsTracker()
+        _ = try startQuiz(wordCount: 4, analytics: analytics)
+        XCTAssertEqual(analytics.events, [.quizStarted(wordCount: 4)])
+    }
+
+    func test_notEnoughWordsDoesNotTrack() throws {
+        let analytics = SpyAnalyticsTracker()
+        _ = try startQuiz(wordCount: 3, analytics: analytics)
+        XCTAssertEqual(analytics.events, [])
+    }
+
     /// wordCount가 nil이면 활성 단어장 없이 시작
-    private func startQuiz(wordCount: Int?) throws -> StartQuizResult {
+    private func startQuiz(wordCount: Int?, analytics: AnalyticsTracking = NoopAnalyticsTracker()) throws -> StartQuizResult {
         let context = makeInMemoryContext()
         let books = DefaultVocabBookRepository(context: context)
         if let wordCount {
@@ -30,7 +42,8 @@ final class StartQuizUseCaseTests: XCTestCase {
             for word in makeQuizWords(wordCount) { _ = try books.addVocab(bookId: book.id, from: word) }
         }
         return try DefaultStartQuizUseCase(vocabBookRepository: books,
-                                           learningHistoryRepository: DefaultLearningHistoryRepository(context: context)).execute()
+                                           learningHistoryRepository: DefaultLearningHistoryRepository(context: context),
+                                           analytics: analytics).execute()
     }
 
     func test_startCombinesEveryLearningBookAndCountsWithoutSavedCopies() throws {
@@ -49,7 +62,8 @@ final class StartQuizUseCaseTests: XCTestCase {
         try books.setActive(id: travel.id, isActive: true)
         try books.setActive(id: myBook.id, isActive: true)
         let useCase = DefaultStartQuizUseCase(vocabBookRepository: books,
-                                              learningHistoryRepository: DefaultLearningHistoryRepository(context: context))
+                                              learningHistoryRepository: DefaultLearningHistoryRepository(context: context),
+                                              analytics: NoopAnalyticsTracker())
 
         // 저장 복사본은 원본과 같은 단어라 세지 않는다 — 3개
         guard case .notEnoughWords = try useCase.execute() else { return XCTFail("Copies must not count") }
@@ -67,7 +81,8 @@ final class StartQuizUseCaseTests: XCTestCase {
         for word in makeQuizWords(30) { _ = try books.addVocab(bookId: book.id, from: word) }
         try books.setActive(id: book.id, isActive: true)
         let useCase = DefaultStartQuizUseCase(vocabBookRepository: books,
-                                              learningHistoryRepository: DefaultLearningHistoryRepository(context: context))
+                                              learningHistoryRepository: DefaultLearningHistoryRepository(context: context),
+                                              analytics: NoopAnalyticsTracker())
         guard case let .success(quiz) = try useCase.execute() else { return XCTFail("Expected quiz") }
         XCTAssertEqual(quiz.words.count, 20)
         XCTAssertEqual(Set(quiz.words.map(\.id)).count, 20)
@@ -85,7 +100,11 @@ final class StartQuizUseCaseTests: XCTestCase {
         let studied = try XCTUnwrap(books.readActiveBooks().learningVocabs.first)
         let history = DefaultLearningHistoryRepository(context: context)
         try history.addHistory(makeQuizAnswer(studied))
-        let useCase = DefaultStartQuizUseCase(vocabBookRepository: books, learningHistoryRepository: history)
+        let useCase = DefaultStartQuizUseCase(
+            vocabBookRepository: books,
+            learningHistoryRepository: history,
+            analytics: NoopAnalyticsTracker()
+        )
 
         // 이력을 쓰지 않으면 매번 20/21 확률로 뽑히므로 여러 번 돌려 확인한다
         for _ in 0..<10 {

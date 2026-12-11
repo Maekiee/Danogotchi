@@ -6,9 +6,11 @@ protocol AddVocabUseCase {
 
 final class DefaultAddVocabUseCase: AddVocabUseCase {
     private let vocabBookRepository: VocabBookRepository
+    private let analytics: AnalyticsTracking
 
-    init(vocabBookRepository: VocabBookRepository) {
+    init(vocabBookRepository: VocabBookRepository, analytics: AnalyticsTracking) {
         self.vocabBookRepository = vocabBookRepository
+        self.analytics = analytics
     }
 
     func execute(word: String, meaning: String, partOfSpeech: PartOfSpeech) throws -> Vocab {
@@ -16,7 +18,7 @@ final class DefaultAddVocabUseCase: AddVocabUseCase {
             throw PersistenceError.entityNotFound
         }
 
-        return try vocabBookRepository.addVocab(
+        let vocab = try vocabBookRepository.addVocab(
             bookId: myBook.id,
             word: word,
             meaning: meaning,
@@ -24,5 +26,7 @@ final class DefaultAddVocabUseCase: AddVocabUseCase {
             level: nil,
             partOfSpeech: partOfSpeech
         )
+        analytics.track(.vocabAdded(partOfSpeech: partOfSpeech))
+        return vocab
     }
 }

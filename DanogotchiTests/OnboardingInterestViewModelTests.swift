@@ -129,8 +129,13 @@ private final class InterestTestScreen {
         // 첫 설치 상태 — 나의 단어장만 있고 추천 단어장은 서버에서 받는다
         try DatabaseSeeder.seedIfNeeded(context: context)
         viewModel = OnboardingInterestViewModel(selectInterestUseCase: DefaultSelectInterestUseCase(
-            setActiveBookUseCase: DefaultSetActiveBookUseCase(vocabBookRepository: books, remoteVocabBookRepository: remote),
-            vocabBookRepository: books
+            setActiveBookUseCase: DefaultSetActiveBookUseCase(
+                vocabBookRepository: books,
+                remoteVocabBookRepository: remote,
+                analytics: NoopAnalyticsTracker()
+            ),
+            vocabBookRepository: books,
+            analytics: NoopAnalyticsTracker()
         ))
         let output = viewModel.transform(input: .init(topicSelected: select.asObservable(), nextTapped: next.asObservable()))
         output.interestItems.drive(onNext: { [weak self] in self?.items = $0 }).disposed(by: bag)

@@ -83,7 +83,7 @@ private final class AddVocabTestScreen {
         books = DefaultVocabBookRepository(context: context)
         myBook = try books.createBook(title: "my", bookType: .myBook, level: nil)
         viewModel = AddVocabViewModel(
-            addVocabUseCase: DefaultAddVocabUseCase(vocabBookRepository: books),
+            addVocabUseCase: DefaultAddVocabUseCase(vocabBookRepository: books, analytics: NoopAnalyticsTracker()),
             updateVocabUseCase: DefaultUpdateVocabUseCase(vocabRepository: DefaultVocabRepository(context: context)),
             editingVocab: editing
         )

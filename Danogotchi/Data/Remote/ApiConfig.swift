@@ -8,6 +8,12 @@ enum APIConfig {
         return value
     }
     
+    // MARK: - Amplitude
+
+    enum Amplitude {
+        static let apiKey: String = APIConfig.value("AmplitudeAPIKey")
+    }
+
     // MARK: - Unsplash
 
     enum Unsplash {

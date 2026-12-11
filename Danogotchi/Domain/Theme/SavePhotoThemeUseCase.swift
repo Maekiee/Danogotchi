@@ -7,12 +7,15 @@ protocol SavePhotoThemeUseCase {
 
 final class DefaultSavePhotoThemeUseCase: SavePhotoThemeUseCase {
     private let themeImageRepository: ThemeImageRepository
+    private let analytics: AnalyticsTracking
 
-    init(themeImageRepository: ThemeImageRepository) {
+    init(themeImageRepository: ThemeImageRepository, analytics: AnalyticsTracking) {
         self.themeImageRepository = themeImageRepository
+        self.analytics = analytics
     }
 
     func execute(imageData: Data, crop: PhotoThemeCrop) async throws {
         try await themeImageRepository.replace(imageData: imageData, crop: crop)
+        analytics.track(.themeSaved(source: .photo))
     }
 }

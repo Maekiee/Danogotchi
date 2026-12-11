@@ -13,7 +13,8 @@ final class QuizDIContainer {
     func makeQuizViewModel(quizData: QuizData) -> QuizViewModel {
         var earnExperienceUseCase: EarnExperienceUseCase = DefaultEarnExperienceUseCase(
             learningHistoryRepository: dependencies.makeLearningHistoryRepository(),
-            petRepository: dependencies.petRepository
+            petRepository: dependencies.petRepository,
+            analytics: dependencies.analytics
         )
         #if DEBUG
             earnExperienceUseCase = UITestingSupport.wrapEarnExperienceUseCaseIfRequested(earnExperienceUseCase)

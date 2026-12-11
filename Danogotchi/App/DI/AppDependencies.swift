@@ -12,6 +12,7 @@ struct AppDependencies {
     let vocabBookRepository: VocabBookRepository
     let petRepository: PetRepository
     let appearanceApplier: AppearanceApplying
+    let analytics: AnalyticsTracking
     let reportError: @Sendable (Error) -> Void
 }
 
@@ -39,12 +40,13 @@ extension AppDependencies {
         DefaultStudyReminderUseCase(
             userSettings: userSettingsRepository,
             learningHistoryRepository: makeLearningHistoryRepository(),
-            scheduler: LocalNotificationScheduler()
+            scheduler: LocalNotificationScheduler(),
+            analytics: analytics
         )
     }
 
     func makeAppearanceModeUseCase() -> AppearanceModeUseCase {
-        DefaultAppearanceModeUseCase(userSettings: userSettingsRepository, applier: appearanceApplier)
+        DefaultAppearanceModeUseCase(userSettings: userSettingsRepository, applier: appearanceApplier, analytics: analytics)
     }
 
     func makeOnboardingProgressUseCase() -> OnboardingProgressUseCase {
@@ -57,7 +59,8 @@ extension AppDependencies {
     func makeStartQuizUseCase() -> StartQuizUseCase {
         DefaultStartQuizUseCase(
             vocabBookRepository: vocabBookRepository,
-            learningHistoryRepository: makeLearningHistoryRepository()
+            learningHistoryRepository: makeLearningHistoryRepository(),
+            analytics: analytics
         )
     }
 
@@ -68,10 +71,11 @@ extension AppDependencies {
         return FirestoreVocabBookRepository()
     }
 
-    func makeSetActiveBookUseCase() -> SetActiveBookUseCase {
+    func makeSetActiveBookUseCase(analytics: AnalyticsTracking? = nil) -> SetActiveBookUseCase {
         DefaultSetActiveBookUseCase(
             vocabBookRepository: vocabBookRepository,
-            remoteVocabBookRepository: makeRemoteVocabBookRepository()
+            remoteVocabBookRepository: makeRemoteVocabBookRepository(),
+            analytics: analytics ?? self.analytics
         )
     }
 
@@ -86,7 +90,8 @@ extension AppDependencies {
     func makeToggleSaveVocabUseCase() -> ToggleSaveVocabUseCase {
         DefaultToggleSaveVocabUseCase(
             vocabBookRepository: vocabBookRepository,
-            vocabRepository: makeVocabRepository()
+            vocabRepository: makeVocabRepository(),
+            analytics: analytics
         )
     }
 
@@ -100,7 +105,7 @@ extension AppDependencies {
     func makeSearchThemeViewModel() -> SearchThemeViewModel {
         SearchThemeViewModel(
             searchThemeUseCase: DefaultSearchThemeUseCase(repository: makeSearchThemeRepository()),
-            saveThemeUseCase: DefaultSaveThemeUseCase(themeImageRepository: makeThemeImageRepository()),
+            saveThemeUseCase: DefaultSaveThemeUseCase(themeImageRepository: makeThemeImageRepository(), analytics: analytics),
             reportError: reportError
         )
     }
@@ -110,7 +115,10 @@ extension AppDependencies {
         onClose: @escaping @MainActor @Sendable () -> Void = {}
     ) -> PhotoThemeFeature {
         PhotoThemeFeature(
-            savePhotoThemeUseCase: DefaultSavePhotoThemeUseCase(themeImageRepository: makeThemeImageRepository()),
+            savePhotoThemeUseCase: DefaultSavePhotoThemeUseCase(
+                themeImageRepository: makeThemeImageRepository(),
+                analytics: analytics
+            ),
             reportError: reportError,
             previewPixelSize: Int(screenPixelSize.height),
             onThemeSaved: onThemeSaved,

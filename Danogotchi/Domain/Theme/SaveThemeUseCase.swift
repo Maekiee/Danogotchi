@@ -7,12 +7,15 @@ protocol SaveThemeUseCase {
 
 final class DefaultSaveThemeUseCase: SaveThemeUseCase {
     private let themeImageRepository: ThemeImageRepository
+    private let analytics: AnalyticsTracking
 
-    init(themeImageRepository: ThemeImageRepository) {
+    init(themeImageRepository: ThemeImageRepository, analytics: AnalyticsTracking) {
         self.themeImageRepository = themeImageRepository
+        self.analytics = analytics
     }
 
     func execute(rawUrl: String) async throws {
         try await themeImageRepository.replace(rawUrl: rawUrl)
+        analytics.track(.themeSaved(source: .search))
     }
 }

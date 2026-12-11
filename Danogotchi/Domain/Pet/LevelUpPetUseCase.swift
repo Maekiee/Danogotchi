@@ -7,10 +7,12 @@ protocol LevelUpPetUseCase {
 
 final class DefaultLevelUpPetUseCase: LevelUpPetUseCase {
     private let petRepository: PetRepository
+    private let analytics: AnalyticsTracking
     private let now: () -> Date
 
-    init(petRepository: PetRepository, now: @escaping () -> Date = Date.init) {
+    init(petRepository: PetRepository, analytics: AnalyticsTracking, now: @escaping () -> Date = Date.init) {
         self.petRepository = petRepository
+        self.analytics = analytics
         self.now = now
     }
 
@@ -26,6 +28,9 @@ final class DefaultLevelUpPetUseCase: LevelUpPetUseCase {
         }
 
         try petRepository.updatePet(pet)
+        if canLevelUp {
+            analytics.track(.petLeveledUp(level: pet.level))
+        }
 
         return PetActionResult(
             info: PetDisplayInfo(pet: pet),

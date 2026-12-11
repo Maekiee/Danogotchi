@@ -219,10 +219,10 @@ private final class PetTestScreen {
         if let pet { _ = try repository.createPet(pet) }
         viewModel = PetViewModel(
             fetchPetStateUseCase: DefaultFetchPetStateUseCase(petRepository: repository, now: { testBase }),
-            carePetUseCase: DefaultCarePetUseCase(petRepository: repository, now: { testBase }),
-            levelUpPetUseCase: DefaultLevelUpPetUseCase(petRepository: repository, now: { testBase }),
+            carePetUseCase: DefaultCarePetUseCase(petRepository: repository, analytics: NoopAnalyticsTracker(), now: { testBase }),
+            levelUpPetUseCase: DefaultLevelUpPetUseCase(petRepository: repository, analytics: NoopAnalyticsTracker(), now: { testBase }),
             adjustPetLevelUseCase: DefaultAdjustPetLevelUseCase(petRepository: repository, now: { testBase }),
-            revivePetUseCase: DefaultRevivePetUseCase(petRepository: repository, now: { testBase }),
+            revivePetUseCase: DefaultRevivePetUseCase(petRepository: repository, analytics: NoopAnalyticsTracker(), now: { testBase }),
             fetchCurrentWeatherUseCase: weather,
             reportError: { [reporter] in reporter.record($0) }
         )

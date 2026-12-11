@@ -39,6 +39,7 @@ final class AppDIContainer {
             vocabBookRepository: DefaultVocabBookRepository(context: coreDataStack.viewContext),
             petRepository: DefaultPetRepository(context: coreDataStack.viewContext),
             appearanceApplier: WindowAppearanceApplier(window: window),
+            analytics: DefaultAnalyticsTracker(),
             reportError: reportError
         )
         self.databasePreparer = databasePreparer ?? CoreDataPreparer(stack: coreDataStack)
@@ -86,7 +87,10 @@ final class AppDIContainer {
         /// UI 테스트 전용, 여행 단어장 학습 중인 메인 화면 상태 생성
         func seedMainFlowForUITesting() throws {
             try seedThemeSelectedForUITesting()
-            _ = try DefaultCreatePetUseCase(petRepository: dependencies.petRepository).execute(type: .sprout, name: "테스트")
+            _ = try DefaultCreatePetUseCase(petRepository: dependencies.petRepository, analytics: NoopAnalyticsTracker()).execute(
+                type: .sprout,
+                name: "테스트"
+            )
         }
 
         /// UI 테스트 전용, 관심사·테마만 고른 상태 생성(펫 없음)

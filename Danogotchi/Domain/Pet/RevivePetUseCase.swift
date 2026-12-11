@@ -7,10 +7,12 @@ protocol RevivePetUseCase {
 
 final class DefaultRevivePetUseCase: RevivePetUseCase {
     private let petRepository: PetRepository
+    private let analytics: AnalyticsTracking
     private let now: () -> Date
 
-    init(petRepository: PetRepository, now: @escaping () -> Date = Date.init) {
+    init(petRepository: PetRepository, analytics: AnalyticsTracking, now: @escaping () -> Date = Date.init) {
         self.petRepository = petRepository
+        self.analytics = analytics
         self.now = now
     }
 
@@ -30,6 +32,9 @@ final class DefaultRevivePetUseCase: RevivePetUseCase {
         }
 
         try petRepository.updatePet(settled)
+        if rejection == nil {
+            analytics.track(.petRevived)
+        }
 
         return PetActionResult(info: PetDisplayInfo(pet: settled), rejection: rejection)
     }

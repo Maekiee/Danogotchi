@@ -31,7 +31,10 @@ final class LibraryDIContainer {
 
     func makeAddVocabViewModel(editingVocab: Vocab? = nil) -> AddVocabViewModel {
         AddVocabViewModel(
-            addVocabUseCase: DefaultAddVocabUseCase(vocabBookRepository: dependencies.vocabBookRepository),
+            addVocabUseCase: DefaultAddVocabUseCase(
+                vocabBookRepository: dependencies.vocabBookRepository,
+                analytics: dependencies.analytics
+            ),
             updateVocabUseCase: DefaultUpdateVocabUseCase(vocabRepository: dependencies.makeVocabRepository()),
             editingVocab: editingVocab
         )

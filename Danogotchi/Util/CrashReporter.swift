@@ -41,10 +41,11 @@ enum CrashReporter {
         Crashlytics.crashlytics().setCustomValue(value, forKey: key.rawValue)
     }
 
-    /// 화면 breadcrumb와 current_screen 갱신
+    /// 화면 breadcrumb와 current_screen 갱신, Amplitude 화면 조회 전송
     static func screenDidAppear(_ name: String) {
         log("screen: \(name)")
         setValue(name, for: .currentScreen)
+        AnalyticsReporter.screenViewed(name)
     }
 
     /// non-fatal 에러 기록

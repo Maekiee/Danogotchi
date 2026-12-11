@@ -11,10 +11,12 @@ protocol AppearanceModeUseCase {
 final class DefaultAppearanceModeUseCase: AppearanceModeUseCase {
     private let userSettings: UserSettingsRepository
     private let applier: AppearanceApplying
+    private let analytics: AnalyticsTracking
 
-    init(userSettings: UserSettingsRepository, applier: AppearanceApplying) {
+    init(userSettings: UserSettingsRepository, applier: AppearanceApplying, analytics: AnalyticsTracking) {
         self.userSettings = userSettings
         self.applier = applier
+        self.analytics = analytics
     }
 
     var current: AppearanceMode {
@@ -24,6 +26,7 @@ final class DefaultAppearanceModeUseCase: AppearanceModeUseCase {
     func set(_ mode: AppearanceMode) {
         userSettings.appearanceMode = mode
         applier.apply(mode)
+        analytics.track(.appearanceModeChanged(mode: mode))
     }
 
     func applySaved() {

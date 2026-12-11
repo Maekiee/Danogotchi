@@ -23,7 +23,8 @@ final class StudyStatsPersistenceTests: XCTestCase {
         let repository = DefaultLearningHistoryRepository(context: context)
         let useCase = DefaultEarnExperienceUseCase(
             learningHistoryRepository: repository,
-            petRepository: DefaultPetRepository(context: context)
+            petRepository: DefaultPetRepository(context: context),
+            analytics: NoopAnalyticsTracker()
         )
         let answer = makeQuizAnswer(word)
         XCTAssertEqual(try useCase.record(answer), 20)
@@ -119,10 +120,12 @@ final class StudyStatsPersistenceTests: XCTestCase {
         _ = try pets.createPet(makePet())
         let word = try DefaultVocabRepository(context: context).createVocab(vocab: "apple", meaning: "사과")
         let history = DefaultLearningHistoryRepository(context: context)
-        let useCase = DefaultEarnExperienceUseCase(learningHistoryRepository: history, petRepository: pets)
+        let analytics = SpyAnalyticsTracker()
+        let useCase = DefaultEarnExperienceUseCase(learningHistoryRepository: history, petRepository: pets, analytics: analytics)
         let earned = try useCase.record(makeQuizAnswer(word))
         context.failsSave = true
         XCTAssertThrowsError(try useCase.commit(earned: earned, correct: 1, total: 1))
+        XCTAssertEqual(analytics.events, [], "저장 실패면 퀴즈 완료를 기록하지 않는다")
         // 집계는 회차를 쓰지 않으므로 저장소가 읽은 회차·답변으로 확인
         let records = try await history.fetchStatsRecords()
         XCTAssertEqual(records.sessions.count, 1)

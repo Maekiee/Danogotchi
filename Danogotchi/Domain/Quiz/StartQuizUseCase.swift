@@ -10,13 +10,16 @@ final class DefaultStartQuizUseCase: StartQuizUseCase {
     static let minimumWordCount = 4
     private let vocabBookRepository: VocabBookRepository
     private let learningHistoryRepository: LearningHistoryRepository
+    private let analytics: AnalyticsTracking
 
     init(
         vocabBookRepository: VocabBookRepository,
-        learningHistoryRepository: LearningHistoryRepository
+        learningHistoryRepository: LearningHistoryRepository,
+        analytics: AnalyticsTracking
     ) {
         self.vocabBookRepository = vocabBookRepository
         self.learningHistoryRepository = learningHistoryRepository
+        self.analytics = analytics
     }
 
     func execute() throws -> StartQuizResult {
@@ -27,17 +30,19 @@ final class DefaultStartQuizUseCase: StartQuizUseCase {
             return .notEnoughWords
         }
 
+        let words: [Vocab]
         if allWords.count <= Self.maxQuizWordCount {
-            return .success(QuizData(words: allWords.shuffled(), allWord: allWords))
+            words = allWords.shuffled()
+        } else {
+            let stats = try learningHistoryRepository.fetchAllHistory().statsByVocab()
+            var generator = SystemRandomNumberGenerator()
+            words = allWords.selectQuizVocabs(
+                stats: stats,
+                limit: Self.maxQuizWordCount,
+                using: &generator
+            )
         }
-
-        let stats = try learningHistoryRepository.fetchAllHistory().statsByVocab()
-        var generator = SystemRandomNumberGenerator()
-        let selected = allWords.selectQuizVocabs(
-            stats: stats,
-            limit: Self.maxQuizWordCount,
-            using: &generator
-        )
-        return .success(QuizData(words: selected, allWord: allWords))
+        analytics.track(.quizStarted(wordCount: words.count))
+        return .success(QuizData(words: words, allWord: allWords))
     }
 }

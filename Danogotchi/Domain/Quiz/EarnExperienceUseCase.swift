@@ -8,13 +8,16 @@ protocol EarnExperienceUseCase {
 final class DefaultEarnExperienceUseCase: EarnExperienceUseCase {
     private let learningHistoryRepository: LearningHistoryRepository
     private let petRepository: PetRepository
+    private let analytics: AnalyticsTracking
 
     init(
         learningHistoryRepository: LearningHistoryRepository,
-        petRepository: PetRepository
+        petRepository: PetRepository,
+        analytics: AnalyticsTracking
     ) {
         self.learningHistoryRepository = learningHistoryRepository
         self.petRepository = petRepository
+        self.analytics = analytics
     }
 
     func record(_ answer: QuizAnswer) throws -> Int {
@@ -31,6 +34,7 @@ final class DefaultEarnExperienceUseCase: EarnExperienceUseCase {
         guard try petRepository.addExperience(earned + bonus) != nil else {
             throw PersistenceError.entityNotFound
         }
+        analytics.track(.quizCompleted(total: total, correct: correct))
         return ExperienceGain(earned: earned, perfectBonus: bonus)
     }
 }

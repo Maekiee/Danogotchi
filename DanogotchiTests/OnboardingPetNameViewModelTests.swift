@@ -135,8 +135,10 @@ private final class PetNameTestScreen {
 
     init() {
         repository = DefaultPetRepository(context: context)
-        viewModel = OnboardingPetNameViewModel(createPetUseCase: DefaultCreatePetUseCase(petRepository: repository),
-                                               petType: .sprout)
+        viewModel = OnboardingPetNameViewModel(
+            createPetUseCase: DefaultCreatePetUseCase(petRepository: repository, analytics: NoopAnalyticsTracker()),
+            petType: .sprout
+        )
         let output = viewModel.transform(input: .init(nameText: name.asObservable(), doneTapped: done.asObservable()))
         output.errorMessage.drive(onNext: { [weak self] in self?.errors.append($0) }).disposed(by: bag)
         output.isDoneEnabled.drive(onNext: { [weak self] in self?.isDoneEnabled = $0 }).disposed(by: bag)

@@ -48,10 +48,10 @@ final class MainDIContainer {
         let petRepository = dependencies.petRepository
         return PetViewModel(
             fetchPetStateUseCase: DefaultFetchPetStateUseCase(petRepository: petRepository),
-            carePetUseCase: DefaultCarePetUseCase(petRepository: petRepository),
-            levelUpPetUseCase: DefaultLevelUpPetUseCase(petRepository: petRepository),
+            carePetUseCase: DefaultCarePetUseCase(petRepository: petRepository, analytics: dependencies.analytics),
+            levelUpPetUseCase: DefaultLevelUpPetUseCase(petRepository: petRepository, analytics: dependencies.analytics),
             adjustPetLevelUseCase: DefaultAdjustPetLevelUseCase(petRepository: petRepository),
-            revivePetUseCase: DefaultRevivePetUseCase(petRepository: petRepository),
+            revivePetUseCase: DefaultRevivePetUseCase(petRepository: petRepository, analytics: dependencies.analytics),
             fetchCurrentWeatherUseCase: makeFetchCurrentWeatherUseCase(),
             reportError: dependencies.reportError
         )

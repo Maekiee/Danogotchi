@@ -11,7 +11,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
         FirebaseApp.configure()
-        CrashReporter.setUserID(DefaultInstallationIDRepository().installationID)
+        let installationID = DefaultInstallationIDRepository().installationID
+        CrashReporter.setUserID(installationID)
+        let processInfo = ProcessInfo.processInfo
+        if !AnalyticsReporter.isTestRun(environment: processInfo.environment, arguments: processInfo.arguments) {
+            AnalyticsReporter.configure(apiKey: APIConfig.Amplitude.apiKey, userID: installationID)
+        }
         CrashReporter.shouldRecord = CrashReportPolicy.shouldRecord
         CrashReporter.setValue(Bundle.main.preferredLocalizations.first ?? "unknown", for: .appLanguage)
         DeviceContextMonitor.start()

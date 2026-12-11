@@ -12,17 +12,20 @@ final class DefaultStudyReminderUseCase: StudyReminderUseCase {
     private let userSettings: UserSettingsRepository
     private let learningHistoryRepository: LearningHistoryRepository
     private let scheduler: LocalNotificationScheduling
+    private let analytics: AnalyticsTracking
     private let now: () -> Date
 
     init(
         userSettings: UserSettingsRepository,
         learningHistoryRepository: LearningHistoryRepository,
         scheduler: LocalNotificationScheduling,
+        analytics: AnalyticsTracking,
         now: @escaping () -> Date = Date.init
     ) {
         self.userSettings = userSettings
         self.learningHistoryRepository = learningHistoryRepository
         self.scheduler = scheduler
+        self.analytics = analytics
         self.now = now
     }
 
@@ -34,6 +37,7 @@ final class DefaultStudyReminderUseCase: StudyReminderUseCase {
         let lastStudiedAt = isEnabled ? try learningHistoryRepository.fetchAllHistory().last?.createAt : nil
         userSettings.isStudyReminderEnabled = isEnabled
         schedule(lastStudiedAt: lastStudiedAt)
+        analytics.track(.studyReminderToggled(isEnabled: isEnabled))
     }
 
     func refresh() throws {
