@@ -353,3 +353,6 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
   - 이유: "전"은 클론 병렬, "후"는 직렬이라 두 변화가 섞여 있다. Swift Testing만의 효과를 나눠 보려고 쟀다.
   - 결과: 같은 직렬 조건에서 전 Unit 15.6초·Integration 13.2초, 후 16.1초·14.1초다. 테스트 본문 시간 합은 전후가 같다(Unit 약 4초, Integration 약 2초). 줄어든 시간(Unit 37.0 → 16.1초)은 클론을 끈 효과다.
   - A10(플랜 기본값끼리 비교)은 통과한다. 같은 조건에서는 Swift Testing이 빨라지지 않았다는 점을 비교 자료에 함께 적었다.
+- 2026-12-11, 10단계 `/code-review`: 지적 2개 중 1개를 고쳤다.
+  - 고침: `CoreDataPreparerTests`에 `@MainActor`를 붙였다. `CoreDataStack.init`이 메인 큐 `viewContext`의 속성을 바꾸는데, 이 suite만 빠져 백그라운드에서 돌았다(5단계 `@MainActor` 규칙).
+  - 고치지 않음: "stub 핸들러 안 `#expect`의 실패가 테스트에 묶이지 않는다"는 지적. `DefaultSearchThemeRepositoryTests`의 `page=2` 검사를 임시로 틀리게 바꾸자 그 테스트가 실패하고 실행도 실패했다(되돌림).

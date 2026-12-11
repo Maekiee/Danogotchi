@@ -5,6 +5,7 @@ import Testing
 
 /// 스토어를 열기 직전에 실패시켜 실제 스토어 파일은 건드리지 않는다
 @Suite(.tags(.integration))
+@MainActor
 final class CoreDataPreparerTests {
     @Test func storeLoadFailureIsTaggedAsLoadStore() {
         let preparer = CoreDataPreparer(stack: makeStack(failingWith: CocoaError(.fileReadCorruptFile)))
