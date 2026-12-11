@@ -10,5 +10,10 @@ udid=$(xcrun simctl list devices available -j |
   jq -r --arg rt "$runtime" --arg n "$name" '.devices[$rt][]? | select(.name == $n) | .udid' | head -1)
 if [ -z "$udid" ]; then echo "::error::시뮬레이터를 찾지 못했습니다: $1"; exit 1; fi
 xcrun simctl bootstatus "$udid" -b
-# 기본 사진이 준비되지 않은 채 부팅되는 러너가 있어, 사진첩 UI 테스트가 고를 사진을 직접 넣음
-xcrun simctl addmedia "$udid" "$(dirname "$0")/../../DanogotchiTests/Fixtures/ImagePipeline/pipeline-4-original.jpg"
+# 기본 사진이 준비되지 않은 채 부팅되는 러너가 있어, 사진첩 UI 테스트가 고를 작은 사진(320×160)을 직접 넣음
+xcrun simctl addmedia "$udid" "$(dirname "$0")/../../DanogotchiTests/Fixtures/theme-pattern.heic"
+# 사진 앱을 한 번 띄워 사진첩 준비를 테스트 전에 끝냄, 느린 러너에서 사진 선택 화면이 늦게 뜨는 것을 줄임
+# shortcut: 10초는 어림값, 사진첩 테스트가 다시 흔들리면 사진첩 준비 완료를 확인하는 방법으로 바꾼다
+xcrun simctl launch "$udid" com.apple.mobileslideshow >/dev/null
+sleep 10
+xcrun simctl terminate "$udid" com.apple.mobileslideshow
