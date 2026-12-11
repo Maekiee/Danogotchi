@@ -48,17 +48,18 @@ final class PhotoThemeOnboardingUITests: XCTestCase {
         app.buttons[photoTitle].tap()
 
         // 시뮬레이터 기본 사진 중 첫 장을 고른다 — 사진첩 격자 칸의 시스템 식별자
+        // 사진첩은 별도 프로세스라 느린 CI 러너에서 10초를 넘기므로 30초까지 기다린다
         let photo = app.images.matching(identifier: "PXGGridLayout-Info").firstMatch
-        XCTAssertTrue(photo.waitForExistence(timeout: 10), "사진첩에 사진이 없다")
+        XCTAssertTrue(photo.waitForExistence(timeout: 30), "사진첩에 사진이 없다")
         // 별도 프로세스 화면이라 isHittable이 늘 false다 — 좌표로 누른다
         photo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
 
         let confirm = app.buttons["이미지 테마로 지정"]
-        XCTAssertTrue(confirm.waitForEnabled(true, timeout: 10))
+        XCTAssertTrue(confirm.waitForEnabled(true, timeout: 30), "사진을 고른 뒤 지정 버튼이 켜지지 않았다")
         confirm.tap()
 
         // 저장 후 모달이 닫히고 온보딩이 알 선택으로 이어진다
-        XCTAssertTrue(app.staticTexts["함께할 알을 골라주세요"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["함께할 알을 골라주세요"].waitForExistence(timeout: 30), "저장 후 알 선택 화면으로 넘어가지 않았다")
     }
 
     // MARK: - Helpers
