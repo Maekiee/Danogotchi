@@ -148,4 +148,4 @@ Status: approved
   - 가이드의 "자동 수집은 SDK 기본값만"은 따르지 않는다. spec에서 앱 생명주기 수집을 켜기로 정했다.
 - 2026-12-10 (1단계): 출시용 프로젝트를 아직 만들지 않아 `AMPLITUDE_API_KEY[config=Release]`와 `APP_SECRETS` 갱신을 미룬다. Release 빌드는 빈 키라 Amplitude를 시작하지 않는다. `v*.*.*` 태그 push 전에 반드시 넣는다.
 - 2026-12-10 (2단계): `enableDiagnostics: false`를 추가했다. 개발 빌드 실행 로그에서 Crashlytics가 "SIGABRT 등에 Crashlytics가 아닌 핸들러(AmplitudeCore CrashCatcher)가 있어 크래시 보고를 방해할 수 있다"고 경고했다. 이 핸들러는 SDK 진단 기능이 원격 설정으로 켜는 것이고, 진단은 SDK 상태를 Amplitude에 보내는 용도라 지표와 관계없다.
-- 2026-12-10 (1단계): Xcode가 패키지 최소 버전을 `1.0.0`으로 넣었다(해석된 버전은 1.20.3). plan의 `1.20.2`로 올릴지는 사용자 결정 대기.
+- 2026-12-10 (1단계): Xcode가 패키지 최소 버전을 `1.0.0`으로 넣었다(해석된 버전은 1.20.3). 2026-12-11 사용자 결정으로 plan대로 `1.20.2`로 올렸다.
