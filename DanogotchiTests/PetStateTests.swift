@@ -22,7 +22,7 @@ final class PetStateTests {
     @Test("수치는 0 아래로 내려가지 않는다") func statsDoNotGoBelowZero() {
         let settled = makeState().settled(now: hoursLater(1000))
         for stat in PetCareStat.allCases {
-            #expect(abs(settled[keyPath: stat.keyPath] - 0) <= 0.001, Comment(rawValue: stat.title))
+            #expect(abs(settled[keyPath: stat.keyPath] - 0) <= 0.001, "\(stat.title)")
         }
     }
 

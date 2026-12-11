@@ -1,5 +1,4 @@
 @testable import Danogotchi
-import Foundation
 import Testing
 import UIKit
 
@@ -40,16 +39,6 @@ final class QuizCoordinatorTests {
                    experience: ExperienceGain(earned: 20 * (4 - incorrect.count), perfectBonus: 0))
     }
 
-    /// 메인 액터를 비워 두고 기다린다 — Swift Testing에서는 RunLoop을 직접 돌려도 main queue 작업이 실행되지 않는다
-    private func waitUntil(_ condition: () -> Bool, timeout: TimeInterval = 3) async -> Bool {
-        let deadline = Date().addingTimeInterval(timeout)
-        while Date() < deadline {
-            if condition() { return true }
-            try? await Task.sleep(nanoseconds: 50_000_000)
-        }
-        return condition()
-    }
-
     @Test func startShowsQuizScreenAsRoot() {
         let fixture = makeFixture()
         #expect(fixture.navigation.viewControllers.count == 1)
@@ -75,7 +64,7 @@ final class QuizCoordinatorTests {
 
         fixture.coordinator.quizDidComplete(originalData: data, result: makeResult(fixture, incorrect: [fixture.words[0]]))
 
-        #expect(await waitUntil { fixture.navigation.presentedViewController is CompleteQuizViewController })
+        await waitUntil(timeout: 3) { fixture.navigation.presentedViewController is CompleteQuizViewController }
         #expect(fixture.navigation.presentedViewController?.modalPresentationStyle == .fullScreen)
         #expect(fixture.delegate.finished == 0)
     }
@@ -85,7 +74,7 @@ final class QuizCoordinatorTests {
 
         fixture.coordinator.quizDidTapClose()
 
-        #expect(await waitUntil { fixture.navigation.presentedViewController is UIAlertController })
+        await waitUntil(timeout: 3) { fixture.navigation.presentedViewController is UIAlertController }
         let alert = try #require(fixture.navigation.presentedViewController as? UIAlertController)
         #expect(alert.title == String(localized: "학습 중단"))
         #expect(alert.message == String(localized: "정말로 학습을 중단하시겠습니까?"))
@@ -100,16 +89,16 @@ final class QuizCoordinatorTests {
         let data = QuizData(words: fixture.words, allWord: fixture.words)
         let incorrect = [fixture.words[1]]
         fixture.coordinator.quizDidComplete(originalData: data, result: makeResult(fixture, incorrect: incorrect))
-        #expect(await waitUntil { fixture.navigation.presentedViewController is CompleteQuizViewController })
+        await waitUntil(timeout: 3) { fixture.navigation.presentedViewController is CompleteQuizViewController }
 
         fixture.coordinator.completeQuizDidSelectAction(.retryIncorrect(words: incorrect), originalQuizData: data,
                                                         result: makeResult(fixture, incorrect: incorrect))
 
-        #expect(await waitUntil {
+        await waitUntil(timeout: 3) {
             fixture.navigation.presentedViewController == nil
                 && fixture.navigation.topViewController is QuizViewController
                 && fixture.navigation.topViewController !== first
-        })
+        }
         #expect(fixture.navigation.viewControllers.count == 1)
         #expect(fixture.delegate.finished == 0)
     }

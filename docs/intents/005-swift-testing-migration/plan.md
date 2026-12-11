@@ -356,3 +356,18 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
 - 2026-12-11, 10단계 `/code-review`: 지적 2개 중 1개를 고쳤다.
   - 고침: `CoreDataPreparerTests`에 `@MainActor`를 붙였다. `CoreDataStack.init`이 메인 큐 `viewContext`의 속성을 바꾸는데, 이 suite만 빠져 백그라운드에서 돌았다(5단계 `@MainActor` 규칙).
   - 고치지 않음: "stub 핸들러 안 `#expect`의 실패가 테스트에 묶이지 않는다"는 지적. `DefaultSearchThemeRepositoryTests`의 `page=2` 검사를 임시로 틀리게 바꾸자 그 테스트가 실패하고 실행도 실패했다(되돌림).
+- 2026-12-11, 10단계 `/simplify`: 네 관점(재사용·단순화·효율·근본 원인) 리뷰에서 6가지를 고쳤다.
+  - `QuizCoordinatorTests`: 3단계에서 만든 비공개 `waitUntil`을 지우고 공용 `waitUntil(timeout: 3)`을 쓴다.
+  - `PetPersistenceTests`: XCTest식 `!` 변수와 `deinit`을 `let`과 `init`으로 바꿨다. 옵셔널을 푸는 `guard … Issue.record; return` 6곳은 `try #require(…)`로 바꿨다.
+  - `TestExpectation`: 확인 간격을 10ms에서 1ms로 줄였다. Unit 테스트 본문 시간 합이 4.0~4.1초에서 3.5~3.8초로 줄었다(XCTest 3.9초).
+  - `makeInMemoryContext`·`makeFailingSaveContext`에 `@MainActor`를 붙였다. suite에 `@MainActor`를 빠뜨리면 컴파일러가 막는다.
+  - `Comment(rawValue: x)` 24곳을 `"\(x)"`로 바꿨다.
+  - UIKit·CoreData를 import하는 파일 30개에서 변환이 더한 `import Foundation`을 지웠다.
+  - 건너뜀
+    - `.live` 태그 제거: spec R5의 결정이다.
+    - `final class` suite를 `struct`로 바꾸기: 82개 파일이 바뀌어 1:1 변환 범위를 넘는다.
+    - `do/catch` 오류 검사를 `#expect(throws:)`로 바꾸기: XCTest의 모양을 그대로 옮긴 것이다.
+    - `TestExpectationTests`의 시간 제한 줄이기: 0.13초를 얻지만 느린 CI에서 흔들릴 수 있다.
+    - 가짜 응답을 세션별로 나누기, CI Live 단계를 태그로 고르기: 이번 브랜치에서 바뀐 부분이 아니고, 직렬 실행에서는 효과가 없다.
+    - Xcode가 바꾼 플랜의 `options` 줄바꿈: 편집기에서 저장하면 다시 생긴다.
+  - 확인: 빌드 경고는 늘지 않았다(남은 테스트 경고 3개는 마이그레이션 전부터 있다). All 480개, Unit 375개가 통과했다. Unit·Integration을 5번씩 다시 재서 비교 자료의 "후" 값을 바꿨다(Unit 16.1초, Integration 14.0초).

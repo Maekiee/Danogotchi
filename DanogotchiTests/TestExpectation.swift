@@ -38,7 +38,7 @@ func fulfillment(of expectations: [TestExpectation], timeout: TimeInterval,
     while Date() < deadline {
         if expectations.contains(where: { $0.isInverted && $0.isMet }) { break }
         if !waitsFullTimeout, expectations.allSatisfy(\.isMet) { break }
-        try? await Task.sleep(nanoseconds: 10_000_000)
+        try? await Task.sleep(nanoseconds: 1_000_000)
     }
     for expectation in expectations {
         if expectation.isInverted {

@@ -1,5 +1,4 @@
 @testable import Danogotchi
-import Foundation
 import ImageIO
 import Testing
 import UIKit
@@ -140,7 +139,7 @@ final class ThemeImagePersistenceTests {
         let expected = ["w": String(Int(size.width)), "h": String(Int(size.height)),
                         "fit": "crop", "crop": "center", "fm": "heic", "q": "85", "ixid": "test"]
         for (name, value) in expected {
-            #expect(items.filter { $0.name == name }.map(\.value) == [value], Comment(rawValue: name))
+            #expect(items.filter { $0.name == name }.map(\.value) == [value], "\(name)")
         }
     }
 
@@ -157,7 +156,7 @@ final class ThemeImagePersistenceTests {
             let expected = ["w": String(Int(size.width)), "h": String(Int(size.height)),
                             "fit": "crop", "crop": "center", "fm": format, "q": "85", "ixid": "test"]
             for (name, value) in expected {
-                #expect(items.filter { $0.name == name }.map(\.value) == [value], Comment(rawValue: name))
+                #expect(items.filter { $0.name == name }.map(\.value) == [value], "\(name)")
             }
         }
         #expect(fixture.userInfo.currentThemeUrl == legacyURL)

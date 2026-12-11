@@ -1,6 +1,5 @@
 import CoreData
 @testable import Danogotchi
-import Foundation
 import Testing
 
 final class CrashReporterTests {

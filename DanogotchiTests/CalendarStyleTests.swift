@@ -14,10 +14,10 @@ final class CalendarStyleTests {
     @Test func partTitleNamesEachPartOfSpeechAndFallsBackToUnknown() {
         let expected = ["noun": "명사", "verb": "동사", "adj": "형용사", "adv": "부사"]
         for (id, title) in expected {
-            #expect(CalendarStyle.partTitle(id) == String(localized: String.LocalizationValue(title)), Comment(rawValue: id))
+            #expect(CalendarStyle.partTitle(id) == String(localized: String.LocalizationValue(title)), "\(id)")
         }
         for id in ["unknown", "", nil] {
-            #expect(CalendarStyle.partTitle(id) == String(localized: "미분류"), Comment(rawValue: String(describing: id)))
+            #expect(CalendarStyle.partTitle(id) == String(localized: "미분류"), "\(id)")
         }
     }
 

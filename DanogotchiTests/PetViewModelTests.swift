@@ -1,6 +1,5 @@
 import CoreData
 @testable import Danogotchi
-import Foundation
 import RxCocoa
 import RxSwift
 import Testing

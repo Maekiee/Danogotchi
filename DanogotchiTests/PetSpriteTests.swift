@@ -1,5 +1,4 @@
 @testable import Danogotchi
-import Foundation
 import Testing
 import UIKit
 
@@ -189,7 +188,7 @@ final class PetSpriteTests {
 
     @Test("사망하면 기분과 무관하게 sleep을 재생한다") func deadPetPlaysSleepRegardlessOfMood() {
         for mood in PetMood.allCases {
-            #expect(PetSpriteClip(mood: mood, isDead: true) == .sleep, Comment(rawValue: mood.rawValue))
+            #expect(PetSpriteClip(mood: mood, isDead: true) == .sleep, "\(mood.rawValue)")
         }
     }
 
@@ -210,7 +209,7 @@ final class PetSpriteTests {
         #expect(expected.count == PetMood.allCases.count)
 
         for mood in PetMood.allCases {
-            #expect(PetSpriteClip(mood: mood, isDead: false) == expected[mood], Comment(rawValue: mood.rawValue))
+            #expect(PetSpriteClip(mood: mood, isDead: false) == expected[mood], "\(mood.rawValue)")
         }
     }
 

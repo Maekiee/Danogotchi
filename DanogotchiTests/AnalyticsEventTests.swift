@@ -28,7 +28,7 @@ final class AnalyticsEventTests {
 
         for (event, name, properties) in cases {
             #expect(event.name == name)
-            #expect(event.properties == properties, Comment(rawValue: name))
+            #expect(event.properties == properties, "\(name)")
         }
     }
 

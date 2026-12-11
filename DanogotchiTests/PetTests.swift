@@ -52,7 +52,7 @@ final class PetTests {
         }
         #expect(abs(pet.state.hp - PetState.maxHP) <= 0.001)
         for stat in PetCareStat.allCases {
-            #expect(pet.state[keyPath: stat.keyPath] >= PetState.reviveFloor, Comment(rawValue: stat.title))
+            #expect(pet.state[keyPath: stat.keyPath] >= PetState.reviveFloor, "\(stat.title)")
         }
     }
 

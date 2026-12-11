@@ -13,7 +13,7 @@ final class DefaultWeatherRepositoryTests {
         """
         let stub = try makeStubbedApiClient(baseURL: APIConfig.Weather.baseURL) { request in
             let url = try #require(request.url)
-            #expect(url.path.hasSuffix("/weather"), Comment(rawValue: url.path))
+            #expect(url.path.hasSuffix("/weather"), "\(url.path)")
             let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
             #expect(items.contains(URLQueryItem(name: "lat", value: "37.5665")))
             #expect(items.contains(URLQueryItem(name: "lon", value: "126.978")))

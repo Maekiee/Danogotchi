@@ -1,6 +1,5 @@
 import CoreData
 @testable import Danogotchi
-import Foundation
 import RxCocoa
 import RxSwift
 import Testing
@@ -14,8 +13,8 @@ final class OnboardingPetNameViewModelTests {
         let screen = PetNameTestScreen()
         for input in ["   ", "", "\n\t "] {
             screen.name.accept(input)
-            #expect(screen.errors.last == .some(nil), Comment(rawValue: input))
-            #expect(screen.isDoneEnabled == false, Comment(rawValue: input))
+            #expect(screen.errors.last == .some(nil), "\(input)")
+            #expect(screen.isDoneEnabled == false, "\(input)")
         }
         #expect(screen.errors.count == 4)
     }

@@ -1,5 +1,4 @@
 @testable import Danogotchi
-import Foundation
 import ImageIO
 import Testing
 import UIKit

@@ -18,6 +18,7 @@ func hoursAgo(_ hours: Double) -> Date {
 let testModel = NSPersistentContainer(name: "Model").managedObjectModel
 
 /// 테스트마다 빈 스토어를 만든다. `CoreDataStack` 싱글턴은 건드리지 않는다.
+@MainActor
 func makeInMemoryContext() -> NSManagedObjectContext {
     let container = NSPersistentContainer(name: "Model", managedObjectModel: testModel)
     let description = NSPersistentStoreDescription()
@@ -93,6 +94,7 @@ final class FailingSaveContext: NSManagedObjectContext, @unchecked Sendable {
     }
 }
 
+@MainActor
 func makeFailingSaveContext() -> FailingSaveContext {
     let context = FailingSaveContext(concurrencyType: .mainQueueConcurrencyType)
     context.persistentStoreCoordinator = makeInMemoryContext().persistentStoreCoordinator

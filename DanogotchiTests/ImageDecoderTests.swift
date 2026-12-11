@@ -1,5 +1,4 @@
 @testable import Danogotchi
-import Foundation
 import ImageIO
 import Testing
 import UIKit
@@ -35,7 +34,7 @@ final class ImageDecoderTests {
     @Test func truncatedImagePayloadsAreRejected() throws {
         for fileExtension in ["heic", "webp"] {
             let data = try Data(contentsOf: themeFixtureURL(fileExtension))
-            #expect(ImageDecoder.validate(Data(data.prefix(32))) == nil, Comment(rawValue: fileExtension))
+            #expect(ImageDecoder.validate(Data(data.prefix(32))) == nil, "\(fileExtension)")
         }
     }
 
@@ -50,9 +49,9 @@ final class ImageDecoderTests {
     @Test func dataOverloadDownsamplesTheSameBytesWithoutAFile() throws {
         for fileExtension in ["heic", "webp"] {
             let data = try Data(contentsOf: themeFixtureURL(fileExtension))
-            let image = try #require(ImageDecoder.decode(data: data, maxPixelSize: 80)?.cgImage, Comment(rawValue: fileExtension))
-            #expect(image.width == 80, Comment(rawValue: fileExtension))
-            #expect(image.height == 40, Comment(rawValue: fileExtension))
+            let image = try #require(ImageDecoder.decode(data: data, maxPixelSize: 80)?.cgImage, "\(fileExtension)")
+            #expect(image.width == 80, "\(fileExtension)")
+            #expect(image.height == 40, "\(fileExtension)")
             try assertPatternPixels(image)
         }
         #expect(ImageDecoder.decode(data: Data("invalid image".utf8), maxPixelSize: 80) == nil)

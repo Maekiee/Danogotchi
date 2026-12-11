@@ -27,7 +27,7 @@ final class CrashReportPolicyTests {
             ("Firestore 오프라인", NSError(domain: firestoreDomain, code: firestoreUnavailable))
         ]
         for (name, error) in expected {
-            #expect(!CrashReportPolicy.shouldRecord(error), Comment(rawValue: name))
+            #expect(!CrashReportPolicy.shouldRecord(error), "\(name)")
         }
     }
 
@@ -46,7 +46,7 @@ final class CrashReportPolicyTests {
             ("DB 준비", DatabasePreparationError(stage: .seed, underlying: CocoaError(.fileWriteOutOfSpace)))
         ]
         for (name, error) in recorded {
-            #expect(CrashReportPolicy.shouldRecord(error), Comment(rawValue: name))
+            #expect(CrashReportPolicy.shouldRecord(error), "\(name)")
         }
     }
 }

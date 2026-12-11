@@ -1,24 +1,16 @@
 import CoreData
 @testable import Danogotchi
-import Foundation
 import Testing
 
 @Suite(.tags(.integration))
 @MainActor
 final class PetPersistenceTests {
-    // swiftlint:disable:next implicitly_unwrapped_optional
-    private var context: NSManagedObjectContext!
-    // swiftlint:disable:next implicitly_unwrapped_optional
-    private var repository: DefaultPetRepository!
+    private let context: NSManagedObjectContext
+    private let repository: DefaultPetRepository
 
     init() {
         context = makeInMemoryContext()
         repository = DefaultPetRepository(context: context)
-    }
-
-    deinit {
-        repository = nil
-        context = nil
     }
 
     private func petCount() -> Int {
@@ -45,10 +37,7 @@ final class PetPersistenceTests {
         )
         _ = try repository.createPet(pet)
 
-        guard let saved = try repository.readPet() else {
-            Issue.record("펫 저장 실패")
-            return
-        }
+        let saved = try #require(try repository.readPet(), "펫 저장 실패")
         #expect(saved.id == pet.id)
         #expect(saved.type == pet.type)
         #expect(saved.name == pet.name)
@@ -78,10 +67,7 @@ final class PetPersistenceTests {
 
         try repository.updatePet(settled)
 
-        guard let saved = try repository.readPet() else {
-            Issue.record("펫 저장 실패")
-            return
-        }
+        let saved = try #require(try repository.readPet(), "펫 저장 실패")
         #expect(abs(saved.state.satiety - settled.state.satiety) <= 0.0001)
         #expect(abs(saved.state.hp - settled.state.hp) <= 0.0001)
         #expect(abs(saved.state.updatedAt.timeIntervalSince1970 - settled.state.updatedAt.timeIntervalSince1970) <= 0.001)
@@ -95,10 +81,7 @@ final class PetPersistenceTests {
 
         #expect(try (repository.addExperience(60)) == 100)
 
-        guard let saved = try repository.readPet() else {
-            Issue.record("펫 저장 실패")
-            return
-        }
+        let saved = try #require(try repository.readPet(), "펫 저장 실패")
         #expect(saved.experience == 100)
         #expect(saved.state.satiety == 30)
         #expect(saved.state.hp == 12)
@@ -115,10 +98,7 @@ final class PetPersistenceTests {
         _ = try repository.createPet(makePet(stateUpdatedAt: hoursAgo(24)))
         let useCase = DefaultFetchPetStateUseCase(petRepository: repository, now: { testBase })
 
-        guard let info = try useCase.execute() else {
-            Issue.record("조회 실패")
-            return
-        }
+        let info = try #require(try useCase.execute(), "조회 실패")
 
         // 24시간 방치 — 포만감 100 - 24 × 0.8
         #expect(abs(info.pet.state.satiety - 80.8) <= 0.01)
@@ -250,10 +230,7 @@ final class PetPersistenceTests {
         let result = try useCase.execute()
 
         #expect(result?.rejection == nil)
-        guard let saved = try repository.readPet() else {
-            Issue.record("펫 저장 실패")
-            return
-        }
+        let saved = try #require(try repository.readPet(), "펫 저장 실패")
         #expect(saved.state.hp == PetState.maxHP)
         for stat in PetCareStat.allCases {
             #expect(saved.state[keyPath: stat.keyPath] >= PetState.reviveFloor)
@@ -350,10 +327,7 @@ final class PetPersistenceTests {
         let gain = try makeEarnExperienceUseCase().commit(earned: 30, correct: 2, total: 4)
 
         #expect(gain.total == 30)
-        guard let saved = try repository.readPet() else {
-            Issue.record("펫 저장 실패")
-            return
-        }
+        let saved = try #require(try repository.readPet(), "펫 저장 실패")
         #expect(saved.experience == 30)
         #expect(saved.state.hp == 20)
         #expect(abs(saved.state.updatedAt.timeIntervalSince1970 - stateUpdatedAt.timeIntervalSince1970) <= 0.001)
