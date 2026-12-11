@@ -112,9 +112,9 @@ Status: approved
   - 개발 빌드로 온보딩 → 퀴즈 완료 → 펫 돌보기 → 설정 변경을 MobileBuildMCP로 진행한다. 사용자가 개발용 프로젝트에서 이벤트와 속성, 사용자 ID, 국가를 확인한다. 도착 여부만 먼저 볼 때는 2단계의 `amp` 확인 명령을 쓴다.
   - push와 `develop/v2.5.0` 대상 PR 생성은 사용자 확인 뒤. PR 본문에 출시 전 사용자 작업(아래 "증명"의 앱 밖 확인)을 적는다.
 - [ ] 10. 출시 전 작업 (`v*.*.*` 태그 push 전)
-  - [ ] 출시용 키: Amplitude 출시용 프로젝트를 만들고 `Secrets.xcconfig`의 `AMPLITUDE_API_KEY[config=Release]`에 키를 넣는다. 지금 Release 빌드는 빈 키라 이벤트를 보내지 않는다.
-  - [ ] `APP_SECRETS` 갱신: `COPYFILE_DISABLE=1 tar czf - -C Danogotchi/App Secret | base64 | gh secret set APP_SECRETS`
-  - [ ] Amplitude 프로젝트 설정: IP 원본을 저장하지 않는지 확인하고, 지역·도시 계산을 끌 수 있으면 끈다. 개발용·출시용 프로젝트 모두 확인한다.
+  - [x] 출시용 키: Amplitude 출시용 프로젝트를 만들고 `Secrets.xcconfig`의 `AMPLITUDE_API_KEY[config=Release]`에 키를 넣는다. 지금 Release 빌드는 빈 키라 이벤트를 보내지 않는다.
+  - [x] `APP_SECRETS` 갱신: `COPYFILE_DISABLE=1 tar czf - -C Danogotchi/App Secret | base64 | gh secret set APP_SECRETS`
+  - [x] Amplitude 프로젝트 설정: IP 원본을 저장하지 않는지 확인하고, 지역·도시 계산을 끌 수 있으면 끈다. 개발용·출시용 프로젝트 모두 확인한다. → 끄는 설정이 없어 그대로 둔다(계획 변경 기록 2026-12-11)
   - [ ] App Store 개인정보 항목 갱신: 사용 데이터(제품 상호작용), 식별자(사용자 ID), 대략적인 위치. 모두 "신원과 연결되지 않음", "추적에 사용하지 않음".
   - [ ] 개인정보 처리방침 페이지(설정 > 개인정보 처리방침 링크)에 Amplitude 사용을 추가한다.
   - [ ] UI 테스트 전체 실행(`-retry-tests-on-failure -test-iterations 2`)
@@ -144,7 +144,7 @@ Status: approved
 - 개발 빌드: MobileBuildMCP로 9단계 흐름을 진행하고 스크린샷을 남긴다. 사용자가 개발용 프로젝트에서 spec 표의 이벤트가 installationID 사용자와 국가와 함께 보이는지 확인한다.
 - 앱 밖 확인(사용자, 출시 전)
   - TestFlight 빌드 이벤트가 출시용 프로젝트에만 들어온다.
-  - Amplitude 프로젝트가 IP 원본을 저장하지 않는다. 지역·도시 계산을 끌 수 있으면 끈다.
+  - Amplitude의 IP 원본 저장과 지역·도시 계산은 그대로 둔다(계획 변경 기록 2026-12-11).
   - App Store 개인정보 항목과 개인정보 처리방침을 갱신했다.
 
 ## 계획 변경 기록 (Deviations)
@@ -160,3 +160,4 @@ Status: approved
 - 2026-12-10 (1단계): Xcode가 패키지 최소 버전을 `1.0.0`으로 넣었다(해석된 버전은 1.20.3). 2026-12-11 사용자 결정으로 plan대로 `1.20.2`로 올렸다.
 - 2026-12-11 (PR 전 정리): `quiz_completed`의 `accuracy`를 내림에서 반올림으로 바꿨다. 학습 통계 화면(`VocabStats.accuracyPercent`, `CalendarStyle.percentValue`)이 반올림이라 3문제 중 2개 정답이 앱에서는 67, Amplitude에서는 66으로 달라진다.
 - 2026-12-11 (9단계 완료 뒤): PR #43을 머지했다. 증명의 "앱 밖 확인"과 미뤄 둔 Release 키·`APP_SECRETS` 작업을 10단계로 모아 체크리스트로 관리한다.
+- 2026-12-11 (10단계 3번, 사용자 결정): Amplitude 웹 화면에는 IP 원본 저장이나 지역·도시 계산을 끄는 프로젝트 설정이 없다. Support에 수집 후 IP 삭제를 요청하거나 SDK에서 IP를 끄는 방법만 있고, SDK에서 끄면 국가가 기기의 지역 설정 기준으로 바뀐다. 국가별 지표를 IP 기준으로 보기 위해 지금 상태를 그대로 둔다. spec의 개인정보 문구도 실제 상태에 맞췄다.
