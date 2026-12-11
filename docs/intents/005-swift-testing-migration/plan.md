@@ -128,7 +128,7 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
   - `docs/swift-testing-migration.md`의 "자동 변환" 절에 자동으로 변환된 파일 수(64/94)를 적는다.
   - 커밋: `refactor: SwiftFormat으로 테스트 64개 파일을 Swift Testing으로 자동 변환`
 
-- [ ] **4. 공용 도우미 4개를 Swift Testing으로 바꾼다** (R1)
+- [x] **4. 공용 도우미 4개를 Swift Testing으로 바꾼다** (R1)
   - 공통 규칙
     - `file: StaticString = #filePath, line: UInt = #line` → `sourceLocation: SourceLocation = #_sourceLocation`
     - 안에서 넘기는 `file: file, line: line` → `sourceLocation: sourceLocation`
@@ -319,4 +319,6 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
   - 실행 스레드: XCTest는 모든 테스트를 메인 스레드에서 돌렸고, Swift Testing은 `@MainActor`가 없는 테스트를 백그라운드에서 돌린다. 그래서 `makeInMemoryContext()`(메인 큐 `viewContext`)를 쓰는 suite 5개에 `@MainActor`를 붙였다. 붙이기 전에는 병렬 없이 돌릴 때 Core Data `save`에서 크래시가 났다.
   - `QuizCoordinatorTests`의 대기: `RunLoop.current.run`을 돌리던 동기 대기를 `Task.sleep` 비동기 대기로 바꿨다. Swift Testing은 `@MainActor` 테스트를 main queue 작업 안에서 실행하므로, RunLoop을 돌려도 UIKit이 main queue에 넣은 작업이 실행되지 않는다.
   - 확인: All 474개가 병렬 2회, 병렬 없이 1회 모두 통과했다. 클래스 이름 목록이 Swift Testing suite에는 적용되지 않아 Unit 406, Integration 65로 나뉜다(6단계에서 태그로 바로잡는다).
+- 2026-12-11, 4단계: 도우미의 기본 인자 `#_sourceLocation`은 호출하는 쪽에서 펼쳐지는 매크로다. 그래서 아직 XCTest인 호출 파일 3개(`PersistenceViewModelTests`, `PhotoCropScrollViewTests`, `ThemeImageRendererTests`)에도 `import Testing`을 먼저 넣었다. 5단계에서 그대로 쓴다.
+  - 확인: All 480개(474 + `TestExpectationTests` 6개)가 통과했다. `LibraryViewModelTests`의 `waitUntil`을 임시로 `{ false }`로 바꾸자 "조건을 기다리다 시간 초과" 이슈로 실패했다(되돌림).
 

@@ -1,4 +1,5 @@
 @testable import Danogotchi
+import Testing
 import UIKit
 import XCTest
 

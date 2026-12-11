@@ -1,5 +1,6 @@
 @testable import Danogotchi
 import ImageIO
+import Testing
 import UIKit
 import XCTest
 

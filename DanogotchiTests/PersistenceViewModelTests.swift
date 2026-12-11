@@ -2,6 +2,7 @@ import CoreData
 @testable import Danogotchi
 import RxCocoa
 import RxSwift
+import Testing
 import XCTest
 
 @MainActor
