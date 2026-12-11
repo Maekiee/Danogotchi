@@ -208,7 +208,7 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
     - A5: 같은 임시 suite에 `.tags(.integraton)`을 붙여 빌드가 실패하는지 보고 되돌린다.
   - 커밋: `test: Integration·Live에 태그를 붙이고 테스트 플랜을 태그로 거르기`
 
-- [ ] **7. CI의 Unit·Integration 병렬 옵션을 바꾼다** (R6·R7, A9) — 2단계 결과로 고른 안
+- [x] **7. CI의 Unit·Integration 병렬 옵션을 바꾼다** (R6·R7, A9) — 2단계 결과로 고른 안
   - 기본안(클론 없음): 세 워크플로의 `TEST_OPTIONS`와 그 위 주석을 바꾼다. `UI_TEST_OPTIONS`는 그대로 둔다.
 
     ```yaml
@@ -345,3 +345,5 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
   - `includeXCTests`는 바꾸지 않았다. Integration의 `selectedTags`만으로 XCTest인 `ImagePipelineMeasurementTests`가 빠졌다. Unit은 계속 `skippedTests`로 뺀다.
   - CLI로 거를 때는 `-skip-testing-tags .integration -skip-testing-tags .live`가 "Any Tag"와 같게 동작했다(378개 = 375 + 측정 3).
   - 확인: Unit 375개(372 − Live 3 + `TestExpectationTests` 6), Integration 99개(suite 15개, 1단계 목록과 같음), All 480개가 모두 통과했다. 임시 suite에 `.tags(.integration)`을 붙이자 플랜을 고치지 않아도 Integration 100개·Unit 375개였고(A4), `.integraton`으로 바꾸자 `type 'Tag' has no member 'integraton'`으로 빌드가 실패했다(A5). 임시 suite는 지웠다.
+- 2026-12-11, 7단계: 5단계 결정대로 옵션은 그대로 두고, 세 워크플로의 `TEST_OPTIONS` 주석에 직렬 이유만 더했다. 커밋 이름은 `ci: 단위 테스트를 직렬로 두는 이유를 주석에 남기기`로 바꿨다.
+  - 확인: actionlint가 003과 같은 `-ignore` 두 개로 통과했다. CI 옵션으로 Unit 375개·Integration 99개가 통과했다. `ci-main-pr`의 Live 단계 `-only-testing` suite 이름 3개가 Swift Testing suite를 잡는다(`LIVE_TESTS` 없이 3개 건너뜀).
