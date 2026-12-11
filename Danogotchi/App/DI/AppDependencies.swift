@@ -71,11 +71,11 @@ extension AppDependencies {
         return FirestoreVocabBookRepository()
     }
 
-    func makeSetActiveBookUseCase() -> SetActiveBookUseCase {
+    func makeSetActiveBookUseCase(analytics: AnalyticsTracking? = nil) -> SetActiveBookUseCase {
         DefaultSetActiveBookUseCase(
             vocabBookRepository: vocabBookRepository,
             remoteVocabBookRepository: makeRemoteVocabBookRepository(),
-            analytics: analytics
+            analytics: analytics ?? self.analytics
         )
     }
 

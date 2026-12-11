@@ -35,7 +35,7 @@ final class AnalyticsEventTests: XCTestCase {
         XCTAssertEqual(AnalyticsEvent.quizCompleted(total: 0, correct: 0).properties["accuracy"], 0)
     }
 
-    func test_quizCompletedAccuracyRoundsDown() {
-        XCTAssertEqual(AnalyticsEvent.quizCompleted(total: 3, correct: 2).properties["accuracy"], 66)
+    func test_quizCompletedAccuracyRoundsLikeStudyStats() {
+        XCTAssertEqual(AnalyticsEvent.quizCompleted(total: 3, correct: 2).properties["accuracy"], 67)
     }
 }

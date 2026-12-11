@@ -30,19 +30,19 @@ final class DefaultStartQuizUseCase: StartQuizUseCase {
             return .notEnoughWords
         }
 
+        let words: [Vocab]
         if allWords.count <= Self.maxQuizWordCount {
-            analytics.track(.quizStarted(wordCount: allWords.count))
-            return .success(QuizData(words: allWords.shuffled(), allWord: allWords))
+            words = allWords.shuffled()
+        } else {
+            let stats = try learningHistoryRepository.fetchAllHistory().statsByVocab()
+            var generator = SystemRandomNumberGenerator()
+            words = allWords.selectQuizVocabs(
+                stats: stats,
+                limit: Self.maxQuizWordCount,
+                using: &generator
+            )
         }
-
-        let stats = try learningHistoryRepository.fetchAllHistory().statsByVocab()
-        var generator = SystemRandomNumberGenerator()
-        let selected = allWords.selectQuizVocabs(
-            stats: stats,
-            limit: Self.maxQuizWordCount,
-            using: &generator
-        )
-        analytics.track(.quizStarted(wordCount: selected.count))
-        return .success(QuizData(words: selected, allWord: allWords))
+        analytics.track(.quizStarted(wordCount: words.count))
+        return .success(QuizData(words: words, allWord: allWords))
     }
 }

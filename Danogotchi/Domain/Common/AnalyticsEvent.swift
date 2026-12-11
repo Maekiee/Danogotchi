@@ -50,7 +50,7 @@ enum AnalyticsEvent: Equatable {
         case let .quizStarted(wordCount):
             ["word_count": wordCount]
         case let .quizCompleted(total, correct):
-            ["total": total, "correct": correct, "accuracy": total > 0 ? correct * 100 / total : 0]
+            ["total": total, "correct": correct, "accuracy": total > 0 ? Int((Double(correct) * 100 / Double(total)).rounded()) : 0]
         case let .vocabAdded(partOfSpeech):
             ["part_of_speech": partOfSpeech.rawValue]
         case let .recommendedVocabToggled(isSaved):

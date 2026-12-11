@@ -83,7 +83,7 @@ Status: approved
   - 확인: 위 테스트 전체
 - [x] 5. 퀴즈 이벤트
   - `StartQuizUseCase` → `quiz_started(word_count)`: `.success`를 돌려주는 두 경로 모두. `word_count`는 `QuizData.words.count`
-  - `EarnExperienceUseCase.commit` → `quiz_completed(total, correct, accuracy)`: `addExperience` 성공 뒤. `accuracy`는 `total > 0`이면 `correct * 100 / total`, 아니면 0
+  - `EarnExperienceUseCase.commit` → `quiz_completed(total, correct, accuracy)`: `addExperience` 성공 뒤. `accuracy`는 `total > 0`이면 `correct * 100 / total`을 반올림, 아니면 0
     - `commitFailed` 뒤 재시도는 성공한 한 번만 기록되므로 중복되지 않는다.
   - DI: `AppDependencies.makeStartQuizUseCase`, `QuizDIContainer.makeQuizViewModel`
   - 영향받는 테스트: `StartQuizUseCaseTests`, `EarnExperienceUseCaseTests`, `StudyStatsPersistenceTests`, `PetPersistenceTests`, `PersistenceFailureTests`
@@ -150,3 +150,4 @@ Status: approved
 - 2026-12-10 (2단계): `enableDiagnostics: false`를 추가했다. 개발 빌드 실행 로그에서 Crashlytics가 "SIGABRT 등에 Crashlytics가 아닌 핸들러(AmplitudeCore CrashCatcher)가 있어 크래시 보고를 방해할 수 있다"고 경고했다. 이 핸들러는 SDK 진단 기능이 원격 설정으로 켜는 것이고, 진단은 SDK 상태를 Amplitude에 보내는 용도라 지표와 관계없다.
 - 2026-12-11 (PR 전 코드 리뷰): UI 테스트 판별을 `-uiTestingReset` 하나에서 `-uiTesting*` 인자나 `*_UI_TEST` 환경 변수로 넓혔다. `StudyStatsUITests`가 `-uiTestingReset` 없이 `STUDY_STATS_UI_TEST` 환경 변수로만 앱을 띄워 개발용 프로젝트에 이벤트를 보내고 있었다.
 - 2026-12-10 (1단계): Xcode가 패키지 최소 버전을 `1.0.0`으로 넣었다(해석된 버전은 1.20.3). 2026-12-11 사용자 결정으로 plan대로 `1.20.2`로 올렸다.
+- 2026-12-11 (PR 전 정리): `quiz_completed`의 `accuracy`를 내림에서 반올림으로 바꿨다. 학습 통계 화면(`VocabStats.accuracyPercent`, `CalendarStyle.percentValue`)이 반올림이라 3문제 중 2개 정답이 앱에서는 67, Amplitude에서는 66으로 달라진다.
