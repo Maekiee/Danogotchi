@@ -178,7 +178,7 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
     - 매개변수 테스트로 합칠 후보를 적는다(R2).
   - 커밋: `refactor: 남은 XCTest 테스트를 Swift Testing으로 변환` (묶음별로 나누면 뒤에 묶음 이름을 붙인다)
 
-- [ ] **6. 태그를 붙이고 테스트 플랜을 태그로 거르게 바꾼다** (R4·R5, A1·A2·A4·A5)
+- [x] **6. 태그를 붙이고 테스트 플랜을 태그로 거르게 바꾼다** (R4·R5, A1·A2·A4·A5)
   - `DanogotchiTests/Tag+Danogotchi.swift`
 
     ```swift
@@ -338,3 +338,10 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
   - 7단계: CI `TEST_OPTIONS`는 이미 `-parallel-testing-enabled NO`라 옵션은 그대로 둔다. 병렬을 다시 켜지 않도록 주석에 이유만 더한다.
   - 9단계: 로컬 "후" 측정은 직렬(플랜 기본값)로 한다.
   - 확인: 플랜 기본값으로 All 480개(27.6초)와 Unit 477개(16.8초)가 클론 없이 통과했다. Unit은 건너뜀 3개(Live)이고, 예상된 실패 7개는 TCA 3개와 `TestExpectationTests` 4개다. `PersistenceViewModelTests`의 `waitUntil`을 임시로 `{ false }`로 바꾸자 "조건을 기다리다 시간 초과"로 실패했다(되돌림). 6단계 전이라 Integration 플랜은 0개가 돈다(클래스 이름 목록이 suite와 맞지 않음).
+- 2026-12-11, 6단계: 두 태그로 빼는 플랜은 일치 방식을 "Any Tag"로 저장해야 한다.
+  - 문제: Exclude Tags에 `integration`·`live`를 넣고 저장하자 Unit이 375개가 아니라 477개를 돌렸다. 기본 일치 방식이 "All Tags"라서 두 태그를 모두 가진 테스트만 빠진다.
+  - 해결(사용자 작업): 편집기의 Exclude Tags 칸 왼쪽 메뉴에서 "Any Tag"를 골라 저장했다. 플랜 JSON에는 `"skippedTags" : { "mode" : "or", "tags" : [...] }`로, xctestrun에는 `SkipTestingTags`의 `SelectionMode` `or`로 들어간다.
+  - 태그 이름은 플랜과 xctestrun에 `.integration`·`.live`처럼 점을 붙여 저장된다.
+  - `includeXCTests`는 바꾸지 않았다. Integration의 `selectedTags`만으로 XCTest인 `ImagePipelineMeasurementTests`가 빠졌다. Unit은 계속 `skippedTests`로 뺀다.
+  - CLI로 거를 때는 `-skip-testing-tags .integration -skip-testing-tags .live`가 "Any Tag"와 같게 동작했다(378개 = 375 + 측정 3).
+  - 확인: Unit 375개(372 − Live 3 + `TestExpectationTests` 6), Integration 99개(suite 15개, 1단계 목록과 같음), All 480개가 모두 통과했다. 임시 suite에 `.tags(.integration)`을 붙이자 플랜을 고치지 않아도 Integration 100개·Unit 375개였고(A4), `.integraton`으로 바꾸자 `type 'Tag' has no member 'integraton'`으로 빌드가 실패했다(A5). 임시 suite는 지웠다.

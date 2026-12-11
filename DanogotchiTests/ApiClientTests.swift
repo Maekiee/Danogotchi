@@ -10,6 +10,7 @@ private struct TestEndpoint: Endpoint {
     var queryItems: [URLQueryItem]? { [URLQueryItem(name: "query", value: "cat & dog 한글")] }
 }
 
+@Suite(.tags(.integration))
 final class ApiClientTests {
     private struct Payload: Decodable { let value: String }
 

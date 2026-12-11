@@ -3,7 +3,9 @@
     {
       "id" : "8EE0EC80-9ACE-4A2F-A891-56EAABE39F95",
       "name" : "Default",
-      "options" : {}
+      "options" : {
+
+      }
     }
   ],
   "defaultOptions" : {
@@ -13,23 +15,11 @@
   "testTargets" : [
     {
       "parallelizable" : false,
-      "selectedTests" : [
-        "ApiClientTests",
-        "CoreDataPreparerTests",
-        "DatabaseSeederTests",
-        "DefaultInstallationIDRepositoryTests",
-        "DefaultSearchThemeRepositoryTests",
-        "DefaultUserSettingsRepositoryTests",
-        "DefaultVocabBookRepositoryTests",
-        "DefaultWeatherRepositoryTests",
-        "PersistenceFailureTests",
-        "PetPersistenceTests",
-        "RemoteImageLoaderTests",
-        "SQLitePersistenceTests",
-        "StudyStatsMigrationTests",
-        "StudyStatsPersistenceTests",
-        "ThemeImagePersistenceTests"
-      ],
+      "selectedTags" : {
+        "tags" : [
+          ".integration"
+        ]
+      },
       "target" : {
         "containerPath" : "container:Danogotchi.xcodeproj",
         "identifier" : "5A153F47302F01CC0091AB19",

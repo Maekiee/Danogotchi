@@ -2,6 +2,7 @@
 import Foundation
 import Testing
 
+@Suite(.tags(.integration))
 @MainActor
 final class DefaultVocabBookRepositoryTests {
     @Test func readBookSummariesReturnsKeyAndActiveStateInCreationOrder() throws {

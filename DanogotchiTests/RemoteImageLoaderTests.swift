@@ -3,6 +3,7 @@ import Foundation
 import Testing
 import UIKit
 
+@Suite(.tags(.integration))
 final class RemoteImageLoaderTests {
     private final class CallCounter: @unchecked Sendable {
         private let lock = NSLock()

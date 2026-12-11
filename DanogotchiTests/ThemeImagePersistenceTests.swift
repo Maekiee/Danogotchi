@@ -38,6 +38,7 @@ private actor ImageApiStub: ApiClient {
     }
 }
 
+@Suite(.tags(.integration))
 @MainActor
 final class ThemeImagePersistenceTests {
     private let rawURL = "https://images.example.test/photo?ixid=test"

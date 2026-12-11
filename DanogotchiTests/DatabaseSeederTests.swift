@@ -3,6 +3,7 @@ import CoreData
 import Foundation
 import Testing
 
+@Suite(.tags(.integration))
 @MainActor
 final class DatabaseSeederTests {
     @Test func seedsOnlyEmptyMyBookAndIsIdempotent() throws {

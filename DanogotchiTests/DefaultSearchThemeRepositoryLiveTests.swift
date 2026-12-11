@@ -4,7 +4,7 @@ import Testing
 
 /// 실제 Unsplash 응답이 아직 DTO로 디코딩되고, CDN 이미지가 테마 파일로 저장되는지 본다
 /// 실행: TEST_RUNNER_LIVE_TESTS=1 xcodebuild … test -only-testing:DanogotchiTests/DefaultSearchThemeRepositoryLiveTests
-@Suite(.enabled(if: ProcessInfo.processInfo.environment["LIVE_TESTS"] == "1", "LIVE_TESTS=1일 때만 실제 서버를 호출한다"))
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["LIVE_TESTS"] == "1", "LIVE_TESTS=1일 때만 실제 서버를 호출한다"), .tags(.live))
 final class DefaultSearchThemeRepositoryLiveTests {
     @Test func searchReturnsPhotosAndFirstPhotoSavesAsTheme() async throws {
         let apiClient = DefaultApiClient()

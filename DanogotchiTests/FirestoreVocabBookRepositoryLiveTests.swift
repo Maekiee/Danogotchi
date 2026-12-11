@@ -4,7 +4,7 @@ import Testing
 
 /// 실제 Firestore 문서가 아직 DTO로 디코딩되는지 본다. 테스트 호스트 앱이 FirebaseApp을 구성해 둔다
 /// 실행: TEST_RUNNER_LIVE_TESTS=1 xcodebuild … test -only-testing:DanogotchiTests/FirestoreVocabBookRepositoryLiveTests
-@Suite(.enabled(if: ProcessInfo.processInfo.environment["LIVE_TESTS"] == "1", "LIVE_TESTS=1일 때만 실제 서버를 호출한다"))
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["LIVE_TESTS"] == "1", "LIVE_TESTS=1일 때만 실제 서버를 호출한다"), .tags(.live))
 final class FirestoreVocabBookRepositoryLiveTests {
     @Test func booksAndFirstBookVocabsDecode() async throws {
         let repository = FirestoreVocabBookRepository()

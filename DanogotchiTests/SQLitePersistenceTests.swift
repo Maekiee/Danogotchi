@@ -3,6 +3,7 @@ import CoreData
 import Foundation
 import Testing
 
+@Suite(.tags(.integration))
 @MainActor
 final class SQLitePersistenceTests {
     @Test func booksWordsHistoryAndPetSurviveStoreReopening() throws {

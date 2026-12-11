@@ -3,6 +3,7 @@ import CoreData
 import Foundation
 import Testing
 
+@Suite(.tags(.integration))
 @MainActor
 final class PersistenceFailureTests {
     @Test func failedUpdateRollsBackAndCanRetry() throws {

@@ -24,12 +24,13 @@ CI 시간은 `docs/ci-speed.md`에 남긴다. 전: 2026-12-10 기준 Unit 1분 2
 
 | 실행 | 전 | 후 |
 |---|---|---|
-| Unit 플랜 | 372 (통과 366, 건너뜀 3, 예상된 실패 3) | (6단계) |
-| Integration 플랜 | 99 (suite 15개) | (6단계) |
-| All (`-only-testing:DanogotchiTests`) | 474 = Unit + Integration + 측정 테스트 3 | (6단계) |
+| Unit 플랜 | 372 (통과 366, 건너뜀 3, 예상된 실패 3) | 375 (통과 368, 예상된 실패 7) = 372 − Live 3 + `TestExpectationTests` 6 |
+| Integration 플랜 | 99 (suite 15개) | 99 (suite 15개, 같은 목록) |
+| All (`-only-testing:DanogotchiTests`) | 474 = Unit + Integration + 측정 테스트 3 | 480 = 474 + `TestExpectationTests` 6 (건너뜀 3, 예상된 실패 7) |
 
-- 건너뜀 3개: Live 테스트(`LIVE_TESTS`가 없어서 `XCTSkipUnless`로 건너뜀)
+- 건너뜀 3개: Live 테스트. 전에는 `LIVE_TESTS`가 없어 `XCTSkipUnless`로 건너뛰었고, 후에는 `.enabled(if:)`로 건너뛴다. 후 Unit 플랜은 `.live` 태그로 아예 빼서 건너뜀이 0이다.
 - 예상된 실패 3개: `PhotoThemeFeatureTests`에서 TCA `TestStore.skipInFlightEffects()`가 남기는 "Skipped assertions" 보고
+- 후에 더해진 예상된 실패 4개: `TestExpectationTests`가 `withKnownIssue`로 도우미의 실패 기록을 확인하는 테스트
 - Integration suite 15개: `ApiClientTests`, `CoreDataPreparerTests`, `DatabaseSeederTests`, `DefaultInstallationIDRepositoryTests`, `DefaultSearchThemeRepositoryTests`, `DefaultUserSettingsRepositoryTests`, `DefaultVocabBookRepositoryTests`, `DefaultWeatherRepositoryTests`, `PersistenceFailureTests`, `PetPersistenceTests`, `RemoteImageLoaderTests`, `SQLitePersistenceTests`, `StudyStatsMigrationTests`, `StudyStatsPersistenceTests`, `ThemeImagePersistenceTests`
 
 ## 코드 규모

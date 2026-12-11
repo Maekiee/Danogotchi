@@ -3,6 +3,7 @@ import CoreData
 import Foundation
 import Testing
 
+@Suite(.tags(.integration))
 @MainActor
 final class PetPersistenceTests {
     // swiftlint:disable:next implicitly_unwrapped_optional

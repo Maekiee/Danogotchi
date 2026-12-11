@@ -4,7 +4,7 @@ import Testing
 
 /// 실제 ApiClient·라우터·DTO를 거쳐 엔티티가 되는지 본다 — 서버만 StubURLProtocol로 대신한다
 /// 테스트들이 같은 host에 가짜 응답을 등록하므로 차례로 돈다
-@Suite(.serialized)
+@Suite(.serialized, .tags(.integration))
 final class DefaultWeatherRepositoryTests {
     @Test func fetchCurrentWeatherSendsCoordinateAndMapsResponse() async throws {
         let json = """

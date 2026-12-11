@@ -2,6 +2,7 @@
 import Foundation
 import Testing
 
+@Suite(.tags(.integration))
 final class DefaultUserSettingsRepositoryTests {
     private let suiteName = "UserSettingsTests.\(UUID().uuidString)"
 

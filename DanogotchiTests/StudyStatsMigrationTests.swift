@@ -3,6 +3,7 @@ import CoreData
 import Foundation
 import Testing
 
+@Suite(.tags(.integration))
 @MainActor
 final class StudyStatsMigrationTests {
     private let backfillVersionKey = "com.maekie.Danogotchi.studyReportBackfillVersion"
