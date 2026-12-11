@@ -7,7 +7,7 @@ enum UnsplashApiRouter: Endpoint {
     
     var path: String {
         switch self {
-        case .searchPhoto: return "/search/photos"
+        case .searchPhoto: "/search/photos"
         }
     }
     
@@ -20,7 +20,7 @@ enum UnsplashApiRouter: Endpoint {
     var queryItems: [URLQueryItem]? {
         switch self {
         case let .searchPhoto(query, page):
-            return [
+            [
                 URLQueryItem(name: "query", value: query),
                 URLQueryItem(name: "page", value: "\(page)"),
                 URLQueryItem(name: "per_page", value: "20"),

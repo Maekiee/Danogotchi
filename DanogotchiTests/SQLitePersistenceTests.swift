@@ -1,6 +1,6 @@
 import CoreData
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 @MainActor
 final class SQLitePersistenceTests: XCTestCase {

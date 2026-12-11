@@ -1,7 +1,7 @@
 import Foundation
 import OSLog
-import RxSwift
 import RxCocoa
+import RxSwift
 
 final class LibraryViewModel: BaseViewModel {
     private let disposeBag = DisposeBag()
@@ -42,7 +42,7 @@ final class LibraryViewModel: BaseViewModel {
         )
         .bind(with: self) { owner, _ in
             do {
-                bookItems.accept(try owner.fetchVocabBooksUseCase.execute(remoteBooks: remoteBooks.value ?? []))
+                try bookItems.accept(owner.fetchVocabBooksUseCase.execute(remoteBooks: remoteBooks.value ?? []))
             } catch {
                 owner.reportError(error)
                 alertMessage.accept(String(localized: "단어장을 불러오지 못했어요. 다시 시도해주세요."))

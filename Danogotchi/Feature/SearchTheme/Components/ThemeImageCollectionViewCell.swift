@@ -1,7 +1,7 @@
-import UIKit
-import SnapKit
-import RxSwift
 import RxCocoa
+import RxSwift
+import SnapKit
+import UIKit
 
 final class ThemeImageCollectionViewCell: UICollectionViewCell {
     var disposeBag = DisposeBag()
@@ -13,12 +13,14 @@ final class ThemeImageCollectionViewCell: UICollectionViewCell {
         view.clipsToBounds = true
         return view
     }()
+
     private let selectionOverlay: UIView = {
         let view = UIView()
         view.backgroundColor = UIColor.black.withAlphaComponent(0.3)
         view.isHidden = true
         return view
     }()
+
     private let checkmarkIcon: UIImageView = {
         let view = UIImageView()
         view.image = UIImage(systemName: "checkmark.circle.fill")
@@ -30,7 +32,7 @@ final class ThemeImageCollectionViewCell: UICollectionViewCell {
         return view
     }()
     
-    override init(frame: CGRect) {
+    override init(frame _: CGRect) {
         super.init(frame: .zero)
         configHierarchy()
         configLayout()
@@ -46,7 +48,8 @@ final class ThemeImageCollectionViewCell: UICollectionViewCell {
         setSelected(false)
     }
     
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
@@ -98,7 +101,6 @@ final class ThemeImageCollectionViewCell: UICollectionViewCell {
 
         contentView.layer.cornerRadius = AppRadius.radius12
         contentView.clipsToBounds = true
-
     }
     
     func setSelected(_ selected: Bool) {

@@ -1,6 +1,6 @@
 import SwiftUI
 
-// 선택 항목 안내 박스 UI
+/// 선택 항목 안내 박스 UI
 struct StudyStatsSelection: View {
     let text: String
 

@@ -4,10 +4,10 @@ import Foundation
 enum CrashContext {
     static func vocabCountBucket(_ count: Int) -> String {
         switch count {
-        case ..<1: return "0"
-        case 1...50: return "1-50"
-        case 51...200: return "51-200"
-        default: return "201+"
+        case ..<1: "0"
+        case 1...50: "1-50"
+        case 51...200: "51-200"
+        default: "201+"
         }
     }
 

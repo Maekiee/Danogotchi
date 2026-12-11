@@ -1,7 +1,6 @@
 import UIKit
 
 final class CircularIconButton: UIButton {
-
     private static let diameter = AppSpacing.space24 * 2
     private static let symbolPointSize: CGFloat = 20
     private static let assetIconHeight = AppSpacing.space32
@@ -39,7 +38,8 @@ final class CircularIconButton: UIButton {
         configuration = config
     }
 
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 

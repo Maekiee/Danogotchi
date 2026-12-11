@@ -1,7 +1,7 @@
+@testable import Danogotchi
 import RxCocoa
 import RxSwift
 import XCTest
-@testable import Danogotchi
 
 @MainActor
 final class EggSelectionViewModelTests: XCTestCase {
@@ -45,7 +45,7 @@ final class EggSelectionViewModelTests: XCTestCase {
         screen.next.accept(())
         XCTAssertTrue(screen.selectedTypes.isEmpty)
 
-        screen.select.accept(try XCTUnwrap(screen.items.first { $0.petType == .sprout }))
+        try screen.select.accept(XCTUnwrap(screen.items.first { $0.petType == .sprout }))
         screen.next.accept(())
         XCTAssertEqual(screen.selectedTypes, [.sprout])
     }

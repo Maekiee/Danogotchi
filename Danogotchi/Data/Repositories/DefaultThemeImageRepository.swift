@@ -43,7 +43,7 @@ extension DefaultThemeImageRepository: ThemeImageRepository {
     }
 
     var lastSelectedRawUrl: String? {
-        return userSettings.currentThemeUrl
+        userSettings.currentThemeUrl
     }
 
     func storedImageFileURL() -> URL? {

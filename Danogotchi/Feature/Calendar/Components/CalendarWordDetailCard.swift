@@ -1,6 +1,6 @@
 import SwiftUI
 
-// 단어 상세 시트 카드 UI, 그날 풀이 기준
+/// 단어 상세 시트 카드 UI, 그날 풀이 기준
 struct CalendarWordDetailCard: View {
     let word: VocabStats
 

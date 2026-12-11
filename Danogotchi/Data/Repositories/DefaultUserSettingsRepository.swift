@@ -16,7 +16,7 @@ final class DefaultUserSettingsRepository: UserSettingsRepository {
     }
 
     var themeImageFileNameChanges: AsyncStream<String?> {
-        return themeImageFileNameBroadcaster.stream(current: { self.currentThemeImageFileName })
+        themeImageFileNameBroadcaster.stream(current: { self.currentThemeImageFileName })
     }
 
     var currentThemeUrl: String? {

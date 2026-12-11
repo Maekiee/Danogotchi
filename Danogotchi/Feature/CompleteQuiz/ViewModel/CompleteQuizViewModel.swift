@@ -1,12 +1,13 @@
 import Foundation
-import RxSwift
 import RxCocoa
+import RxSwift
 
 final class CompleteQuizViewModel: BaseViewModel {
     private let disposeBag = DisposeBag()
     private let result: QuizResult
     
     // MARK: - ActionType 재정의
+
     enum ActionType {
         case nextQuiz
         case retryIncorrect(words: [Vocab])
@@ -23,6 +24,7 @@ final class CompleteQuizViewModel: BaseViewModel {
         let secondaryButtonTap: Observable<Void>
         let endLearningButtonTap: Observable<Void>
     }
+
     struct Output {
         let scoreText: Driver<String>
         let summaryText: Driver<String>
@@ -38,7 +40,6 @@ final class CompleteQuizViewModel: BaseViewModel {
     }
     
     func transform(input: Input) -> Output {
-        
         let primaryActionRelay = PublishRelay<ActionType>()
         let secondaryActionRelay = PublishRelay<ActionType>()
         let endLearningActionRelay = PublishRelay<ActionType>()
@@ -48,8 +49,8 @@ final class CompleteQuizViewModel: BaseViewModel {
         let scoreText = Driver.just("\(result.correct) / \(result.total)")
         let summaryText = Driver.just(
             experience.perfectBonus > 0
-            ? String(localized: "\(result.total)개 전부 정답! 보너스 +\(experience.perfectBonus)")
-            : String(localized: "\(result.total)개를 학습했어요")
+                ? String(localized: "\(result.total)개 전부 정답! 보너스 +\(experience.perfectBonus)")
+                : String(localized: "\(result.total)개를 학습했어요")
         )
         let correctCountText = Driver.just(String(localized: "\(result.correct)개"))
         let incorrectCountText = Driver.just(String(localized: "\(incorrectCount)개"))
@@ -59,7 +60,7 @@ final class CompleteQuizViewModel: BaseViewModel {
 
         let isEndLearningButtonHidden = Driver.just(
             result.incorrectWords.isEmpty
-          )
+        )
         
         input.primaryButtonTap
             .map { ActionType.nextQuiz }
@@ -91,12 +92,12 @@ final class CompleteQuizViewModel: BaseViewModel {
         )
     }
     
-    // 오답 유무에 따른 보조 버튼 결정
+    /// 오답 유무에 따른 보조 버튼 결정
     private func determineSecondaryButton() -> (title: String, action: ActionType) {
         if result.incorrectWords.isEmpty {
-            return (title: String(localized: "학습 끝내기"), action: .finish)
+            (title: String(localized: "학습 끝내기"), action: .finish)
         } else {
-            return (title: String(localized: "틀린 문제 다시 풀기"), action: .retryIncorrect(words: result.incorrectWords))
+            (title: String(localized: "틀린 문제 다시 풀기"), action: .retryIncorrect(words: result.incorrectWords))
         }
     }
 }

@@ -1,7 +1,7 @@
+@testable import Danogotchi
 import RxCocoa
 import RxSwift
 import XCTest
-@testable import Danogotchi
 
 @MainActor
 final class ExploreVocabViewModelTests: XCTestCase {
@@ -40,7 +40,7 @@ final class ExploreVocabViewModelTests: XCTestCase {
         var onSpeakingText: (([String?]) -> Void)?
         private var received: [String?] = []
         private let disposeBag = DisposeBag()
-        // ViewModel이 해제되면 disposeBag이 구독을 끊으므로 픽스처가 붙잡는다
+        /// ViewModel이 해제되면 disposeBag이 구독을 끊으므로 픽스처가 붙잡는다
         private let viewModel: ExploreVocabViewModel
 
         init() {
@@ -94,7 +94,7 @@ private final class RecordingSpeechSynthesizer: SpeechSynthesizing {
 
 private struct StubFetchVocabsUseCase: FetchVocabsUseCase {
     var activeBookChanged: AsyncStream<Void> { AsyncStream { $0.finish() } }
-    func execute(key: VocabBookKey, loaded: [Vocab]) async throws -> [VocabDisplayInfo] { [] }
+    func execute(key _: VocabBookKey, loaded _: [Vocab]) async throws -> [VocabDisplayInfo] { [] }
     func executeActive() throws -> [VocabDisplayInfo] { [] }
 }
 
@@ -103,7 +103,7 @@ private struct StubStartQuizUseCase: StartQuizUseCase {
 }
 
 private struct StubToggleSaveVocabUseCase: ToggleSaveVocabUseCase {
-    func execute(vocab: Vocab) throws -> Bool { false }
+    func execute(vocab _: Vocab) throws -> Bool { false }
 }
 
 private struct StubObserveThemeUseCase: ObserveThemeUseCase {
@@ -294,7 +294,7 @@ private final class ControlledFetchVocabsUseCase: FetchVocabsUseCase {
         AsyncStream { [weak self] continuation in self?.continuation = continuation }
     }
 
-    func execute(key: VocabBookKey, loaded: [Vocab]) async throws -> [VocabDisplayInfo] { try content.get() }
+    func execute(key _: VocabBookKey, loaded _: [Vocab]) async throws -> [VocabDisplayInfo] { try content.get() }
 
     func executeActive() throws -> [VocabDisplayInfo] {
         executions += 1

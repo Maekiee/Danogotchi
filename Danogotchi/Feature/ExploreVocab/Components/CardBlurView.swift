@@ -92,15 +92,16 @@ struct CardBlurView: View {
 }
 
 // MARK: 투평도 조절
+
 struct TransparentBlurView: UIViewRepresentable {
     var removeAllFilters: Bool = false
-    func makeUIView(context: Context) -> UIVisualEffectView {
+    func makeUIView(context _: Context) -> UIVisualEffectView {
         let view = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterial))
         view.overrideUserInterfaceStyle = .light
         return view
     }
     
-    func updateUIView(_ uiView: UIVisualEffectView, context: Context) {
+    func updateUIView(_ uiView: UIVisualEffectView, context _: Context) {
         DispatchQueue.main.async {
             if let backdropLayer = uiView.layer.sublayers?.first {
                 if removeAllFilters {
@@ -108,7 +109,7 @@ struct TransparentBlurView: UIViewRepresentable {
                 } else {
                     backdropLayer.filters?.removeAll(where: { filter in
                         String(describing: filter) != "gaussianBlur"
-                     })
+                    })
                 }
             }
         }
@@ -116,42 +117,43 @@ struct TransparentBlurView: UIViewRepresentable {
 }
 
 // MARK: - Preview
+
 #if DEBUG
-#Preview("CardBlurView") {
-    ZStack {
-        LinearGradient(
-            colors: [.orange, .pink, .indigo],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-        .ignoresSafeArea()
-
-        VStack(spacing: AppSpacing.space16) {
-            CardBlurView(
-                title: "apple",
-                subtitle: "사과",
-                learningCount: 12,
-                progress: 0.65
+    #Preview("CardBlurView") {
+        ZStack {
+            LinearGradient(
+                colors: [.orange, .pink, .indigo],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
             )
+            .ignoresSafeArea()
 
-            CardBlurView(
-                title: "banana",
-                subtitle: "바나나",
-                learningCount: 3,
-                progress: 0.2,
-                isSpeaking: true,
-                isSaved: true
-            )
+            VStack(spacing: AppSpacing.space16) {
+                CardBlurView(
+                    title: "apple",
+                    subtitle: "사과",
+                    learningCount: 12,
+                    progress: 0.65
+                )
 
-            CardBlurView(
-                title: "cherry",
-                subtitle: "체리",
-                learningCount: 0,
-                progress: 0,
-                showsSaveButton: false
-            )
+                CardBlurView(
+                    title: "banana",
+                    subtitle: "바나나",
+                    learningCount: 3,
+                    progress: 0.2,
+                    isSpeaking: true,
+                    isSaved: true
+                )
+
+                CardBlurView(
+                    title: "cherry",
+                    subtitle: "체리",
+                    learningCount: 0,
+                    progress: 0,
+                    showsSaveButton: false
+                )
+            }
+            .padding(.horizontal, 28)
         }
-        .padding(.horizontal, 28)
     }
-}
 #endif

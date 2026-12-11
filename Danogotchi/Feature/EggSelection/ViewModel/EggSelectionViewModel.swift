@@ -1,6 +1,6 @@
 import Foundation
-import RxSwift
 import RxCocoa
+import RxSwift
 
 final class EggSelectionViewModel: BaseViewModel {
     private let disposeBag = DisposeBag()
@@ -23,7 +23,7 @@ final class EggSelectionViewModel: BaseViewModel {
         let didSelectEgg = PublishRelay<PetType>()
 
         input.itemSelected
-            .compactMap { $0.petType }
+            .compactMap(\.petType)
             .bind { type in
                 selectedType.accept(type)
             }.disposed(by: disposeBag)
@@ -42,7 +42,7 @@ final class EggSelectionViewModel: BaseViewModel {
 
         input.nextTapped
             .withLatestFrom(selectedType)
-            .compactMap { $0 }
+            .compactMap(\.self)
             .bind(to: didSelectEgg)
             .disposed(by: disposeBag)
 

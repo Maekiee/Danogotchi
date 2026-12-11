@@ -1,7 +1,7 @@
 import CoreLocation
+@testable import Danogotchi
 import UserNotifications
 import XCTest
-@testable import Danogotchi
 
 final class CrashReportPolicyTests: XCTestCase {
     /// FIRFirestoreErrors.h의 값 — 테스트 타깃은 Firestore를 링크하지 않는다

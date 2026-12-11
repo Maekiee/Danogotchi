@@ -1,6 +1,6 @@
 import SwiftUI
 
-// 카드 제목·부제 UI
+/// 카드 제목·부제 UI
 struct StudyStatsHeading: View {
     let title: String
     let subtitle: String

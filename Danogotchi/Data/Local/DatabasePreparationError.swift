@@ -25,6 +25,7 @@ struct DatabasePreparationError: Error {
 }
 
 // MARK: - Crashlytics 이슈 묶음 — 단계가 code
+
 extension DatabasePreparationError: CustomNSError {
     static var errorDomain: String { "danogotchi.database_preparation" }
     var errorCode: Int { stage.rawValue }

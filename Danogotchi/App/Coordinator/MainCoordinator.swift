@@ -53,7 +53,7 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
         navigationController.present(nav, animated: true)
     }
     
-    // 학습 통계
+    /// 학습 통계
     func didTapCalendarButton() {
         let nav = UINavigationController()
         let feature = container.makeCalendarFeature(
@@ -64,7 +64,7 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
             }
         )
         
-        let store = Store(initialState: CalendarFeature.State() ) { feature }
+        let store = Store(initialState: CalendarFeature.State()) { feature }
         let vc = UIHostingController(rootView: CalendarView(store: store))
         
         nav.setViewControllers([vc], animated: false)
@@ -78,10 +78,11 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
         case .stats:
             let feature = container.makeStudyStatsFeature(
                 onClose: { [weak nav] in nav?.presentingViewController?.dismiss(animated: true) },
-                onNavigate: {[weak self, weak nav] destination in
+                onNavigate: { [weak self, weak nav] destination in
                     guard let nav else { return }
                     self?.showStudyStats(destination, in: nav)
-                })
+                }
+            )
             let store = Store(initialState: StudyStatsFeature.State()) { feature }
             nav.pushViewController(UIHostingController(rootView: StudyStatsView(store: store)), animated: true)
         case let .words(words):
@@ -105,7 +106,7 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
         }
     }
 
-    // 학습하기
+    /// 학습하기
     func exploreVocabDidTapStartQuiz(quizData: QuizData) {
         let nav = UINavigationController()
         nav.setNavigationBarHidden(true, animated: false)
@@ -119,10 +120,9 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
         addChild(quizCoordinator)
         quizCoordinator.start()
         navigationController.present(nav, animated: true)
-        
     }
     
-    // 펫 탭
+    /// 펫 탭
     func didTapPet() {
         let vm = container.makePetViewModel()
         let vc = PetViewController(viewModel: vm)

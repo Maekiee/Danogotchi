@@ -1,7 +1,6 @@
 import UIKit
 
 final class CompleteActionButton: UIButton {
-
     enum Style {
         case primary
         case secondary
@@ -14,7 +13,8 @@ final class CompleteActionButton: UIButton {
         configure(style)
     }
 
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 

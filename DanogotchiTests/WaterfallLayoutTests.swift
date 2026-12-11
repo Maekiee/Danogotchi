@@ -1,6 +1,6 @@
+@testable import Danogotchi
 import UIKit
 import XCTest
-@testable import Danogotchi
 
 @MainActor
 final class WaterfallLayoutTests: XCTestCase {
@@ -10,13 +10,13 @@ final class WaterfallLayoutTests: XCTestCase {
 
         init(heights: [CGFloat]) { self.heights = heights }
 
-        func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { heights.count }
+        func collectionView(_: UICollectionView, numberOfItemsInSection _: Int) -> Int { heights.count }
 
         func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
             collectionView.dequeueReusableCell(withReuseIdentifier: "cell", for: indexPath)
         }
 
-        func collectionView(_ collectionView: UICollectionView, heightForItemAt indexPath: IndexPath, width: CGFloat) -> CGFloat {
+        func collectionView(_: UICollectionView, heightForItemAt indexPath: IndexPath, width: CGFloat) -> CGFloat {
             requestedWidths.append(width)
             return heights[indexPath.item]
         }

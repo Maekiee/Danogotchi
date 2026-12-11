@@ -1,10 +1,10 @@
-import XCTest
 @testable import Danogotchi
+import XCTest
 
 final class VocabStatsTests: XCTestCase {
     private let now = statsDate()
 
-    // UI 테스트 예시 데이터와 같은 값
+    /// UI 테스트 예시 데이터와 같은 값
     private var examples: [VocabStats] {
         [
             stats("journey", correct: 267, total: 342, part: "noun"),

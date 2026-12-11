@@ -10,13 +10,13 @@ enum PetCareStat: String, CaseIterable {
     var keyPath: WritableKeyPath<PetState, Double> {
         switch self {
         case .satiety:
-            return \.satiety
+            \.satiety
         case .hydration:
-            return \.hydration
+            \.hydration
         case .fun:
-            return \.fun
+            \.fun
         case .cleanliness:
-            return \.cleanliness
+            \.cleanliness
         }
     }
 }

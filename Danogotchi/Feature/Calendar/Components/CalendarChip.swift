@@ -1,6 +1,6 @@
 import SwiftUI
 
-// 연속 학습·총 학습일 칩 UI
+/// 연속 학습·총 학습일 칩 UI
 struct CalendarChip: View {
     let systemImage: String
     let text: String
