@@ -1,70 +1,71 @@
 @testable import Danogotchi
+import Foundation
 import RxCocoa
 import RxSwift
-import XCTest
+import Testing
 
 @MainActor
-final class SettingTabViewModelTests: XCTestCase {
-    func test_sectionsFollowCategoryOrderAndVersionComesFromEnvironment() {
+final class SettingTabViewModelTests {
+    @Test func sectionsFollowCategoryOrderAndVersionComesFromEnvironment() {
         let screen = SettingTestScreen()
-        XCTAssertEqual(screen.sections.map(\.category), SettingMenu.Category.allCases)
-        XCTAssertEqual(screen.sections.map { $0.items.map(\.action) },
-                       SettingMenu.Category.allCases.map { $0.list.map(\.action) })
-        XCTAssertEqual(screen.appVersion, "v 1.2.3")
+        #expect(screen.sections.map(\.category) == SettingMenu.Category.allCases)
+        #expect(screen.sections.map { $0.items.map(\.action) } ==
+            SettingMenu.Category.allCases.map { $0.list.map(\.action) })
+        #expect(screen.appVersion == "v 1.2.3")
     }
 
-    func test_reminderStateStartsFromUseCaseAndFollowsSuccessfulToggle() {
+    @Test func reminderStateStartsFromUseCaseAndFollowsSuccessfulToggle() {
         let screen = SettingTestScreen(reminderEnabled: false)
-        XCTAssertEqual(screen.isReminderOn, false)
+        #expect(screen.isReminderOn == false)
 
         screen.toggle.accept(true)
-        XCTAssertEqual(screen.isReminderOn, true)
-        XCTAssertEqual(screen.reminder.setCalls, [true])
-        XCTAssertTrue(screen.alerts.isEmpty)
+        #expect(screen.isReminderOn == true)
+        #expect(screen.reminder.setCalls == [true])
+        #expect(screen.alerts.isEmpty)
 
         screen.toggle.accept(false)
-        XCTAssertEqual(screen.isReminderOn, false)
+        #expect(screen.isReminderOn == false)
     }
 
-    func test_failedToggleAlertsAndRevertsToStoredValue() {
+    @Test func failedToggleAlertsAndRevertsToStoredValue() {
         let screen = SettingTestScreen(reminderEnabled: true)
         screen.reminder.failsSetEnabled = true
 
         screen.toggle.accept(false)
 
-        XCTAssertEqual(screen.alerts, [String(localized: "알림 설정을 변경하지 못했어요. 다시 시도해주세요.")])
+        #expect(screen.alerts == [String(localized: "알림 설정을 변경하지 못했어요. 다시 시도해주세요.")])
         // 스위치는 실제 저장값으로 되돌아간다
-        XCTAssertEqual(screen.isReminderOn, true)
+        #expect(screen.isReminderOn == true)
     }
 
-    func test_appearanceModeStartsFromUseCaseAndPersistsSelection() {
+    @Test func appearanceModeStartsFromUseCaseAndPersistsSelection() {
         let screen = SettingTestScreen(appearanceMode: .light)
-        XCTAssertEqual(screen.appearanceMode, .light)
+        #expect(screen.appearanceMode == .light)
 
         screen.selectAppearance.accept(.dark)
-        XCTAssertEqual(screen.appearanceMode, .dark)
-        XCTAssertEqual(screen.appearance.setCalls, [.dark])
+        #expect(screen.appearanceMode == .dark)
+        #expect(screen.appearance.setCalls == [.dark])
 
         screen.selectAppearance.accept(.system)
-        XCTAssertEqual(screen.appearanceMode, .system)
-        XCTAssertEqual(screen.appearance.current, .system)
+        #expect(screen.appearanceMode == .system)
+        #expect(screen.appearance.current == .system)
     }
 
-    func test_selectingMenuEmitsActionAndOnlyInquiryBuildsMailBody() throws {
+    @Test func selectingMenuEmitsActionAndOnlyInquiryBuildsMailBody() throws {
         let screen = SettingTestScreen()
-        let inquiry = try XCTUnwrap(SettingMenu.Category.support.list.first { $0.action == .inquiry })
-        let theme = try XCTUnwrap(SettingMenu.Category.general.list.first { $0.action == .searchTheme })
+        let inquiry = try #require(SettingMenu.Category.support.list.first { $0.action == .inquiry })
+        let theme = try #require(SettingMenu.Category.general.list.first { $0.action == .searchTheme })
 
         screen.select.accept(theme)
         screen.select.accept(inquiry)
 
-        XCTAssertEqual(screen.actions, [.searchTheme, .inquiry])
-        XCTAssertEqual(screen.mailBodies.count, 1)
+        #expect(screen.actions == [.searchTheme, .inquiry])
+        #expect(screen.mailBodies.count == 1)
         let body = screen.mailBodies[0]
-        XCTAssertTrue(body.contains("v 1.2.3"))
-        XCTAssertTrue(body.contains("iPhone"))
-        XCTAssertTrue(body.contains("26.0"))
-        XCTAssertTrue(body.contains("TEST-INSTALL-ID"), "문의 ID로 Crashlytics 콘솔에서 찾을 수 있어야 한다")
+        #expect(body.contains("v 1.2.3"))
+        #expect(body.contains("iPhone"))
+        #expect(body.contains("26.0"))
+        #expect(body.contains("TEST-INSTALL-ID"), "문의 ID로 Crashlytics 콘솔에서 찾을 수 있어야 한다")
     }
 }
 

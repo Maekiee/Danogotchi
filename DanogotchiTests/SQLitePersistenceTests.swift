@@ -1,10 +1,11 @@
 import CoreData
 @testable import Danogotchi
-import XCTest
+import Foundation
+import Testing
 
 @MainActor
-final class SQLitePersistenceTests: XCTestCase {
-    func test_booksWordsHistoryAndPetSurviveStoreReopening() throws {
+final class SQLitePersistenceTests {
+    @Test func booksWordsHistoryAndPetSurviveStoreReopening() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -19,28 +20,29 @@ final class SQLitePersistenceTests: XCTestCase {
         try DefaultVocabRepository(context: context).updateVocab(id: word.id, word: "pear", meaning: "배", partOfSpeech: nil)
         try DefaultLearningHistoryRepository(context: context).addHistory(makeQuizAnswer(word))
         let pets = DefaultPetRepository(context: context)
-        let pet = try XCTUnwrap(pets.createPet(makePet(name: "saved", experience: 10)))
+        let pet = try #require(try pets.createPet(makePet(name: "saved", experience: 10)))
         _ = try pets.addExperience(25)
         try closeStore(first)
 
         let reopened = try openStore(url: url)
         defer { try? closeStore(reopened) }
         let reopenedBooks = DefaultVocabBookRepository(context: reopened.viewContext)
-        XCTAssertEqual(try reopenedBooks.readActiveBooks().map(\.id), [book.id])
-        let persistedWord = try XCTUnwrap(reopenedBooks.fetchVocabs(inBookId: book.id).first)
-        XCTAssertEqual(persistedWord.id, word.id)
-        XCTAssertEqual(persistedWord.word, "pear")
-        XCTAssertEqual(persistedWord.meaning, "배")
+        #expect(try (reopenedBooks.readActiveBooks().map(\.id)) == [book.id])
+        let persistedWord = try #require(reopenedBooks.fetchVocabs(inBookId: book.id).first)
+        #expect(persistedWord.id == word.id)
+        #expect(persistedWord.word == "pear")
+        #expect(persistedWord.meaning == "배")
         let history = try DefaultLearningHistoryRepository(context: reopened.viewContext).fetchHistory(vocabId: word.id)
-        XCTAssertEqual(history.count, 1)
-        XCTAssertTrue(try XCTUnwrap(history.first).isCorrect)
-        let persistedPet = try XCTUnwrap(DefaultPetRepository(context: reopened.viewContext).readPet())
-        XCTAssertEqual(persistedPet.id, pet.id)
-        XCTAssertEqual(persistedPet.name, "saved")
-        XCTAssertEqual(persistedPet.experience, 35)
+        #expect(history.count == 1)
+        let firstHistory = try #require(history.first)
+        #expect(firstHistory.isCorrect)
+        let persistedPet = try #require(try DefaultPetRepository(context: reopened.viewContext).readPet())
+        #expect(persistedPet.id == pet.id)
+        #expect(persistedPet.name == "saved")
+        #expect(persistedPet.experience == 35)
     }
 
-    func test_wordDeletionPreservesHistoryAfterStoreReopening() throws {
+    @Test func wordDeletionPreservesHistoryAfterStoreReopening() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -54,11 +56,11 @@ final class SQLitePersistenceTests: XCTestCase {
 
         let reopened = try openStore(url: url)
         defer { try? closeStore(reopened) }
-        XCTAssertNil(try DefaultVocabRepository(context: reopened.viewContext).readVocab(id: word.id))
+        #expect(try (DefaultVocabRepository(context: reopened.viewContext).readVocab(id: word.id)) == nil)
         let history = try DefaultLearningHistoryRepository(context: reopened.viewContext).fetchAllHistory()
-        XCTAssertEqual(history.count, 1)
-        XCTAssertEqual(history.first?.vocabId, word.id)
-        XCTAssertEqual(history.first?.wordSnapshot, "apple")
+        #expect(history.count == 1)
+        #expect(history.first?.vocabId == word.id)
+        #expect(history.first?.wordSnapshot == "apple")
     }
 
     private func openStore(url: URL) throws -> NSPersistentContainer {

@@ -1,41 +1,42 @@
 @testable import Danogotchi
-import XCTest
+import Foundation
+import Testing
 
 @MainActor
-final class WeatherUseCaseTests: XCTestCase {
-    func test_coordinatesArePassedToWeatherRepository() async throws {
+final class WeatherUseCaseTests {
+    @Test func coordinatesArePassedToWeatherRepository() async throws {
         let location = TestLocationProvider()
         let repository = TestWeatherRepository()
         let useCase = DefaultFetchCurrentWeatherUseCase(locationProvider: location, weatherRepository: repository)
         let weather = try await useCase.getWeather()
         let coordinates = await repository.coordinates
-        XCTAssertEqual(coordinates?.latitude, 37.5)
-        XCTAssertEqual(coordinates?.longitude, 127)
-        XCTAssertEqual(weather.cityName, "Test City")
+        #expect(coordinates?.latitude == 37.5)
+        #expect(coordinates?.longitude == 127)
+        #expect(weather.cityName == "Test City")
     }
 
-    func test_locationFailureStopsBeforeWeatherRequest() async {
+    @Test func locationFailureStopsBeforeWeatherRequest() async throws {
         let location = TestLocationProvider()
         location.denied = true
         let repository = TestWeatherRepository()
         let useCase = DefaultFetchCurrentWeatherUseCase(locationProvider: location, weatherRepository: repository)
         do {
             _ = try await useCase.getWeather()
-            XCTFail("Expected location error")
-        } catch LocationError.permissionDenied { } catch { XCTFail("Unexpected error: \(error)") }
+            Issue.record("Expected location error")
+        } catch LocationError.permissionDenied { } catch { Issue.record("Unexpected error: \(error)") }
         let coordinates = await repository.coordinates
-        XCTAssertNil(coordinates)
+        #expect(coordinates == nil)
     }
 
-    func test_weatherFailureIsPropagated() async {
+    @Test func weatherFailureIsPropagated() async throws {
         let repository = TestWeatherRepository(fails: true)
         let useCase = DefaultFetchCurrentWeatherUseCase(locationProvider: TestLocationProvider(), weatherRepository: repository)
         do {
             _ = try await useCase.getWeather()
-            XCTFail("Expected network error")
+            Issue.record("Expected network error")
         } catch let error as URLError {
-            XCTAssertEqual(error.code, .timedOut)
-        } catch { XCTFail("Unexpected error: \(error)") }
+            #expect(error.code == .timedOut)
+        } catch { Issue.record("Unexpected error: \(error)") }
     }
 }
 

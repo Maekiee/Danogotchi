@@ -3,6 +3,8 @@
 --language-mode 5
 --exclude Danogotchi/Data/Local/*+CoreDataProperties.swift,Danogotchi/Data/Local/*+CoreDataClass.swift
 --max-width 140
+# Swift Testing 테스트 이름은 test_만 떼고 그대로 둔다 (기본값은 띄어쓰기 이름, standard-identifiers는 한글 표시 이름을 지움)
+--test-case-name-format preserve
 
 # Xcode가 남기는 빈 줄 들여쓰기 허용 (trailing_whitespace.ignores_empty_lines)
 --trim-whitespace nonblank-lines

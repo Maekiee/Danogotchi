@@ -1,59 +1,60 @@
 import CoreData
 @testable import Danogotchi
+import Foundation
 import RxCocoa
 import RxSwift
-import XCTest
+import Testing
 
 @MainActor
-final class AddVocabViewModelTests: XCTestCase {
-    func test_saveIsEnabledOnlyWhenTrimmedWordAndMeaningAreNonEmpty() throws {
+final class AddVocabViewModelTests {
+    @Test func saveIsEnabledOnlyWhenTrimmedWordAndMeaningAreNonEmpty() throws {
         let screen = try AddVocabTestScreen()
-        XCTAssertEqual(screen.isValid, false)
+        #expect(screen.isValid == false)
 
         screen.word.accept("  apple ")
-        XCTAssertEqual(screen.isValid, false)
+        #expect(screen.isValid == false)
         screen.meaning.accept("   ")
-        XCTAssertEqual(screen.isValid, false)
+        #expect(screen.isValid == false)
         screen.meaning.accept(" 사과 ")
-        XCTAssertEqual(screen.isValid, true)
+        #expect(screen.isValid == true)
         screen.word.accept("\n")
-        XCTAssertEqual(screen.isValid, false)
+        #expect(screen.isValid == false)
     }
 
-    func test_addModeHasNoInitialForm() throws {
-        XCTAssertNil(try AddVocabTestScreen().initialForm)
-        XCTAssertFalse(try AddVocabTestScreen().isEditing)
+    @Test func addModeHasNoInitialForm() throws {
+        #expect(try (AddVocabTestScreen().initialForm) == nil)
+        #expect(try !(AddVocabTestScreen().isEditing))
     }
 
-    func test_editModeMirrorsEditingVocab() throws {
+    @Test func editModeMirrorsEditingVocab() throws {
         let adjective = makeVocab(word: "quick", meaning: "빠른", partOfSpeech: .adj)
         let editing = try AddVocabTestScreen(editing: adjective)
-        XCTAssertTrue(editing.isEditing)
-        XCTAssertEqual(editing.initialForm?.word, "quick")
-        XCTAssertEqual(editing.initialForm?.meaning, "빠른")
-        XCTAssertEqual(editing.initialForm?.partOfSpeechIndex, PartOfSpeech.allCases.firstIndex(of: .adj))
+        #expect(editing.isEditing)
+        #expect(editing.initialForm?.word == "quick")
+        #expect(editing.initialForm?.meaning == "빠른")
+        #expect(editing.initialForm?.partOfSpeechIndex == PartOfSpeech.allCases.firstIndex(of: .adj))
     }
 
     /// 품사 정보가 없으면 첫 세그먼트로 떨어진다
-    func test_editModeWithoutPartOfSpeechSelectsFirstSegment() throws {
+    @Test func editModeWithoutPartOfSpeechSelectsFirstSegment() throws {
         let untyped = try AddVocabTestScreen(editing: makeVocab(word: "x", meaning: "y", partOfSpeech: nil))
-        XCTAssertEqual(untyped.initialForm?.partOfSpeechIndex, 0)
+        #expect(untyped.initialForm?.partOfSpeechIndex == 0)
     }
 
-    func test_trimmedValuesAndSelectedPartOfSpeechAreSaved() throws {
+    @Test func trimmedValuesAndSelectedPartOfSpeechAreSaved() throws {
         let screen = try AddVocabTestScreen()
         screen.word.accept(" apple ")
         screen.meaning.accept(" 사과 ")
-        try screen.segment.accept(XCTUnwrap(PartOfSpeech.allCases.firstIndex(of: .adv)))
+        try screen.segment.accept(#require(PartOfSpeech.allCases.firstIndex(of: .adv)))
 
         screen.save.accept(())
 
         let saved = try screen.books.fetchVocabs(inBookId: screen.myBook.id)
-        XCTAssertEqual(saved.map(\.word), ["apple"])
-        XCTAssertEqual(saved.first?.meaning, "사과")
-        XCTAssertEqual(saved.first?.partOfSpeech, .adv)
-        XCTAssertEqual(screen.resets, 1)
-        XCTAssertEqual(screen.isValid, false)
+        #expect(saved.map(\.word) == ["apple"])
+        #expect(saved.first?.meaning == "사과")
+        #expect(saved.first?.partOfSpeech == .adv)
+        #expect(screen.resets == 1)
+        #expect(screen.isValid == false)
     }
 
     private func makeVocab(word: String, meaning: String, partOfSpeech: PartOfSpeech?) -> Vocab {

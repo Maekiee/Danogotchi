@@ -107,7 +107,7 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
   - **멈춤:** 결과와 7단계 선택을 사용자에게 보고하고 확인받는다.
   - 커밋: `docs: Swift Testing CI 옵션 시험 결과 기록`
 
-- [ ] **3. 이름 옵션을 넣고 SwiftFormat으로 자동 변환한다** (R1·R3·R6)
+- [x] **3. 이름 옵션을 넣고 SwiftFormat으로 자동 변환한다** (R1·R3·R6)
   - `.swiftformat`의 `--max-width 140` 아래에 넣는다.
 
     ```
@@ -305,3 +305,18 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
   - 테스트 수: 4단계부터 All과 Unit의 `totalTestCount`는 "1단계 값 + `TestExpectationTests` 수"다.
 - 2026-12-11, 1단계: 테스트 수는 474개다(xcresult `totalTestCount`). intent의 350개는 잘못 센 값이라 고쳤다.
   - Unit 372개에는 예상된 실패 3개가 있다. `PhotoThemeFeatureTests`에서 TCA `skipInFlightEffects()`가 보고하는 것이다. 수를 비교할 때 이 3개도 그대로 유지되는지 본다.
+- 2026-12-11, 3단계: 테스트 이름 규칙을 바꿨다(spec R3).
+  - 문제: 자동 변환이 `test_`를 떼자 한글 이름 테스트가 `학습_이력이_…()`처럼 한글로 시작하게 됐다. 그러자 SwiftLint `identifier_name`("소문자로 시작")이 error를 냈다. 한글이 들어간 테스트 이름은 모두 124개다.
+  - 결정(사용자): 한글 이름 테스트는 영어 camelCase 함수 이름에 한글 표시 이름을 붙인다. 예: `@Test("학습 이력이 없으면 매일 알림 두 건만 예약한다") func schedulesOnlyTwoDailyRemindersWithoutHistory()`. 표시 이름은 옛 이름의 `_`를 공백으로 바꾼 것이다. 영어로 시작해 lint에 걸리지 않는 27개도 같은 규칙을 따른다.
+  - `.swiftformat`은 `standard-identifiers` 대신 `--test-case-name-format preserve`로 둔다. `standard-identifiers`는 `@Test("…")` 표시 이름을 지운다. `preserve`는 `test_`만 떼고 이름과 표시 이름은 그대로 둔다.
+  - 변환 뒤 `#expect(x == [])`·`#expect(x == "")`가 SwiftLint `empty_collection_literal`·`empty_string` 경고를 냈다. 10곳을 `.isEmpty`로 바꿨다.
+- 2026-12-11, 3단계: 자동 변환 결과가 빌드나 테스트를 통과하지 못해 손으로 고쳤다. 5단계 수동 변환에도 같은 규칙을 쓴다.
+  - 매크로 안에서 throw하는 호출: `try #require(f())` → `try #require(try f())` 5곳. `#require` 안에 `#require`를 넣은 중첩은 `let`으로 나눴다(3곳).
+  - 키 패스 인자를 받는 최상위 호출: `#expect(!x.contains(where: \.a))` → `#expect(!x.contains { $0.a })` 3곳, `allSatisfy(\.a)` 1곳. 매크로가 키 패스를 throw하는 함수로 펼친다.
+  - `return XCTFail(…)` → `Issue.record(…)` 다음 줄에 `return` (12곳). `Issue.record`는 값을 돌려준다.
+  - `AnyHashable?`와 정수 비교: `== AnyHashable(0)` (2곳)
+  - `import XCTest`가 대신 가져오던 `CoreGraphics`를 직접 import했다(1곳).
+  - 실행 스레드: XCTest는 모든 테스트를 메인 스레드에서 돌렸고, Swift Testing은 `@MainActor`가 없는 테스트를 백그라운드에서 돌린다. 그래서 `makeInMemoryContext()`(메인 큐 `viewContext`)를 쓰는 suite 5개에 `@MainActor`를 붙였다. 붙이기 전에는 병렬 없이 돌릴 때 Core Data `save`에서 크래시가 났다.
+  - `QuizCoordinatorTests`의 대기: `RunLoop.current.run`을 돌리던 동기 대기를 `Task.sleep` 비동기 대기로 바꿨다. Swift Testing은 `@MainActor` 테스트를 main queue 작업 안에서 실행하므로, RunLoop을 돌려도 UIKit이 main queue에 넣은 작업이 실행되지 않는다.
+  - 확인: All 474개가 병렬 2회, 병렬 없이 1회 모두 통과했다. 클래스 이름 목록이 Swift Testing suite에는 적용되지 않아 Unit 406, Integration 65로 나뉜다(6단계에서 태그로 바로잡는다).
+

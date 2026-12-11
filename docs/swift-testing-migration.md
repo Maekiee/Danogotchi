@@ -61,7 +61,14 @@ CI 시간은 `docs/ci-speed.md`에 남긴다. 전: 2026-12-10 기준 Unit 1분 2
 
 ## 자동 변환
 
-(3·5단계)
+- 명령: `swiftformat DanogotchiTests --enable preferSwiftTesting` (SwiftFormat 0.64.8)
+- 결과: 94개 파일 중 64개를 변환했다. 변환하지 못한 파일은 근사 비교(`accuracy:`), `expectation`, 오류 검사 클로저, `setUp`·`tearDown`, `measure`, `XCTSkip`을 쓰는 테스트와 공용 도우미다.
+- 자동 변환 뒤 손으로 고친 것(64개 파일 안)
+  - 빌드 오류 26곳: 매크로 안 throw 호출 5, `#require` 중첩 3, 키 패스 인자 4, `return Issue.record` 12, `AnyHashable` 비교 2. 그리고 `CoreGraphics` import 1곳
+  - SwiftLint 경고 10곳: `#expect(x == [])`·`== ""` → `.isEmpty`
+  - 한글 이름 테스트 10개: 영어 함수 이름 + 한글 표시 이름
+  - 실행 스레드: suite 5개에 `@MainActor`, `QuizCoordinatorTests`의 RunLoop 대기를 비동기 대기로
+  - 같은 host를 쓰는 suite 2개에 `.serialized`
 
 ## 변환 패턴 표
 

@@ -1,53 +1,54 @@
 @testable import Danogotchi
+import Foundation
 import RxCocoa
 import RxSwift
-import XCTest
+import Testing
 
 @MainActor
-final class EggSelectionViewModelTests: XCTestCase {
-    func test_initialGridHasNineSlotsWithOnlyRealTypesSelectable() {
+final class EggSelectionViewModelTests {
+    @Test func initialGridHasNineSlotsWithOnlyRealTypesSelectable() {
         let screen = EggSelectionTestScreen()
         let items = screen.items
 
-        XCTAssertEqual(items.count, 9)
-        XCTAssertEqual(items.map(\.index), Array(0..<9))
-        XCTAssertEqual(items.compactMap(\.petType), PetType.allCases)
-        XCTAssertEqual(items.filter(\.isComingSoon).count, 9 - PetType.allCases.count)
+        #expect(items.count == 9)
+        #expect(items.map(\.index) == Array(0..<9))
+        #expect(items.compactMap(\.petType) == PetType.allCases)
+        #expect(items.filter(\.isComingSoon).count == (9 - PetType.allCases.count))
         // 초기 상태(선택 nil)에서 준비중 칸이 선택된 것처럼 보이면 안 된다
-        XCTAssertFalse(items.contains(where: \.isSelected))
-        XCTAssertEqual(screen.isNextEnabled, false)
+        #expect(!items.contains { $0.isSelected })
+        #expect(screen.isNextEnabled == false)
     }
 
-    func test_comingSoonSlotCannotBeSelected() throws {
+    @Test func comingSoonSlotCannotBeSelected() throws {
         let screen = EggSelectionTestScreen()
-        let comingSoon = try XCTUnwrap(screen.items.first { $0.isComingSoon })
+        let comingSoon = try #require(screen.items.first { $0.isComingSoon })
 
         screen.select.accept(comingSoon)
         screen.next.accept(())
 
-        XCTAssertFalse(screen.items.contains(where: \.isSelected))
-        XCTAssertEqual(screen.isNextEnabled, false)
-        XCTAssertTrue(screen.selectedTypes.isEmpty)
+        #expect(!screen.items.contains { $0.isSelected })
+        #expect(screen.isNextEnabled == false)
+        #expect(screen.selectedTypes.isEmpty)
     }
 
-    func test_selectingEggMarksOnlyThatSlotAndEnablesNext() throws {
+    @Test func selectingEggMarksOnlyThatSlotAndEnablesNext() throws {
         let screen = EggSelectionTestScreen()
-        let sprout = try XCTUnwrap(screen.items.first { $0.petType == .sprout })
+        let sprout = try #require(screen.items.first { $0.petType == .sprout })
 
         screen.select.accept(sprout)
 
-        XCTAssertEqual(screen.items.filter(\.isSelected).map(\.petType), [.sprout])
-        XCTAssertEqual(screen.isNextEnabled, true)
+        #expect(screen.items.filter(\.isSelected).map(\.petType) == [.sprout])
+        #expect(screen.isNextEnabled == true)
     }
 
-    func test_nextEmitsSelectedTypeOnlyAfterSelection() throws {
+    @Test func nextEmitsSelectedTypeOnlyAfterSelection() throws {
         let screen = EggSelectionTestScreen()
         screen.next.accept(())
-        XCTAssertTrue(screen.selectedTypes.isEmpty)
+        #expect(screen.selectedTypes.isEmpty)
 
-        try screen.select.accept(XCTUnwrap(screen.items.first { $0.petType == .sprout }))
+        try screen.select.accept(#require(screen.items.first { $0.petType == .sprout }))
         screen.next.accept(())
-        XCTAssertEqual(screen.selectedTypes, [.sprout])
+        #expect(screen.selectedTypes == [.sprout])
     }
 }
 

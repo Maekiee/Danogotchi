@@ -1,8 +1,9 @@
 @testable import Danogotchi
+import Foundation
+import Testing
 import UIKit
-import XCTest
 
-final class RemoteImageLoaderTests: XCTestCase {
+final class RemoteImageLoaderTests {
     private final class CallCounter: @unchecked Sendable {
         private let lock = NSLock()
         private var value = 0
@@ -19,7 +20,7 @@ final class RemoteImageLoaderTests: XCTestCase {
 
     private func makeFixture(status: Int, body: Data) throws -> Fixture {
         let host = UUID().uuidString.lowercased() + ".example.test"
-        let url = try XCTUnwrap(URL(string: "https://\(host)/image.png"))
+        let url = try #require(URL(string: "https://\(host)/image.png"))
         let calls = CallCounter()
         StubURLProtocol.register(host: host) { _ in
             calls.increment()
@@ -44,39 +45,39 @@ final class RemoteImageLoaderTests: XCTestCase {
         }
     }
 
-    func test_successfulLoadReturnsImageAndServesSecondRequestFromCache() async throws {
+    @Test func successfulLoadReturnsImageAndServesSecondRequestFromCache() async throws {
         let fixture = try makeFixture(status: 200, body: pngData())
         defer { fixture.cleanup() }
-        XCTAssertNil(fixture.loader.cachedImage(for: fixture.url))
+        #expect(fixture.loader.cachedImage(for: fixture.url) == nil)
 
         let first = await fixture.loader.load(url: fixture.url)
-        XCTAssertEqual(first?.size, CGSize(width: 2, height: 2))
-        XCTAssertNotNil(fixture.loader.cachedImage(for: fixture.url))
+        #expect(first?.size == CGSize(width: 2, height: 2))
+        #expect(fixture.loader.cachedImage(for: fixture.url) != nil)
 
         let second = await fixture.loader.load(url: fixture.url)
-        XCTAssertTrue(second === first)
-        XCTAssertEqual(fixture.calls.count, 1)
+        #expect(second === first)
+        #expect(fixture.calls.count == 1)
     }
 
-    func test_httpFailureReturnsNilAndIsNotCached() async throws {
+    @Test func httpFailureReturnsNilAndIsNotCached() async throws {
         let fixture = try makeFixture(status: 404, body: pngData())
         defer { fixture.cleanup() }
 
         let image = await fixture.loader.load(url: fixture.url)
 
-        XCTAssertNil(image)
-        XCTAssertNil(fixture.loader.cachedImage(for: fixture.url))
+        #expect(image == nil)
+        #expect(fixture.loader.cachedImage(for: fixture.url) == nil)
         _ = await fixture.loader.load(url: fixture.url)
-        XCTAssertEqual(fixture.calls.count, 2)
+        #expect(fixture.calls.count == 2)
     }
 
-    func test_nonImageBodyReturnsNil() async throws {
+    @Test func nonImageBodyReturnsNil() async throws {
         let fixture = try makeFixture(status: 200, body: Data("not an image".utf8))
         defer { fixture.cleanup() }
 
         let image = await fixture.loader.load(url: fixture.url)
 
-        XCTAssertNil(image)
-        XCTAssertNil(fixture.loader.cachedImage(for: fixture.url))
+        #expect(image == nil)
+        #expect(fixture.loader.cachedImage(for: fixture.url) == nil)
     }
 }

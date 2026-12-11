@@ -1,28 +1,28 @@
 @testable import Danogotchi
 import Foundation
-import XCTest
+import Testing
 
-final class SaveThemeUseCaseTests: XCTestCase {
-    func test_executePassesRawUrlToRepository() async throws {
+final class SaveThemeUseCaseTests {
+    @Test func executePassesRawUrlToRepository() async throws {
         let repository = RecordingThemeImageRepository()
         let analytics = SpyAnalyticsTracker()
         try await DefaultSaveThemeUseCase(themeImageRepository: repository, analytics: analytics)
             .execute(rawUrl: "https://images.example.test/a")
-        XCTAssertEqual(repository.savedRawUrls, ["https://images.example.test/a"])
-        XCTAssertEqual(analytics.events, [.themeSaved(source: .search)])
+        #expect(repository.savedRawUrls == ["https://images.example.test/a"])
+        #expect(analytics.events == [.themeSaved(source: .search)])
     }
 
-    func test_executePropagatesRepositoryFailure() async {
+    @Test func executePropagatesRepositoryFailure() async throws {
         let repository = RecordingThemeImageRepository()
         repository.error = NetworkError.unauthorized
         let analytics = SpyAnalyticsTracker()
         do {
             try await DefaultSaveThemeUseCase(themeImageRepository: repository, analytics: analytics)
                 .execute(rawUrl: "https://images.example.test/a")
-            XCTFail("Expected failure")
+            Issue.record("Expected failure")
         } catch NetworkError.unauthorized {
-        } catch { XCTFail("Unexpected error: \(error)") }
-        XCTAssertEqual(analytics.events, [])
+        } catch { Issue.record("Unexpected error: \(error)") }
+        #expect(analytics.events.isEmpty)
     }
 }
 
@@ -40,6 +40,6 @@ private final class RecordingThemeImageRepository: ThemeImageRepository {
     }
 
     func replace(imageData _: Data, crop _: PhotoThemeCrop) async throws {
-        XCTFail("사진 저장 경로는 쓰지 않는다")
+        Issue.record("사진 저장 경로는 쓰지 않는다")
     }
 }

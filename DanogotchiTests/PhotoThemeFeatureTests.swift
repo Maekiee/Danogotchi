@@ -1,32 +1,33 @@
 import ComposableArchitecture
 @testable import Danogotchi
+import Foundation
+import Testing
 import UIKit
-import XCTest
 
 @MainActor
-final class PhotoThemeFeatureTests: XCTestCase {
+final class PhotoThemeFeatureTests {
     private static let validCrop = CGRect(x: 0.25, y: 0, width: 0.5, height: 1)
 
-    func test_confirmWithoutSelectionDoesNotSave() async {
+    @Test func confirmWithoutSelectionDoesNotSave() async {
         let fixture = Fixture()
 
         await fixture.store.send(.confirmTapped)
 
-        XCTAssertTrue(fixture.save.datas.isEmpty)
-        XCTAssertFalse(fixture.store.state.canConfirm)
-        XCTAssertEqual(fixture.savedCount.value, 0)
+        #expect(fixture.save.datas.isEmpty)
+        #expect(!fixture.store.state.canConfirm)
+        #expect(fixture.savedCount.value == 0)
     }
 
-    func test_validImageEnablesConfirmAndShowsPreview() async throws {
+    @Test func validImageEnablesConfirmAndShowsPreview() async throws {
         let fixture = Fixture()
 
         try await fixture.selectValidImage()
 
-        XCTAssertNotNil(fixture.store.state.previewImage)
-        XCTAssertTrue(fixture.store.state.canConfirm)
+        #expect(fixture.store.state.previewImage != nil)
+        #expect(fixture.store.state.canConfirm)
     }
 
-    func test_imageWithoutCropCannotBeSavedAndOldImageUpdatesAreIgnored() async throws {
+    @Test func imageWithoutCropCannotBeSavedAndOldImageUpdatesAreIgnored() async throws {
         let fixture = Fixture()
         let previousImage = try await fixture.selectValidImage()
         let (data, image) = try solidImage(color: .red)
@@ -37,10 +38,10 @@ final class PhotoThemeFeatureTests: XCTestCase {
             $0.hasCrop = false
         }
 
-        XCTAssertFalse(fixture.store.state.canConfirm)
+        #expect(!fixture.store.state.canConfirm)
         await fixture.store.send(.cropChanged(CGRect(x: 0, y: 0, width: 1, height: 1), previousImage))
         await fixture.store.send(.confirmTapped)
-        XCTAssertTrue(fixture.save.datas.isEmpty)
+        #expect(fixture.save.datas.isEmpty)
 
         let selection = CGRect(x: 0.25, y: 0.1, width: 0.5, height: 0.8)
         await fixture.store.send(.cropChanged(selection, image)) {
@@ -48,12 +49,12 @@ final class PhotoThemeFeatureTests: XCTestCase {
             $0.hasCrop = true
         }
         await fixture.store.send(.confirmTapped) { $0.isSaving = true }
-        XCTAssertEqual(fixture.save.datas, [data])
-        XCTAssertEqual(fixture.save.crops, [selection])
+        #expect(fixture.save.datas == [data])
+        #expect(fixture.save.crops == [selection])
         await fixture.store.skipInFlightEffects()
     }
 
-    func test_pendingSaveBlocksDuplicateConfirms() async throws {
+    @Test func pendingSaveBlocksDuplicateConfirms() async throws {
         let fixture = Fixture()
         let image = try await fixture.selectValidImage()
 
@@ -62,15 +63,15 @@ final class PhotoThemeFeatureTests: XCTestCase {
         await fixture.store.send(.confirmTapped)
 
         // isSaving을 구독 이전에 세우므로 중복 탭이 두 번째 저장을 만들지 못한다
-        XCTAssertEqual(fixture.save.datas.count, 1)
+        #expect(fixture.save.datas.count == 1)
         // 저장 중에는 크롭이 바뀌지 않는다 — 상태 변화가 없어야 통과한다
         await fixture.store.send(.cropChanged(CGRect(x: 0, y: 0, width: 1, height: 1), image))
-        XCTAssertFalse(fixture.store.state.canConfirm)
-        XCTAssertEqual(fixture.savedCount.value, 0)
+        #expect(!fixture.store.state.canConfirm)
+        #expect(fixture.savedCount.value == 0)
         await fixture.store.skipInFlightEffects()
     }
 
-    func test_blackMarginsCanBeSavedButInvisibleOrInvalidSelectionsCannot() async throws {
+    @Test func blackMarginsCanBeSavedButInvisibleOrInvalidSelectionsCannot() async throws {
         let fixture = Fixture()
         let image = try await fixture.selectValidImage()
         let invalidCrops = [CGRect(x: 1, y: 0, width: 1, height: 1),
@@ -90,7 +91,7 @@ final class PhotoThemeFeatureTests: XCTestCase {
             await fixture.store.send(.cropChanged(crop, image))
         }
         await fixture.store.send(.confirmTapped)
-        XCTAssertTrue(fixture.save.datas.isEmpty)
+        #expect(fixture.save.datas.isEmpty)
 
         let crop = CGRect(x: -0.5, y: -0.25, width: 2, height: 1.5)
         await fixture.store.send(.cropChanged(crop, image)) {
@@ -98,11 +99,11 @@ final class PhotoThemeFeatureTests: XCTestCase {
             $0.hasCrop = true
         }
         await fixture.store.send(.confirmTapped) { $0.isSaving = true }
-        XCTAssertEqual(fixture.save.crops, [crop])
+        #expect(fixture.save.crops == [crop])
         await fixture.store.skipInFlightEffects()
     }
 
-    func test_successNotifiesSavedOnceAndClearsSaving() async throws {
+    @Test func successNotifiesSavedOnceAndClearsSaving() async throws {
         let fixture = Fixture()
         try await fixture.selectValidImage()
         await fixture.store.send(.confirmTapped) { $0.isSaving = true }
@@ -111,11 +112,11 @@ final class PhotoThemeFeatureTests: XCTestCase {
 
         await fixture.store.receive(\.saveResponse) { $0.isSaving = false }
         await fixture.store.finish()
-        XCTAssertEqual(fixture.savedCount.value, 1)
-        XCTAssertTrue(fixture.reportedErrors.value.isEmpty, "성공은 보고하지 않는다")
+        #expect(fixture.savedCount.value == 1)
+        #expect(fixture.reportedErrors.value.isEmpty, "성공은 보고하지 않는다")
     }
 
-    func test_failureKeepsSelectionAndAllowsRetry() async throws {
+    @Test func failureKeepsSelectionAndAllowsRetry() async throws {
         let fixture = Fixture()
         let image = try await fixture.selectValidImage()
         let crop = CGRect(x: -0.5, y: -0.25, width: 2, height: 1.5)
@@ -128,36 +129,36 @@ final class PhotoThemeFeatureTests: XCTestCase {
             $0.isSaving = false
             $0.alertMessage = "잠시후 다시 시도해주세요"
         }
-        XCTAssertEqual(fixture.savedCount.value, 0)
-        XCTAssertEqual(fixture.reportedErrors.value.count, 1, "저장 실패는 한 번 보고한다")
-        XCTAssertTrue(fixture.store.state.canConfirm, "실패해도 선택이 남아 같은 사진으로 다시 시도할 수 있다")
+        #expect(fixture.savedCount.value == 0)
+        #expect(fixture.reportedErrors.value.count == 1, "저장 실패는 한 번 보고한다")
+        #expect(fixture.store.state.canConfirm, "실패해도 선택이 남아 같은 사진으로 다시 시도할 수 있다")
 
         await fixture.store.send(.confirmTapped) { $0.isSaving = true }
-        XCTAssertEqual(fixture.save.datas.count, 2)
-        XCTAssertEqual(fixture.save.datas.first, fixture.save.datas.last, "같은 사진으로 재시도한다")
-        XCTAssertEqual(fixture.save.crops.first, fixture.save.crops.last, "같은 구도로 재시도한다")
+        #expect(fixture.save.datas.count == 2)
+        #expect(fixture.save.datas.first == fixture.save.datas.last, "같은 사진으로 재시도한다")
+        #expect(fixture.save.crops.first == fixture.save.crops.last, "같은 구도로 재시도한다")
 
         fixture.save.complete(.success(()))
 
         await fixture.store.receive(\.saveResponse) { $0.isSaving = false }
         await fixture.store.finish()
-        XCTAssertEqual(fixture.savedCount.value, 1)
+        #expect(fixture.savedCount.value == 1)
     }
 
-    func test_unsupportedFormatShowsFormatSpecificMessageAndBlocksConfirm() async {
+    @Test func unsupportedFormatShowsFormatSpecificMessageAndBlocksConfirm() async {
         let fixture = Fixture()
 
         await fixture.store.send(.imageLoaded(data: Data("invalid".utf8), image: nil)) {
             $0.alertMessage = "지원하지 않는 이미지 형식이에요. 다른 사진을 선택해주세요"
         }
-        XCTAssertFalse(fixture.store.state.canConfirm)
-        XCTAssertTrue(fixture.reportedErrors.value.isEmpty, "사용자가 고른 사진의 포맷 문제는 입력값이라 보고하지 않는다")
+        #expect(!fixture.store.state.canConfirm)
+        #expect(fixture.reportedErrors.value.isEmpty, "사용자가 고른 사진의 포맷 문제는 입력값이라 보고하지 않는다")
 
         await fixture.store.send(.confirmTapped)
-        XCTAssertTrue(fixture.save.datas.isEmpty)
+        #expect(fixture.save.datas.isEmpty)
     }
 
-    func test_transferFailureEndsLoadingAndShowsRetryMessage() async {
+    @Test func transferFailureEndsLoadingAndShowsRetryMessage() async {
         var state = PhotoThemeFeature.State()
         state.isLoading = true
         let fixture = Fixture(initialState: state)
@@ -166,10 +167,10 @@ final class PhotoThemeFeatureTests: XCTestCase {
             $0.isLoading = false
             $0.alertMessage = "잠시후 다시 시도해주세요"
         }
-        XCTAssertEqual(fixture.reportedErrors.value.count, 1)
+        #expect(fixture.reportedErrors.value.count == 1)
     }
 
-    func test_cropNotifiesOnlyWhenConfirmAvailabilityChanges() throws {
+    @Test func cropNotifiesOnlyWhenConfirmAvailabilityChanges() throws {
         let store = Store(initialState: PhotoThemeFeature.State()) {
             PhotoThemeFeature(
                 savePhotoThemeUseCase: ControlledSavePhotoThemeUseCase(),
@@ -189,28 +190,28 @@ final class PhotoThemeFeatureTests: XCTestCase {
             return changed.value
         }
 
-        XCTAssertTrue(notifiesConfirm(Self.validCrop))
-        XCTAssertTrue(store.canConfirm)
+        #expect(notifiesConfirm(Self.validCrop))
+        #expect(store.canConfirm)
 
         // 스크롤 중 값은 갱신되지만 화면 갱신은 일으키지 않는다
         let moved = CGRect(x: 0.3, y: 0, width: 0.5, height: 1)
-        XCTAssertFalse(notifiesConfirm(moved))
-        XCTAssertEqual(store.crop?.rect, moved)
+        #expect(!notifiesConfirm(moved))
+        #expect(store.crop?.rect == moved)
 
-        XCTAssertTrue(notifiesConfirm(CGRect(x: 2, y: 0, width: 0.5, height: 1)))
-        XCTAssertFalse(store.canConfirm)
-        XCTAssertFalse(notifiesConfirm(CGRect(x: 3, y: 0, width: 0.5, height: 1)))
+        #expect(notifiesConfirm(CGRect(x: 2, y: 0, width: 0.5, height: 1)))
+        #expect(!store.canConfirm)
+        #expect(!notifiesConfirm(CGRect(x: 3, y: 0, width: 0.5, height: 1)))
 
-        XCTAssertTrue(notifiesConfirm(moved))
-        XCTAssertTrue(store.canConfirm)
+        #expect(notifiesConfirm(moved))
+        #expect(store.canConfirm)
     }
 
-    func test_closeButtonTappedCallsOnClose() async {
+    @Test func closeButtonTappedCallsOnClose() async {
         let fixture = Fixture()
 
         await fixture.store.send(.closeButtonTapped)
 
-        XCTAssertEqual(fixture.closedCount.value, 1)
+        #expect(fixture.closedCount.value == 1)
     }
 
     @MainActor

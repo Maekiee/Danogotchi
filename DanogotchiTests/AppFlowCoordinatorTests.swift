@@ -1,11 +1,12 @@
 @testable import Danogotchi
+import Foundation
+import Testing
 import UIKit
-import XCTest
 
 /// start()의 성공 경로는 디스크 스토어·알림 센터에 묶여 있어, 온보딩 완료 전환과 준비 실패 경로만 검증한다
 @MainActor
-final class AppFlowCoordinatorTests: XCTestCase {
-    func test_startReportsPreparationFailureOnceAndShowsRetryScreen() throws {
+final class AppFlowCoordinatorTests {
+    @Test func startReportsPreparationFailureOnceAndShowsRetryScreen() throws {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         let reporter = ErrorRecorder()
         let failure = DatabasePreparationError(stage: .seed, underlying: CocoaError(.fileWriteOutOfSpace))
@@ -18,15 +19,15 @@ final class AppFlowCoordinatorTests: XCTestCase {
 
         coordinator.start()
 
-        XCTAssertEqual(reporter.errors.count, 1, "준비 실패는 단계 정보를 붙여 한 번만 보고한다")
-        let reported = try XCTUnwrap(reporter.errors.first) as NSError
-        XCTAssertEqual(reported.domain, "danogotchi.database_preparation")
-        XCTAssertEqual(reported.code, 4)
-        XCTAssertFalse(window.rootViewController is UINavigationController, "앱 흐름 대신 재시도 화면을 띄운다")
-        XCTAssertTrue(coordinator.childCoordinators.isEmpty)
+        #expect(reporter.errors.count == 1, "준비 실패는 단계 정보를 붙여 한 번만 보고한다")
+        let reported = try #require(reporter.errors.first) as NSError
+        #expect(reported.domain == "danogotchi.database_preparation")
+        #expect(reported.code == 4)
+        #expect(!(window.rootViewController is UINavigationController), "앱 흐름 대신 재시도 화면을 띄운다")
+        #expect(coordinator.childCoordinators.isEmpty)
     }
 
-    func test_onboardingCompletionReplacesOnboardingWithMainFlow() {
+    @Test func onboardingCompletionReplacesOnboardingWithMainFlow() {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         let container = AppDIContainer(screenPixelSize: CGSize(width: 1179, height: 2556), window: window)
         let coordinator = AppFlowCoordinator(window: window, container: container)
@@ -37,10 +38,10 @@ final class AppFlowCoordinatorTests: XCTestCase {
         coordinator.onboardingDidComplete()
 
         let navigation = window.rootViewController as? UINavigationController
-        XCTAssertTrue(navigation?.viewControllers.first is ExploreVocabViewController)
-        XCTAssertEqual(navigation?.isNavigationBarHidden, true)
-        XCTAssertFalse(coordinator.childCoordinators.contains { $0 is OnboardingCoordinator })
-        XCTAssertEqual(coordinator.childCoordinators.filter { $0 is MainCoordinator }.count, 1)
+        #expect(navigation?.viewControllers.first is ExploreVocabViewController)
+        #expect(navigation?.isNavigationBarHidden == true)
+        #expect(!coordinator.childCoordinators.contains { $0 is OnboardingCoordinator })
+        #expect(coordinator.childCoordinators.filter { $0 is MainCoordinator }.count == 1)
     }
 }
 

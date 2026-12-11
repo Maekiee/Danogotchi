@@ -1,15 +1,16 @@
 @testable import Danogotchi
-import XCTest
+import Foundation
+import Testing
 
-final class PhotoThemeErrorTests: XCTestCase {
-    func test_everyCaseHasFixedDomainAndCode() {
+final class PhotoThemeErrorTests {
+    @Test func everyCaseHasFixedDomainAndCode() {
         let cases: [(PhotoThemeError, Int)] = [
             (.transferFailed, 1), (.unsupportedFormat, 2), (.encodingFailed, 3), (.invalidCrop, 4)
         ]
         for (error, code) in cases {
             let nsError = error as NSError
-            XCTAssertEqual(nsError.domain, "danogotchi.photo_theme")
-            XCTAssertEqual(nsError.code, code, "\(error)")
+            #expect(nsError.domain == "danogotchi.photo_theme")
+            #expect(nsError.code == code, "\(error)")
         }
     }
 }

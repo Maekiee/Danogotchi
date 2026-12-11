@@ -1,9 +1,9 @@
 @testable import Danogotchi
 import Foundation
-import XCTest
+import Testing
 
-final class CurrentWeatherDTOTests: XCTestCase {
-    func test_decodesSnakeCaseAndMapsFirstConditionToEntity() throws {
+final class CurrentWeatherDTOTests {
+    @Test func decodesSnakeCaseAndMapsFirstConditionToEntity() throws {
         let json = """
         {"name":"Seoul",
          "weather":[{"id":501,"main":"Rain","description":"moderate rain","icon":"10d"},
@@ -11,27 +11,27 @@ final class CurrentWeatherDTOTests: XCTestCase {
          "main":{"temp":21.5,"feels_like":20.1,"humidity":64}}
         """
         let dto = try JSONDecoder().decode(CurrentWeatherDTO.self, from: Data(json.utf8))
-        XCTAssertEqual(dto.main.feelsLike, 20.1)
+        #expect(dto.main.feelsLike == 20.1)
 
         let weather = dto.toEntity()
-        XCTAssertEqual(weather.cityName, "Seoul")
-        XCTAssertEqual(weather.temperature, 21.5)
-        XCTAssertEqual(weather.feelsLike, 20.1)
-        XCTAssertEqual(weather.humidity, 64)
-        XCTAssertEqual(weather.weatherType, .rain)
-        XCTAssertEqual(weather.description, "moderate rain")
-        XCTAssertEqual(weather.iconCode, "10d")
+        #expect(weather.cityName == "Seoul")
+        #expect(weather.temperature == 21.5)
+        #expect(weather.feelsLike == 20.1)
+        #expect(weather.humidity == 64)
+        #expect(weather.weatherType == .rain)
+        #expect(weather.description == "moderate rain")
+        #expect(weather.iconCode == "10d")
     }
 
-    func test_missingConditionFallsBackToClearAndEmptyStrings() throws {
+    @Test func missingConditionFallsBackToClearAndEmptyStrings() throws {
         let json = #"{"name":"Nowhere","weather":[],"main":{"temp":0,"feels_like":-1,"humidity":10}}"#
         let weather = try JSONDecoder().decode(CurrentWeatherDTO.self, from: Data(json.utf8)).toEntity()
-        XCTAssertEqual(weather.weatherType, .clear)
-        XCTAssertEqual(weather.description, "")
-        XCTAssertEqual(weather.iconCode, "")
+        #expect(weather.weatherType == .clear)
+        #expect(weather.description.isEmpty)
+        #expect(weather.iconCode.isEmpty)
     }
 
-    func test_weatherTypeMapsOpenWeatherIdRanges() {
+    @Test func weatherTypeMapsOpenWeatherIdRanges() {
         let expectations: [(Int, WeatherType)] = [
             (199, .clear), (200, .thunderstorm), (232, .thunderstorm), (233, .clear),
             (300, .drizzle), (321, .drizzle), (400, .clear),
@@ -41,7 +41,7 @@ final class CurrentWeatherDTOTests: XCTestCase {
             (800, .clear), (801, .clouds), (804, .clouds), (805, .clear)
         ]
         for (id, type) in expectations {
-            XCTAssertEqual(WeatherType(id: id), type, "id \(id)")
+            #expect(WeatherType(id: id) == type, "id \(id)")
         }
     }
 }

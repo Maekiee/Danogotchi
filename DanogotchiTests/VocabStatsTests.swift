@@ -1,7 +1,8 @@
 @testable import Danogotchi
-import XCTest
+import Foundation
+import Testing
 
-final class VocabStatsTests: XCTestCase {
+final class VocabStatsTests {
     private let now = statsDate()
 
     /// UI 테스트 예시 데이터와 같은 값
@@ -15,43 +16,43 @@ final class VocabStatsTests: XCTestCase {
         ]
     }
 
-    func test_lowAccuracyOrder() {
-        XCTAssertEqual(words(examples, .lowAccuracy), ["prepare", "happily", "moment", "journey", "efficient"])
+    @Test func lowAccuracyOrder() {
+        #expect(words(examples, .lowAccuracy) == ["prepare", "happily", "moment", "journey", "efficient"])
     }
 
-    func test_highAccuracyOrder() {
-        XCTAssertEqual(words(examples, .highAccuracy), ["efficient", "journey", "moment", "happily", "prepare"])
+    @Test func highAccuracyOrder() {
+        #expect(words(examples, .highAccuracy) == ["efficient", "journey", "moment", "happily", "prepare"])
     }
 
-    func test_partFilterKeepsOrder() {
-        XCTAssertEqual(words(examples, .lowAccuracy, part: .noun), ["moment", "journey"])
+    @Test func partFilterKeepsOrder() {
+        #expect(words(examples, .lowAccuracy, part: .noun) == ["moment", "journey"])
     }
 
-    func test_sameAccuracyPutsMoreAnsweredWordFirstInBothOrders() {
+    @Test func sameAccuracyPutsMoreAnsweredWordFirstInBothOrders() {
         let list = [stats("a", correct: 1, total: 4), stats("b", correct: 2, total: 8)]
-        XCTAssertEqual(words(list, .lowAccuracy), ["b", "a"])
-        XCTAssertEqual(words(list, .highAccuracy), ["b", "a"])
+        #expect(words(list, .lowAccuracy) == ["b", "a"])
+        #expect(words(list, .highAccuracy) == ["b", "a"])
     }
 
-    func test_accuracyComparesDisplayedRoundedPercent() {
+    @Test func accuracyComparesDisplayedRoundedPercent() {
         let list = [stats("a", correct: 1, total: 3), stats("b", correct: 167, total: 500)]
-        XCTAssertEqual(words(list, .lowAccuracy), ["b", "a"])
+        #expect(words(list, .lowAccuracy) == ["b", "a"])
     }
 
-    func test_unclassifiedWordAppearsOnlyInAllParts() {
+    @Test func unclassifiedWordAppearsOnlyInAllParts() {
         let list = [stats("a", correct: 1, total: 1, part: "unknown")]
-        XCTAssertEqual(words(list, .lowAccuracy), ["a"])
-        XCTAssertEqual(words(list, .lowAccuracy, part: .noun), [])
+        #expect(words(list, .lowAccuracy) == ["a"])
+        #expect(words(list, .lowAccuracy, part: .noun).isEmpty)
     }
 
-    func test_partWithoutWordsIsEmpty() {
-        XCTAssertEqual(words(examples, .lowAccuracy, part: .adv), [])
+    @Test func partWithoutWordsIsEmpty() {
+        #expect(words(examples, .lowAccuracy, part: .adv).isEmpty)
     }
 
-    func test_sameCountsPutRecentAnswerFirst() {
+    @Test func sameCountsPutRecentAnswerFirst() {
         let list = [stats("old", correct: 1, total: 2, at: now.addingTimeInterval(-60)), stats("new", correct: 1, total: 2)]
-        XCTAssertEqual(words(list, .lowAccuracy), ["new", "old"])
-        XCTAssertEqual(words(list, .highAccuracy), ["new", "old"])
+        #expect(words(list, .lowAccuracy) == ["new", "old"])
+        #expect(words(list, .highAccuracy) == ["new", "old"])
     }
 
     private func words(_ list: [VocabStats], _ order: VocabStats.Order, part: PartOfSpeech? = nil) -> [String] {

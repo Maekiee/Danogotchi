@@ -1,13 +1,14 @@
 import ComposableArchitecture
 @testable import Danogotchi
-import XCTest
+import Foundation
+import Testing
 
 @MainActor
-final class StudyStatsFeatureTests: XCTestCase {
+final class StudyStatsFeatureTests {
     private let firstID = UUID(0)
     private let secondID = UUID(1)
 
-    func test_closeButtonTappedCallsOnCloseAndCancelsLoading() async {
+    @Test func closeButtonTappedCallsOnCloseAndCancelsLoading() async {
         let closedCount = LockIsolated(0)
         let errorCount = LockIsolated(0)
         let stats = makeStats()
@@ -21,11 +22,11 @@ final class StudyStatsFeatureTests: XCTestCase {
         await store.send(.appeared) { $0.loadStatus = .loading(self.firstID) }
         await store.send(.closeButtonTapped) { $0.loadStatus = .idle }
         await store.finish()
-        XCTAssertEqual(closedCount.value, 1)
-        XCTAssertEqual(errorCount.value, 0)
+        #expect(closedCount.value == 1)
+        #expect(errorCount.value == 0)
     }
 
-    func test_appearedLoadsOnlyWhenStatsIsNil() async {
+    @Test func appearedLoadsOnlyWhenStatsIsNil() async {
         let fetchCount = LockIsolated(0)
         let stats = makeStats()
         let store = TestStore(initialState: StudyStatsFeature.State()) {
@@ -41,10 +42,10 @@ final class StudyStatsFeatureTests: XCTestCase {
         }
         // 단어 목록에서 돌아와도 다시 읽지 않음
         await store.send(.appeared)
-        XCTAssertEqual(fetchCount.value, 1)
+        #expect(fetchCount.value == 1)
     }
 
-    func test_donutSelectionsIgnoreTouchEnd() async {
+    @Test func donutSelectionsIgnoreTouchEnd() async {
         let stats = makeStats()
         var state = StudyStatsFeature.State()
         state.stats = stats
@@ -57,7 +58,7 @@ final class StudyStatsFeatureTests: XCTestCase {
         await store.send(.partSelected(nil))
     }
 
-    func test_refreshCancelsPreviousRequestAndIgnoresItsLateResponse() async {
+    @Test func refreshCancelsPreviousRequestAndIgnoresItsLateResponse() async {
         let attempts = LockIsolated(0)
         let errorCount = LockIsolated(0)
         let stats = makeStats()
@@ -77,10 +78,10 @@ final class StudyStatsFeatureTests: XCTestCase {
         }
         await store.send(.loaded(firstID, stats))
         await store.finish()
-        XCTAssertEqual(errorCount.value, 0)
+        #expect(errorCount.value == 0)
     }
 
-    func test_failedLoadRetriesAndCanLoadEmptyStats() async {
+    @Test func failedLoadRetriesAndCanLoadEmptyStats() async {
         let attempts = LockIsolated(0)
         let errors = LockIsolated<[NSError]>([])
         let stats = makeStats()
@@ -94,18 +95,18 @@ final class StudyStatsFeatureTests: XCTestCase {
         await store.send(.appeared) { $0.loadStatus = .loading(self.firstID) }
         await store.receive(.loadFailed(firstID)) { $0.loadStatus = .failed }
         await store.send(.disappeared)
-        XCTAssertEqual(errors.value.map(\.domain), [NSCocoaErrorDomain])
-        XCTAssertEqual(errors.value.map(\.code), [CocoaError.Code.fileReadUnknown.rawValue])
+        #expect(errors.value.map(\.domain) == [NSCocoaErrorDomain])
+        #expect(errors.value.map(\.code) == [CocoaError.Code.fileReadUnknown.rawValue])
         await store.send(.refresh) { $0.loadStatus = .loading(self.secondID) }
         await store.receive(.loaded(secondID, stats)) {
             $0.loadStatus = .idle
             $0.stats = stats
         }
-        XCTAssertEqual(store.state.stats?.totalAnswers, 0)
-        XCTAssertEqual(errors.value.count, 1)
+        #expect(store.state.stats?.totalAnswers == 0)
+        #expect(errors.value.count == 1)
     }
 
-    func test_wordsTappedSendsAllWords() async {
+    @Test func wordsTappedSendsAllWords() async {
         let words = makeQuizWords(2)
         let rows = [makeQuizAnswer(words[0], createAt: statsDate()).history,
                     makeQuizAnswer(words[1], isCorrect: false, createAt: statsDate()).history]
@@ -119,11 +120,11 @@ final class StudyStatsFeatureTests: XCTestCase {
         }
         await store.send(.wordsTapped)
         await store.finish()
-        XCTAssertEqual(stats.words.count, 2)
-        XCTAssertEqual(destinations.value, [.words(stats.words)])
+        #expect(stats.words.count == 2)
+        #expect(destinations.value == [.words(stats.words)])
     }
 
-    func test_reloadResetsDonutSelections() async {
+    @Test func reloadResetsDonutSelections() async {
         let stats = makeStats()
         var state = StudyStatsFeature.State()
         state.stats = stats

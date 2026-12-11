@@ -1,23 +1,29 @@
 import CoreData
 @testable import Danogotchi
-import XCTest
+import Foundation
+import Testing
 
 @MainActor
-final class StudyStatsPersistenceTests: XCTestCase {
-    func test_invalidQuestionIndexAndEmptySessionDoNotInsertRows() throws {
+final class StudyStatsPersistenceTests {
+    @Test func invalidQuestionIndexAndEmptySessionDoNotInsertRows() throws {
         let context = makeInMemoryContext()
         let word = try DefaultVocabRepository(context: context).createVocab(vocab: "apple", meaning: "사과")
         let repository = DefaultLearningHistoryRepository(context: context)
         let date = Date()
         for (count, index) in [(0, 0), (2, -1), (2, 2)] {
             let session = QuizSession(id: UUID(), startedAt: date, questionCount: count)
-            XCTAssertThrowsError(try repository.addHistory(makeQuizAnswer(word, createAt: date, session: session, questionIndex: index)))
+            #expect(throws: Error.self) { try repository.addHistory(makeQuizAnswer(
+                word,
+                createAt: date,
+                session: session,
+                questionIndex: index
+            )) }
         }
-        XCTAssertTrue(try repository.fetchAllHistory().isEmpty)
-        XCTAssertEqual(try context.count(for: QuizSessionEntity.fetchRequest()), 0)
+        #expect(try repository.fetchAllHistory().isEmpty)
+        #expect(try (context.count(for: QuizSessionEntity.fetchRequest())) == 0)
     }
 
-    func test_identicalRetryKeepsOneAnswerAndSameReward() throws {
+    @Test func identicalRetryKeepsOneAnswerAndSameReward() throws {
         let context = makeInMemoryContext()
         let word = try DefaultVocabRepository(context: context).createVocab(vocab: "apple", meaning: "사과")
         let repository = DefaultLearningHistoryRepository(context: context)
@@ -27,13 +33,13 @@ final class StudyStatsPersistenceTests: XCTestCase {
             analytics: NoopAnalyticsTracker()
         )
         let answer = makeQuizAnswer(word)
-        XCTAssertEqual(try useCase.record(answer), 20)
-        XCTAssertEqual(try useCase.record(answer), 20)
-        XCTAssertEqual(try repository.fetchAllHistory(), [answer.history])
-        XCTAssertEqual(try context.count(for: QuizSessionEntity.fetchRequest()), 1)
+        #expect(try (useCase.record(answer)) == 20)
+        #expect(try (useCase.record(answer)) == 20)
+        #expect(try (repository.fetchAllHistory()) == [answer.history])
+        #expect(try (context.count(for: QuizSessionEntity.fetchRequest())) == 1)
     }
 
-    func test_conflictingQuestionAnswerAndSessionDoNotOverwriteSavedData() throws {
+    @Test func conflictingQuestionAnswerAndSessionDoNotOverwriteSavedData() throws {
         let context = makeInMemoryContext()
         let word = try DefaultVocabRepository(context: context).createVocab(vocab: "apple", meaning: "사과")
         let repository = DefaultLearningHistoryRepository(context: context)
@@ -44,29 +50,29 @@ final class StudyStatsPersistenceTests: XCTestCase {
                                            createAt: answer.history.createAt, session: answer.session)
         let changedSession = QuizSession(id: answer.session.id, startedAt: answer.session.startedAt, questionCount: 2)
         for conflict in [sameQuestion, changedAnswer, makeQuizAnswer(word, createAt: answer.history.createAt, session: changedSession)] {
-            XCTAssertThrowsError(try repository.addHistory(conflict))
-            XCTAssertFalse(context.hasChanges)
-            XCTAssertEqual(try repository.fetchAllHistory(), [answer.history])
+            #expect(throws: Error.self) { try repository.addHistory(conflict) }
+            #expect(!context.hasChanges)
+            #expect(try (repository.fetchAllHistory()) == [answer.history])
         }
         try repository.addHistory(answer)
-        XCTAssertEqual(try context.count(for: QuizSessionEntity.fetchRequest()), 1)
+        #expect(try (context.count(for: QuizSessionEntity.fetchRequest())) == 1)
     }
 
-    func test_failedFirstSaveRollsBackBothSessionAndAnswer() throws {
+    @Test func failedFirstSaveRollsBackBothSessionAndAnswer() throws {
         let context = makeFailingSaveContext()
         let word = try DefaultVocabRepository(context: context).createVocab(vocab: "apple", meaning: "사과")
         let repository = DefaultLearningHistoryRepository(context: context)
         let answer = makeQuizAnswer(word)
         context.failsSave = true
-        XCTAssertThrowsError(try repository.addHistory(answer))
-        XCTAssertEqual(try context.count(for: QuizSessionEntity.fetchRequest()), 0)
-        XCTAssertTrue(try repository.fetchAllHistory().isEmpty)
+        #expect(throws: Error.self) { try repository.addHistory(answer) }
+        #expect(try (context.count(for: QuizSessionEntity.fetchRequest())) == 0)
+        #expect(try repository.fetchAllHistory().isEmpty)
         context.failsSave = false
         try repository.addHistory(answer)
-        XCTAssertEqual(try repository.fetchAllHistory(), [answer.history])
+        #expect(try (repository.fetchAllHistory()) == [answer.history])
     }
 
-    func test_bookDeletionAndUnsavePreserveSnapshotAndOriginalTopic() throws {
+    @Test func bookDeletionAndUnsavePreserveSnapshotAndOriginalTopic() throws {
         let context = makeInMemoryContext()
         let books = DefaultVocabBookRepository(context: context)
         let originalBook = try books.createBook(title: "Travel", bookType: .travel, level: nil)
@@ -74,7 +80,7 @@ final class StudyStatsPersistenceTests: XCTestCase {
         let original = try books.addVocab(bookId: originalBook.id, word: "journey", meaning: "여행",
                                           bookType: .travel, level: nil, partOfSpeech: .noun)
         let copy = try books.addVocab(bookId: personalBook.id, from: original)
-        XCTAssertEqual(copy.originalTopic, "travel")
+        #expect(copy.originalTopic == "travel")
         let histories = DefaultLearningHistoryRepository(context: context)
         let originalAnswer = makeQuizAnswer(original)
         let copyAnswer = makeQuizAnswer(copy)
@@ -82,12 +88,12 @@ final class StudyStatsPersistenceTests: XCTestCase {
         try histories.addHistory(copyAnswer)
         try books.deleteBook(id: originalBook.id)
         try DefaultVocabRepository(context: context).deleteVocab(id: copy.id)
-        XCTAssertEqual(try histories.fetchAllHistory().count, 2)
-        XCTAssertEqual(try histories.fetchHistory(vocabId: copy.id), [copyAnswer.history])
-        XCTAssertEqual(try histories.fetchHistory(vocabId: original.id), [originalAnswer.history])
+        #expect(try (histories.fetchAllHistory().count) == 2)
+        #expect(try (histories.fetchHistory(vocabId: copy.id)) == [copyAnswer.history])
+        #expect(try (histories.fetchHistory(vocabId: original.id)) == [originalAnswer.history])
     }
 
-    func test_sessionDeletionKeepsAnswersAndAnswerDeletionKeepsSession() throws {
+    @Test func sessionDeletionKeepsAnswersAndAnswerDeletionKeepsSession() throws {
         let context = makeInMemoryContext()
         let word = try DefaultVocabRepository(context: context).createVocab(vocab: "apple", meaning: "사과")
         let repository = DefaultLearningHistoryRepository(context: context)
@@ -96,25 +102,25 @@ final class StudyStatsPersistenceTests: XCTestCase {
         let second = makeQuizAnswer(word, session: session, questionIndex: 1)
         try repository.addHistory(first)
         try repository.addHistory(second)
-        try context.delete(XCTUnwrap(context.fetch(QuizSessionEntity.fetchRequest()).first))
+        try context.delete(#require(context.fetch(QuizSessionEntity.fetchRequest()).first))
         try context.saveOrRollback()
         let rows = try repository.fetchAllHistory()
-        XCTAssertEqual(rows.count, 2)
-        XCTAssertTrue(rows.allSatisfy { $0.sessionId == nil })
-        XCTAssertEqual(Set(rows.compactMap(\.questionIndex)), [0, 1])
-        XCTAssertEqual(rows.first?.wordSnapshot, "apple")
+        #expect(rows.count == 2)
+        #expect(rows.allSatisfy { $0.sessionId == nil })
+        #expect(Set(rows.compactMap(\.questionIndex)) == [0, 1])
+        #expect(rows.first?.wordSnapshot == "apple")
 
         let third = makeQuizAnswer(word)
         try repository.addHistory(third)
         let request = LearningHistoryEntity.fetchRequest()
         request.predicate = NSPredicate(format: "id == %@", third.history.id as CVarArg)
-        try context.delete(XCTUnwrap(context.fetch(request).first))
+        try context.delete(#require(context.fetch(request).first))
         try context.saveOrRollback()
-        XCTAssertEqual(try context.count(for: QuizSessionEntity.fetchRequest()), 1)
-        XCTAssertEqual(try repository.fetchAllHistory().count, 2)
+        #expect(try (context.count(for: QuizSessionEntity.fetchRequest())) == 1)
+        #expect(try (repository.fetchAllHistory().count) == 2)
     }
 
-    func test_commitFailureDoesNotRemoveCompletedSession() async throws {
+    @Test func commitFailureDoesNotRemoveCompletedSession() async throws {
         let context = makeFailingSaveContext()
         let pets = DefaultPetRepository(context: context)
         _ = try pets.createPet(makePet())
@@ -124,14 +130,14 @@ final class StudyStatsPersistenceTests: XCTestCase {
         let useCase = DefaultEarnExperienceUseCase(learningHistoryRepository: history, petRepository: pets, analytics: analytics)
         let earned = try useCase.record(makeQuizAnswer(word))
         context.failsSave = true
-        XCTAssertThrowsError(try useCase.commit(earned: earned, correct: 1, total: 1))
-        XCTAssertEqual(analytics.events, [], "저장 실패면 퀴즈 완료를 기록하지 않는다")
+        #expect(throws: Error.self) { try useCase.commit(earned: earned, correct: 1, total: 1) }
+        #expect(analytics.events.isEmpty, "저장 실패면 퀴즈 완료를 기록하지 않는다")
         // 집계는 회차를 쓰지 않으므로 저장소가 읽은 회차·답변으로 확인
         let records = try await history.fetchStatsRecords()
-        XCTAssertEqual(records.sessions.count, 1)
-        XCTAssertEqual(records.histories.count, 1)
+        #expect(records.sessions.count == 1)
+        #expect(records.histories.count == 1)
         context.failsSave = false
         _ = try useCase.commit(earned: earned, correct: 1, total: 1)
-        XCTAssertEqual(try history.fetchAllHistory().count, 1)
+        #expect(try (history.fetchAllHistory().count) == 1)
     }
 }

@@ -1,22 +1,23 @@
 @testable import Danogotchi
-import XCTest
+import Foundation
+import Testing
 
-final class StudyStatsTests: XCTestCase {
+final class StudyStatsTests {
     private let now = statsDate()
 
     /// 기준값 없는 measure는 느려져도 실패하지 않아 한 번만 집계
-    func test_largeSyntheticHistoryAggregatesEveryAnswerAndWord() {
+    @Test func largeSyntheticHistoryAggregatesEveryAnswerAndWord() {
         let words = makeQuizWords(500)
         let rows = (0..<30000).map { index in
             LearningHistory(id: UUID(), vocabId: words[index % words.count].id,
                             isCorrect: index % 3 != 0, createAt: now.addingTimeInterval(-Double(index)))
         }
         let stats = aggregate(rows)
-        XCTAssertEqual(stats.totalAnswers, 30000)
-        XCTAssertEqual(stats.words.count, 500)
+        #expect(stats.totalAnswers == 30000)
+        #expect(stats.words.count == 500)
     }
 
-    func test_uniqueWordsWeightedAccuracyAndPartDistribution() {
+    @Test func uniqueWordsWeightedAccuracyAndPartDistribution() {
         let words = makeQuizWords(3)
         var rows = [
             makeQuizAnswer(words[0], createAt: now).history,
@@ -27,15 +28,15 @@ final class StudyStatsTests: XCTestCase {
         ]
         rows[4].partOfSpeechSnapshot = "verb"
         let stats = aggregate(rows)
-        XCTAssertEqual(stats.words.count, 3)
-        XCTAssertEqual(stats.totalAnswers, 5)
-        XCTAssertEqual(stats.totalCorrect, 3)
-        XCTAssertEqual(stats.parts.first { $0.id == "noun" }?.total, 2)
-        XCTAssertEqual(stats.parts.first { $0.id == "verb" }?.total, 1)
-        XCTAssertEqual(stats.parts.reduce(0) { $0 + $1.total }, stats.words.count)
+        #expect(stats.words.count == 3)
+        #expect(stats.totalAnswers == 5)
+        #expect(stats.totalCorrect == 3)
+        #expect(stats.parts.first { $0.id == "noun" }?.total == 2)
+        #expect(stats.parts.first { $0.id == "verb" }?.total == 1)
+        #expect(stats.parts.reduce(0) { $0 + $1.total } == stats.words.count)
     }
 
-    func test_originalAndCopyShareIdentityButLatestSnapshotRepresentsWord() {
+    @Test func originalAndCopyShareIdentityButLatestSnapshotRepresentsWord() {
         let word = makeQuizWords(1)[0]
         let original = makeQuizAnswer(word, createAt: statsDate(2026, 9, 25)).history
         var copy = LearningHistory(id: UUID(), vocabId: UUID(), isCorrect: false, createAt: now)
@@ -44,14 +45,14 @@ final class StudyStatsTests: XCTestCase {
         copy.meaningSnapshot = "수정한 뜻"
         copy.partOfSpeechSnapshot = "verb"
         let stats = aggregate([copy, original])
-        XCTAssertEqual(stats.words.count, 1)
-        XCTAssertEqual(stats.words.first?.snapshot.meaningSnapshot, "수정한 뜻")
-        XCTAssertEqual(stats.words.first?.total, 2)
-        XCTAssertEqual(stats.parts.first { $0.id == "verb" }?.total, 1)
-        XCTAssertEqual([copy, original].statsByVocab().count, 2)
+        #expect(stats.words.count == 1)
+        #expect(stats.words.first?.snapshot.meaningSnapshot == "수정한 뜻")
+        #expect(stats.words.first?.total == 2)
+        #expect(stats.parts.first { $0.id == "verb" }?.total == 1)
+        #expect([copy, original].statsByVocab().count == 2)
     }
 
-    func test_latestSnapshotDecidesPartAndUnknownsRemainIncluded() {
+    @Test func latestSnapshotDecidesPartAndUnknownsRemainIncluded() {
         let word = makeQuizWords(1)[0]
         var old = makeQuizAnswer(word, createAt: statsDate(2025, 8, 20)).history
         old.partOfSpeechSnapshot = "noun"
@@ -59,42 +60,42 @@ final class StudyStatsTests: XCTestCase {
         latest.partOfSpeechSnapshot = "new-part"
         latest.topicSnapshot = "myBook"
         let stats = aggregate([latest, old])
-        XCTAssertEqual(stats.words.count, 1)
-        XCTAssertEqual(stats.words.first?.total, 2)
-        XCTAssertEqual(stats.totalAnswers, 2)
-        XCTAssertEqual(stats.parts.first { $0.id == "unknown" }?.total, 1)
-        XCTAssertEqual(stats.parts.first { $0.id == "noun" }?.total, 0)
-        XCTAssertEqual(stats.topics.first { $0.id == "unknown" }?.total, 2)
+        #expect(stats.words.count == 1)
+        #expect(stats.words.first?.total == 2)
+        #expect(stats.totalAnswers == 2)
+        #expect(stats.parts.first { $0.id == "unknown" }?.total == 1)
+        #expect(stats.parts.first { $0.id == "noun" }?.total == 0)
+        #expect(stats.topics.first { $0.id == "unknown" }?.total == 2)
     }
 
-    func test_futureAnswersAreExcluded() {
+    @Test func futureAnswersAreExcluded() {
         let future = answers(UUID(), correct: 1, total: 1, at: now.addingTimeInterval(1))
         let stats = aggregate(future + answers(UUID(), correct: 0, total: 1))
-        XCTAssertEqual(stats.totalAnswers, 1)
-        XCTAssertEqual(stats.words.count, 1)
+        #expect(stats.totalAnswers == 1)
+        #expect(stats.words.count == 1)
     }
 
-    func test_emptyHistoryHasNoAnswersAndWords() {
+    @Test func emptyHistoryHasNoAnswersAndWords() {
         let empty = aggregate([])
-        XCTAssertEqual(empty.totalAnswers, 0)
-        XCTAssertTrue(empty.words.isEmpty)
+        #expect(empty.totalAnswers == 0)
+        #expect(empty.words.isEmpty)
     }
 
-    func test_topicsCountAnswersAndPartsCountUniqueWordsOverAllPeriod() {
+    @Test func topicsCountAnswersAndPartsCountUniqueWordsOverAllPeriod() {
         let travel = answers(UUID(), correct: 2, total: 3, at: statsDate(2025, 1, 1), topic: "travel", part: "noun")
         let business = answers(UUID(), correct: 0, total: 1, topic: "business", part: "verb")
         let stats = aggregate(travel + business)
-        XCTAssertEqual(stats.topics.map(\.id), ["travel", "business", "emotion", "life", "unknown"])
-        XCTAssertEqual(stats.topics.map(\.total), [3, 1, 0, 0, 0])
-        XCTAssertEqual(stats.parts.map(\.id), ["noun", "verb", "adj", "adv", "unknown"])
-        XCTAssertEqual(stats.parts.map(\.total), [1, 1, 0, 0, 0])
+        #expect(stats.topics.map(\.id) == ["travel", "business", "emotion", "life", "unknown"])
+        #expect(stats.topics.map(\.total) == [3, 1, 0, 0, 0])
+        #expect(stats.parts.map(\.id) == ["noun", "verb", "adj", "adv", "unknown"])
+        #expect(stats.parts.map(\.total) == [1, 1, 0, 0, 0])
     }
 
-    func test_stableRankingByIdForLegacyRows() throws {
-        let ids = try [XCTUnwrap(UUID(uuidString: "00000000-0000-0000-0000-000000000001")),
-                       XCTUnwrap(UUID(uuidString: "00000000-0000-0000-0000-000000000002"))]
+    @Test func stableRankingByIdForLegacyRows() throws {
+        let ids = try [#require(UUID(uuidString: "00000000-0000-0000-0000-000000000001")),
+                       #require(UUID(uuidString: "00000000-0000-0000-0000-000000000002"))]
         let rows = ids.reversed().map { LearningHistory(id: UUID(), vocabId: $0, isCorrect: true, createAt: now) }
-        XCTAssertEqual(aggregate(rows).words.map(\.id), ids)
+        #expect(aggregate(rows).words.map(\.id) == ids)
     }
 
     private func aggregate(_ rows: [LearningHistory]) -> StudyStats {
