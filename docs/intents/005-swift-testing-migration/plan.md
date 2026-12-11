@@ -57,7 +57,7 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
 
 ---
 
-- [ ] **1. 마이그레이션 전 기준을 잰다** (A1~A3·A10, R10)
+- [x] **1. 마이그레이션 전 기준을 잰다** (A1~A3·A10, R10)
   - 코드를 바꾸지 않고 공통 명령을 실행한다. Unit과 Integration은 각각 3번 실행하고(`-1`~`-3`), All은 1번 실행한다.
   - `docs/swift-testing-migration.md`를 새로 만들고 "전" 값을 적는다.
     - 실행 시간: Unit·Integration 각 3회 값과 중앙값. 기기는 iPhone 17, Xcode 27.2
@@ -303,3 +303,5 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
     - `DanogotchiTests/TestExpectationTests.swift`: 도우미 확인 suite. 실패해야 하는 경우는 `withKnownIssue`로 확인한다.
   - 5단계 비동기 대기 파일은 `expectation(description:)` → `TestExpectation(description:)`, `XCTestExpectation` → `TestExpectation`만 바꾼다.
   - 테스트 수: 4단계부터 All과 Unit의 `totalTestCount`는 "1단계 값 + `TestExpectationTests` 수"다.
+- 2026-12-11, 1단계: 테스트 수는 474개다(xcresult `totalTestCount`). intent의 350개는 잘못 센 값이라 고쳤다.
+  - Unit 372개에는 예상된 실패 3개가 있다. `PhotoThemeFeatureTests`에서 TCA `skipInFlightEffects()`가 보고하는 것이다. 수를 비교할 때 이 3개도 그대로 유지되는지 본다.

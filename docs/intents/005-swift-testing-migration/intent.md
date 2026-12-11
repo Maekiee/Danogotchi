@@ -3,7 +3,7 @@ Author: Maekiee / Status: approved / Created: 2026-12-11
 
 ## 문제 (Problem)
 
-단위 테스트 타깃(`DanogotchiTests`)의 테스트는 모두 XCTest로 쓰여 있다. 2026-12-11 `develop/v2.5.0` 기준으로 90개 파일, 86개 클래스, 테스트 메서드 350개다.
+단위 테스트 타깃(`DanogotchiTests`)의 테스트는 모두 XCTest로 쓰여 있다. 2026-12-11 `develop/v2.5.0` 기준으로 90개 파일, 86개 클래스, 테스트 메서드 474개다(1단계 xcresult로 다시 셈).
 
 - 테스트 코드를 더 짧고 읽기 쉽게 쓰고 싶다.
 - 테스트 실행 시간을 줄이고 싶다.
