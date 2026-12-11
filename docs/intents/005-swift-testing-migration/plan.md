@@ -70,7 +70,7 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
   - 확인: 모든 실행이 통과하고, 문서에 위 값이 모두 있다.
   - 커밋: `docs: Swift Testing 마이그레이션 전 기준 기록`
 
-- [ ] **2. CI 옵션이 Swift Testing에 적용되는지 시험한다** (R7, spec 우려사항) — 커밋하지 않는 시험
+- [x] **2. CI 옵션이 Swift Testing에 적용되는지 시험한다** (R7, spec 우려사항) — 커밋하지 않는 시험
   - 임시 파일 `DanogotchiTests/SpikeTests.swift`를 만든다.
 
     ```swift

@@ -44,7 +44,20 @@ CI 시간은 `docs/ci-speed.md`에 남긴다. 전: 2026-12-10 기준 Unit 1분 2
 
 ## CI 옵션 시험
 
-(2단계)
+2026-12-11, 2단계에서 임시 Swift Testing suite로 시험했다. 시험 코드는 커밋하지 않았다. CI `TEST_OPTIONS`는 `-parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 60`이다.
+
+| 시험 | 옵션 | 결과 |
+|---|---|---|
+| 병렬 켬 | `-parallel-testing-enabled YES` | 순수 Swift Testing만 돌려도 `Clone 1 of iPhone 17`이 생긴다 |
+| 병렬 끔 | CI `TEST_OPTIONS` | 5초 테스트 2개가 10.1초에 끝난다. Swift Testing 병렬도 꺼진다 |
+| XCTest 섞음 + 병렬 켬 | `-parallel-testing-enabled YES` | 클론이 생긴다 |
+| 일꾼 1개 + 병렬 켬 | `-parallel-testing-enabled YES -parallel-testing-worker-count 1` | 클론 없이 원래 시뮬레이터에서 돈다. 5초 테스트 4개가 suite 5.0~5.1초에 끝난다(2회). 한 프로세스 안 병렬이 켜진다 |
+| 일꾼 최대 1개 + 병렬 켬 | `-parallel-testing-enabled YES -maximum-parallel-testing-workers 1` | 클론이 생긴다 |
+| 시간 제한 | CI `TEST_OPTIONS`, 90초 테스트 | 60초에 실패한다("Time limit was exceeded: 60.000 seconds"). Swift Testing에도 적용된다 |
+| 테스트 하나 | `-only-testing:'DanogotchiTests/Suite/first()'` | 1개만 돈다 |
+| 테스트 하나(괄호 없음) | `-only-testing:DanogotchiTests/Suite/first` | 0개가 돌고 결과가 `unknown`이다. 실패로 보이지 않으므로 괄호를 꼭 붙인다 |
+
+- 결론: `-parallel-testing-worker-count 1`과 함께 병렬을 켜면 CI 러너에서 멈췄던 시뮬레이터 클론 없이 Swift Testing 병렬을 쓸 수 있다.
 
 ## 자동 변환
 
