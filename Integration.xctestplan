@@ -12,7 +12,7 @@
   },
   "testTargets" : [
     {
-      "parallelizable" : true,
+      "parallelizable" : false,
       "selectedTests" : [
         "ApiClientTests",
         "CoreDataPreparerTests",

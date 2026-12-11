@@ -1,8 +1,10 @@
 @testable import Danogotchi
-import XCTest
+import Foundation
+import Testing
 
-final class VocabUseCaseTests: XCTestCase {
-    func test_executeActive는_학습중_추천단어장에_이력과_저장상태를_합친다() throws {
+@MainActor
+final class VocabUseCaseTests {
+    @Test("executeActive는 학습중 추천단어장에 이력과 저장상태를 합친다") func executeActiveMergesHistoryAndSavedStateIntoActiveRecommendedBooks() throws {
         let sut = makeSUT()
         let myBook = try sut.books.createBook(title: "나의 단어장", bookType: .myBook, level: nil)
         let travelBook = try sut.books.createBook(title: "여행", bookType: .travel, level: .a1)
@@ -29,22 +31,22 @@ final class VocabUseCaseTests: XCTestCase {
 
         let items = try sut.useCase.executeActive()
         let itemsById = Dictionary(uniqueKeysWithValues: items.map { ($0.word.id, $0) })
-        let savedItem = try XCTUnwrap(itemsById[savedWord.id])
-        let unsavedItem = try XCTUnwrap(itemsById[unsavedWord.id])
+        let savedItem = try #require(itemsById[savedWord.id])
+        let unsavedItem = try #require(itemsById[unsavedWord.id])
 
-        XCTAssertEqual(items.count, 2)
-        XCTAssertEqual(savedItem.learningCount, 2)
-        XCTAssertEqual(savedItem.accuracy, 0.5, accuracy: 0.001)
-        XCTAssertTrue(savedItem.isSaved)
-        XCTAssertEqual(unsavedItem.learningCount, 0)
-        XCTAssertFalse(unsavedItem.isSaved)
+        #expect(items.count == 2)
+        #expect(savedItem.learningCount == 2)
+        #expect(abs(savedItem.accuracy - 0.5) <= 0.001)
+        #expect(savedItem.isSaved)
+        #expect(unsavedItem.learningCount == 0)
+        #expect(!unsavedItem.isSaved)
     }
 
-    func test_executeActive는_학습중_단어장이_없으면_빈_배열을_반환한다() throws {
-        XCTAssertTrue(try makeSUT().useCase.executeActive().isEmpty)
+    @Test("executeActive는 학습중 단어장이 없으면 빈 배열을 반환한다") func executeActiveReturnsEmptyWithoutActiveBooks() throws {
+        #expect(try makeSUT().useCase.executeActive().isEmpty)
     }
 
-    func test_executeActive는_학습중_단어장을_합치고_원본이_있는_저장_복사본은_뺀다() throws {
+    @Test("executeActive는 학습중 단어장을 합치고 원본이 있는 저장 복사본은 뺀다") func executeActiveMergesActiveBooksAndDropsSavedCopiesWithOriginal() throws {
         let sut = makeSUT()
         let myBook = try sut.books.createBook(title: "나의 단어장", bookType: .myBook, level: nil)
         let travel = try sut.books.createBook(title: "여행", bookType: .travel, level: .a1)
@@ -58,109 +60,103 @@ final class VocabUseCaseTests: XCTestCase {
 
         let items = try sut.useCase.executeActive()
 
-        XCTAssertEqual(Set(items.map(\.word.id)), [airport.id, own.id])
-        XCTAssertFalse(items.contains { $0.word.id == copy.id })
-        XCTAssertEqual(items.first { $0.word.id == airport.id }?.isSaved, true)
-        XCTAssertEqual(items.first { $0.word.id == own.id }?.isSaved, false)
+        #expect(Set(items.map(\.word.id)) == [airport.id, own.id])
+        #expect(!items.contains { $0.word.id == copy.id })
+        #expect(items.first { $0.word.id == airport.id }?.isSaved == true)
+        #expect(items.first { $0.word.id == own.id }?.isSaved == false)
 
         // 원본 단어장을 끄면 복사본이 나의 단어장 단어로 보인다
         try sut.books.setActive(id: travel.id, isActive: false)
-        XCTAssertEqual(try Set(sut.useCase.executeActive().map(\.word.id)), [copy.id, own.id])
+        #expect(try (Set(sut.useCase.executeActive().map(\.word.id))) == [copy.id, own.id])
     }
 
-    func test_isActiveBook은_학습중_단어장일때만_true다() throws {
+    @Test("isActiveBook은 학습중 단어장일때만 true다") func isActiveBookIsTrueOnlyForActiveBook() throws {
         let sut = makeSUT()
         let travel = try sut.books.createBook(title: "여행", bookType: .travel, level: .a1)
         _ = try sut.books.createBook(title: "감정", bookType: .emotion, level: .a1)
         try sut.books.setActive(id: travel.id, isActive: true)
         let useCase = DefaultIsActiveBookUseCase(vocabBookRepository: sut.books)
 
-        XCTAssertTrue(try useCase.execute(key: travelA1))
-        XCTAssertFalse(try useCase.execute(key: VocabBookKey(topic: .emotion, level: .a1)))
-        XCTAssertFalse(try useCase.execute(key: lifeA1))
-        XCTAssertFalse(try useCase.execute(key: VocabBookKey(topic: .travel, level: .a2)))
+        #expect(try useCase.execute(key: travelA1))
+        #expect(try !(useCase.execute(key: VocabBookKey(topic: .emotion, level: .a1))))
+        #expect(try !(useCase.execute(key: lifeA1)))
+        #expect(try !(useCase.execute(key: VocabBookKey(topic: .travel, level: .a2))))
     }
 
-    func test_setActive는_단어장마다_독립적으로_켜고_끈다() throws {
+    @Test("setActive는 단어장마다 독립적으로 켜고 끈다") func setActiveTogglesEachBookIndependently() throws {
         let sut = makeSUT()
         let travel = try sut.books.createBook(title: "여행", bookType: .travel, level: .a1)
         let emotion = try sut.books.createBook(title: "감정", bookType: .emotion, level: .a1)
 
         try sut.books.setActive(id: travel.id, isActive: true)
         try sut.books.setActive(id: emotion.id, isActive: true)
-        XCTAssertEqual(try sut.books.readActiveBooks().map(\.id), [travel.id, emotion.id])
+        #expect(try (sut.books.readActiveBooks().map(\.id)) == [travel.id, emotion.id])
 
         try sut.books.setActive(id: travel.id, isActive: false)
-        XCTAssertEqual(try sut.books.readActiveBooks().map(\.id), [emotion.id])
+        #expect(try (sut.books.readActiveBooks().map(\.id)) == [emotion.id])
     }
 
-    @MainActor
-    func test_setActiveBook은_받지_않은_단어장을_서버_ID_그대로_저장하고_학습중으로_둔다() async throws {
+    @Test("setActiveBook은 받지 않은 단어장을 서버 ID 그대로 저장하고 학습중으로 둔다") func setActiveBookStoresUndownloadedBookWithServerIDAsActive() async throws {
         let sut = makeSUT()
         let serverWords = makeServerVocabs(businessA1, words: ["meeting", "invoice"])
         sut.remote.vocabs[businessA1] = serverWords
 
         try await sut.setActive.execute(key: businessA1, isActive: true, loaded: [])
 
-        let book = try XCTUnwrap(sut.books.readBookSummary(key: businessA1))
+        let book = try #require(try sut.books.readBookSummary(key: businessA1))
         let words = try sut.books.fetchVocabs(inBookId: book.id)
-        XCTAssertTrue(book.isActive)
-        XCTAssertEqual(words.map(\.id), serverWords.map(\.id))
-        XCTAssertEqual(words.map(\.word), ["meeting", "invoice"])
-        XCTAssertEqual(sut.remote.fetchedKeys, [businessA1])
-        XCTAssertEqual(sut.analytics.events, [.vocabBookToggled(key: businessA1, isActive: true)])
+        #expect(book.isActive)
+        #expect(words.map(\.id) == serverWords.map(\.id))
+        #expect(words.map(\.word) == ["meeting", "invoice"])
+        #expect(sut.remote.fetchedKeys == [businessA1])
+        #expect(sut.analytics.events == [.vocabBookToggled(key: businessA1, isActive: true)])
     }
 
-    @MainActor
-    func test_setActiveBook은_화면이_받아_둔_단어가_있으면_서버를_읽지_않고_저장한다() async throws {
+    @Test("setActiveBook은 화면이 받아 둔 단어가 있으면 서버를 읽지 않고 저장한다") func setActiveBookSavesPrefetchedWordsWithoutReadingServer() async throws {
         let sut = makeSUT()
         let loaded = makeServerVocabs(businessA1, words: ["meeting", "invoice"])
 
         try await sut.setActive.execute(key: businessA1, isActive: true, loaded: loaded)
 
-        let book = try XCTUnwrap(sut.books.readBookSummary(key: businessA1))
-        XCTAssertTrue(book.isActive)
-        XCTAssertEqual(try sut.books.fetchVocabs(inBookId: book.id).map(\.id), loaded.map(\.id))
-        XCTAssertTrue(sut.remote.fetchedKeys.isEmpty)
-        XCTAssertEqual(sut.analytics.events, [.vocabBookToggled(key: businessA1, isActive: true)])
+        let book = try #require(try sut.books.readBookSummary(key: businessA1))
+        #expect(book.isActive)
+        #expect(try (sut.books.fetchVocabs(inBookId: book.id).map(\.id)) == loaded.map(\.id))
+        #expect(sut.remote.fetchedKeys.isEmpty)
+        #expect(sut.analytics.events == [.vocabBookToggled(key: businessA1, isActive: true)])
     }
 
-    @MainActor
-    func test_setActiveBook은_받은_단어장을_끄면_끈_상태로_기록한다() async throws {
+    @Test("setActiveBook은 받은 단어장을 끄면 끈 상태로 기록한다") func setActiveBookRecordsInactiveWhenTurningOffDownloadedBook() async throws {
         let sut = makeSUT()
         _ = try sut.books.importBook(key: travelA1, vocabs: makeServerVocabs(travelA1, words: ["airport"]), isActive: true)
 
         try await sut.setActive.execute(key: travelA1, isActive: false, loaded: [])
 
-        XCTAssertEqual(sut.analytics.events, [.vocabBookToggled(key: travelA1, isActive: false)])
+        #expect(sut.analytics.events == [.vocabBookToggled(key: travelA1, isActive: false)])
     }
 
-    @MainActor
-    func test_setActiveBook은_받지_않은_단어장을_끄면_바뀐_게_없어_기록하지_않는다() async throws {
+    @Test("setActiveBook은 받지 않은 단어장을 끄면 바뀐 게 없어 기록하지 않는다") func setActiveBookRecordsNothingWhenTurningOffUndownloadedBook() async throws {
         let sut = makeSUT()
 
         try await sut.setActive.execute(key: travelA1, isActive: false, loaded: [])
 
-        XCTAssertEqual(sut.analytics.events, [])
+        #expect(sut.analytics.events.isEmpty)
     }
 
-    @MainActor
-    func test_setActiveBook은_서버_단어가_0개면_던지고_아무것도_저장하지_않는다() async throws {
+    @Test("setActiveBook은 서버 단어가 0개면 던지고 아무것도 저장하지 않는다") func setActiveBookThrowsAndSavesNothingWhenServerHasNoWords() async throws {
         let sut = makeSUT()
         sut.remote.vocabs[travelA1] = []
 
         do {
             try await sut.setActive.execute(key: travelA1, isActive: true, loaded: [])
-            XCTFail("빈 단어장은 저장하지 않아야 한다")
+            Issue.record("빈 단어장은 저장하지 않아야 한다")
         } catch {
-            XCTAssertEqual(error as? VocabBookDownloadError, .emptyBook)
+            #expect(error as? VocabBookDownloadError == .emptyBook)
         }
-        XCTAssertTrue(try sut.books.readBookSummaries().isEmpty)
-        XCTAssertEqual(sut.analytics.events, [])
+        #expect(try sut.books.readBookSummaries().isEmpty)
+        #expect(sut.analytics.events.isEmpty)
     }
 
-    @MainActor
-    func test_setActiveBook은_이미_받은_단어장을_다시_받지_않는다() async throws {
+    @Test("setActiveBook은 이미 받은 단어장을 다시 받지 않는다") func setActiveBookDoesNotRedownloadDownloadedBook() async throws {
         let sut = makeSUT()
         // 서버 ID 이전 설치본 — 같은 주제·레벨이면 받은 단어장이다
         let legacy = try sut.books.createBook(title: "Travel", bookType: .travel, level: .a1)
@@ -168,40 +164,37 @@ final class VocabUseCaseTests: XCTestCase {
 
         try await sut.setActive.execute(key: travelA1, isActive: true, loaded: [])
 
-        XCTAssertEqual(try sut.books.readActiveBooks().map(\.id), [legacy.id])
-        XCTAssertEqual(try sut.books.readAllBooks(bookType: .travel).count, 1)
-        XCTAssertTrue(sut.remote.fetchedKeys.isEmpty)
+        #expect(try (sut.books.readActiveBooks().map(\.id)) == [legacy.id])
+        #expect(try (sut.books.readAllBooks(bookType: .travel).count) == 1)
+        #expect(sut.remote.fetchedKeys.isEmpty)
     }
 
-    @MainActor
-    func test_setActiveBook_해제는_단어를_남기고_다시_켤때_받지_않는다() async throws {
+    @Test("setActiveBook 해제는 단어를 남기고 다시 켤때 받지 않는다") func setActiveBookOffKeepsWordsAndSkipsDownloadWhenTurnedBackOn() async throws {
         let sut = makeSUT()
         let serverWords = makeServerVocabs(travelA1, words: ["airport", "depart"])
         sut.remote.vocabs[travelA1] = serverWords
         try await sut.setActive.execute(key: travelA1, isActive: true, loaded: [])
 
         try await sut.setActive.execute(key: travelA1, isActive: false, loaded: [])
-        XCTAssertTrue(try sut.books.readActiveBooks().isEmpty)
-        let travel = try XCTUnwrap(sut.books.readBookSummary(key: travelA1))
-        XCTAssertEqual(try sut.books.fetchVocabs(inBookId: travel.id).map(\.id), serverWords.map(\.id))
+        #expect(try sut.books.readActiveBooks().isEmpty)
+        let travel = try #require(try sut.books.readBookSummary(key: travelA1))
+        #expect(try (sut.books.fetchVocabs(inBookId: travel.id).map(\.id)) == serverWords.map(\.id))
 
         try await sut.setActive.execute(key: travelA1, isActive: true, loaded: [])
-        XCTAssertEqual(try sut.books.readActiveBooks().map(\.key), [travelA1])
-        XCTAssertEqual(sut.remote.fetchedKeys, [travelA1])
+        #expect(try (sut.books.readActiveBooks().map(\.key)) == [travelA1])
+        #expect(sut.remote.fetchedKeys == [travelA1])
     }
 
-    @MainActor
-    func test_setActiveBook_해제는_받지_않은_단어장이면_아무것도_하지_않는다() async throws {
+    @Test("setActiveBook 해제는 받지 않은 단어장이면 아무것도 하지 않는다") func setActiveBookOffDoesNothingForUndownloadedBook() async throws {
         let sut = makeSUT()
 
         try await sut.setActive.execute(key: travelA1, isActive: false, loaded: [])
 
-        XCTAssertTrue(try sut.books.readAllBooks().isEmpty)
-        XCTAssertTrue(sut.remote.fetchedKeys.isEmpty)
+        #expect(try sut.books.readAllBooks().isEmpty)
+        #expect(sut.remote.fetchedKeys.isEmpty)
     }
 
-    @MainActor
-    func test_setActiveBook은_받는_사이_저장된_단어장을_중복_저장하지_않는다() async throws {
+    @Test("setActiveBook은 받는 사이 저장된 단어장을 중복 저장하지 않는다") func setActiveBookDoesNotDuplicateBookSavedDuringDownload() async throws {
         let sut = makeSUT()
         sut.remote.vocabs[travelA1] = makeServerVocabs(travelA1, words: ["airport"])
         sut.remote.beforeVocabsResponse = { [books = sut.books] in
@@ -211,26 +204,24 @@ final class VocabUseCaseTests: XCTestCase {
         try await sut.setActive.execute(key: travelA1, isActive: true, loaded: [])
 
         let travelBooks = try sut.books.readAllBooks(bookType: .travel)
-        XCTAssertEqual(travelBooks.count, 1)
-        XCTAssertEqual(travelBooks.first?.isActive, true)
+        #expect(travelBooks.count == 1)
+        #expect(travelBooks.first?.isActive == true)
     }
 
-    @MainActor
-    func test_setActiveBook은_받기에_실패하면_던지고_아무것도_저장하지_않는다() async throws {
+    @Test("setActiveBook은 받기에 실패하면 던지고 아무것도 저장하지 않는다") func setActiveBookThrowsAndSavesNothingWhenDownloadFails() async throws {
         let sut = makeSUT()
         sut.remote.vocabsError = URLError(.notConnectedToInternet)
 
         do {
             try await sut.setActive.execute(key: travelA1, isActive: true, loaded: [])
-            XCTFail("받기 실패를 전달해야 한다")
+            Issue.record("받기 실패를 전달해야 한다")
         } catch {
-            XCTAssertEqual((error as? URLError)?.code, .notConnectedToInternet)
+            #expect((error as? URLError)?.code == .notConnectedToInternet)
         }
-        XCTAssertTrue(try sut.books.readAllBooks().isEmpty)
+        #expect(try sut.books.readAllBooks().isEmpty)
     }
 
-    @MainActor
-    func test_fetchVocabs는_받은_단어장은_로컬에서_받지_않은_단어장은_서버에서_읽는다() async throws {
+    @Test("fetchVocabs는 받은 단어장은 로컬에서 받지 않은 단어장은 서버에서 읽는다") func fetchVocabsReadsDownloadedBooksLocallyAndOthersFromServer() async throws {
         let sut = makeSUT()
         let myBook = try sut.books.createBook(title: "나의 단어장", bookType: .myBook, level: nil)
         let travel = try sut.books.createBook(title: "여행", bookType: .travel, level: .a1)
@@ -242,62 +233,62 @@ final class VocabUseCaseTests: XCTestCase {
         _ = try sut.books.addVocab(bookId: myBook.id, from: serverWords[1])
 
         let local = try await sut.useCase.execute(key: travelA1, loaded: [])
-        XCTAssertEqual(local.map(\.word.id), [airport.id])
-        XCTAssertTrue(sut.remote.fetchedKeys.isEmpty)
+        #expect(local.map(\.word.id) == [airport.id])
+        #expect(sut.remote.fetchedKeys.isEmpty)
 
         let remote = try await sut.useCase.execute(key: businessA1, loaded: [])
-        XCTAssertEqual(remote.map(\.word.id), serverWords.map(\.id))
-        XCTAssertEqual(remote.map(\.isSaved), [false, true])
-        XCTAssertEqual(sut.remote.fetchedKeys, [businessA1])
+        #expect(remote.map(\.word.id) == serverWords.map(\.id))
+        #expect(remote.map(\.isSaved) == [false, true])
+        #expect(sut.remote.fetchedKeys == [businessA1])
     }
 
-    func test_addVocab은_나의_단어장에_저장하고_품사를_기록한다() throws {
+    @Test("addVocab은 나의 단어장에 저장하고 품사를 기록한다") func addVocabSavesToMyBookAndRecordsPartOfSpeech() throws {
         let sut = makeSUT()
         _ = try sut.books.createBook(title: "나의 단어장", bookType: .myBook, level: nil)
         let useCase = DefaultAddVocabUseCase(vocabBookRepository: sut.books, analytics: sut.analytics)
 
         _ = try useCase.execute(word: "apple", meaning: "사과", partOfSpeech: .noun)
 
-        XCTAssertEqual(sut.analytics.events, [.vocabAdded(partOfSpeech: .noun)])
+        #expect(sut.analytics.events == [.vocabAdded(partOfSpeech: .noun)])
     }
 
-    func test_addVocab은_나의_단어장이_없으면_기록하지_않는다() {
+    @Test("addVocab은 나의 단어장이 없으면 기록하지 않는다") func addVocabRecordsNothingWithoutMyBook() {
         let sut = makeSUT()
         let useCase = DefaultAddVocabUseCase(vocabBookRepository: sut.books, analytics: sut.analytics)
 
-        XCTAssertThrowsError(try useCase.execute(word: "apple", meaning: "사과", partOfSpeech: .noun))
-        XCTAssertEqual(sut.analytics.events, [])
+        #expect(throws: Error.self) { try useCase.execute(word: "apple", meaning: "사과", partOfSpeech: .noun) }
+        #expect(sut.analytics.events.isEmpty)
     }
 
-    func test_toggleSaveVocab은_저장과_해제를_번갈아_한다() throws {
+    @Test("toggleSaveVocab은 저장과 해제를 번갈아 한다") func toggleSaveVocabAlternatesSaveAndUnsave() throws {
         let sut = makeSUT()
         let myBook = try sut.books.createBook(title: "나의 단어장", bookType: .myBook, level: nil)
         let word = try addTravelWord(to: sut.books)
         let useCase = DefaultToggleSaveVocabUseCase(vocabBookRepository: sut.books, vocabRepository: sut.words, analytics: sut.analytics)
 
-        XCTAssertTrue(try useCase.execute(vocab: word))
-        XCTAssertEqual(try sut.books.findVocab(inBookId: myBook.id, sourceWordId: word.id)?.word, word.word)
+        #expect(try useCase.execute(vocab: word))
+        #expect(try (sut.books.findVocab(inBookId: myBook.id, sourceWordId: word.id)?.word) == word.word)
 
-        XCTAssertFalse(try useCase.execute(vocab: word))
-        XCTAssertNil(try sut.books.findVocab(inBookId: myBook.id, sourceWordId: word.id))
-        XCTAssertEqual(sut.analytics.events, [
+        #expect(try !(useCase.execute(vocab: word)))
+        #expect(try (sut.books.findVocab(inBookId: myBook.id, sourceWordId: word.id)) == nil)
+        #expect(sut.analytics.events == [
             .recommendedVocabToggled(isSaved: true),
             .recommendedVocabToggled(isSaved: false)
         ])
     }
 
-    func test_toggleSaveVocab은_나의_단어장이_없으면_entityNotFound를_던진다() throws {
+    @Test("toggleSaveVocab은 나의 단어장이 없으면 entityNotFound를 던진다") func toggleSaveVocabThrowsEntityNotFoundWithoutMyBook() throws {
         let sut = makeSUT()
         let word = try addTravelWord(to: sut.books)
         let useCase = DefaultToggleSaveVocabUseCase(vocabBookRepository: sut.books, vocabRepository: sut.words, analytics: sut.analytics)
 
-        XCTAssertThrowsError(try useCase.execute(vocab: word)) { error in
-            XCTAssertEqual(error as? PersistenceError, .entityNotFound)
+        if let error = #expect(throws: (any Error).self, performing: { try useCase.execute(vocab: word) }) {
+            #expect(error as? PersistenceError == .entityNotFound)
         }
-        XCTAssertEqual(sut.analytics.events, [])
+        #expect(sut.analytics.events.isEmpty)
     }
 
-    func test_fetchVocabBooks는_나의_단어장_서버_순서_서버에_없는_받은_단어장_순으로_합친다() throws {
+    @Test("fetchVocabBooks는 나의 단어장 서버 순서 서버에 없는 받은 단어장 순으로 합친다") func fetchVocabBooksOrdersMyBookThenServerOrderThenReceivedOnly() throws {
         let sut = makeSUT()
         let emotion = try sut.books.createBook(title: "감정", bookType: .emotion, level: .a1)
         let travel = try sut.books.createBook(title: "여행", bookType: .travel, level: .a1)
@@ -314,26 +305,24 @@ final class VocabUseCaseTests: XCTestCase {
             .execute(remoteBooks: remoteBooks)
 
         let emotionA1 = VocabBookKey(topic: .emotion, level: .a1)
-        XCTAssertEqual(cards.map(\.key), [VocabBookKey(topic: .myBook, level: nil), travelA1, businessA1, emotionA1])
-        XCTAssertEqual(cards.filter(\.isActive).map(\.key), [travelA1, emotionA1])
+        #expect(cards.map(\.key) == [VocabBookKey(topic: .myBook, level: nil), travelA1, businessA1, emotionA1])
+        #expect(cards.filter(\.isActive).map(\.key) == [travelA1, emotionA1])
     }
 
-    @MainActor
-    func test_fetchRemoteBooks는_실패를_던진다() async throws {
+    @Test("fetchRemoteBooks는 실패를 던진다") func fetchRemoteBooksThrowsFailure() async throws {
         let sut = makeSUT()
         sut.remote.books = .failure(URLError(.notConnectedToInternet))
         let useCase = DefaultFetchVocabBooksUseCase(vocabBookRepository: sut.books, remoteVocabBookRepository: sut.remote)
 
         do {
             _ = try await useCase.fetchRemoteBooks()
-            XCTFail("실패를 숨기지 않아야 화면이 다시 받을 수 있다")
+            Issue.record("실패를 숨기지 않아야 화면이 다시 받을 수 있다")
         } catch {
-            XCTAssertEqual((error as? URLError)?.code, .notConnectedToInternet)
+            #expect((error as? URLError)?.code == .notConnectedToInternet)
         }
     }
 
-    @MainActor
-    func test_activeBookChanged는_학습중_단어장_변경을_전달한다() async throws {
+    @Test("activeBookChanged는 학습중 단어장 변경을 전달한다") func activeBookChangedDeliversActiveBookChanges() async throws {
         let sut = makeSUT()
         let book = try sut.books.createBook(title: "여행", bookType: .travel, level: .a1)
         // 변경 전에 구독을 등록한다
@@ -342,7 +331,7 @@ final class VocabUseCaseTests: XCTestCase {
         try sut.books.setActive(id: book.id, isActive: true)
 
         let received: Void? = await changes.next()
-        XCTAssertNotNil(received)
+        #expect(received != nil)
     }
 
     private struct SUT {

@@ -1,12 +1,13 @@
 import CoreData
 @testable import Danogotchi
-import XCTest
+import Foundation
+import Testing
 
 @MainActor
-final class StudyStatsMigrationTests: XCTestCase {
+final class StudyStatsMigrationTests {
     private let backfillVersionKey = "com.maekie.Danogotchi.studyReportBackfillVersion"
 
-    func test_sqliteMigrationBackfillsSnapshotsAndKeepsLegacyIndicesNil() throws {
+    @Test func sqliteMigrationBackfillsSnapshotsAndKeepsLegacyIndicesNil() throws {
         try withStoreURL { url in
             let oldModel = try legacyModel()
             let original = try open(url, model: oldModel)
@@ -30,52 +31,52 @@ final class StudyStatsMigrationTests: XCTestCase {
             try StudyStatsMigration.backfillIfNeeded(context: migrated.viewContext)
             let repository = DefaultLearningHistoryRepository(context: migrated.viewContext)
             let rows = try repository.fetchAllHistory()
-            let row = try XCTUnwrap(rows.first)
-            XCTAssertEqual(rows.count, 1)
-            XCTAssertEqual(row.id, historyID)
-            XCTAssertEqual(row.vocabId, copyID)
-            XCTAssertEqual(row.sourceWordIdSnapshot, wordID)
-            XCTAssertEqual(row.wordSnapshot, "journey")
-            XCTAssertEqual(row.meaningSnapshot, "여행")
-            XCTAssertEqual(row.topicSnapshot, "travel")
-            XCTAssertEqual(row.partOfSpeechSnapshot, "noun")
-            XCTAssertEqual(row.createAt, date)
-            XCTAssertFalse(row.isCorrect)
-            XCTAssertNil(row.sessionId)
-            XCTAssertNil(row.questionIndex)
-            XCTAssertEqual(try DefaultVocabRepository(context: migrated.viewContext).readVocab(id: copyID)?.originalTopic, "travel")
+            let row = try #require(rows.first)
+            #expect(rows.count == 1)
+            #expect(row.id == historyID)
+            #expect(row.vocabId == copyID)
+            #expect(row.sourceWordIdSnapshot == wordID)
+            #expect(row.wordSnapshot == "journey")
+            #expect(row.meaningSnapshot == "여행")
+            #expect(row.topicSnapshot == "travel")
+            #expect(row.partOfSpeechSnapshot == "noun")
+            #expect(row.createAt == date)
+            #expect(!row.isCorrect)
+            #expect(row.sessionId == nil)
+            #expect(row.questionIndex == nil)
+            #expect(try (DefaultVocabRepository(context: migrated.viewContext).readVocab(id: copyID)?.originalTopic) == "travel")
 
             try DefaultVocabRepository(context: migrated.viewContext)
                 .updateVocab(id: copyID, word: "changed", meaning: "새 뜻", partOfSpeech: .verb)
             try StudyStatsMigration.backfill(context: migrated.viewContext)
-            XCTAssertEqual(try repository.fetchAllHistory(), rows)
+            #expect(try (repository.fetchAllHistory()) == rows)
             try DefaultVocabRepository(context: migrated.viewContext).deleteVocab(id: copyID)
             try close(migrated)
 
             let reopened = try open(url)
             defer { try? close(reopened) }
-            XCTAssertEqual(try backfillVersion(in: reopened.viewContext), 1)
+            #expect(try (backfillVersion(in: reopened.viewContext)) == 1)
             reopened.viewContext.retainsRegisteredObjects = true
             try StudyStatsMigration.backfillIfNeeded(context: reopened.viewContext)
-            XCTAssertTrue(reopened.viewContext.registeredObjects.isEmpty)
-            XCTAssertEqual(try DefaultLearningHistoryRepository(context: reopened.viewContext).fetchAllHistory(), rows)
+            #expect(reopened.viewContext.registeredObjects.isEmpty)
+            #expect(try (DefaultLearningHistoryRepository(context: reopened.viewContext).fetchAllHistory()) == rows)
         }
     }
 
-    func test_emptyStorePersistsBackfillCompletion() throws {
+    @Test func emptyStorePersistsBackfillCompletion() throws {
         try withStoreURL { url in
             let container = try open(url)
-            XCTAssertFalse(container.viewContext.hasChanges)
+            #expect(!container.viewContext.hasChanges)
             try StudyStatsMigration.backfillIfNeeded(context: container.viewContext)
             try close(container)
 
             let reopened = try open(url)
             defer { try? close(reopened) }
-            XCTAssertEqual(try backfillVersion(in: reopened.viewContext), 1)
+            #expect(try (backfillVersion(in: reopened.viewContext)) == 1)
         }
     }
 
-    func test_failedBackfillDoesNotMarkCompleteAndCanRetry() throws {
+    @Test func failedBackfillDoesNotMarkCompleteAndCanRetry() throws {
         try withStoreURL { url in
             let container = try open(url)
             defer { try? close(container) }
@@ -85,24 +86,24 @@ final class StudyStatsMigrationTests: XCTestCase {
             let history = try insertUnbackfilledHistory(in: context)
 
             context.failsSave = true
-            XCTAssertThrowsError(try StudyStatsMigration.backfillIfNeeded(context: context))
-            XCTAssertNil(try backfillVersion(in: context))
-            XCTAssertNil(history.vocabId)
-            XCTAssertFalse(context.hasChanges)
+            #expect(throws: Error.self) { try StudyStatsMigration.backfillIfNeeded(context: context) }
+            #expect(try (backfillVersion(in: context)) == nil)
+            #expect(history.vocabId == nil)
+            #expect(!context.hasChanges)
 
             context.failsSave = false
             try StudyStatsMigration.backfillIfNeeded(context: context)
-            XCTAssertEqual(history.wordSnapshot, "journey")
-            XCTAssertNotNil(history.vocabId)
-            XCTAssertEqual(try backfillVersion(in: context), 1)
+            #expect(history.wordSnapshot == "journey")
+            #expect(history.vocabId != nil)
+            #expect(try (backfillVersion(in: context)) == 1)
         }
     }
 
-    func test_failedCompletionSaveRestoresMetadataAndCanRetry() throws {
+    @Test func failedCompletionSaveRestoresMetadataAndCanRetry() throws {
         try withStoreURL { url in
             let container = try open(url)
             let coordinator = container.persistentStoreCoordinator
-            let store = try XCTUnwrap(coordinator.persistentStores.first)
+            let store = try #require(coordinator.persistentStores.first)
             let context = FailingSaveContext(concurrencyType: .mainQueueConcurrencyType)
             context.persistentStoreCoordinator = coordinator
             var metadata = coordinator.metadata(for: store)
@@ -112,32 +113,32 @@ final class StudyStatsMigrationTests: XCTestCase {
             try context.save()
 
             context.failsSave = true
-            XCTAssertThrowsError(try StudyStatsMigration.backfillIfNeeded(context: context))
-            XCTAssertEqual(try backfillVersion(in: context), 0)
+            #expect(throws: Error.self) { try StudyStatsMigration.backfillIfNeeded(context: context) }
+            #expect(try (backfillVersion(in: context)) == 0)
             let persisted = try NSPersistentStoreCoordinator.metadataForPersistentStore(ofType: NSSQLiteStoreType, at: url)
-            XCTAssertEqual(persisted[backfillVersionKey] as? Int, 0)
+            #expect(persisted[backfillVersionKey] as? Int == 0)
 
             context.failsSave = false
             try StudyStatsMigration.backfillIfNeeded(context: context)
-            XCTAssertEqual(try backfillVersion(in: context), 1)
+            #expect(try (backfillVersion(in: context)) == 1)
             context.reset()
             try close(container)
 
             let reopened = try open(url)
             defer { try? close(reopened) }
-            XCTAssertEqual(try backfillVersion(in: reopened.viewContext), 1)
-            let reopenedStore = try XCTUnwrap(reopened.persistentStoreCoordinator.persistentStores.first)
-            XCTAssertEqual(reopened.persistentStoreCoordinator.metadata(for: reopenedStore)["testMetadata"] as? String, "preserved")
+            #expect(try (backfillVersion(in: reopened.viewContext)) == 1)
+            let reopenedStore = try #require(reopened.persistentStoreCoordinator.persistentStores.first)
+            #expect(reopened.persistentStoreCoordinator.metadata(for: reopenedStore)["testMetadata"] as? String == "preserved")
         }
     }
 
-    func test_backfilledStoreWithoutCompletionKeepsSnapshotsAfterReopen() throws {
+    @Test func backfilledStoreWithoutCompletionKeepsSnapshotsAfterReopen() throws {
         try withStoreURL { url in
             let container = try open(url)
             let history = try insertUnbackfilledHistory(in: container.viewContext)
             try StudyStatsMigration.backfill(context: container.viewContext)
             let original = try history.toDomain()
-            XCTAssertNil(try backfillVersion(in: container.viewContext))
+            #expect(try (backfillVersion(in: container.viewContext)) == nil)
             history.vocab?.word = "changed"
             history.vocab?.meaning = "새 뜻"
             try container.viewContext.save()
@@ -146,12 +147,12 @@ final class StudyStatsMigrationTests: XCTestCase {
             let reopened = try open(url)
             defer { try? close(reopened) }
             try StudyStatsMigration.backfillIfNeeded(context: reopened.viewContext)
-            XCTAssertEqual(try DefaultLearningHistoryRepository(context: reopened.viewContext).fetchAllHistory(), [original])
-            XCTAssertEqual(try backfillVersion(in: reopened.viewContext), 1)
+            #expect(try (DefaultLearningHistoryRepository(context: reopened.viewContext).fetchAllHistory()) == [original])
+            #expect(try (backfillVersion(in: reopened.viewContext)) == 1)
         }
     }
 
-    func test_duplicateLegacyIDsStopBeforeSQLiteMigrationWithoutDeletingRows() throws {
+    @Test func duplicateLegacyIDsStopBeforeSQLiteMigrationWithoutDeletingRows() throws {
         try withStoreURL { url in
             let sourceModel = try legacyModel()
             let old = try open(url, model: sourceModel)
@@ -166,33 +167,36 @@ final class StudyStatsMigrationTests: XCTestCase {
             }
             try old.viewContext.save()
             try close(old)
-            XCTAssertThrowsError(try StudyStatsMigration.preflight(
+            if let error = #expect(throws: (any Error).self, performing: { try StudyStatsMigration.preflight(
                 storeURL: url, destinationModel: testModel
-            )) { XCTAssertEqual($0 as? StudyStatsDataError, .invalidIdentifiers) }
+            ) }) { #expect(error as? StudyStatsDataError == .invalidIdentifiers) }
             let reopened = try open(url, model: sourceModel)
             defer { try? close(reopened) }
             let request = NSFetchRequest<NSFetchRequestResult>(entityName: "LearningHistoryEntity")
-            XCTAssertEqual(try reopened.viewContext.count(for: request), 2)
+            #expect(try (reopened.viewContext.count(for: request)) == 2)
         }
     }
 
-    func test_nilIdentifierAndMissingSnapshotSourceFailWithoutPartialBackfill() throws {
+    @Test func nilIdentifierAndMissingSnapshotSourceFailWithoutPartialBackfill() throws {
         let context = makeInMemoryContext()
         let history = LearningHistoryEntity(context: context)
         history.createAt = Date()
         history.isCorrect = true
-        XCTAssertThrowsError(try StudyStatsMigration.validateIdentifiers(entityName: "LearningHistoryEntity", context: context)) {
-            XCTAssertEqual($0 as? StudyStatsDataError, .invalidIdentifiers)
+        if let error = #expect(
+            throws: (any Error).self,
+            performing: { try StudyStatsMigration.validateIdentifiers(entityName: "LearningHistoryEntity", context: context) }
+        ) {
+            #expect(error as? StudyStatsDataError == .invalidIdentifiers)
         }
         history.id = UUID()
         try context.save()
-        XCTAssertThrowsError(try StudyStatsMigration.backfill(context: context))
-        XCTAssertFalse(context.hasChanges)
-        XCTAssertEqual(try context.count(for: LearningHistoryEntity.fetchRequest()), 1)
-        XCTAssertNil(try context.fetch(LearningHistoryEntity.fetchRequest()).first?.vocabId)
+        #expect(throws: Error.self) { try StudyStatsMigration.backfill(context: context) }
+        #expect(!context.hasChanges)
+        #expect(try (context.count(for: LearningHistoryEntity.fetchRequest())) == 1)
+        #expect(try (context.fetch(LearningHistoryEntity.fetchRequest()).first?.vocabId) == nil)
     }
 
-    func test_sqliteConstraintsRejectDuplicateAnswerAndSessionAndAllowRetryAfterRollback() throws {
+    @Test func sqliteConstraintsRejectDuplicateAnswerAndSessionAndAllowRetryAfterRollback() throws {
         try withStoreURL { url in
             let container = try open(url)
             defer { try? close(container) }
@@ -206,23 +210,23 @@ final class StudyStatsMigrationTests: XCTestCase {
             duplicateAnswer.id = answer.history.id
             duplicateAnswer.createAt = Date()
             duplicateAnswer.isCorrect = false
-            XCTAssertThrowsError(try context.saveOrRollback())
-            XCTAssertFalse(context.hasChanges)
-            XCTAssertEqual(try repository.fetchAllHistory(), [answer.history])
+            #expect(throws: Error.self) { try context.saveOrRollback() }
+            #expect(!context.hasChanges)
+            #expect(try (repository.fetchAllHistory()) == [answer.history])
 
             let duplicateSession = QuizSessionEntity(context: context)
             duplicateSession.id = answer.session.id
             duplicateSession.startedAt = answer.session.startedAt
             duplicateSession.questionCount = 1
-            XCTAssertThrowsError(try context.saveOrRollback())
-            XCTAssertFalse(context.hasChanges)
+            #expect(throws: Error.self) { try context.saveOrRollback() }
+            #expect(!context.hasChanges)
             try repository.addHistory(answer)
-            XCTAssertEqual(try context.count(for: QuizSessionEntity.fetchRequest()), 1)
-            XCTAssertEqual(try repository.fetchAllHistory(), [answer.history])
+            #expect(try (context.count(for: QuizSessionEntity.fetchRequest())) == 1)
+            #expect(try (repository.fetchAllHistory()) == [answer.history])
         }
     }
 
-    func test_backgroundReadReturnsIndependentValuesAfterDeletedWordAndSession() async throws {
+    @Test func backgroundReadReturnsIndependentValuesAfterDeletedWordAndSession() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -233,27 +237,27 @@ final class StudyStatsMigrationTests: XCTestCase {
         let repository = DefaultLearningHistoryRepository(context: context, statsContext: container.newBackgroundContext())
         try repository.addHistory(makeQuizAnswer(word))
         let first = try await repository.fetchStatsRecords()
-        XCTAssertEqual(first.histories.count, 1)
-        XCTAssertEqual(first.sessions.count, 1)
+        #expect(first.histories.count == 1)
+        #expect(first.sessions.count == 1)
         try DefaultVocabRepository(context: context).deleteVocab(id: word.id)
-        try context.delete(XCTUnwrap(context.fetch(QuizSessionEntity.fetchRequest()).first))
+        try context.delete(#require(context.fetch(QuizSessionEntity.fetchRequest()).first))
         try context.saveOrRollback()
         let second = try await repository.fetchStatsRecords()
-        XCTAssertEqual(second.histories.first?.wordSnapshot, "apple")
-        XCTAssertNil(second.histories.first?.sessionId)
-        XCTAssertTrue(second.sessions.isEmpty)
-        XCTAssertNotNil(first.histories.first?.sessionId)
+        #expect(second.histories.first?.wordSnapshot == "apple")
+        #expect(second.histories.first?.sessionId == nil)
+        #expect(second.sessions.isEmpty)
+        #expect(first.histories.first?.sessionId != nil)
     }
 
     private func legacyModel() throws -> NSManagedObjectModel {
         let bundle = Bundle(for: LearningHistoryEntity.self)
-        let directory = try XCTUnwrap(bundle.url(forResource: "Model", withExtension: "momd"))
-        return try XCTUnwrap(NSManagedObjectModel(contentsOf: directory.appendingPathComponent("Model.mom")))
+        let directory = try #require(bundle.url(forResource: "Model", withExtension: "momd"))
+        return try #require(NSManagedObjectModel(contentsOf: directory.appendingPathComponent("Model.mom")))
     }
 
     private func backfillVersion(in context: NSManagedObjectContext) throws -> Int? {
-        let coordinator = try XCTUnwrap(context.persistentStoreCoordinator)
-        let store = try XCTUnwrap(coordinator.persistentStores.first)
+        let coordinator = try #require(context.persistentStoreCoordinator)
+        let store = try #require(coordinator.persistentStores.first)
         return coordinator.metadata(for: store)[backfillVersionKey] as? Int
     }
 

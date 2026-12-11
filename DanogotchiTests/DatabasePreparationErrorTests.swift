@@ -1,36 +1,37 @@
 @testable import Danogotchi
-import XCTest
+import Foundation
+import Testing
 
-final class DatabasePreparationErrorTests: XCTestCase {
-    func test_taggingWrapsFailureWithStageAndKeepsCause() throws {
+final class DatabasePreparationErrorTests {
+    @Test func taggingWrapsFailureWithStageAndKeepsCause() {
         let cause = CocoaError(.fileWriteOutOfSpace)
 
-        XCTAssertThrowsError(try DatabasePreparationError.tagging(.seed) { throw cause }) { error in
+        if let error = #expect(throws: (any Error).self, performing: { try DatabasePreparationError.tagging(.seed) { throw cause } }) {
             let tagged = error as? DatabasePreparationError
-            XCTAssertEqual(tagged?.stage, .seed)
-            XCTAssertEqual(tagged?.underlying as? CocoaError, cause)
+            #expect(tagged?.stage == .seed)
+            #expect(tagged?.underlying as? CocoaError == cause)
         }
-        XCTAssertNoThrow(try DatabasePreparationError.tagging(.seed) {})
+        #expect(throws: Never.self) { try DatabasePreparationError.tagging(.seed) {} }
     }
 
     /// 스택 로드(loadStore) 안에서 preflight 클로저가 실패해도 preflight로 남아야 한다
-    func test_outerTaggingKeepsInnerStage() {
-        XCTAssertThrowsError(try DatabasePreparationError.tagging(.loadStore) {
+    @Test func outerTaggingKeepsInnerStage() {
+        if let error = #expect(throws: (any Error).self, performing: { try DatabasePreparationError.tagging(.loadStore) {
             try DatabasePreparationError.tagging(.preflight) { throw StudyStatsDataError.invalidIdentifiers }
-        }) { error in
-            XCTAssertEqual((error as? DatabasePreparationError)?.stage, .preflight)
+        } }) {
+            #expect((error as? DatabasePreparationError)?.stage == .preflight)
         }
     }
 
-    func test_stageIsFixedCodeAndCauseIsUnderlyingError() throws {
+    @Test func stageIsFixedCodeAndCauseIsUnderlyingError() throws {
         let stages: [(DatabasePreparationError.Stage, Int)] = [(.preflight, 1), (.loadStore, 2), (.backfill, 3), (.seed, 4)]
         for (stage, code) in stages {
             let nsError = DatabasePreparationError(stage: stage, underlying: CocoaError(.fileReadUnknown)) as NSError
-            XCTAssertEqual(nsError.domain, "danogotchi.database_preparation")
-            XCTAssertEqual(nsError.code, code)
-            let underlying = try XCTUnwrap(nsError.userInfo[NSUnderlyingErrorKey] as? NSError)
-            XCTAssertEqual(underlying.domain, NSCocoaErrorDomain)
-            XCTAssertEqual(underlying.code, CocoaError.fileReadUnknown.rawValue)
+            #expect(nsError.domain == "danogotchi.database_preparation")
+            #expect(nsError.code == code)
+            let underlying = try #require(nsError.userInfo[NSUnderlyingErrorKey] as? NSError)
+            #expect(underlying.domain == NSCocoaErrorDomain)
+            #expect(underlying.code == CocoaError.fileReadUnknown.rawValue)
         }
     }
 }

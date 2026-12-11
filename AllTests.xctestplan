@@ -12,7 +12,7 @@
   },
   "testTargets" : [
     {
-      "parallelizable" : true,
+      "parallelizable" : false,
       "target" : {
         "containerPath" : "container:Danogotchi.xcodeproj",
         "identifier" : "5A153F47302F01CC0091AB19",

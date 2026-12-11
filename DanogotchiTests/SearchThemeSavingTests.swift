@@ -1,34 +1,35 @@
 @testable import Danogotchi
+import Foundation
 import RxCocoa
 import RxSwift
-import XCTest
+import Testing
 
 @MainActor
-final class SearchThemeSavingTests: XCTestCase {
+final class SearchThemeSavingTests {
     private let rawURL = "https://images.example.test/photo?ixid=test"
 
-    func test_noSelectionOrDeselectionPreventsSaving() async {
+    @Test func noSelectionOrDeselectionPreventsSaving() async {
         let screen = Fixture()
-        let started = expectation(description: "save must not start without a selection")
+        let started = TestExpectation(description: "save must not start without a selection")
         started.isInverted = true
         await screen.save.setOnStart { started.fulfill() }
 
         screen.submit.accept(())
-        XCTAssertTrue(screen.submitHidden)
+        #expect(screen.submitHidden)
 
         screen.selection.accept(rawURL)
-        XCTAssertFalse(screen.submitHidden)
+        #expect(!screen.submitHidden)
         screen.selection.accept(nil)
         screen.submit.accept(())
-        XCTAssertTrue(screen.submitHidden)
+        #expect(screen.submitHidden)
         await fulfillment(of: [started], timeout: 0.1)
         let rawURLs = await screen.save.rawURLs
-        XCTAssertTrue(rawURLs.isEmpty)
-        XCTAssertEqual(screen.savingStates, [false])
-        XCTAssertEqual(screen.savedCount, 0)
+        #expect(rawURLs.isEmpty)
+        #expect(screen.savingStates == [false])
+        #expect(screen.savedCount == 0)
     }
 
-    func test_pendingSaveBlocksDuplicateSubmitsAndFinishesOnlyAfterSuccess() async {
+    @Test func pendingSaveBlocksDuplicateSubmitsAndFinishesOnlyAfterSuccess() async {
         let screen = Fixture()
         screen.selection.accept(rawURL)
         await submitAndWaitForStart(screen)
@@ -36,45 +37,45 @@ final class SearchThemeSavingTests: XCTestCase {
         screen.submit.accept(())
 
         let rawURLs = await screen.save.rawURLs
-        XCTAssertEqual(rawURLs, [rawURL])
-        XCTAssertEqual(screen.savingStates, [false, true])
-        XCTAssertEqual(screen.savedCount, 0)
-        XCTAssertTrue(screen.alerts.isEmpty)
+        #expect(rawURLs == [rawURL])
+        #expect(screen.savingStates == [false, true])
+        #expect(screen.savedCount == 0)
+        #expect(screen.alerts.isEmpty)
 
         await finish(screen, with: .success(()))
-        XCTAssertEqual(screen.savingStates, [false, true, false])
-        XCTAssertEqual(screen.savedCount, 1)
-        XCTAssertTrue(screen.alerts.isEmpty)
+        #expect(screen.savingStates == [false, true, false])
+        #expect(screen.savedCount == 1)
+        #expect(screen.alerts.isEmpty)
     }
 
-    func test_failureClearsLoadingWithoutFinishingAndSameSelectionCanRetry() async {
+    @Test func failureClearsLoadingWithoutFinishingAndSameSelectionCanRetry() async {
         let screen = Fixture()
         screen.selection.accept(rawURL)
         await submitAndWaitForStart(screen)
         await finish(screen, with: .failure(CocoaError(.fileWriteOutOfSpace)))
 
-        XCTAssertEqual(screen.savingStates, [false, true, false])
-        XCTAssertEqual(screen.savedCount, 0)
-        XCTAssertEqual(screen.alerts, ["잠시후 다시 시도해주세요"])
-        XCTAssertEqual(screen.reporter.errors.count, 1, "저장 실패는 한 번 보고한다")
-        XCTAssertEqual(screen.selection.value, rawURL)
-        XCTAssertFalse(screen.submitHidden)
+        #expect(screen.savingStates == [false, true, false])
+        #expect(screen.savedCount == 0)
+        #expect(screen.alerts == ["잠시후 다시 시도해주세요"])
+        #expect(screen.reporter.errors.count == 1, "저장 실패는 한 번 보고한다")
+        #expect(screen.selection.value == rawURL)
+        #expect(!screen.submitHidden)
 
         await submitAndWaitForStart(screen)
         let rawURLs = await screen.save.rawURLs
-        XCTAssertEqual(rawURLs, [rawURL, rawURL])
-        XCTAssertEqual(screen.savingStates.last, true)
-        XCTAssertEqual(screen.savedCount, 0)
+        #expect(rawURLs == [rawURL, rawURL])
+        #expect(screen.savingStates.last == true)
+        #expect(screen.savedCount == 0)
         await finish(screen, with: .success(()))
-        XCTAssertEqual(screen.savingStates, [false, true, false, true, false])
-        XCTAssertEqual(screen.savedCount, 1)
-        XCTAssertEqual(screen.alerts.count, 1)
-        XCTAssertEqual(screen.reporter.errors.count, 1)
+        #expect(screen.savingStates == [false, true, false, true, false])
+        #expect(screen.savedCount == 1)
+        #expect(screen.alerts.count == 1)
+        #expect(screen.reporter.errors.count == 1)
     }
 
-    func test_closingScreenDuringSaveDoesNotReportLateFailure() async throws {
+    @Test func closingScreenDuringSaveDoesNotReportLateFailure() async throws {
         let save = ControlledSaveThemeUseCase()
-        let reported = expectation(description: "a save cancelled by closing the screen must not be reported")
+        let reported = TestExpectation(description: "a save cancelled by closing the screen must not be reported")
         reported.isInverted = true
         var viewModel: SearchThemeViewModel? = SearchThemeViewModel(
             searchThemeUseCase: UnusedSearchThemeUseCase(), saveThemeUseCase: save,
@@ -82,14 +83,14 @@ final class SearchThemeSavingTests: XCTestCase {
         )
         let selection = BehaviorRelay<String?>(value: rawURL)
         let submit = PublishRelay<Void>()
-        let output = try XCTUnwrap(viewModel).transform(input: .init(
+        let output = try #require(viewModel).transform(input: .init(
             viewWillAppear: .never(), searchText: .never(), loadNextPage: .never(), textEndTrigger: .never(),
             selectedTheme: selection.asObservable(), submitTapped: submit.asObservable()
         ))
         let bag = DisposeBag()
         output.alertMessage.emit(onNext: { _ in reported.fulfill() }).disposed(by: bag)
         output.themeSaved.emit(onNext: { reported.fulfill() }).disposed(by: bag)
-        let started = expectation(description: "save started")
+        let started = TestExpectation(description: "save started")
         await save.setOnStart { started.fulfill() }
         submit.accept(())
         await fulfillment(of: [started], timeout: 2)
@@ -97,7 +98,7 @@ final class SearchThemeSavingTests: XCTestCase {
         // 화면이 닫혀 ViewModel이 해제된 뒤 저장이 실패로 끝난다
         weak var released = viewModel
         viewModel = nil
-        XCTAssertNil(released)
+        #expect(released == nil)
         await save.complete(.failure(URLError(.cancelled)))
 
         await fulfillment(of: [reported], timeout: 0.2)
@@ -107,7 +108,7 @@ final class SearchThemeSavingTests: XCTestCase {
 
     /// 저장은 ViewModel의 Task 안에서 시작되므로 시작될 때까지 기다린다
     private func submitAndWaitForStart(_ screen: Fixture) async {
-        let started = expectation(description: "save started")
+        let started = TestExpectation(description: "save started")
         await screen.save.setOnStart { started.fulfill() }
         screen.submit.accept(())
         await fulfillment(of: [started], timeout: 2)
@@ -115,7 +116,7 @@ final class SearchThemeSavingTests: XCTestCase {
 
     /// 저장을 끝내고 로딩 표시가 꺼질 때까지 기다린다
     private func finish(_ screen: Fixture, with result: Result<Void, Error>) async {
-        let finished = expectation(description: "save finished")
+        let finished = TestExpectation(description: "save finished")
         screen.onSavingState = { if !$0 { finished.fulfill() } }
         await screen.save.complete(result)
         await fulfillment(of: [finished], timeout: 2)
@@ -169,7 +170,7 @@ private actor ControlledSaveThemeUseCase: SaveThemeUseCase {
 
     func execute(rawUrl: String) async throws {
         rawURLs.append(rawUrl)
-        XCTAssertNil(pending, "A pending save must not be replaced by another submit")
+        #expect(pending == nil, "A pending save must not be replaced by another submit")
         try await withCheckedThrowingContinuation { continuation in
             pending = continuation
             onStart?()
@@ -179,7 +180,7 @@ private actor ControlledSaveThemeUseCase: SaveThemeUseCase {
 
     func complete(_ result: Result<Void, Error>) {
         guard let pending else {
-            XCTFail("No pending save")
+            Issue.record("No pending save")
             return
         }
         self.pending = nil
@@ -189,7 +190,7 @@ private actor ControlledSaveThemeUseCase: SaveThemeUseCase {
 
 private struct UnusedSearchThemeUseCase: SearchThemeUseCase {
     func execute(query _: String, page _: Int) async throws -> SearchPhotoEntity {
-        XCTFail("Saving a selected theme must not start a search")
+        Issue.record("Saving a selected theme must not start a search")
         throw URLError(.unsupportedURL)
     }
 }

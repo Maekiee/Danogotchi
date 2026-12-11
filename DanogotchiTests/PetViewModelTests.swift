@@ -1,142 +1,143 @@
 import CoreData
 @testable import Danogotchi
+import Foundation
 import RxCocoa
 import RxSwift
-import XCTest
+import Testing
 
 @MainActor
-final class PetViewModelTests: XCTestCase {
-    func test_appearLoadsSettledPetInfoWithoutToast() throws {
+final class PetViewModelTests {
+    @Test func appearLoadsSettledPetInfoWithoutToast() throws {
         let screen = try PetTestScreen(pet: makePet(satiety: 50))
         screen.appear.accept(())
-        XCTAssertEqual(screen.infos.count, 1)
-        XCTAssertEqual(screen.infos.last?.pet.name, "테스트")
-        XCTAssertEqual(screen.infos.last?.pet.state.satiety ?? 0, 50, accuracy: 0.01)
-        XCTAssertEqual(screen.infos.last?.mood, .hungry)
-        XCTAssertTrue(screen.toasts.isEmpty)
+        #expect(screen.infos.count == 1)
+        #expect(screen.infos.last?.pet.name == "테스트")
+        #expect(abs((screen.infos.last?.pet.state.satiety ?? 0) - 50) <= 0.01)
+        #expect(screen.infos.last?.mood == .hungry)
+        #expect(screen.toasts.isEmpty)
     }
 
-    func test_missingPetEmitsNothing() throws {
+    @Test func missingPetEmitsNothing() throws {
         let screen = try PetTestScreen(pet: nil)
         screen.appear.accept(())
         screen.care.accept(.satiety)
         screen.levelUp.accept(())
         screen.levelDelta.accept(1)
         screen.revive.accept(())
-        XCTAssertTrue(screen.infos.isEmpty)
-        XCTAssertTrue(screen.toasts.isEmpty)
+        #expect(screen.infos.isEmpty)
+        #expect(screen.toasts.isEmpty)
     }
 
-    func test_loadFailureShowsToastAndKeepsPreviousInfo() throws {
+    @Test func loadFailureShowsToastAndKeepsPreviousInfo() throws {
         let screen = try PetTestScreen(pet: makePet())
         screen.appear.accept(())
         // 조회가 곧 정산 저장이므로 저장 실패가 조회 실패다
         screen.context.failsSave = true
         screen.becomeActive.accept(())
-        XCTAssertEqual(screen.infos.count, 1)
-        XCTAssertEqual(screen.toasts, [String(localized: "상태를 불러오지 못했어요. 다시 시도해주세요.")])
-        XCTAssertTrue(screen.reporter.errors.isEmpty, "정산 저장 실패는 saveOrRollback이 이미 기록한다 — 화면에서 다시 보고하지 않는다")
+        #expect(screen.infos.count == 1)
+        #expect(screen.toasts == [String(localized: "상태를 불러오지 못했어요. 다시 시도해주세요.")])
+        #expect(screen.reporter.errors.isEmpty, "정산 저장 실패는 saveOrRollback이 이미 기록한다 — 화면에서 다시 보고하지 않는다")
     }
 
-    func test_careRecoversStatAndPersistsWithoutToast() throws {
+    @Test func careRecoversStatAndPersistsWithoutToast() throws {
         let screen = try PetTestScreen(pet: makePet(satiety: 50))
         screen.care.accept(.satiety)
-        XCTAssertEqual(screen.infos.last?.pet.state.satiety ?? 0, 75, accuracy: 0.01)
-        XCTAssertTrue(screen.toasts.isEmpty)
-        XCTAssertEqual(try screen.repository.readPet()?.state.satiety ?? 0, 75, accuracy: 0.01)
+        #expect(abs((screen.infos.last?.pet.state.satiety ?? 0) - 75) <= 0.01)
+        #expect(screen.toasts.isEmpty)
+        #expect(try abs((screen.repository.readPet()?.state.satiety ?? 0) - 75) <= 0.01)
     }
 
     /// 거절돼도 화면은 다시 그리고 이유를 알린다
-    func test_careOnFullStatRedrawsAndExplains() throws {
+    @Test func careOnFullStatRedrawsAndExplains() throws {
         let screen = try PetTestScreen(pet: makePet(satiety: 100))
         screen.care.accept(.satiety)
-        XCTAssertEqual(screen.infos.count, 1)
-        XCTAssertEqual(screen.toasts, [String(localized: "이미 충분해요")])
+        #expect(screen.infos.count == 1)
+        #expect(screen.toasts == [String(localized: "이미 충분해요")])
     }
 
-    func test_careOnDeadPetRedrawsAndAsksToRevive() throws {
+    @Test func careOnDeadPetRedrawsAndAsksToRevive() throws {
         let screen = try PetTestScreen(pet: makePet(satiety: 50, hp: 0))
         screen.care.accept(.satiety)
-        XCTAssertEqual(screen.infos.last?.pet.state.satiety ?? 0, 50, accuracy: 0.01)
-        XCTAssertEqual(screen.toasts, [String(localized: "먼저 부활시켜 주세요")])
+        #expect(abs((screen.infos.last?.pet.state.satiety ?? 0) - 50) <= 0.01)
+        #expect(screen.toasts == [String(localized: "먼저 부활시켜 주세요")])
     }
 
-    func test_levelUpWithoutExperienceRedrawsAndExplains() throws {
+    @Test func levelUpWithoutExperienceRedrawsAndExplains() throws {
         let screen = try PetTestScreen(pet: makePet(level: 2, experience: 0))
         screen.levelUp.accept(())
-        XCTAssertEqual(screen.infos.last?.pet.level, 2)
-        XCTAssertEqual(screen.toasts, [String(localized: "경험치가 부족해요")])
+        #expect(screen.infos.last?.pet.level == 2)
+        #expect(screen.toasts == [String(localized: "경험치가 부족해요")])
     }
 
-    func test_reviveOnAlivePetRedrawsAndExplains() throws {
+    @Test func reviveOnAlivePetRedrawsAndExplains() throws {
         let screen = try PetTestScreen(pet: makePet())
         screen.revive.accept(())
-        XCTAssertEqual(screen.infos.count, 1)
-        XCTAssertEqual(screen.toasts, [String(localized: "아직 건강해요")])
+        #expect(screen.infos.count == 1)
+        #expect(screen.toasts == [String(localized: "아직 건강해요")])
     }
 
-    func test_levelUpAppliesWhenExperienceIsEnough() throws {
+    @Test func levelUpAppliesWhenExperienceIsEnough() throws {
         let screen = try PetTestScreen(pet: makePet(level: 0, experience: 1000))
         screen.levelUp.accept(())
-        XCTAssertEqual(screen.infos.last?.pet.level, 1)
-        XCTAssertEqual(screen.infos.last?.pet.experience, 0)
-        XCTAssertTrue(screen.toasts.isEmpty)
+        #expect(screen.infos.last?.pet.level == 1)
+        #expect(screen.infos.last?.pet.experience == 0)
+        #expect(screen.toasts.isEmpty)
     }
 
-    func test_reviveRestoresDeadPet() throws {
+    @Test func reviveRestoresDeadPet() throws {
         let screen = try PetTestScreen(pet: makePet(satiety: 0, hydration: 0, fun: 0, cleanliness: 0, hp: 0))
         screen.revive.accept(())
-        XCTAssertEqual(screen.infos.last?.pet.state.hp ?? 0, PetState.maxHP, accuracy: 0.01)
-        XCTAssertEqual(screen.infos.last?.pet.state.satiety ?? 0, PetState.reviveFloor, accuracy: 0.01)
-        XCTAssertTrue(screen.toasts.isEmpty)
+        #expect(abs((screen.infos.last?.pet.state.hp ?? 0) - PetState.maxHP) <= 0.01)
+        #expect(abs((screen.infos.last?.pet.state.satiety ?? 0) - PetState.reviveFloor) <= 0.01)
+        #expect(screen.toasts.isEmpty)
     }
 
-    func test_levelDeltaMovesLevelWithinBounds() throws {
+    @Test func levelDeltaMovesLevelWithinBounds() throws {
         let screen = try PetTestScreen(pet: makePet(level: 0))
         screen.levelDelta.accept(-1)
-        XCTAssertEqual(screen.infos.last?.pet.level, 0)
+        #expect(screen.infos.last?.pet.level == 0)
         screen.levelDelta.accept(1)
-        XCTAssertEqual(screen.infos.last?.pet.level, 1)
+        #expect(screen.infos.last?.pet.level == 1)
         screen.levelDelta.accept(Pet.maxLevel + 5)
-        XCTAssertEqual(screen.infos.last?.pet.level, Pet.maxLevel)
-        XCTAssertTrue(screen.toasts.isEmpty)
+        #expect(screen.infos.last?.pet.level == Pet.maxLevel)
+        #expect(screen.toasts.isEmpty)
     }
 
-    func test_saveFailureShowsToastAndLeavesStoredPetUntouched() throws {
+    @Test func saveFailureShowsToastAndLeavesStoredPetUntouched() throws {
         let screen = try PetTestScreen(pet: makePet(satiety: 50))
         screen.context.failsSave = true
         screen.care.accept(.satiety)
-        XCTAssertTrue(screen.infos.isEmpty)
-        XCTAssertEqual(screen.toasts, [String(localized: "저장하지 못했어요. 다시 시도해주세요.")])
-        XCTAssertEqual(try screen.repository.readPet()?.state.satiety ?? 0, 50, accuracy: 0.01)
+        #expect(screen.infos.isEmpty)
+        #expect(screen.toasts == [String(localized: "저장하지 못했어요. 다시 시도해주세요.")])
+        #expect(try abs((screen.repository.readPet()?.state.satiety ?? 0) - 50) <= 0.01)
     }
 
-    func test_weatherLoadsOncePerRefreshAndIgnoresReentryWhileLoading() async throws {
+    @Test func weatherLoadsOncePerRefreshAndIgnoresReentryWhileLoading() async throws {
         let screen = try PetTestScreen(pet: nil)
-        let requested = expectation(description: "weather requested")
+        let requested = TestExpectation(description: "weather requested")
         screen.weather.onCall = { requested.fulfill() }
         screen.appear.accept(())
         // 응답 전 재진입은 새 요청을 만들지 않는다
         screen.becomeActive.accept(())
         await fulfillment(of: [requested], timeout: 2)
-        XCTAssertEqual(screen.weather.calls, 1)
+        #expect(screen.weather.calls == 1)
 
-        let delivered = expectation(description: "weather delivered")
+        let delivered = TestExpectation(description: "weather delivered")
         screen.onWeather = { _ in delivered.fulfill() }
         screen.weather.resume(with: .success(makeWeather(.rain)))
         await fulfillment(of: [delivered], timeout: 2)
-        XCTAssertEqual(screen.weathers, [.rain])
+        #expect(screen.weathers == [.rain])
 
-        let again = expectation(description: "second request after completion")
+        let again = TestExpectation(description: "second request after completion")
         screen.weather.onCall = { again.fulfill() }
         screen.becomeActive.accept(())
         await fulfillment(of: [again], timeout: 2)
-        XCTAssertEqual(screen.weather.calls, 2)
+        #expect(screen.weather.calls == 2)
     }
 
-    func test_weatherFailureEmitsNothingAndNextRefreshRetries() async throws {
+    @Test func weatherFailureEmitsNothingAndNextRefreshRetries() async throws {
         let screen = try PetTestScreen(pet: nil)
-        let requested = expectation(description: "weather requested")
+        let requested = TestExpectation(description: "weather requested")
         screen.weather.onCall = { requested.fulfill() }
         screen.appear.accept(())
         await fulfillment(of: [requested], timeout: 2)
@@ -148,10 +149,10 @@ final class PetViewModelTests: XCTestCase {
             screen.becomeActive.accept(())
             return screen.weather.calls == 2
         }
-        XCTAssertTrue(retried)
-        XCTAssertTrue(screen.weathers.isEmpty)
-        XCTAssertEqual(screen.reporter.errors.count, 1, "날씨 실패는 한 번 보고한다 — 오프라인 거르기는 CrashReportPolicy 몫")
-        XCTAssertEqual(screen.reporter.errors.first as? URLError, URLError(.timedOut))
+        #expect(retried)
+        #expect(screen.weathers.isEmpty)
+        #expect(screen.reporter.errors.count == 1, "날씨 실패는 한 번 보고한다 — 오프라인 거르기는 CrashReportPolicy 몫")
+        #expect(screen.reporter.errors.first as? URLError == URLError(.timedOut))
     }
 
     private func eventually(_ condition: @MainActor () -> Bool, timeout: TimeInterval = 2) async -> Bool {

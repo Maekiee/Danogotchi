@@ -1,63 +1,64 @@
 @testable import Danogotchi
-import XCTest
+import Foundation
+import Testing
 
-final class PetStateTests: XCTestCase {
+final class PetStateTests {
     // MARK: - 돌봄 수치 감소
 
-    func test_경과시간이_0이면_수치가_변하지_않는다() {
+    @Test("경과시간이 0이면 수치가 변하지 않는다") func zeroElapsedTimeLeavesStatsUnchanged() {
         let settled = makeState().settled(now: testBase)
-        XCTAssertEqual(settled.satiety, 100, accuracy: 0.001)
-        XCTAssertEqual(settled.hp, PetState.maxHP, accuracy: 0.001)
+        #expect(abs(settled.satiety - 100) <= 0.001)
+        #expect(abs(settled.hp - PetState.maxHP) <= 0.001)
     }
 
-    func test_수치는_시간당_감소율만큼_줄어든다() {
+    @Test("수치는 시간당 감소율만큼 줄어든다") func statsDecreaseByHourlyDecayRate() {
         let settled = makeState().settled(now: hoursLater(1))
-        XCTAssertEqual(settled.satiety, 99.2, accuracy: 0.001)
-        XCTAssertEqual(settled.hydration, 99.0, accuracy: 0.001)
-        XCTAssertEqual(settled.fun, 99.4, accuracy: 0.001)
-        XCTAssertEqual(settled.cleanliness, 99.6, accuracy: 0.001)
+        #expect(abs(settled.satiety - 99.2) <= 0.001)
+        #expect(abs(settled.hydration - 99.0) <= 0.001)
+        #expect(abs(settled.fun - 99.4) <= 0.001)
+        #expect(abs(settled.cleanliness - 99.6) <= 0.001)
     }
 
-    func test_수치는_0_아래로_내려가지_않는다() {
+    @Test("수치는 0 아래로 내려가지 않는다") func statsDoNotGoBelowZero() {
         let settled = makeState().settled(now: hoursLater(1000))
         for stat in PetCareStat.allCases {
-            XCTAssertEqual(settled[keyPath: stat.keyPath], 0, accuracy: 0.001, stat.title)
+            #expect(abs(settled[keyPath: stat.keyPath] - 0) <= 0.001, Comment(rawValue: stat.title))
         }
     }
 
-    func test_현재시각이_과거면_수치는_그대로_두고_타임스탬프만_재동기화한다() {
+    @Test("현재시각이 과거면 수치는 그대로 두고 타임스탬프만 재동기화한다") func pastNowKeepsStatsAndOnlyResyncsTimestamp() {
         let state = makeState(satiety: 50, hp: 30)
         let past = testBase.addingTimeInterval(-10 * 3600)
 
         let settled = state.settled(now: past)
 
-        XCTAssertEqual(settled.satiety, 50, accuracy: 0.001)
-        XCTAssertEqual(settled.hp, 30, accuracy: 0.001)
+        #expect(abs(settled.satiety - 50) <= 0.001)
+        #expect(abs(settled.hp - 30) <= 0.001)
         // 되돌리지 않으면 미래 시점까지 상태가 얼어붙는다
-        XCTAssertEqual(settled.updatedAt, past)
+        #expect(settled.updatedAt == past)
     }
 
     // MARK: - HP 정산
 
-    func test_무돌봄_HP_곡선() {
+    @Test("무돌봄 HP 곡선") func hpCurveWithoutCare() {
         let expected: [(hours: Double, hp: Double)] = [
             (24, 40), (48, 40), (72, 40), (80, 40),
             (84, 39), (96, 36), (100, 35), (400.0 / 3, 18.3333)
         ]
         for (hours, hp) in expected {
             let settled = makeState().settled(now: hoursLater(hours))
-            XCTAssertEqual(settled.hp, hp, accuracy: 0.001, "\(hours)시간")
+            #expect(abs(settled.hp - hp) <= 0.001, "\(hours)시간")
         }
     }
 
-    func test_사망_경계는_157시간_46분_40초() {
-        XCTAssertFalse(makeState().settled(now: hoursLater(157.7)).isDead)
-        XCTAssertTrue(makeState().settled(now: hoursLater(157.78)).isDead)
+    @Test("사망 경계는 157시간 46분 40초") func deathBoundaryIs157h46m40s() {
+        #expect(!makeState().settled(now: hoursLater(157.7)).isDead)
+        #expect(makeState().settled(now: hoursLater(157.78)).isDead)
         // 경계 정확값에서는 Double 누적 오차가 남을 수 있어 0 근사만 확인한다
-        XCTAssertEqual(makeState().settled(now: hoursLater(1420.0 / 9)).hp, 0, accuracy: 1e-9)
+        #expect(abs((makeState().settled(now: hoursLater(1420.0 / 9)).hp) - 0) <= 1e-9)
     }
 
-    func test_한_번_정산과_나눠_정산한_결과가_같다() {
+    @Test("한 번 정산과 나눠 정산한 결과가 같다") func settlingOnceEqualsSettlingInSteps() {
         let once = makeState().settled(now: hoursLater(96))
 
         var stepwise = makeState()
@@ -65,61 +66,61 @@ final class PetStateTests: XCTestCase {
             stepwise = stepwise.settled(now: hoursLater(Double(step) * 24))
         }
 
-        XCTAssertEqual(once.hp, 36, accuracy: 0.001)
-        XCTAssertEqual(stepwise.hp, once.hp, accuracy: 0.001)
-        XCTAssertEqual(stepwise.satiety, once.satiety, accuracy: 0.001)
+        #expect(abs(once.hp - 36) <= 0.001)
+        #expect(abs(stepwise.hp - once.hp) <= 0.001)
+        #expect(abs(stepwise.satiety - once.satiety) <= 0.001)
     }
 
-    func test_네_수치가_모두_65_초과면_HP를_회복한다() {
+    @Test("네 수치가 모두 65 초과면 HP를 회복한다") func hpRecoversWhenAllFourStatsAbove65() {
         let settled = makeState(hp: 30).settled(now: hoursLater(10))
-        XCTAssertEqual(settled.hp, 35, accuracy: 0.001)
+        #expect(abs(settled.hp - 35) <= 0.001)
     }
 
-    func test_HP는_40을_넘지_않는다() {
+    @Test("HP는 40을 넘지 않는다") func hpDoesNotExceed40() {
         let settled = makeState(hp: 39).settled(now: hoursLater(10))
-        XCTAssertEqual(settled.hp, PetState.maxHP, accuracy: 0.001)
+        #expect(abs(settled.hp - PetState.maxHP) <= 0.001)
     }
 
-    func test_최저수치가_20_초과_65_이하면_HP가_변하지_않는다() {
+    @Test("최저수치가 20 초과 65 이하면 HP가 변하지 않는다") func hpUnchangedWhenLowestStatIsBetween20And65() {
         let state = makeState(satiety: 60, hydration: 60, fun: 60, cleanliness: 60, hp: 20)
         let settled = state.settled(now: hoursLater(10))
-        XCTAssertEqual(settled.hp, 20, accuracy: 0.001)
+        #expect(abs(settled.hp - 20) <= 0.001)
     }
 
-    func test_위험수치_개수만큼_HP가_깎인다() {
+    @Test("위험수치 개수만큼 HP가 깎인다") func hpDropsByNumberOfDangerStats() {
         // 위험 1개 → 4시간에 1칸
         let one = makeState(satiety: 60, hydration: 20, fun: 60, cleanliness: 60).settled(now: hoursLater(4))
-        XCTAssertEqual(one.hp, 39, accuracy: 0.001)
+        #expect(abs(one.hp - 39) <= 0.001)
 
         // 위험 2개 → 2시간에 1칸
         let two = makeState(satiety: 20, hydration: 20, fun: 60, cleanliness: 60).settled(now: hoursLater(2))
-        XCTAssertEqual(two.hp, 39, accuracy: 0.001)
+        #expect(abs(two.hp - 39) <= 0.001)
 
         // 위험 3개
         let three = makeState(satiety: 20, hydration: 20, fun: 20, cleanliness: 60).settled(now: hoursLater(4))
-        XCTAssertEqual(three.hp, 37, accuracy: 0.001)
+        #expect(abs(three.hp - 37) <= 0.001)
     }
 
-    func test_한_경과구간_안에서_임계값을_통과하면_구간별로_적용한다() {
+    @Test("한 경과구간 안에서 임계값을 통과하면 구간별로 적용한다") func crossingThresholdWithinOneIntervalAppliesPerSegment() {
         let state = makeState(hydration: 66, hp: 30)
         let settled = state.settled(now: hoursLater(50))
-        XCTAssertEqual(settled.hp, 29.5, accuracy: 0.001)
+        #expect(abs(settled.hp - 29.5) <= 0.001)
     }
 
-    func test_회복분은_상한에_막히고_이후_피해만_남는다() {
+    @Test("회복분은 상한에 막히고 이후 피해만 남는다") func recoveryIsCappedAndOnlyLaterDamageRemains() {
         let state = makeState(hydration: 66, hp: 40)
         let settled = state.settled(now: hoursLater(50))
-        XCTAssertEqual(settled.hp, 39, accuracy: 0.001)
+        #expect(abs(settled.hp - 39) <= 0.001)
     }
 
-    func test_사망한_펫은_HP가_회복되지_않는다() {
+    @Test("사망한 펫은 HP가 회복되지 않는다") func deadPetDoesNotRecoverHP() {
         let settled = makeState(hp: 0).settled(now: hoursLater(10))
-        XCTAssertTrue(settled.isDead)
-        XCTAssertEqual(settled.hp, 0, accuracy: 0.001)
-        XCTAssertEqual(settled.satiety, 92, accuracy: 0.001)
+        #expect(settled.isDead)
+        #expect(abs(settled.hp - 0) <= 0.001)
+        #expect(abs(settled.satiety - 92) <= 0.001)
     }
 
-    func test_매일_네_돌보기를_하면_7일_뒤에도_HP가_유지된다() {
+    @Test("매일 네 돌보기를 하면 7일 뒤에도 HP가 유지된다") func dailyFourCaresKeepHPAfterSevenDays() {
         var state = makeState()
         for day in 1...7 {
             let now = hoursLater(Double(day) * 24)
@@ -127,13 +128,13 @@ final class PetStateTests: XCTestCase {
                 state = stateAfterCare(state, stat, now)
             }
         }
-        XCTAssertEqual(state.hp, PetState.maxHP, accuracy: 0.001)
-        XCTAssertFalse(state.isDead)
+        #expect(abs(state.hp - PetState.maxHP) <= 0.001)
+        #expect(!state.isDead)
     }
 
     // MARK: - 기분
 
-    func test_무돌봄_기분_전이() {
+    @Test("무돌봄 기분 전이") func moodTransitionsWithoutCare() {
         let expected: [(hours: Double, mood: PetMood)] = [
             (0, .happy), (19.99, .happy), (20, .happy), (20.01, .satisfied),
             (34.99, .satisfied), (35, .thirsty),
@@ -142,78 +143,82 @@ final class PetStateTests: XCTestCase {
         ]
         for (hours, mood) in expected {
             let settled = makeState().settled(now: hoursLater(hours))
-            XCTAssertEqual(settled.mood, mood, "\(hours)시간")
+            #expect(settled.mood == mood, "\(hours)시간")
         }
     }
 
-    func test_자연방치_중에는_상쾌함이_나타나지_않는다() {
+    @Test("자연방치 중에는 상쾌함이 나타나지 않는다") func refreshedMoodDoesNotAppearWhileNeglected() {
         for step in 0...400 {
             let settled = makeState().settled(now: hoursLater(Double(step) * 0.5))
-            XCTAssertNotEqual(settled.mood, .refreshed, "\(Double(step) * 0.5)시간")
+            #expect(settled.mood != .refreshed, "\(Double(step) * 0.5)시간")
         }
     }
 
-    func test_청결을_높이면_상쾌함이_나타난다() {
+    @Test("청결을 높이면 상쾌함이 나타난다") func raisingCleanlinessShowsRefreshedMood() {
         let state = makeState(satiety: 70, hydration: 70, fun: 70, cleanliness: 100)
-        XCTAssertEqual(state.mood, .refreshed)
+        #expect(state.mood == .refreshed)
     }
 
-    func test_기분_경계값() {
-        XCTAssertEqual(makeState(satiety: 45, hydration: 45).mood, .depressed)
-        XCTAssertEqual(makeState(satiety: 45, hydration: 46).mood, .sad)
-        XCTAssertEqual(makeState(satiety: 65).mood, .hungry)
-        XCTAssertEqual(makeState(satiety: 66, cleanliness: 90).mood, .satisfied)
-        XCTAssertEqual(makeState(satiety: 80, hydration: 80, fun: 80, cleanliness: 80).mood, .happy)
-        XCTAssertEqual(makeState(satiety: 79, hydration: 80, fun: 80, cleanliness: 80).mood, .satisfied)
-        XCTAssertEqual(makeState(satiety: 70, hydration: 70, fun: 70, cleanliness: 95).mood, .refreshed)
-        XCTAssertEqual(makeState(satiety: 70, hydration: 70, fun: 70, cleanliness: 94).mood, .satisfied)
+    @Test("기분 경계값") func moodBoundaryValues() {
+        #expect(makeState(satiety: 45, hydration: 45).mood == .depressed)
+        #expect(makeState(satiety: 45, hydration: 46).mood == .sad)
+        #expect(makeState(satiety: 65).mood == .hungry)
+        #expect(makeState(satiety: 66, cleanliness: 90).mood == .satisfied)
+        #expect(makeState(satiety: 80, hydration: 80, fun: 80, cleanliness: 80).mood == .happy)
+        #expect(makeState(satiety: 79, hydration: 80, fun: 80, cleanliness: 80).mood == .satisfied)
+        #expect(makeState(satiety: 70, hydration: 70, fun: 70, cleanliness: 95).mood == .refreshed)
+        #expect(makeState(satiety: 70, hydration: 70, fun: 70, cleanliness: 94).mood == .satisfied)
     }
 
-    func test_한_수치만_저하되면_그_수치의_기분이_된다() {
-        XCTAssertEqual(makeState(satiety: 60).mood, .hungry)
-        XCTAssertEqual(makeState(hydration: 60).mood, .thirsty)
-        XCTAssertEqual(makeState(fun: 60).mood, .bored)
-        XCTAssertEqual(makeState(cleanliness: 60).mood, .unpleasant)
+    @Test("한 수치만 저하되면 그 수치의 기분이 된다") func singleLowStatSetsItsMood() {
+        #expect(makeState(satiety: 60).mood == .hungry)
+        #expect(makeState(hydration: 60).mood == .thirsty)
+        #expect(makeState(fun: 60).mood == .bored)
+        #expect(makeState(cleanliness: 60).mood == .unpleasant)
     }
 
-    func test_위험상태여도_기분은_한_수치_저하_수준에_머무른다() {
-        XCTAssertEqual(makeState(satiety: 5).mood, .hungry)
+    @Test("위험상태여도 기분은 한 수치 저하 수준에 머무른다") func moodStaysAtSingleLowLevelEvenInDanger() {
+        #expect(makeState(satiety: 5).mood == .hungry)
     }
 
     // MARK: - 돌보기
 
-    func test_돌보기는_정산_후_대상_수치를_25_올린다() {
+    @Test("돌보기는 정산 후 대상 수치를 25 올린다") func careRaisesTargetStatBy25AfterSettling() {
         guard case let .success(state) = makeState(satiety: 50).cared(.satiety, now: hoursLater(10)) else {
-            return XCTFail("성공해야 한다")
+            Issue.record("성공해야 한다")
+            return
         }
-        XCTAssertEqual(state.satiety, 67, accuracy: 0.001)
-        XCTAssertEqual(state.hydration, 90, accuracy: 0.001)
+        #expect(abs(state.satiety - 67) <= 0.001)
+        #expect(abs(state.hydration - 90) <= 0.001)
     }
 
-    func test_돌보기는_100을_넘지_않는다() {
+    @Test("돌보기는 100을 넘지 않는다") func careDoesNotExceed100() {
         guard case let .success(state) = makeState(satiety: 79).cared(.satiety, now: hoursLater(1)) else {
-            return XCTFail("성공해야 한다")
+            Issue.record("성공해야 한다")
+            return
         }
-        XCTAssertEqual(state.satiety, PetState.maxStat, accuracy: 0.001)
+        #expect(abs(state.satiety - PetState.maxStat) <= 0.001)
     }
 
-    func test_이미_80_이상이면_안내하되_정산_결과는_저장한다() {
+    @Test("이미 80 이상이면 안내하되 정산 결과는 저장한다") func careAt80OrMoreNotifiesButSavesSettlement() {
         let past = testBase.addingTimeInterval(-3600)
         let state = makeState(satiety: PetState.careThreshold)
         guard case let .alreadyFull(cared) = state.cared(.satiety, now: past) else {
-            return XCTFail("alreadyFull이어야 한다")
+            Issue.record("alreadyFull이어야 한다")
+            return
         }
-        XCTAssertEqual(cared.satiety, PetState.careThreshold, accuracy: 0.001)
-        XCTAssertEqual(cared.updatedAt, past)
+        #expect(abs(cared.satiety - PetState.careThreshold) <= 0.001)
+        #expect(cared.updatedAt == past)
     }
 
-    func test_사망한_펫은_돌볼_수_없지만_정산_결과는_저장한다() {
+    @Test("사망한 펫은 돌볼 수 없지만 정산 결과는 저장한다") func deadPetCannotBeCaredForButSettlementIsSaved() {
         guard case let .dead(state) = makeState().cared(.satiety, now: hoursLater(200)) else {
-            return XCTFail("dead여야 한다")
+            Issue.record("dead여야 한다")
+            return
         }
-        XCTAssertEqual(state.hp, 0, accuracy: 0.001)
-        XCTAssertEqual(state.satiety, 0, accuracy: 0.001)
-        XCTAssertEqual(state.updatedAt, hoursLater(200))
+        #expect(abs(state.hp - 0) <= 0.001)
+        #expect(abs(state.satiety - 0) <= 0.001)
+        #expect(state.updatedAt == hoursLater(200))
     }
 
     // MARK: - 하트
@@ -222,38 +227,38 @@ final class PetStateTests: XCTestCase {
         makeState(hp: hp).hearts
     }
 
-    func test_하트_개수는_항상_10개다() {
-        XCTAssertEqual(PetState.heartCount, 10)
+    @Test("하트 개수는 항상 10개다") func heartCountIsAlways10() {
+        #expect(PetState.heartCount == 10)
 
         for hp in [40.0, 37, 20, 0.5, 0] {
-            XCTAssertEqual(hearts(hp).count, 10, "hp \(hp)")
+            #expect(hearts(hp).count == 10, "hp \(hp)")
         }
     }
 
-    func test_최대_HP는_가득_찬_하트_10개다() {
-        XCTAssertEqual(hearts(40), Array(repeating: .full, count: 10))
+    @Test("최대 HP는 가득 찬 하트 10개다") func maxHPIsTenFullHearts() {
+        #expect(hearts(40) == Array(repeating: .full, count: 10))
     }
 
-    func test_남은_칸_3_2_1은_각각_2over3_1over2_1over3이다() {
-        XCTAssertEqual(hearts(39), Array(repeating: .full, count: 9) + [.twoThirds])
-        XCTAssertEqual(hearts(38), Array(repeating: .full, count: 9) + [.half])
-        XCTAssertEqual(hearts(37), Array(repeating: .full, count: 9) + [.oneThird])
+    @Test("남은 칸 3·2·1은 각각 2/3·1/2·1/3이다") func remainingCells321AreTwoThirdsHalfAndOneThird() {
+        #expect(hearts(39) == (Array(repeating: .full, count: 9) + [.twoThirds]))
+        #expect(hearts(38) == (Array(repeating: .full, count: 9) + [.half]))
+        #expect(hearts(37) == (Array(repeating: .full, count: 9) + [.oneThird]))
     }
 
-    func test_남은_칸이_0이면_부분_하트가_없다() {
-        XCTAssertEqual(hearts(36), Array(repeating: .full, count: 9) + [.empty])
+    @Test("남은 칸이 0이면 부분 하트가 없다") func noPartialHeartWhenNoCellsRemain() {
+        #expect(hearts(36) == (Array(repeating: .full, count: 9) + [.empty]))
     }
 
-    func test_HP가_1_미만이어도_최소_1over3_하트_하나가_남는다() {
-        XCTAssertEqual(hearts(0.5), [.oneThird] + Array(repeating: .empty, count: 9))
+    @Test("HP가 1 미만이어도 최소 1/3 하트 하나가 남는다") func hpBelowOneStillLeavesOneThirdHeart() {
+        #expect(hearts(0.5) == ([.oneThird] + Array(repeating: .empty, count: 9)))
     }
 
-    func test_HP가_0이면_하트가_모두_소멸한다() {
-        XCTAssertEqual(hearts(0), Array(repeating: .empty, count: 10))
+    @Test("HP가 0이면 하트가 모두 소멸한다") func zeroHPRemovesAllHearts() {
+        #expect(hearts(0) == Array(repeating: .empty, count: 10))
     }
 
-    func test_소수점은_버림한다() {
+    @Test("소수점은 버림한다") func fractionsAreTruncated() {
         // 37.9는 37칸과 같다 — 칸이 차오르는 건 정수 경계에서만이다
-        XCTAssertEqual(hearts(37.9), hearts(37))
+        #expect(hearts(37.9) == hearts(37))
     }
 }

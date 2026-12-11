@@ -149,7 +149,7 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
   - 이 단계와 5단계 사이에는 아직 XCTest인 테스트가 Swift Testing 도우미를 부른다. 그래서 중간 상태의 판단은 "통과"까지만 하고, 실패 보고의 정확성은 5단계 뒤에 본다.
   - 커밋: `refactor: 테스트 공용 도우미를 Swift Testing 단언으로 변경`
 
-- [ ] **5. 남은 테스트 21개를 손으로 옮긴다** (R1·R2·R4의 Live)
+- [x] **5. 남은 테스트 21개를 손으로 옮긴다** (R1·R2·R4의 Live)
   - 자동 변환된 파일과 같은 모양으로 쓴다.
     - `final class X` suite, `@MainActor`는 유지한다.
     - `@Test func 이름()`, 단언은 `#expect`·`#require`·`Issue.record`를 쓴다.
@@ -321,4 +321,20 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
   - 확인: All 474개가 병렬 2회, 병렬 없이 1회 모두 통과했다. 클래스 이름 목록이 Swift Testing suite에는 적용되지 않아 Unit 406, Integration 65로 나뉜다(6단계에서 태그로 바로잡는다).
 - 2026-12-11, 4단계: 도우미의 기본 인자 `#_sourceLocation`은 호출하는 쪽에서 펼쳐지는 매크로다. 그래서 아직 XCTest인 호출 파일 3개(`PersistenceViewModelTests`, `PhotoCropScrollViewTests`, `ThemeImageRendererTests`)에도 `import Testing`을 먼저 넣었다. 5단계에서 그대로 쓴다.
   - 확인: All 480개(474 + `TestExpectationTests` 6개)가 통과했다. `LibraryViewModelTests`의 `waitUntil`을 임시로 `{ false }`로 바꾸자 "조건을 기다리다 시간 초과" 이슈로 실패했다(되돌림).
-
+- 2026-12-11, 5단계: 21개를 손으로 옮기지 않고 보조 스크립트 + SwiftFormat 규칙으로 옮겼다.
+  - 규칙이 파일을 건너뛰는 모양만 스크립트로 먼저 바꿨다: 근사 비교, 오류 검사 클로저(`$0` 모양 포함), `expectation`, Live의 `XCTSkipUnless`. 규칙은 `fulfillment(`와 `file:line:` 매개변수가 있어도 건너뛰므로, 변환하는 동안만 숨겼다가 되돌렸다.
+  - 오류 검사 클로저는 `if let error = #expect(throws: (any Error).self, performing: { … }) { … }`로 옮겼다. 계획의 `let error = …` 다음 검사와 달리, 던지지 않았을 때 뒤 검사가 실패를 한 번 더 남기지 않는다. XCTest 클로저와 같은 동작이다.
+  - 변환 뒤 손으로 고친 것
+    - `return Issue.record` 20곳, 매크로 안 `try` 3곳, `#require` 중첩 1곳, `== []` 6곳
+    - 도우미 2개의 `sourceLocation`
+    - 한글 이름 114개(3단계 규칙)
+    - Live 이름의 `live_` 접두어 3개. 6단계 `.live` 태그가 대신한다.
+  - 실행 스레드: suite 5개에 `@MainActor`를 붙였다. 메인 큐 Core Data 컨텍스트를 쓰는 `PetPersistenceTests`·`VocabUseCaseTests`·`PersistenceFailureTests`와 UIView를 만드는 `PetSpriteTests`·`WeatherSpriteTests`다. 테스트마다 붙어 있던 `@MainActor` 15개는 겹쳐서 지웠다.
+- 2026-12-11, 5단계: 단위 테스트를 직렬로 돌린다(사용자 결정). spec R6과 7단계 기본안(병렬 켬 + 일꾼 1개)을 대신한다.
+  - 문제: 480개를 병렬로 돌리면 `ThemeImagePersistenceTests` 5개가 매번 "기다리다 시간 초과"로 실패했다. 플랜 기본값(클론)과 `-parallel-testing-enabled YES -parallel-testing-worker-count 1`에서 모두 그랬다. 직렬로 돌리거나 단독으로 돌리면 통과한다.
+  - 원인: 수백 개의 `@MainActor` 테스트가 한꺼번에 메인 액터에 줄을 서서, 테스트마다 약 3초를 기다렸다. 0.1~2초 기다림이 그 줄에 막혔다.
+  - 시간도 병렬이 더 느렸다. Unit은 직렬 19.7초, 병렬 켬 + 일꾼 1개 23.8초다(변환 전 XCTest 중앙값 37.0초).
+  - 바꾼 것: `Unit`·`Integration`·`AllTests` 플랜에서 `DanogotchiTests`의 `parallelizable`을 `false`로 했다. `AllTests`는 스킴 기본 플랜이라 `CLAUDE.md`의 `-only-testing:DanogotchiTests` 명령이 쓴다. 그래서 "바뀌지 않는 것"에서 뺐다. UI 테스트 타깃 설정은 그대로다.
+  - 7단계: CI `TEST_OPTIONS`는 이미 `-parallel-testing-enabled NO`라 옵션은 그대로 둔다. 병렬을 다시 켜지 않도록 주석에 이유만 더한다.
+  - 9단계: 로컬 "후" 측정은 직렬(플랜 기본값)로 한다.
+  - 확인: 플랜 기본값으로 All 480개(27.6초)와 Unit 477개(16.8초)가 클론 없이 통과했다. Unit은 건너뜀 3개(Live)이고, 예상된 실패 7개는 TCA 3개와 `TestExpectationTests` 4개다. `PersistenceViewModelTests`의 `waitUntil`을 임시로 `{ false }`로 바꾸자 "조건을 기다리다 시간 초과"로 실패했다(되돌림). 6단계 전이라 Integration 플랜은 0개가 돈다(클래스 이름 목록이 suite와 맞지 않음).
