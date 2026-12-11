@@ -237,7 +237,7 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
     - `CLAUDE.md`의 새 명령으로 테스트 하나를 실행해 1개만 돈다(A8).
   - 커밋: `docs: Swift Testing 태그 기준으로 테스트 문서와 명령 갱신`
 
-- [ ] **9. 마이그레이션 뒤를 재고 비교 자료를 마무리한다** (A10, R10, 성공 기준)
+- [x] **9. 마이그레이션 뒤를 재고 비교 자료를 마무리한다** (A10, R10, 성공 기준)
   - 공통 명령으로 Unit·Integration을 각각 5번 연속 실행한다. 모두 통과해야 한다(병렬 흔들림 확인).
     - 그중 마지막 3번으로 중앙값을 낸다.
     - 실패가 있으면 spec R6대로 원인을 기록한다. Core Data 같은 공유 상태가 원인이면 그 플랜의 `parallelizable`만 끄고 다시 5번 실행한다.
@@ -349,3 +349,7 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
   - 확인: actionlint가 003과 같은 `-ignore` 두 개로 통과했다. CI 옵션으로 Unit 375개·Integration 99개가 통과했다. `ci-main-pr`의 Live 단계 `-only-testing` suite 이름 3개가 Swift Testing suite를 잡는다(`LIVE_TESTS` 없이 3개 건너뜀).
 - 2026-12-11, 8단계: `test-types.md` 규칙에 Exclude Tags 일치 방식("Any Tag") 문장을 더했다(6단계 문제). Live 문장은 UI 테스트 `LiveSmokeUITests`도 따르므로 옛 문장을 두고 `DanogotchiTests` Live suite의 태그·조건을 덧붙였다.
   - 확인: 옛 규칙 grep 결과가 없다. `-only-testing:'DanogotchiTests/PetTests/level1Needs2105()'`로 1개만 돌았다(A8).
+- 2026-12-11, 9단계: 계획에 없던 측정을 하나 더했다. 마이그레이션 전 코드(`081a85a`)를 별도 워크트리에서 직렬(`-parallel-testing-enabled NO`)로 3번씩 쟀다.
+  - 이유: "전"은 클론 병렬, "후"는 직렬이라 두 변화가 섞여 있다. Swift Testing만의 효과를 나눠 보려고 쟀다.
+  - 결과: 같은 직렬 조건에서 전 Unit 15.6초·Integration 13.2초, 후 16.1초·14.1초다. 테스트 본문 시간 합은 전후가 같다(Unit 약 4초, Integration 약 2초). 줄어든 시간(Unit 37.0 → 16.1초)은 클론을 끈 효과다.
+  - A10(플랜 기본값끼리 비교)은 통과한다. 같은 조건에서는 Swift Testing이 빨라지지 않았다는 점을 비교 자료에 함께 적었다.

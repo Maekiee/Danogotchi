@@ -15,8 +15,20 @@
 
 | 플랜 | 전 (3회) | 전 중앙값 | 후 (3회) | 후 중앙값 |
 |---|---|---|---|---|
-| Unit | 37.0 / 32.2 / 38.5초 | 37.0초 | (9단계) | |
-| Integration | 29.9 / 30.6 / 30.9초 | 30.6초 | (9단계) | |
+| Unit | 37.0 / 32.2 / 38.5초 | 37.0초 | 16.9 / 15.9 / 16.1초 | 16.1초 (−57%) |
+| Integration | 29.9 / 30.6 / 30.9초 | 30.6초 | 14.3 / 13.7 / 14.1초 | 14.1초 (−54%) |
+
+- 후: 2026-12-11, 9단계. 5번 연속 모두 통과했고, 위 값은 그중 마지막 3번이다(Unit 1·2번째 16.2·15.9초, Integration 13.5·14.2초).
+- 줄어든 시간은 Swift Testing이 아니라 클론을 끈 효과다. 같은 직렬 조건(`-parallel-testing-enabled NO`)으로 마이그레이션 전 코드(`081a85a`)를 다시 쟀다.
+
+| 플랜 | 전, 직렬 (3회) | 전, 직렬 중앙값 | 후 중앙값 | 테스트 본문 시간 합 (전 → 후) |
+|---|---|---|---|---|
+| Unit | 15.4 / 15.6 / 16.2초 | 15.6초 | 16.1초 | 3.9초 → 4.0~4.1초 |
+| Integration | 14.4 / 13.2 / 13.1초 | 13.2초 | 14.1초 | 1.9~2.0초 → 1.8~1.9초 |
+
+- 테스트 본문 시간 합은 xcresult의 테스트별 `durationInSeconds`를 더한 값이다. 전후가 같다.
+- 실행 시간의 나머지(약 12초)는 테스트 앱 실행 같은 고정 비용이다. 후가 0.5~0.9초 길지만 3회 범위가 겹친다.
+- 후 Unit에 더해진 `TestExpectationTests` 6개는 합쳐 0.2초 안이다.
 
 CI 시간은 `docs/ci-speed.md`에 남긴다. 전: 2026-12-10 기준 Unit 1분 23초~2분 6초, Integration 56초~1분 3초
 
@@ -37,13 +49,19 @@ CI 시간은 `docs/ci-speed.md`에 남긴다. 전: 2026-12-10 기준 Unit 1분 2
 
 | | 전 | 후 |
 |---|---|---|
-| Swift 파일 | 94 | (9단계) |
-| 줄 수 | 9,274 | (9단계) |
-| XCTest 단언(`XCTAssert*`·`XCTUnwrap`·`XCTFail`) | 1,700 | (9단계) |
-| Swift Testing 단언(`#expect`·`#require`·`Issue.record`) | 0 | (9단계) |
+| Swift 파일 | 94 | 97 (새 파일 3개) |
+| 줄 수 | 9,274 | 9,529 (새 파일 3개 108줄을 빼면 9,421, +1.6%) |
+| XCTest 단언(`XCTAssert*`·`XCTUnwrap`·`XCTFail`) | 1,700 | 7 (`ImagePipelineMeasurementTests`만) |
+| Swift Testing 단언(`#expect`·`#require`·`Issue.record`) | 0 | 1,694 |
 
 - 줄 수: `find DanogotchiTests -name '*.swift' -print0 | xargs -0 cat | wc -l`
+- 새 파일: `TestExpectation.swift` 54줄, `TestExpectationTests.swift` 47줄, `Tag+Danogotchi.swift` 7줄
 - 전 XCTest 단언 내역: `XCTAssertEqual` 1,076, `XCTAssertTrue` 174, `XCTUnwrap` 167, `XCTFail` 79, `XCTAssertFalse` 76, `XCTAssertNil` 53, `XCTAssertThrowsError` 36, `XCTAssertNotNil` 17, 기타 22
+- 후 Swift Testing 단언 내역: `#expect` 1,450, `#require` 162, `Issue.record` 82
+- 줄이 늘어난 주된 이유(`git diff 081a85a` 기준)
+  - `import Foundation` 75줄: `import XCTest`가 대신 가져오던 것을 자동 변환이 직접 넣었다.
+  - `return` 33줄: `return XCTFail(…)`을 `Issue.record(…)`와 `return` 두 줄로 나눴다.
+  - `@Suite` 18줄: 태그·`.serialized`·`.enabled(if:)`
 
 ## CI 옵션 시험
 
