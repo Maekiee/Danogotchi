@@ -223,7 +223,7 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
     - 로컬에서 CI와 같은 옵션으로 Unit·Integration을 실행해 통과하는지 본다. `-quiet`는 빼도 된다.
   - 커밋: `ci: Unit·Integration 단계 병렬 실행 켜기` (대안이면 이 단계는 커밋 없이 기록만 한다)
 
-- [ ] **8. 문서와 명령을 갱신한다** (R9)
+- [x] **8. 문서와 명령을 갱신한다** (R9)
   - `CLAUDE.md`의 "단위 테스트 하나" 줄: 2단계에서 확인한 형식으로 바꾼다. 예: 메서드 하나는 `/이름()`
   - `docs/test-types.md`
     - 종류 표 Unit 실행 칸: "(Integration 클래스 제외)" → "(`integration`·`live` 태그 제외)"
@@ -347,3 +347,5 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
   - 확인: Unit 375개(372 − Live 3 + `TestExpectationTests` 6), Integration 99개(suite 15개, 1단계 목록과 같음), All 480개가 모두 통과했다. 임시 suite에 `.tags(.integration)`을 붙이자 플랜을 고치지 않아도 Integration 100개·Unit 375개였고(A4), `.integraton`으로 바꾸자 `type 'Tag' has no member 'integraton'`으로 빌드가 실패했다(A5). 임시 suite는 지웠다.
 - 2026-12-11, 7단계: 5단계 결정대로 옵션은 그대로 두고, 세 워크플로의 `TEST_OPTIONS` 주석에 직렬 이유만 더했다. 커밋 이름은 `ci: 단위 테스트를 직렬로 두는 이유를 주석에 남기기`로 바꿨다.
   - 확인: actionlint가 003과 같은 `-ignore` 두 개로 통과했다. CI 옵션으로 Unit 375개·Integration 99개가 통과했다. `ci-main-pr`의 Live 단계 `-only-testing` suite 이름 3개가 Swift Testing suite를 잡는다(`LIVE_TESTS` 없이 3개 건너뜀).
+- 2026-12-11, 8단계: `test-types.md` 규칙에 Exclude Tags 일치 방식("Any Tag") 문장을 더했다(6단계 문제). Live 문장은 UI 테스트 `LiveSmokeUITests`도 따르므로 옛 문장을 두고 `DanogotchiTests` Live suite의 태그·조건을 덧붙였다.
+  - 확인: 옛 규칙 grep 결과가 없다. `-only-testing:'DanogotchiTests/PetTests/level1Needs2105()'`로 1개만 돌았다(A8).
