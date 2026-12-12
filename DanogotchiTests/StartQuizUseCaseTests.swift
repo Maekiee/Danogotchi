@@ -1,35 +1,49 @@
 @testable import Danogotchi
-import XCTest
+import Foundation
+import Testing
 
-final class StartQuizUseCaseTests: XCTestCase {
-    func test_startWithoutActiveBookHasNoWords() throws {
-        guard case .noWords = try startQuiz(wordCount: nil) else { return XCTFail("No active book") }
+@MainActor
+final class StartQuizUseCaseTests {
+    @Test func startWithoutActiveBookHasNoWords() throws {
+        guard case .noWords = try startQuiz(wordCount: nil) else {
+            Issue.record("No active book")
+            return
+        }
     }
 
-    func test_startWithEmptyActiveBookHasNoWords() throws {
-        guard case .noWords = try startQuiz(wordCount: 0) else { return XCTFail("Empty book") }
+    @Test func startWithEmptyActiveBookHasNoWords() throws {
+        guard case .noWords = try startQuiz(wordCount: 0) else {
+            Issue.record("Empty book")
+            return
+        }
     }
 
-    func test_startWithThreeWordsIsNotEnough() throws {
-        guard case .notEnoughWords = try startQuiz(wordCount: 3) else { return XCTFail("Three words cannot start") }
+    @Test func startWithThreeWordsIsNotEnough() throws {
+        guard case .notEnoughWords = try startQuiz(wordCount: 3) else {
+            Issue.record("Three words cannot start")
+            return
+        }
     }
 
-    func test_startWithFourWordsBuildsQuizOfDistinctWords() throws {
-        guard case let .success(quiz) = try startQuiz(wordCount: 4) else { return XCTFail("Four words must start") }
-        XCTAssertEqual(quiz.words.count, 4)
-        XCTAssertEqual(Set(quiz.words.map(\.id)).count, 4)
+    @Test func startWithFourWordsBuildsQuizOfDistinctWords() throws {
+        guard case let .success(quiz) = try startQuiz(wordCount: 4) else {
+            Issue.record("Four words must start")
+            return
+        }
+        #expect(quiz.words.count == 4)
+        #expect(Set(quiz.words.map(\.id)).count == 4)
     }
 
-    func test_successTracksQuizStartedWithWordCount() throws {
+    @Test func successTracksQuizStartedWithWordCount() throws {
         let analytics = SpyAnalyticsTracker()
         _ = try startQuiz(wordCount: 4, analytics: analytics)
-        XCTAssertEqual(analytics.events, [.quizStarted(wordCount: 4)])
+        #expect(analytics.events == [.quizStarted(wordCount: 4)])
     }
 
-    func test_notEnoughWordsDoesNotTrack() throws {
+    @Test func notEnoughWordsDoesNotTrack() throws {
         let analytics = SpyAnalyticsTracker()
         _ = try startQuiz(wordCount: 3, analytics: analytics)
-        XCTAssertEqual(analytics.events, [])
+        #expect(analytics.events.isEmpty)
     }
 
     /// wordCount가 nil이면 활성 단어장 없이 시작
@@ -46,7 +60,7 @@ final class StartQuizUseCaseTests: XCTestCase {
                                            analytics: analytics).execute()
     }
 
-    func test_startCombinesEveryLearningBookAndCountsWithoutSavedCopies() throws {
+    @Test func startCombinesEveryLearningBookAndCountsWithoutSavedCopies() throws {
         let context = makeInMemoryContext()
         let books = DefaultVocabBookRepository(context: context)
         let travel = try books.createBook(title: "travel", bookType: .travel, level: .a1)
@@ -66,15 +80,21 @@ final class StartQuizUseCaseTests: XCTestCase {
                                               analytics: NoopAnalyticsTracker())
 
         // 저장 복사본은 원본과 같은 단어라 세지 않는다 — 3개
-        guard case .notEnoughWords = try useCase.execute() else { return XCTFail("Copies must not count") }
+        guard case .notEnoughWords = try useCase.execute() else {
+            Issue.record("Copies must not count")
+            return
+        }
 
         _ = try books.addVocab(bookId: myBook.id, word: "more", meaning: "더", bookType: .myBook, level: nil, partOfSpeech: .noun)
-        guard case let .success(quiz) = try useCase.execute() else { return XCTFail("Four combined words must start") }
-        XCTAssertEqual(quiz.words.count, 4)
-        XCTAssertTrue(Set(quiz.words.map(\.id)).isSuperset(of: Set(travelWords.map(\.id) + [ownWord.id])))
+        guard case let .success(quiz) = try useCase.execute() else {
+            Issue.record("Four combined words must start")
+            return
+        }
+        #expect(quiz.words.count == 4)
+        #expect(Set(quiz.words.map(\.id)).isSuperset(of: Set(travelWords.map(\.id) + [ownWord.id])))
     }
 
-    func test_startCapsAtTwentyWithoutRepeatingWordsAndRetainsDistractorPool() throws {
+    @Test func startCapsAtTwentyWithoutRepeatingWordsAndRetainsDistractorPool() throws {
         let context = makeInMemoryContext()
         let books = DefaultVocabBookRepository(context: context)
         let book = try books.createBook(title: "my", bookType: .myBook, level: nil)
@@ -83,21 +103,24 @@ final class StartQuizUseCaseTests: XCTestCase {
         let useCase = DefaultStartQuizUseCase(vocabBookRepository: books,
                                               learningHistoryRepository: DefaultLearningHistoryRepository(context: context),
                                               analytics: NoopAnalyticsTracker())
-        guard case let .success(quiz) = try useCase.execute() else { return XCTFail("Expected quiz") }
-        XCTAssertEqual(quiz.words.count, 20)
-        XCTAssertEqual(Set(quiz.words.map(\.id)).count, 20)
-        XCTAssertEqual(quiz.allWord.count, 30)
-        XCTAssertTrue(Set(quiz.words.map(\.id)).isSubset(of: Set(quiz.allWord.map(\.id))))
+        guard case let .success(quiz) = try useCase.execute() else {
+            Issue.record("Expected quiz")
+            return
+        }
+        #expect(quiz.words.count == 20)
+        #expect(Set(quiz.words.map(\.id)).count == 20)
+        #expect(quiz.allWord.count == 30)
+        #expect(Set(quiz.words.map(\.id)).isSubset(of: Set(quiz.allWord.map(\.id))))
     }
 
     /// 학습 이력이 선택에 쓰이는지: 21개 중 혼자 이력이 있는 단어는 어떤 후보에게도 져서 뽑히지 않는다
-    func test_startAboveTwentyLeavesOutTheOnlyStudiedWord() throws {
+    @Test func startAboveTwentyLeavesOutTheOnlyStudiedWord() throws {
         let context = makeInMemoryContext()
         let books = DefaultVocabBookRepository(context: context)
         let book = try books.createBook(title: "my", bookType: .myBook, level: nil)
         for word in makeQuizWords(21) { _ = try books.addVocab(bookId: book.id, from: word) }
         try books.setActive(id: book.id, isActive: true)
-        let studied = try XCTUnwrap(books.readActiveBooks().learningVocabs.first)
+        let studied = try #require(books.readActiveBooks().learningVocabs.first)
         let history = DefaultLearningHistoryRepository(context: context)
         try history.addHistory(makeQuizAnswer(studied))
         let useCase = DefaultStartQuizUseCase(
@@ -108,9 +131,12 @@ final class StartQuizUseCaseTests: XCTestCase {
 
         // 이력을 쓰지 않으면 매번 20/21 확률로 뽑히므로 여러 번 돌려 확인한다
         for _ in 0..<10 {
-            guard case let .success(quiz) = try useCase.execute() else { return XCTFail("Expected quiz") }
-            XCTAssertEqual(quiz.words.count, 20)
-            XCTAssertFalse(quiz.words.contains { $0.id == studied.id })
+            guard case let .success(quiz) = try useCase.execute() else {
+                Issue.record("Expected quiz")
+                return
+            }
+            #expect(quiz.words.count == 20)
+            #expect(!quiz.words.contains { $0.id == studied.id })
         }
     }
 }

@@ -1,15 +1,16 @@
 import CoreLocation
 @testable import Danogotchi
+import Foundation
+import Testing
 import UserNotifications
-import XCTest
 
-final class CrashReportPolicyTests: XCTestCase {
+final class CrashReportPolicyTests {
     /// FIRFirestoreErrors.h의 값 — 테스트 타깃은 Firestore를 링크하지 않는다
     private let firestoreDomain = "FIRFirestoreErrorDomain"
     private let firestoreUnavailable = 14
     private let firestorePermissionDenied = 7
 
-    func test_expectedFlowFailuresAreNotRecorded() {
+    @Test func expectedFlowFailuresAreNotRecorded() {
         let expected: [(String, Error)] = [
             ("취소", CancellationError()),
             ("URL 취소", URLError(.cancelled)),
@@ -26,11 +27,11 @@ final class CrashReportPolicyTests: XCTestCase {
             ("Firestore 오프라인", NSError(domain: firestoreDomain, code: firestoreUnavailable))
         ]
         for (name, error) in expected {
-            XCTAssertFalse(CrashReportPolicy.shouldRecord(error), name)
+            #expect(!CrashReportPolicy.shouldRecord(error), "\(name)")
         }
     }
 
-    func test_realFailuresAreRecorded() {
+    @Test func realFailuresAreRecorded() {
         let decoding = DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "test"))
         let recorded: [(String, Error)] = [
             ("디코딩", NetworkError.decoding(decoding)),
@@ -45,7 +46,7 @@ final class CrashReportPolicyTests: XCTestCase {
             ("DB 준비", DatabasePreparationError(stage: .seed, underlying: CocoaError(.fileWriteOutOfSpace)))
         ]
         for (name, error) in recorded {
-            XCTAssertTrue(CrashReportPolicy.shouldRecord(error), name)
+            #expect(CrashReportPolicy.shouldRecord(error), "\(name)")
         }
     }
 }

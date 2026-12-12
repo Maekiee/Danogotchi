@@ -1,7 +1,8 @@
 @testable import Danogotchi
-import XCTest
+import Foundation
+import Testing
 
-final class StudyReminderTests: XCTestCase {
+final class StudyReminderTests {
     private let calendar = Calendar(identifier: .gregorian)
 
     private func date(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
@@ -11,38 +12,38 @@ final class StudyReminderTests: XCTestCase {
         return calendar.date(from: components) ?? Date(timeIntervalSince1970: 0)
     }
 
-    func test_학습_이력이_없으면_매일_알림_두_건만_예약한다() {
+    @Test("학습 이력이 없으면 매일 알림 두 건만 예약한다") func schedulesOnlyTwoDailyRemindersWithoutHistory() {
         let reminders = StudyReminder.all(
             lastStudiedAt: nil,
             now: date(2026, 8, 26, 10),
             calendar: calendar
         )
 
-        XCTAssertEqual(reminders.count, 2)
-        XCTAssertEqual(reminders.map(\.dateComponents.hour), [8, 18])
-        XCTAssertTrue(reminders.allSatisfy(\.repeats))
+        #expect(reminders.count == 2)
+        #expect(reminders.map(\.dateComponents.hour) == [8, 18])
+        #expect(reminders.allSatisfy { $0.repeats })
         // 반복 알림이므로 날짜는 지정하지 않는다
-        XCTAssertTrue(reminders.allSatisfy { $0.dateComponents.day == nil })
+        #expect(reminders.allSatisfy { $0.dateComponents.day == nil })
     }
 
-    func test_마지막_학습_하루_뒤_13시에_미학습_알림을_예약한다() {
+    @Test("마지막 학습 하루 뒤 13시에 미학습 알림을 예약한다") func schedulesMissedStudyReminderAt13OneDayAfterLastStudy() {
         let reminders = StudyReminder.all(
             lastStudiedAt: date(2026, 8, 26, 9),
             now: date(2026, 8, 26, 10),
             calendar: calendar
         )
 
-        XCTAssertEqual(reminders.count, 3)
+        #expect(reminders.count == 3)
 
         let inactivity = reminders[2].dateComponents
-        XCTAssertEqual(inactivity.year, 2026)
-        XCTAssertEqual(inactivity.month, 8)
-        XCTAssertEqual(inactivity.day, 27)
-        XCTAssertEqual(inactivity.hour, StudyReminder.inactivityHour)
-        XCTAssertFalse(reminders[2].repeats)
+        #expect(inactivity.year == 2026)
+        #expect(inactivity.month == 8)
+        #expect(inactivity.day == 27)
+        #expect(inactivity.hour == StudyReminder.inactivityHour)
+        #expect(!reminders[2].repeats)
     }
 
-    func test_마지막_학습이_오래_전이면_과거가_아닌_다음_13시에_예약한다() {
+    @Test("마지막 학습이 오래 전이면 과거가 아닌 다음 13시에 예약한다") func schedulesNext13InsteadOfPastWhenLastStudyIsOld() {
         // 발화 기준일(8/11)이 이미 지났다 — 지금(8/26 15시) 이후의 다음 13시인 8/27로 잡혀야 한다
         let reminders = StudyReminder.all(
             lastStudiedAt: date(2026, 8, 10, 9),
@@ -51,14 +52,14 @@ final class StudyReminderTests: XCTestCase {
         )
 
         let inactivity = reminders[2].dateComponents
-        XCTAssertEqual(inactivity.month, 8)
-        XCTAssertEqual(inactivity.day, 27)
-        XCTAssertEqual(inactivity.hour, StudyReminder.inactivityHour)
+        #expect(inactivity.month == 8)
+        #expect(inactivity.day == 27)
+        #expect(inactivity.hour == StudyReminder.inactivityHour)
     }
 
-    func test_모든_알림의_시각과_식별자가_겹치지_않는다() {
+    @Test("모든 알림의 시각과 식별자가 겹치지 않는다") func allReminderTimesAndIdentifiersAreUnique() {
         let hours = StudyReminder.dailyHours + [StudyReminder.inactivityHour]
-        XCTAssertEqual(Set(hours).count, hours.count)
+        #expect(Set(hours).count == hours.count)
 
         let reminders = StudyReminder.all(
             lastStudiedAt: date(2026, 8, 26, 9),
@@ -66,7 +67,7 @@ final class StudyReminderTests: XCTestCase {
             calendar: calendar
         )
 
-        XCTAssertEqual(Set(reminders.map(\.id)).count, reminders.count)
-        XCTAssertEqual(Set(reminders.map(\.id)), Set(StudyReminder.allIdentifiers))
+        #expect(Set(reminders.map(\.id)).count == reminders.count)
+        #expect(Set(reminders.map(\.id)) == Set(StudyReminder.allIdentifiers))
     }
 }

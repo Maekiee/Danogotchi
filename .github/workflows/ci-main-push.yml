@@ -10,7 +10,8 @@ on:
 # 인자 여러 개를 담아 run에서 따옴표 없이 펼쳐 씀
 env:
   XCODEBUILD: -project Danogotchi.xcodeproj -scheme Danogotchi-dev -skipMacroValidation -skipPackagePluginValidation -quiet
-  # CI 러너의 시뮬레이터 클론 멈춤 방지, 멈춘 테스트는 1분 뒤 실패
+  # 병렬 끔: CI 러너의 시뮬레이터 클론 멈춤 방지, Swift Testing 병렬은 메인 액터 대기로 더 느리고 짧은 기다림이 실패함
+  # 멈춘 테스트는 1분 뒤 실패
   TEST_OPTIONS: -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 60
   DESTINATION: platform=iOS Simulator,name=iPhone 17,OS=27.2
 

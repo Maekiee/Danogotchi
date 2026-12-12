@@ -10,7 +10,7 @@ xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination 'pl
 
 - 빌드: `build`
 - 단위 테스트 전체: `test -only-testing:DanogotchiTests`
-- 단위 테스트 하나: `test -only-testing:DanogotchiTests/PetTests` (메서드 하나는 뒤에 `/test_이름`)
+- 단위 테스트 하나: `test -only-testing:DanogotchiTests/PetTests` (테스트 하나는 `-only-testing:'DanogotchiTests/PetTests/이름()'`, 괄호가 없으면 0개가 돌고 실패로 보이지 않음)
 - 스모크 UI 테스트: `test -testPlan Smoke`
 - UI 테스트 전체: `test -only-testing:DanogotchiUITests`
 - 린트: `$(find ~/Library/Developer/Xcode/DerivedData/Danogotchi-*/SourcePackages/artifacts -path '*macos/swiftlint' -type f | head -1) lint --quiet`

@@ -1,9 +1,10 @@
 @testable import Danogotchi
-import XCTest
+import Foundation
+import Testing
 
 @MainActor
-final class SelectInterestUseCaseTests: XCTestCase {
-    func test_downloadFailureKeepsPreviousActiveBooks() async throws {
+final class SelectInterestUseCaseTests {
+    @Test func downloadFailureKeepsPreviousActiveBooks() async throws {
         let books = DefaultVocabBookRepository(context: makeInMemoryContext())
         let remote = ControlledRemoteVocabBookRepository()
         _ = try books.importBook(key: travelA1, vocabs: makeServerVocabs(travelA1, words: ["airport"]), isActive: true)
@@ -21,16 +22,16 @@ final class SelectInterestUseCaseTests: XCTestCase {
 
         do {
             try await useCase.execute(topic: .life)
-            XCTFail("받기 실패를 전달해야 한다")
+            Issue.record("받기 실패를 전달해야 한다")
         } catch {
-            XCTAssertEqual((error as? URLError)?.code, .notConnectedToInternet)
+            #expect((error as? URLError)?.code == .notConnectedToInternet)
         }
-        XCTAssertEqual(try books.readBookSummaries().map(\.key), [travelA1])
-        XCTAssertEqual(try books.readActiveBooks().map(\.key), [travelA1])
-        XCTAssertEqual(analytics.events, [])
+        #expect(try (books.readBookSummaries().map(\.key)) == [travelA1])
+        #expect(try (books.readActiveBooks().map(\.key)) == [travelA1])
+        #expect(analytics.events.isEmpty)
     }
 
-    func test_successTracksInterestSelectedOnce() async throws {
+    @Test func successTracksInterestSelectedOnce() async throws {
         let books = DefaultVocabBookRepository(context: makeInMemoryContext())
         _ = try books.importBook(key: travelA1, vocabs: makeServerVocabs(travelA1, words: ["airport"]), isActive: false)
         let analytics = SpyAnalyticsTracker()
@@ -46,6 +47,6 @@ final class SelectInterestUseCaseTests: XCTestCase {
 
         try await useCase.execute(topic: .travel)
 
-        XCTAssertEqual(analytics.events, [.interestSelected(topic: .travel)])
+        #expect(analytics.events == [.interestSelected(topic: .travel)])
     }
 }

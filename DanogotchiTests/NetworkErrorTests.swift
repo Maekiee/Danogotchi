@@ -1,9 +1,10 @@
 @testable import Danogotchi
-import XCTest
+import Foundation
+import Testing
 
-final class NetworkErrorTests: XCTestCase {
+final class NetworkErrorTests {
     /// code는 Crashlytics 이슈 묶음 기준이라 case 순서가 바뀌어도 그대로여야 한다
-    func test_everyCaseHasFixedDomainAndCode() {
+    @Test func everyCaseHasFixedDomainAndCode() {
         let decoding = DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: ""))
         let cases: [(NetworkError, Int)] = [
             (.invalidURL, 1),
@@ -18,16 +19,16 @@ final class NetworkErrorTests: XCTestCase {
         ]
         for (error, code) in cases {
             let nsError = error as NSError
-            XCTAssertEqual(nsError.domain, "danogotchi.network")
-            XCTAssertEqual(nsError.code, code, "\(error)")
+            #expect(nsError.domain == "danogotchi.network")
+            #expect(nsError.code == code, "\(error)")
         }
     }
 
-    func test_statusCodeAndServerMessagesGoOnlyWhereExpected() {
+    @Test func statusCodeAndServerMessagesGoOnlyWhereExpected() {
         let unavailable = NetworkError.serviceUnavailable(statusCode: 503) as NSError
-        XCTAssertEqual(unavailable.userInfo[CrashReporter.InfoKey.httpStatus] as? Int, 503)
+        #expect(unavailable.userInfo[CrashReporter.InfoKey.httpStatus] as? Int == 503)
 
         let badRequest = NetworkError.badRequest(message: ["query=검색어"]) as NSError
-        XCTAssertTrue(badRequest.userInfo.isEmpty, "서버 메시지는 요청 값을 되돌려줄 수 있어 넣지 않는다")
+        #expect(badRequest.userInfo.isEmpty, "서버 메시지는 요청 값을 되돌려줄 수 있어 넣지 않는다")
     }
 }

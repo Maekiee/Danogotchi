@@ -1,130 +1,141 @@
 @testable import Danogotchi
-import XCTest
+import Foundation
+import Testing
 
-final class PetTests: XCTestCase {
+final class PetTests {
     // MARK: - 레벨
 
-    func test_레벨별_요구_경험치는_고정_표를_따른다() {
+    @Test("레벨별 요구 경험치는 고정 표를 따른다") func requiredExperiencePerLevelFollowsFixedTable() {
         let expected = [1000, 2105, 3347, 5063, 7423, 10639, 36189]
         for (level, required) in expected.enumerated() {
-            XCTAssertEqual(Pet.requiredExperience(level: level), required, "레벨 \(level)")
+            #expect(Pet.requiredExperience(level: level) == required, "레벨 \(level)")
         }
     }
 
-    func test_레벨0은_999에서_승급할_수_없고_1000에서_가능하다() {
-        XCTAssertFalse(makePet(level: 0, experience: 999).canLevelUp)
-        XCTAssertTrue(makePet(level: 0, experience: 1000).canLevelUp)
+    @Test("레벨0은 999에서 승급할 수 없고 1000에서 가능하다") func level0CannotLevelUpAt999ButCanAt1000() {
+        #expect(!makePet(level: 0, experience: 999).canLevelUp)
+        #expect(makePet(level: 0, experience: 1000).canLevelUp)
     }
 
-    func test_레벨1은_2105가_필요하다() {
-        XCTAssertFalse(makePet(level: 1, experience: 2104).canLevelUp)
-        XCTAssertTrue(makePet(level: 1, experience: 2105).canLevelUp)
+    @Test("레벨1은 2105가 필요하다") func level1Needs2105() {
+        #expect(!makePet(level: 1, experience: 2104).canLevelUp)
+        #expect(makePet(level: 1, experience: 2105).canLevelUp)
     }
 
-    func test_최고_레벨은_7이고_더_오를_수_없다() {
+    @Test("최고 레벨은 7이고 더 오를 수 없다") func maxLevelIs7AndCannotRise() {
         let maxed = makePet(level: 7, experience: 999_999)
 
-        XCTAssertTrue(maxed.isMaxLevel)
-        XCTAssertFalse(maxed.canLevelUp)
+        #expect(maxed.isMaxLevel)
+        #expect(!maxed.canLevelUp)
         // 더 채울 곳이 없으므로 게이지는 항상 가득 찬 것으로 본다
-        XCTAssertEqual(maxed.levelProgress, 1, accuracy: 0.001)
+        #expect(abs(maxed.levelProgress - 1) <= 0.001)
     }
 
-    func test_레벨6은_아직_최고_레벨이_아니다() {
-        XCTAssertFalse(makePet(level: 6).isMaxLevel)
-        XCTAssertTrue(makePet(level: 6, experience: 36189).canLevelUp)
+    @Test("레벨6은 아직 최고 레벨이 아니다") func level6IsNotMaxLevelYet() {
+        #expect(!makePet(level: 6).isMaxLevel)
+        #expect(makePet(level: 6, experience: 36189).canLevelUp)
     }
 
-    func test_게이지는_0에서_1로_제한된다() {
-        XCTAssertEqual(makePet(level: 0, experience: 0).levelProgress, 0, accuracy: 0.001)
-        XCTAssertEqual(makePet(level: 0, experience: 500).levelProgress, 0.5, accuracy: 0.001)
-        XCTAssertEqual(makePet(level: 0, experience: 2500).levelProgress, 1, accuracy: 0.001)
+    @Test("게이지는 0에서 1로 제한된다") func gaugeIsClampedBetween0And1() {
+        #expect(abs((makePet(level: 0, experience: 0).levelProgress) - 0) <= 0.001)
+        #expect(abs((makePet(level: 0, experience: 500).levelProgress) - 0.5) <= 0.001)
+        #expect(abs((makePet(level: 0, experience: 2500).levelProgress) - 1) <= 0.001)
     }
 
     // MARK: - 부활
 
-    func test_부활은_HP와_돌봄수치를_복구한다() {
+    @Test("부활은 HP와 돌봄수치를 복구한다") func reviveRestoresHPAndCareStats() {
         let dead = makePet(satiety: 0, hydration: 0, fun: 0, cleanliness: 0, hp: 0)
         guard case let .success(pet) = dead.revived(now: testBase) else {
-            return XCTFail("성공해야 한다")
+            Issue.record("성공해야 한다")
+            return
         }
-        XCTAssertEqual(pet.state.hp, PetState.maxHP, accuracy: 0.001)
+        #expect(abs(pet.state.hp - PetState.maxHP) <= 0.001)
         for stat in PetCareStat.allCases {
-            XCTAssertGreaterThanOrEqual(pet.state[keyPath: stat.keyPath], PetState.reviveFloor, stat.title)
+            #expect(pet.state[keyPath: stat.keyPath] >= PetState.reviveFloor, "\(stat.title)")
         }
     }
 
-    func test_부활_직후에는_HP가_곧바로_깎이지_않는다() {
+    @Test("부활 직후에는 HP가 곧바로 깎이지 않는다") func hpDoesNotDropRightAfterRevive() {
         let dead = makePet(satiety: 0, hydration: 0, fun: 0, cleanliness: 0, hp: 0)
         guard case let .success(revived) = dead.revived(now: testBase) else {
-            return XCTFail("성공해야 한다")
+            Issue.record("성공해야 한다")
+            return
         }
         let after = revived.state.settled(now: revived.state.updatedAt.addingTimeInterval(29 * 3600))
-        XCTAssertEqual(after.hp, PetState.maxHP, accuracy: 0.001)
+        #expect(abs(after.hp - PetState.maxHP) <= 0.001)
     }
 
-    func test_부활_페널티는_현재레벨_요구량의_10퍼센트() {
+    @Test("부활 페널티는 현재레벨 요구량의 10퍼센트") func revivePenaltyIsTenPercentOfCurrentLevelRequirement() {
         let dead = makePet(level: 1, experience: 1000, hp: 0)
         guard case let .success(pet) = dead.revived(now: testBase) else {
-            return XCTFail("성공해야 한다")
+            Issue.record("성공해야 한다")
+            return
         }
-        XCTAssertEqual(pet.experience, 790)
+        #expect(pet.experience == 790)
     }
 
-    func test_부활_페널티는_0_아래로_내려가지_않는다() {
+    @Test("부활 페널티는 0 아래로 내려가지 않는다") func revivePenaltyDoesNotGoBelowZero() {
         let dead = makePet(level: 1, experience: 100, hp: 0)
         guard case let .success(pet) = dead.revived(now: testBase) else {
-            return XCTFail("성공해야 한다")
+            Issue.record("성공해야 한다")
+            return
         }
-        XCTAssertEqual(pet.level, 1)
-        XCTAssertEqual(pet.experience, 0)
-        XCTAssertEqual(pet.levelProgress, 0, accuracy: 0.001)
+        #expect(pet.level == 1)
+        #expect(pet.experience == 0)
+        #expect(abs(pet.levelProgress - 0) <= 0.001)
     }
 
-    func test_진행률_0퍼센트에서_부활하면_레벨이_한_단계_내려간다() {
+    @Test("진행률 0퍼센트에서 부활하면 레벨이 한 단계 내려간다") func reviveAtZeroProgressDropsOneLevel() {
         let dead = makePet(level: 2, experience: 0, hp: 0)
         guard case let .success(pet) = dead.revived(now: testBase) else {
-            return XCTFail("성공해야 한다")
+            Issue.record("성공해야 한다")
+            return
         }
-        XCTAssertEqual(pet.level, 1)
-        XCTAssertEqual(pet.experience, 0)
-        XCTAssertEqual(pet.levelProgress, 0, accuracy: 0.001)
+        #expect(pet.level == 1)
+        #expect(pet.experience == 0)
+        #expect(abs(pet.levelProgress - 0) <= 0.001)
     }
 
-    func test_레벨0에서는_더_내려가지_않는다() {
+    @Test("레벨0에서는 더 내려가지 않는다") func level0DoesNotDropFurther() {
         let dead = makePet(level: 0, experience: 0, hp: 0)
         guard case let .success(pet) = dead.revived(now: testBase) else {
-            return XCTFail("성공해야 한다")
+            Issue.record("성공해야 한다")
+            return
         }
-        XCTAssertEqual(pet.level, 0)
-        XCTAssertEqual(pet.experience, 0)
+        #expect(pet.level == 0)
+        #expect(pet.experience == 0)
     }
 
-    func test_승급을_미뤄_초과분이_쌓여도_요구량의_10퍼센트만_깎는다() {
+    @Test("승급을 미뤄 초과분이 쌓여도 요구량의 10퍼센트만 깎는다") func deferredLevelUpExcessStillLosesOnlyTenPercent() {
         let dead = makePet(level: 0, experience: 2500, hp: 0)
         guard case let .success(pet) = dead.revived(now: testBase) else {
-            return XCTFail("성공해야 한다")
+            Issue.record("성공해야 한다")
+            return
         }
-        XCTAssertEqual(pet.experience, 2400)
-        XCTAssertTrue(pet.canLevelUp)
+        #expect(pet.experience == 2400)
+        #expect(pet.canLevelUp)
     }
 
-    func test_살아있는_펫은_부활할_수_없지만_정산_결과는_저장한다() {
+    @Test("살아있는 펫은 부활할 수 없지만 정산 결과는 저장한다") func alivePetCannotReviveButSettlementIsSaved() {
         guard case let .alive(pet) = makePet().revived(now: hoursLater(10)) else {
-            return XCTFail("alive여야 한다")
+            Issue.record("alive여야 한다")
+            return
         }
-        XCTAssertEqual(pet.state.updatedAt, hoursLater(10))
-        XCTAssertEqual(pet.state.satiety, 92, accuracy: 0.001)
+        #expect(pet.state.updatedAt == hoursLater(10))
+        #expect(abs(pet.state.satiety - 92) <= 0.001)
     }
 
-    func test_부활을_두_번_요청해도_경험치가_한_번만_깎인다() {
+    @Test("부활을 두 번 요청해도 경험치가 한 번만 깎인다") func revivingTwiceDeductsExperienceOnce() {
         let dead = makePet(level: 1, experience: 1000, hp: 0)
         guard case let .success(first) = dead.revived(now: testBase) else {
-            return XCTFail("성공해야 한다")
+            Issue.record("성공해야 한다")
+            return
         }
         guard case let .alive(second) = first.revived(now: testBase) else {
-            return XCTFail("두 번째는 alive여야 한다")
+            Issue.record("두 번째는 alive여야 한다")
+            return
         }
-        XCTAssertEqual(second.experience, 790)
+        #expect(second.experience == 790)
     }
 }

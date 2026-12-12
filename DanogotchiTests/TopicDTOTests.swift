@@ -1,8 +1,9 @@
 @testable import Danogotchi
-import XCTest
+import Foundation
+import Testing
 
-final class TopicDTOTests: XCTestCase {
-    func test_topicDecodesAndUnknownTopicOrLevelIsExcluded() throws {
+final class TopicDTOTests {
+    @Test func topicDecodesAndUnknownTopicOrLevelIsExcluded() throws {
         let json = """
         [
             {"topic": "travel", "level": "A1", "order": 0, "wordCount": 549},
@@ -13,6 +14,6 @@ final class TopicDTOTests: XCTestCase {
         """
         let dtos = try JSONDecoder().decode([TopicDTO].self, from: Data(json.utf8))
 
-        XCTAssertEqual(dtos.compactMap { $0.toDomain() }, [RemoteVocabBook(key: travelA1, wordCount: 549, order: 0)])
+        #expect(dtos.compactMap { $0.toDomain() } == [RemoteVocabBook(key: travelA1, wordCount: 549, order: 0)])
     }
 }

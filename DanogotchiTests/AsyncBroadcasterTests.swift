@@ -1,8 +1,9 @@
 @testable import Danogotchi
-import XCTest
+import Foundation
+import Testing
 
-final class AsyncBroadcasterTests: XCTestCase {
-    func test_모든_구독자가_같은_값을_받는다() async {
+final class AsyncBroadcasterTests {
+    @Test("모든 구독자가 같은 값을 받는다") func allSubscribersReceiveSameValues() async {
         let broadcaster = AsyncBroadcaster<Int>()
         var first = broadcaster.stream().makeAsyncIterator()
         var second = broadcaster.stream().makeAsyncIterator()
@@ -11,11 +12,11 @@ final class AsyncBroadcasterTests: XCTestCase {
 
         let firstValue = await first.next()
         let secondValue = await second.next()
-        XCTAssertEqual(firstValue, 1)
-        XCTAssertEqual(secondValue, 1)
+        #expect(firstValue == 1)
+        #expect(secondValue == 1)
     }
 
-    func test_current를_주면_구독_직후_현재_값을_먼저_받는다() async {
+    @Test("current를 주면 구독 직후 현재 값을 먼저 받는다") func subscriberGetsCurrentValueFirstWhenGiven() async {
         let broadcaster = AsyncBroadcaster<Int>()
         var values = broadcaster.stream(current: { 7 }).makeAsyncIterator()
 
@@ -23,11 +24,11 @@ final class AsyncBroadcasterTests: XCTestCase {
         broadcaster.send(8)
         let next = await values.next()
 
-        XCTAssertEqual(initial, 7)
-        XCTAssertEqual(next, 8)
+        #expect(initial == 7)
+        #expect(next == 8)
     }
 
-    func test_종료한_구독은_값을_받지_않고_나머지는_계속_받는다() async {
+    @Test("종료한 구독은 값을 받지 않고 나머지는 계속 받는다") func finishedSubscriptionStopsWhileOthersContinue() async {
         let broadcaster = AsyncBroadcaster<Int>()
         var kept = broadcaster.stream().makeAsyncIterator()
         let dropped = broadcaster.stream()
@@ -42,11 +43,11 @@ final class AsyncBroadcasterTests: XCTestCase {
         broadcaster.send(1)
 
         let keptValue = await kept.next()
-        XCTAssertEqual(droppedCount, 0)
-        XCTAssertEqual(keptValue, 1)
+        #expect(droppedCount == 0)
+        #expect(keptValue == 1)
     }
 
-    func test_읽지_않은_값은_마지막_하나만_남긴다() async {
+    @Test("읽지 않은 값은 마지막 하나만 남긴다") func keepsOnlyLatestUnreadValue() async {
         let broadcaster = AsyncBroadcaster<Int>()
         var values = broadcaster.stream().makeAsyncIterator()
 
@@ -55,6 +56,6 @@ final class AsyncBroadcasterTests: XCTestCase {
         broadcaster.send(3)
 
         let latest = await values.next()
-        XCTAssertEqual(latest, 3)
+        #expect(latest == 3)
     }
 }

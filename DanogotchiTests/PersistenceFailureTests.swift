@@ -1,25 +1,26 @@
 import CoreData
 @testable import Danogotchi
-import XCTest
+import Testing
 
-final class PersistenceFailureTests: XCTestCase {
-    func test_failedUpdateRollsBackAndCanRetry() throws {
+@Suite(.tags(.integration))
+@MainActor
+final class PersistenceFailureTests {
+    @Test func failedUpdateRollsBackAndCanRetry() throws {
         let context = makeFailingSaveContext()
         let repository = DefaultVocabRepository(context: context)
         let word = try repository.createVocab(vocab: "apple", meaning: "사과")
         context.failsSave = true
 
-        XCTAssertThrowsError(try repository.updateVocab(id: word.id, word: "pear", meaning: nil, partOfSpeech: nil))
-        XCTAssertFalse(context.hasChanges)
-        XCTAssertEqual(try repository.readVocab(id: word.id)?.word, "apple")
+        #expect(throws: Error.self) { try repository.updateVocab(id: word.id, word: "pear", meaning: nil, partOfSpeech: nil) }
+        #expect(!context.hasChanges)
+        #expect(try (repository.readVocab(id: word.id)?.word) == "apple")
 
         context.failsSave = false
         try repository.updateVocab(id: word.id, word: "pear", meaning: nil, partOfSpeech: nil)
-        XCTAssertEqual(try repository.readVocab(id: word.id)?.word, "pear")
+        #expect(try (repository.readVocab(id: word.id)?.word) == "pear")
     }
 
-    @MainActor
-    func test_failedActivationDoesNotPublishOrChangeActiveBooks() async throws {
+    @Test func failedActivationDoesNotPublishOrChangeActiveBooks() async throws {
         let context = makeFailingSaveContext()
         let repository = DefaultVocabBookRepository(context: context)
         let first = try repository.createBook(title: "first", bookType: .travel, level: nil)
@@ -27,68 +28,68 @@ final class PersistenceFailureTests: XCTestCase {
         try repository.setActive(id: first.id, isActive: true)
         // 실패 전에 구독을 등록해야 신호가 없었음을 확인할 수 있다
         let changes = repository.activeBookChanged
-        let unexpected = expectation(description: "failed activation must not publish")
+        let unexpected = TestExpectation(description: "failed activation must not publish")
         unexpected.isInverted = true
         let observation = Task { for await _ in changes { unexpected.fulfill() } }
         context.failsSave = true
 
-        XCTAssertThrowsError(try repository.setActive(id: second.id, isActive: true))
+        #expect(throws: Error.self) { try repository.setActive(id: second.id, isActive: true) }
         await fulfillment(of: [unexpected], timeout: 0.1)
         observation.cancel()
-        XCTAssertFalse(context.hasChanges)
-        XCTAssertEqual(try repository.readActiveBooks().map(\.id), [first.id])
+        #expect(!context.hasChanges)
+        #expect(try (repository.readActiveBooks().map(\.id)) == [first.id])
 
         var retryChanges = repository.activeBookChanged.makeAsyncIterator()
         context.failsSave = false
         try repository.setActive(id: second.id, isActive: true)
         let received: Void? = await retryChanges.next()
-        XCTAssertNotNil(received)
+        #expect(received != nil)
         // 학습중은 여러 권 — 기존 단어장도 그대로 학습중이다
-        XCTAssertEqual(try repository.readActiveBooks().map(\.id), [first.id, second.id])
+        #expect(try (repository.readActiveBooks().map(\.id)) == [first.id, second.id])
     }
 
-    func test_failedExperienceSaveDoesNotAccumulateOnRetry() throws {
+    @Test func failedExperienceSaveDoesNotAccumulateOnRetry() throws {
         let context = makeFailingSaveContext()
         let repository = DefaultPetRepository(context: context)
         _ = try repository.createPet(makePet(experience: 10))
         context.failsSave = true
 
-        XCTAssertThrowsError(try repository.addExperience(20))
-        XCTAssertFalse(context.hasChanges)
-        XCTAssertEqual(try repository.readPet()?.experience, 10)
+        #expect(throws: Error.self) { try repository.addExperience(20) }
+        #expect(!context.hasChanges)
+        #expect(try (repository.readPet()?.experience) == 10)
 
         context.failsSave = false
-        XCTAssertEqual(try repository.addExperience(20), 30)
+        #expect(try (repository.addExperience(20)) == 30)
     }
 }
 
 extension PersistenceFailureTests {
-    func test_failedCreationLeavesNoOrphanAndRetryCreatesOneWord() throws {
+    @Test func failedCreationLeavesNoOrphanAndRetryCreatesOneWord() throws {
         let context = makeFailingSaveContext()
         let repository = DefaultVocabRepository(context: context)
         context.failsSave = true
-        XCTAssertThrowsError(try repository.createVocab(vocab: "apple", meaning: "사과"))
-        XCTAssertFalse(context.hasChanges)
-        XCTAssertTrue(try repository.readAllVocab().isEmpty)
+        #expect(throws: Error.self) { try repository.createVocab(vocab: "apple", meaning: "사과") }
+        #expect(!context.hasChanges)
+        #expect(try repository.readAllVocab().isEmpty)
         context.failsSave = false
         _ = try repository.createVocab(vocab: "apple", meaning: "사과")
-        XCTAssertEqual(try repository.readAllVocab().count, 1)
+        #expect(try (repository.readAllVocab().count) == 1)
     }
 
-    func test_failedDeletionRestoresWordAndRetryDeletesIt() throws {
+    @Test func failedDeletionRestoresWordAndRetryDeletesIt() throws {
         let context = makeFailingSaveContext()
         let repository = DefaultVocabRepository(context: context)
         let word = try repository.createVocab(vocab: "apple", meaning: "사과")
         context.failsSave = true
-        XCTAssertThrowsError(try repository.deleteVocab(id: word.id))
-        XCTAssertFalse(context.hasChanges)
-        XCTAssertNotNil(try repository.readVocab(id: word.id))
+        #expect(throws: Error.self) { try repository.deleteVocab(id: word.id) }
+        #expect(!context.hasChanges)
+        #expect(try (repository.readVocab(id: word.id)) != nil)
         context.failsSave = false
         try repository.deleteVocab(id: word.id)
-        XCTAssertNil(try repository.readVocab(id: word.id))
+        #expect(try (repository.readVocab(id: word.id)) == nil)
     }
 
-    func test_failedHistoryRecordCanRetryWithoutChangingRewardOrDuplicatingHistory() throws {
+    @Test func failedHistoryRecordCanRetryWithoutChangingRewardOrDuplicatingHistory() throws {
         let context = makeFailingSaveContext()
         let words = DefaultVocabRepository(context: context)
         let word = try words.createVocab(vocab: "apple", meaning: "사과")
@@ -98,28 +99,27 @@ extension PersistenceFailureTests {
                                                    analytics: NoopAnalyticsTracker())
         let answer = makeQuizAnswer(word)
         context.failsSave = true
-        XCTAssertThrowsError(try useCase.record(answer))
-        XCTAssertFalse(context.hasChanges)
-        XCTAssertTrue(try history.fetchAllHistory().isEmpty)
+        #expect(throws: Error.self) { try useCase.record(answer) }
+        #expect(!context.hasChanges)
+        #expect(try history.fetchAllHistory().isEmpty)
         context.failsSave = false
-        XCTAssertEqual(try useCase.record(answer), 20)
-        XCTAssertEqual(try history.fetchHistory(vocabId: word.id).count, 1)
+        #expect(try (useCase.record(answer)) == 20)
+        #expect(try (history.fetchHistory(vocabId: word.id).count) == 1)
     }
 
-    func test_failedSeedRollsBackAndRetryCreatesExactlyOneMyBook() throws {
+    @Test func failedSeedRollsBackAndRetryCreatesExactlyOneMyBook() throws {
         let context = makeFailingSaveContext()
         context.failsSave = true
-        XCTAssertThrowsError(try DatabaseSeeder.seedIfNeeded(context: context))
-        XCTAssertFalse(context.hasChanges)
-        XCTAssertEqual(try context.count(for: VocabBookEntity.fetchRequest()), 0)
+        #expect(throws: Error.self) { try DatabaseSeeder.seedIfNeeded(context: context) }
+        #expect(!context.hasChanges)
+        #expect(try (context.count(for: VocabBookEntity.fetchRequest())) == 0)
         context.failsSave = false
         try DatabaseSeeder.seedIfNeeded(context: context)
         try DatabaseSeeder.seedIfNeeded(context: context)
-        XCTAssertEqual(try context.count(for: VocabBookEntity.fetchRequest()), 1)
+        #expect(try (context.count(for: VocabBookEntity.fetchRequest())) == 1)
     }
 
-    @MainActor
-    func test_failedImportLeavesNoBookOrWordsAndRetryImportsOnce() async throws {
+    @Test func failedImportLeavesNoBookOrWordsAndRetryImportsOnce() async throws {
         let context = makeFailingSaveContext()
         let books = DefaultVocabBookRepository(context: context)
         let remote = ControlledRemoteVocabBookRepository()
@@ -134,29 +134,31 @@ extension PersistenceFailureTests {
 
         do {
             try await useCase.execute(key: travelA1, isActive: true, loaded: [])
-            XCTFail("저장 실패를 전달해야 한다")
+            Issue.record("저장 실패를 전달해야 한다")
         } catch {}
-        XCTAssertFalse(context.hasChanges)
-        XCTAssertEqual(try context.count(for: VocabBookEntity.fetchRequest()), 0)
-        XCTAssertEqual(try context.count(for: VocabEntity.fetchRequest()), 0)
+        #expect(!context.hasChanges)
+        #expect(try (context.count(for: VocabBookEntity.fetchRequest())) == 0)
+        #expect(try (context.count(for: VocabEntity.fetchRequest())) == 0)
 
         context.failsSave = false
         try await useCase.execute(key: travelA1, isActive: true, loaded: [])
-        XCTAssertEqual(try books.readActiveBooks().map(\.key), [travelA1])
-        XCTAssertEqual(try context.count(for: VocabEntity.fetchRequest()), 2)
+        #expect(try (books.readActiveBooks().map(\.key)) == [travelA1])
+        #expect(try (context.count(for: VocabEntity.fetchRequest())) == 2)
     }
 
-    func test_missingWriteTargetsThrowInsteadOfReportingSuccess() throws {
+    @Test func missingWriteTargetsThrowInsteadOfReportingSuccess() {
         let context = makeFailingSaveContext()
         let words = DefaultVocabRepository(context: context)
-        XCTAssertThrowsError(try words.updateVocab(id: UUID(), word: "missing", meaning: nil, partOfSpeech: nil))
-        XCTAssertThrowsError(try words.deleteVocab(id: UUID()))
-        XCTAssertThrowsError(try DefaultVocabBookRepository(context: context).setActive(id: UUID(), isActive: true))
-        XCTAssertThrowsError(try DefaultLearningHistoryRepository(context: context).addHistory(makeQuizAnswer(makeQuizWords(1)[0])))
-        XCTAssertThrowsError(try DefaultPetRepository(context: context).addExperience(10))
+        #expect(throws: Error.self) { try words.updateVocab(id: UUID(), word: "missing", meaning: nil, partOfSpeech: nil) }
+        #expect(throws: Error.self) { try words.deleteVocab(id: UUID()) }
+        #expect(throws: Error.self) { try DefaultVocabBookRepository(context: context).setActive(id: UUID(), isActive: true) }
+        #expect(throws: Error.self) {
+            try DefaultLearningHistoryRepository(context: context).addHistory(makeQuizAnswer(makeQuizWords(1)[0]))
+        }
+        #expect(throws: Error.self) { try DefaultPetRepository(context: context).addExperience(10) }
         let books = DefaultVocabBookRepository(context: context)
-        XCTAssertThrowsError(try books.addVocab(bookId: UUID(), word: "missing", meaning: "없음",
-                                                bookType: .myBook, level: nil, partOfSpeech: .noun))
-        XCTAssertThrowsError(try books.addVocab(bookId: UUID(), from: makeQuizWords(1)[0]))
+        #expect(throws: Error.self) { try books.addVocab(bookId: UUID(), word: "missing", meaning: "없음",
+                                                         bookType: .myBook, level: nil, partOfSpeech: .noun) }
+        #expect(throws: Error.self) { try books.addVocab(bookId: UUID(), from: makeQuizWords(1)[0]) }
     }
 }

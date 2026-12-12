@@ -33,6 +33,22 @@ xcode-27, Xcode 27.2, format·Unit·Integration·UI 전체(PR #26).
 | UI | 24분 8초 | 19분 11초 |
 | `test` job 전체 | 47분 | 약 34분 |
 
+## 기준: Swift Testing (PR #46)
+
+xcode-27, Xcode 27.2. 단위 테스트를 Swift Testing으로 옮기고 테스트 플랜을 태그로 거른다. 직렬 실행(`-parallel-testing-enabled NO`)은 그대로다.
+
+| 단계 | run 48818485309 |
+|---|---|
+| 패키지 받기 | 1분 48초 |
+| 빌드 | 20분 46초 |
+| Unit | 2분 9초 |
+| Integration | 1분 41초 |
+| UI | 25분 4초 |
+| `test` job 전체 | 52분 16초 |
+
+- 한 번 잰 값이다. 테스트와 상관없는 빌드도 "새 CI" 기준(11분 24초~18분)보다 길어, 러너가 느렸던 것으로 본다.
+- Unit·Integration이 "새 CI" 기준보다 길지만, 로컬에서 같은 직렬 조건으로 잰 전후는 비슷했다(`docs/swift-testing-migration.md`).
+
 ## 기준: 배포 (`release.yml`)
 
 | 태그 | `testflight` job | Deploy to TestFlight |
@@ -49,3 +65,4 @@ xcode-27, Xcode 27.2, format·Unit·Integration·UI 전체(PR #26).
 | 2026-12-11 | #29 | SPM 패키지(약 1GB)를 기본 DerivedData 위치에서 캐시, 빌드 전에 별도 단계로 받기, develop push에서 캐시 채우기 | 캐시 없음: packages 단계 2분 7초~2분 29초(6번). 캐시 사용: #42에서 측정 |
 | 2026-12-11 | #34, #39 | 부팅 후 사진첩에 작은 사진을 넣고 사진 앱으로 준비(부팅 단계 약 10초 추가), 사진 고르기 UI 테스트 대기 30초 | 속도 변경이 아니라 UI 테스트 안정화. 같은 날 오후부터 러너가 느려져 부팅 1분대 → 4~10분 |
 | 2026-12-11 | #42 | develop PR에서 시뮬레이터 부팅을 빌드와 동시에 돌리고 테스트 전에 기다림 | 측정 중 |
+| 2026-12-12 | #46 | Swift Testing 마이그레이션, 테스트 플랜을 태그로 거름 | 위 "Swift Testing" 기준값 |

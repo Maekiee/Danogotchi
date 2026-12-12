@@ -1,7 +1,8 @@
 @testable import Danogotchi
+import Foundation
 import RxCocoa
 import RxSwift
-import XCTest
+import Testing
 
 private final class RecordingExperienceUseCase: EarnExperienceUseCase {
     var failsRecord = false
@@ -80,89 +81,89 @@ private final class QuizTestScreen {
 
     func answer(correct: Bool = true) throws {
         let meaning = question.replacingOccurrences(of: "word", with: "meaning")
-        let index = try XCTUnwrap(choices.firstIndex(where: { correct ? $0 == meaning : $0 != meaning }))
+        let index = try #require(choices.firstIndex(where: { correct ? $0 == meaning : $0 != meaning }))
         selected.accept(index)
     }
 }
 
 @MainActor
-final class QuizViewModelTests: XCTestCase {
-    func test_newQuizInstanceStartsNewSessionAndUnansweredQuizStoresNothing() throws {
+final class QuizViewModelTests {
+    @Test func newQuizInstanceStartsNewSessionAndUnansweredQuizStoresNothing() throws {
         let first = QuizTestScreen()
-        XCTAssertTrue(first.experience.attempts.isEmpty)
+        #expect(first.experience.attempts.isEmpty)
         try first.answer()
         let next = QuizTestScreen()
         try next.answer()
-        XCTAssertNotEqual(first.experience.attempts.first?.session.id, next.experience.attempts.first?.session.id)
-        XCTAssertEqual(first.experience.attempts.first?.history.questionIndex, 0)
-        XCTAssertEqual(next.experience.attempts.first?.history.questionIndex, 0)
+        #expect(first.experience.attempts.first?.session.id != next.experience.attempts.first?.session.id)
+        #expect(first.experience.attempts.first?.history.questionIndex == 0)
+        #expect(next.experience.attempts.first?.history.questionIndex == 0)
     }
 
-    func test_answerFailureRetainsSelectionAndRetryRecordsOnce() throws {
+    @Test func answerFailureRetainsSelectionAndRetryRecordsOnce() throws {
         let screen = QuizTestScreen()
         screen.experience.failsRecord = true
         try screen.answer()
         screen.viewModel.moveToNextQuestion()
-        XCTAssertEqual(screen.failures, 1)
-        XCTAssertTrue(screen.answers.isEmpty)
-        XCTAssertFalse(screen.canAnswer)
-        XCTAssertTrue(screen.experience.commits.isEmpty)
-        let firstAttempt = try XCTUnwrap(screen.experience.records.first)
+        #expect(screen.failures == 1)
+        #expect(screen.answers.isEmpty)
+        #expect(!screen.canAnswer)
+        #expect(screen.experience.commits.isEmpty)
+        let firstAttempt = try #require(screen.experience.records.first)
         try screen.answer(correct: false) // 저장 실패 중 다른 답을 받지 않는다.
-        XCTAssertEqual(screen.experience.records.count, 1)
+        #expect(screen.experience.records.count == 1)
 
         screen.experience.failsRecord = false
         screen.retry.accept(())
         screen.retry.accept(())
-        XCTAssertEqual(screen.experience.records.count, 2)
-        XCTAssertEqual(screen.experience.records.last?.0, firstAttempt.0)
-        XCTAssertEqual(screen.experience.records.last?.1, firstAttempt.1)
-        XCTAssertEqual(screen.answers.count, 1)
-        XCTAssertEqual(screen.experience.attempts.first, screen.experience.attempts.last)
+        #expect(screen.experience.records.count == 2)
+        #expect(screen.experience.records.last?.0 == firstAttempt.0)
+        #expect(screen.experience.records.last?.1 == firstAttempt.1)
+        #expect(screen.answers.count == 1)
+        #expect(screen.experience.attempts.first == screen.experience.attempts.last)
         screen.viewModel.moveToNextQuestion()
-        XCTAssertEqual(screen.completions.first?.correct, 1)
-        XCTAssertEqual(screen.completions.first?.experience.earned, 20)
+        #expect(screen.completions.first?.correct == 1)
+        #expect(screen.completions.first?.experience.earned == 20)
     }
 
-    func test_commitRetryDoesNotRecordAnswersOrCompleteTwice() throws {
+    @Test func commitRetryDoesNotRecordAnswersOrCompleteTwice() throws {
         let screen = QuizTestScreen()
         try screen.answer()
         screen.experience.failsCommit = true
         screen.viewModel.moveToNextQuestion()
         screen.viewModel.moveToNextQuestion()
-        XCTAssertEqual(screen.failures, 1)
-        XCTAssertTrue(screen.completions.isEmpty)
-        XCTAssertEqual(screen.experience.commits.count, 1)
-        XCTAssertEqual(screen.reminder.refreshCount, 0)
+        #expect(screen.failures == 1)
+        #expect(screen.completions.isEmpty)
+        #expect(screen.experience.commits.count == 1)
+        #expect(screen.reminder.refreshCount == 0)
 
         screen.experience.failsCommit = false
         screen.retry.accept(())
         screen.retry.accept(())
         screen.viewModel.moveToNextQuestion()
-        XCTAssertEqual(screen.experience.records.count, 1)
-        XCTAssertEqual(screen.experience.commits.count, 2)
-        XCTAssertEqual(screen.experience.commits.last?.0, 20)
-        XCTAssertEqual(screen.completions.count, 1)
-        XCTAssertEqual(screen.reminder.refreshCount, 1)
+        #expect(screen.experience.records.count == 1)
+        #expect(screen.experience.commits.count == 2)
+        #expect(screen.experience.commits.last?.0 == 20)
+        #expect(screen.completions.count == 1)
+        #expect(screen.reminder.refreshCount == 1)
     }
 
-    func test_missingWordReportsUnrecoverableSoRetryIsNotOffered() throws {
+    @Test func missingWordReportsUnrecoverableSoRetryIsNotOffered() throws {
         let screen = QuizTestScreen()
         screen.experience.failsRecord = true
         screen.experience.failsAsMissingEntity = true
         try screen.answer()
-        XCTAssertEqual(screen.failures, 1)
-        XCTAssertEqual(screen.lastFailure, .unrecoverable)
+        #expect(screen.failures == 1)
+        #expect(screen.lastFailure == .unrecoverable)
 
         // 같은 조회를 반복할 뿐이므로 재시도해도 복구 불가 신호가 이어진다.
         screen.retry.accept(())
-        XCTAssertEqual(screen.failures, 2)
-        XCTAssertEqual(screen.lastFailure, .unrecoverable)
-        XCTAssertTrue(screen.answers.isEmpty)
-        XCTAssertFalse(screen.canAnswer)
+        #expect(screen.failures == 2)
+        #expect(screen.lastFailure == .unrecoverable)
+        #expect(screen.answers.isEmpty)
+        #expect(!screen.canAnswer)
     }
 
-    func test_endingFailedSessionIgnoresPendingRetryAndNextQuestion() throws {
+    @Test func endingFailedSessionIgnoresPendingRetryAndNextQuestion() throws {
         let screen = QuizTestScreen()
         screen.experience.failsRecord = true
         try screen.answer()
@@ -171,40 +172,40 @@ final class QuizViewModelTests: XCTestCase {
         screen.retry.accept(())
         screen.viewModel.moveToNextQuestion()
         try screen.answer()
-        XCTAssertEqual(screen.experience.records.count, 1)
-        XCTAssertTrue(screen.experience.commits.isEmpty)
-        XCTAssertTrue(screen.completions.isEmpty)
+        #expect(screen.experience.records.count == 1)
+        #expect(screen.experience.commits.isEmpty)
+        #expect(screen.completions.isEmpty)
     }
 
-    func test_distinctChoicesGradeAnswersAndAccumulateSessionResult() throws {
+    @Test func distinctChoicesGradeAnswersAndAccumulateSessionResult() throws {
         let screen = QuizTestScreen(questionCount: 2)
-        XCTAssertEqual(Set(screen.choices).count, 4)
+        #expect(Set(screen.choices).count == 4)
         try screen.answer()
-        XCTAssertEqual(screen.answers.first?.isCorrect, true)
+        #expect(screen.answers.first?.isCorrect == true)
         screen.viewModel.moveToNextQuestion()
-        XCTAssertTrue(screen.canAnswer)
+        #expect(screen.canAnswer)
         try screen.answer(correct: false)
-        XCTAssertEqual(screen.answers.last?.isCorrect, false)
+        #expect(screen.answers.last?.isCorrect == false)
         screen.viewModel.moveToNextQuestion()
-        let result = try XCTUnwrap(screen.completions.first)
-        XCTAssertEqual(result.correct, 1)
-        XCTAssertEqual(result.total, 2)
-        XCTAssertEqual(result.incorrectWords.map(\.word), ["word1"])
-        XCTAssertEqual(result.experience.earned, 20)
-        XCTAssertEqual(result.experience.perfectBonus, 0)
-        XCTAssertEqual(screen.experience.attempts.map(\.history.questionIndex), [0, 1])
-        XCTAssertEqual(Set(screen.experience.attempts.map(\.session.id)).count, 1)
+        let result = try #require(screen.completions.first)
+        #expect(result.correct == 1)
+        #expect(result.total == 2)
+        #expect(result.incorrectWords.map(\.word) == ["word1"])
+        #expect(result.experience.earned == 20)
+        #expect(result.experience.perfectBonus == 0)
+        #expect(screen.experience.attempts.map(\.history.questionIndex) == [0, 1])
+        #expect(Set(screen.experience.attempts.map(\.session.id)).count == 1)
     }
 
-    func test_reminderFailureDoesNotRetryAlreadySavedExperience() throws {
+    @Test func reminderFailureDoesNotRetryAlreadySavedExperience() throws {
         let screen = QuizTestScreen()
         screen.reminder.failsRefresh = true
         try screen.answer()
         screen.viewModel.moveToNextQuestion()
         screen.retry.accept(())
-        XCTAssertEqual(screen.experience.commits.count, 1)
-        XCTAssertEqual(screen.completions.count, 1)
-        XCTAssertEqual(screen.failures, 0)
-        XCTAssertEqual(screen.reporter.errors.count, 1, "알림 갱신 실패는 화면을 막지 않고 한 번 보고한다")
+        #expect(screen.experience.commits.count == 1)
+        #expect(screen.completions.count == 1)
+        #expect(screen.failures == 0)
+        #expect(screen.reporter.errors.count == 1, "알림 갱신 실패는 화면을 막지 않고 한 번 보고한다")
     }
 }

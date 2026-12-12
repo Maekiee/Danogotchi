@@ -1,10 +1,11 @@
 @testable import Danogotchi
-import XCTest
+import Foundation
+import Testing
 
-final class PersistenceErrorTests: XCTestCase {
-    func test_everyCaseHasFixedDomainAndCode() {
+final class PersistenceErrorTests {
+    @Test func everyCaseHasFixedDomainAndCode() {
         let nsError = PersistenceError.entityNotFound as NSError
-        XCTAssertEqual(nsError.domain, "danogotchi.persistence")
-        XCTAssertEqual(nsError.code, 1)
+        #expect(nsError.domain == "danogotchi.persistence")
+        #expect(nsError.code == 1)
     }
 }

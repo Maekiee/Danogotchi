@@ -1,9 +1,9 @@
 import CoreData
 @testable import Danogotchi
-import XCTest
+import Testing
 
-final class CrashReporterTests: XCTestCase {
-    func test_sanitizedDropsRequestURLAndKeepsAllowedKeys() throws {
+final class CrashReporterTests {
+    @Test func sanitizedDropsRequestURLAndKeepsAllowedKeys() throws {
         let secretURL = "https://api.example.test/weather?lat=37.5&lon=127.0&appid=SECRET"
         let urlError = URLError(.timedOut, userInfo: [
             NSURLErrorFailingURLStringErrorKey: secretURL,
@@ -12,21 +12,21 @@ final class CrashReporterTests: XCTestCase {
 
         let sanitized = CrashReporter.sanitized(NetworkError.transport(urlError))
 
-        XCTAssertEqual(sanitized.domain, "danogotchi.network")
-        XCTAssertEqual(sanitized.code, 2)
-        XCTAssertEqual(sanitized.userInfo[CrashReporter.InfoKey.urlErrorCode] as? Int, URLError.timedOut.rawValue)
-        XCTAssertEqual(sanitized.userInfo[CrashReporter.InfoKey.underlyingDomain] as? String, NSURLErrorDomain)
-        XCTAssertEqual(sanitized.userInfo[CrashReporter.InfoKey.underlyingCode] as? Int, URLError.timedOut.rawValue)
-        let underlying = try XCTUnwrap(sanitized.userInfo[NSUnderlyingErrorKey] as? NSError)
-        XCTAssertTrue(underlying.userInfo.isEmpty, "원인 에러는 domain/code만 남긴다")
+        #expect(sanitized.domain == "danogotchi.network")
+        #expect(sanitized.code == 2)
+        #expect(sanitized.userInfo[CrashReporter.InfoKey.urlErrorCode] as? Int == URLError.timedOut.rawValue)
+        #expect(sanitized.userInfo[CrashReporter.InfoKey.underlyingDomain] as? String == NSURLErrorDomain)
+        #expect(sanitized.userInfo[CrashReporter.InfoKey.underlyingCode] as? Int == URLError.timedOut.rawValue)
+        let underlying = try #require(sanitized.userInfo[NSUnderlyingErrorKey] as? NSError)
+        #expect(underlying.userInfo.isEmpty, "원인 에러는 domain/code만 남긴다")
         // SDK는 값을 description째 보낸다 — 보내는 문자열 어디에도 URL이 없어야 한다
         for value in sanitized.userInfo.values {
-            XCTAssertFalse(String(describing: value).contains("SECRET"))
-            XCTAssertFalse(String(describing: value).contains("lat="))
+            #expect(!String(describing: value).contains("SECRET"))
+            #expect(!String(describing: value).contains("lat="))
         }
     }
 
-    func test_sanitizedDropsManagedObjectValuesButKeepsCoreDataCodes() {
+    @Test func sanitizedDropsManagedObjectValuesButKeepsCoreDataCodes() {
         let error = NSError(domain: NSCocoaErrorDomain, code: NSValidationMissingMandatoryPropertyError, userInfo: [
             NSValidationObjectErrorKey: "<VocabEntity word=apple meaning=사과>",
             NSValidationKeyErrorKey: "meaning",
@@ -35,15 +35,15 @@ final class CrashReporterTests: XCTestCase {
 
         let sanitized = CrashReporter.sanitized(error)
 
-        XCTAssertEqual(sanitized.domain, NSCocoaErrorDomain)
-        XCTAssertEqual(sanitized.code, NSValidationMissingMandatoryPropertyError)
-        XCTAssertNil(sanitized.userInfo[NSValidationObjectErrorKey])
-        XCTAssertEqual(sanitized.userInfo[NSValidationKeyErrorKey] as? String, "meaning")
-        XCTAssertEqual(sanitized.userInfo[NSSQLiteErrorDomain] as? Int, 13)
+        #expect(sanitized.domain == NSCocoaErrorDomain)
+        #expect(sanitized.code == NSValidationMissingMandatoryPropertyError)
+        #expect(sanitized.userInfo[NSValidationObjectErrorKey] == nil)
+        #expect(sanitized.userInfo[NSValidationKeyErrorKey] as? String == "meaning")
+        #expect(sanitized.userInfo[NSSQLiteErrorDomain] as? Int == 13)
     }
 
     /// DB 준비 실패는 원인 쪽에 SQLite 코드가 있다 — 원인도 허용 키만 남기고 경로는 버린다
-    func test_sanitizedKeepsAllowedKeysOfUnderlyingError() throws {
+    @Test func sanitizedKeepsAllowedKeysOfUnderlyingError() throws {
         let storeError = NSError(domain: NSCocoaErrorDomain, code: NSPersistentStoreOpenError, userInfo: [
             NSSQLiteErrorDomain: 11,
             NSFilePathErrorKey: "/var/mobile/Containers/Data/Application/SECRET/Model.sqlite"
@@ -51,21 +51,21 @@ final class CrashReporterTests: XCTestCase {
 
         let sanitized = CrashReporter.sanitized(DatabasePreparationError(stage: .loadStore, underlying: storeError))
 
-        let underlying = try XCTUnwrap(sanitized.userInfo[NSUnderlyingErrorKey] as? NSError)
-        XCTAssertEqual(underlying.userInfo[NSSQLiteErrorDomain] as? Int, 11)
-        XCTAssertNil(underlying.userInfo[NSFilePathErrorKey])
+        let underlying = try #require(sanitized.userInfo[NSUnderlyingErrorKey] as? NSError)
+        #expect(underlying.userInfo[NSSQLiteErrorDomain] as? Int == 11)
+        #expect(underlying.userInfo[NSFilePathErrorKey] == nil)
     }
 
-    func test_sanitizedKeepsDecodingKindAndPathWithoutValues() {
+    @Test func sanitizedKeepsDecodingKindAndPathWithoutValues() {
         let context = DecodingError.Context(
             codingPath: [StubKey("main"), StubKey("temp")], debugDescription: "found 'abc' instead of number"
         )
 
         let sanitized = CrashReporter.sanitized(NetworkError.decoding(.typeMismatch(Double.self, context)))
 
-        XCTAssertEqual(sanitized.userInfo[CrashReporter.InfoKey.decodingKind] as? String, "typeMismatch")
-        XCTAssertEqual(sanitized.userInfo[CrashReporter.InfoKey.codingPath] as? String, "main.temp")
-        XCTAssertFalse(sanitized.userInfo.values.contains { String(describing: $0).contains("abc") })
+        #expect(sanitized.userInfo[CrashReporter.InfoKey.decodingKind] as? String == "typeMismatch")
+        #expect(sanitized.userInfo[CrashReporter.InfoKey.codingPath] as? String == "main.temp")
+        #expect(!sanitized.userInfo.values.contains { String(describing: $0).contains("abc") })
     }
 }
 

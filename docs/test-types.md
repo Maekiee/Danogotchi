@@ -8,8 +8,8 @@
 
 | 종류 | 검증하는 것 | 외부 의존 | 위치 | 실행 |
 |---|---|---|---|---|
-| Unit | Entity·UseCase·ViewModel·Reducer·Coordinator 로직 | 테스트 더블 | `DanogotchiTests` | `test -testPlan Unit` (Integration 클래스 제외) |
-| Integration | Repository·ApiClient·Core Data 영속화를 함께 거치는 동작 (`ApiClientTests`, `DefaultVocabBookRepositoryTests`, `SQLitePersistenceTests` 등) | 가짜 네트워크(`StubURLProtocol`)·mock 데이터·인메모리·임시 폴더 저장소 | `DanogotchiTests` | `test -testPlan Integration` (Integration 클래스만) |
+| Unit | Entity·UseCase·ViewModel·Reducer·Coordinator 로직 | 테스트 더블 | `DanogotchiTests` | `test -testPlan Unit` (`integration`·`live` 태그 제외) |
+| Integration | Repository·ApiClient·Core Data 영속화를 함께 거치는 동작 (`ApiClientTests`, `DefaultVocabBookRepositoryTests`, `SQLitePersistenceTests` 등) | 가짜 네트워크(`StubURLProtocol`)·mock 데이터·인메모리·임시 폴더 저장소 | `DanogotchiTests` | `test -testPlan Integration` (`integration` 태그만) |
 | UI Test | 화면 흐름 (XCUITest) | DEBUG 시드·가짜 네트워크 | `DanogotchiUITests` | Smoke `-testPlan Smoke`, 전체 `-only-testing:DanogotchiUITests` |
 | Live | 실제 API(Unsplash·OpenWeather·Firestore) 응답 형식 | 실제 API | `*LiveTests`, `LiveSmokeUITests` | `TEST_RUNNER_LIVE_TESTS=1`을 붙여 해당 클래스 실행 |
 | 에이전틱 테스트 | 변경한 화면, 전체 흐름, 릴리스 범위의 예상 밖 버그 | 시뮬레이터 | 코드 없음 | `/verify` (AI 파이프라인 작업에서 추가), MobileBuildMCP |
@@ -36,8 +36,8 @@
 ## 규칙
 
 - Integration과 UI Test는 실제 API를 호출하지 않는다. 가짜 네트워크·mock 데이터·DEBUG 시드를 쓴다.
-- Integration 클래스를 추가하면 `Unit.xctestplan`의 `skippedTests`와 `Integration.xctestplan`의 `selectedTests`에 함께 넣는다. `skippedTests`에서 빠뜨리면 Unit에서도 실행된다.
-- Swift Testing으로 마이그레이션한 뒤에는 Integration 테스트에 `.tags(.integration)`을 붙이고, 두 플랜이 클래스 목록 대신 태그로 거르도록 바꾼다.
-- 실제 API를 호출하는 자동 테스트는 이름을 `*LiveTests`로 하고 `LIVE_TESTS=1`일 때만 실행되게 한다.
+- Integration suite에는 `.tags(.integration)`을 붙인다. 테스트 플랜은 태그로 거르므로 고치지 않는다.
+- `Unit.xctestplan`의 Exclude Tags는 일치 방식을 "Any Tag"(JSON `"mode" : "or"`)로 둔다. "All Tags"면 두 태그를 모두 가진 테스트만 빠져서 Integration·Live가 Unit에서 돈다.
+- 실제 API를 호출하는 자동 테스트는 이름을 `*LiveTests`로 하고 `LIVE_TESTS=1`일 때만 실행되게 한다. `DanogotchiTests`의 Live suite에는 `.tags(.live)`와 `.enabled(if: ProcessInfo.processInfo.environment["LIVE_TESTS"] == "1")`을 붙인다.
 - Live가 실패하면 API 응답이 바뀌었는지 먼저 확인하고 병합을 판단한다.
 - 4단계에서 찾은 핵심 시나리오는 작업 브랜치에서 UI Test(XCUITest)로 옮겨 develop PR로 반영한다.

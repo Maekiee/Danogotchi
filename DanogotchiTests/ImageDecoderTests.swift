@@ -1,76 +1,76 @@
 @testable import Danogotchi
 import ImageIO
+import Testing
 import UIKit
-import XCTest
 
-final class ImageDecoderTests: XCTestCase {
-    func test_heicIsValidatedAndDownsampledToPixelLimit() throws {
+final class ImageDecoderTests {
+    @Test func heicIsValidatedAndDownsampledToPixelLimit() throws {
         try assertFixtureDecodes(fileExtension: "heic")
     }
 
-    func test_webpIsValidatedAndDownsampledToPixelLimit() throws {
+    @Test func webpIsValidatedAndDownsampledToPixelLimit() throws {
         try assertFixtureDecodes(fileExtension: "webp")
     }
 
-    func test_imageSmallerThanPixelLimitIsNotUpscaled() throws {
-        let image = try XCTUnwrap(ImageDecoder.decode(fileURL: themeFixtureURL("webp"), maxPixelSize: 640)?.cgImage)
-        XCTAssertEqual(image.width, 320)
-        XCTAssertEqual(image.height, 160)
+    @Test func imageSmallerThanPixelLimitIsNotUpscaled() throws {
+        let image = try #require(ImageDecoder.decode(fileURL: themeFixtureURL("webp"), maxPixelSize: 640)?.cgImage)
+        #expect(image.width == 320)
+        #expect(image.height == 160)
         try assertPatternPixels(image)
     }
 
-    func test_decodingUsesActualBytesDespiteWrongFileExtension() throws {
+    @Test func decodingUsesActualBytesDespiteWrongFileExtension() throws {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".jpg")
         defer { try? FileManager.default.removeItem(at: file) }
         let data = try Data(contentsOf: themeFixtureURL("heic"))
         try data.write(to: file)
-        XCTAssertEqual(ImageDecoder.validate(data), "heic")
-        let image = try XCTUnwrap(ImageDecoder.decode(fileURL: file, maxPixelSize: 80)?.cgImage)
-        XCTAssertEqual(image.width, 80)
-        XCTAssertEqual(image.height, 40)
+        #expect(ImageDecoder.validate(data) == "heic")
+        let image = try #require(ImageDecoder.decode(fileURL: file, maxPixelSize: 80)?.cgImage)
+        #expect(image.width == 80)
+        #expect(image.height == 40)
         try assertPatternPixels(image)
     }
 
-    func test_truncatedImagePayloadsAreRejected() throws {
+    @Test func truncatedImagePayloadsAreRejected() throws {
         for fileExtension in ["heic", "webp"] {
             let data = try Data(contentsOf: themeFixtureURL(fileExtension))
-            XCTAssertNil(ImageDecoder.validate(Data(data.prefix(32))), fileExtension)
+            #expect(ImageDecoder.validate(Data(data.prefix(32))) == nil, "\(fileExtension)")
         }
     }
 
-    func test_missingOrInvalidFileCannotBeDecoded() throws {
+    @Test func missingOrInvalidFileCannotBeDecoded() throws {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".heic")
         defer { try? FileManager.default.removeItem(at: file) }
-        XCTAssertNil(ImageDecoder.decode(fileURL: file, maxPixelSize: 80))
+        #expect(ImageDecoder.decode(fileURL: file, maxPixelSize: 80) == nil)
         try Data("invalid image".utf8).write(to: file)
-        XCTAssertNil(ImageDecoder.decode(fileURL: file, maxPixelSize: 80))
+        #expect(ImageDecoder.decode(fileURL: file, maxPixelSize: 80) == nil)
     }
 
-    func test_dataOverloadDownsamplesTheSameBytesWithoutAFile() throws {
+    @Test func dataOverloadDownsamplesTheSameBytesWithoutAFile() throws {
         for fileExtension in ["heic", "webp"] {
             let data = try Data(contentsOf: themeFixtureURL(fileExtension))
-            let image = try XCTUnwrap(ImageDecoder.decode(data: data, maxPixelSize: 80)?.cgImage, fileExtension)
-            XCTAssertEqual(image.width, 80, fileExtension)
-            XCTAssertEqual(image.height, 40, fileExtension)
+            let image = try #require(ImageDecoder.decode(data: data, maxPixelSize: 80)?.cgImage, "\(fileExtension)")
+            #expect(image.width == 80, "\(fileExtension)")
+            #expect(image.height == 40, "\(fileExtension)")
             try assertPatternPixels(image)
         }
-        XCTAssertNil(ImageDecoder.decode(data: Data("invalid image".utf8), maxPixelSize: 80))
-        XCTAssertNil(ImageDecoder.decode(data: Data(), maxPixelSize: 80))
+        #expect(ImageDecoder.decode(data: Data("invalid image".utf8), maxPixelSize: 80) == nil)
+        #expect(ImageDecoder.decode(data: Data(), maxPixelSize: 80) == nil)
     }
 
     private func assertFixtureDecodes(fileExtension: String) throws {
         let file = try themeFixtureURL(fileExtension)
         let data = try Data(contentsOf: file)
-        XCTAssertEqual(ImageDecoder.validate(data), fileExtension)
-        let source = try XCTUnwrap(CGImageSourceCreateWithData(data as CFData, nil))
-        let properties = try XCTUnwrap(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])
-        XCTAssertEqual(properties[kCGImagePropertyPixelWidth] as? Int, 320)
-        XCTAssertEqual(properties[kCGImagePropertyPixelHeight] as? Int, 160)
+        #expect(ImageDecoder.validate(data) == fileExtension)
+        let source = try #require(CGImageSourceCreateWithData(data as CFData, nil))
+        let properties = try #require(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])
+        #expect(properties[kCGImagePropertyPixelWidth] as? Int == 320)
+        #expect(properties[kCGImagePropertyPixelHeight] as? Int == 160)
 
-        let image = try XCTUnwrap(ImageDecoder.decode(fileURL: file, maxPixelSize: 80)?.cgImage)
-        XCTAssertEqual(image.width, 80)
-        XCTAssertEqual(image.height, 40)
+        let image = try #require(ImageDecoder.decode(fileURL: file, maxPixelSize: 80)?.cgImage)
+        #expect(image.width == 80)
+        #expect(image.height == 40)
         try assertPatternPixels(image)
-        XCTAssertEqual(try Data(contentsOf: file), data, "Downsampling must not rewrite the stored image")
+        #expect(try (Data(contentsOf: file)) == data, "Downsampling must not rewrite the stored image")
     }
 }

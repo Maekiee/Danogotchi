@@ -1,9 +1,10 @@
 @testable import Danogotchi
-import XCTest
+import Foundation
+import Testing
 
 /// spec 이벤트 표의 이름·속성과 같은지 확인
-final class AnalyticsEventTests: XCTestCase {
-    func test_namesAndPropertiesMatchSpec() {
+final class AnalyticsEventTests {
+    @Test func namesAndPropertiesMatchSpec() {
         let cases: [(AnalyticsEvent, String, [String: AnyHashable])] = [
             (.interestSelected(topic: .travel), "interest_selected", ["topic": "travel"]),
             (.themeSaved(source: .search), "theme_saved", ["source": "search"]),
@@ -26,16 +27,16 @@ final class AnalyticsEventTests: XCTestCase {
         ]
 
         for (event, name, properties) in cases {
-            XCTAssertEqual(event.name, name)
-            XCTAssertEqual(event.properties, properties, name)
+            #expect(event.name == name)
+            #expect(event.properties == properties, "\(name)")
         }
     }
 
-    func test_quizCompletedAccuracyIsZeroWithoutQuestions() {
-        XCTAssertEqual(AnalyticsEvent.quizCompleted(total: 0, correct: 0).properties["accuracy"], 0)
+    @Test func quizCompletedAccuracyIsZeroWithoutQuestions() {
+        #expect(AnalyticsEvent.quizCompleted(total: 0, correct: 0).properties["accuracy"] == AnyHashable(0))
     }
 
-    func test_quizCompletedAccuracyRoundsLikeStudyStats() {
-        XCTAssertEqual(AnalyticsEvent.quizCompleted(total: 3, correct: 2).properties["accuracy"], 67)
+    @Test func quizCompletedAccuracyRoundsLikeStudyStats() {
+        #expect(AnalyticsEvent.quizCompleted(total: 3, correct: 2).properties["accuracy"] == AnyHashable(67))
     }
 }

@@ -1,20 +1,21 @@
 @testable import Danogotchi
+import Foundation
 import RxCocoa
 import RxSwift
-import XCTest
+import Testing
 
 @MainActor
-final class ExploreVocabViewModelTests: XCTestCase {
-    func test_speakTappedForwardsTextToSynthesizer() {
+final class ExploreVocabViewModelTests {
+    @Test func speakTappedForwardsTextToSynthesizer() {
         let screen = Screen()
 
         screen.speakTapped.accept("apple")
         screen.speakTapped.accept("banana")
 
-        XCTAssertEqual(screen.synthesizer.spoken, ["apple", "banana"])
+        #expect(screen.synthesizer.spoken == ["apple", "banana"])
     }
 
-    func test_speakingTextStreamDrivesOutput() async {
+    @Test func speakingTextStreamDrivesOutput() async {
         let screen = Screen()
         // 스트림은 최신 값 하나만 버퍼링하므로 단계마다 전달을 기다린다
         await waitForSpeakingText(screen, toBe: [nil], "구독 즉시 현재 값")
@@ -27,7 +28,7 @@ final class ExploreVocabViewModelTests: XCTestCase {
     }
 
     private func waitForSpeakingText(_ screen: Screen, toBe expected: [String?], _ step: String) async {
-        let delivered = expectation(description: step)
+        let delivered = TestExpectation(description: step)
         screen.onSpeakingText = { if $0 == expected { delivered.fulfill() } }
         await fulfillment(of: [delivered], timeout: 2)
         screen.onSpeakingText = nil
@@ -114,18 +115,18 @@ private struct StubObserveThemeUseCase: ObserveThemeUseCase {
 
 @MainActor
 extension ExploreVocabViewModelTests {
-    func test_appearLoadsLearningWords() {
+    @Test func appearLoadsLearningWords() {
         let screen = FullScreen()
         let words = makeDisplayInfos(3)
         screen.fetch.content = .success(words)
 
         screen.appear.accept(())
 
-        XCTAssertEqual(Set(screen.items), Set(words))
-        XCTAssertTrue(screen.alerts.isEmpty)
+        #expect(Set(screen.items) == Set(words))
+        #expect(screen.alerts.isEmpty)
     }
 
-    func test_noLearningBookEmptiesScreenWithoutAlert() {
+    @Test func noLearningBookEmptiesScreenWithoutAlert() {
         let screen = FullScreen()
         screen.fetch.content = .success(makeDisplayInfos(2))
         screen.appear.accept(())
@@ -133,11 +134,11 @@ extension ExploreVocabViewModelTests {
         // 학습중을 모두 끄면 카드가 빈다
         screen.fetch.content = .success([])
         screen.appear.accept(())
-        XCTAssertTrue(screen.items.isEmpty)
-        XCTAssertTrue(screen.alerts.isEmpty)
+        #expect(screen.items.isEmpty)
+        #expect(screen.alerts.isEmpty)
     }
 
-    func test_readFailureKeepsScreenAndAlerts() {
+    @Test func readFailureKeepsScreenAndAlerts() {
         let screen = FullScreen()
         let words = makeDisplayInfos(2)
         screen.fetch.content = .success(words)
@@ -145,12 +146,12 @@ extension ExploreVocabViewModelTests {
 
         screen.fetch.content = .failure(CocoaError(.fileReadUnknown))
         screen.appear.accept(())
-        XCTAssertEqual(Set(screen.items), Set(words))
-        XCTAssertEqual(screen.alerts, [String(localized: "단어를 불러오지 못했어요. 다시 시도해주세요.")])
-        XCTAssertEqual(screen.reporter.errors.count, 1, "읽기 실패는 한 번 보고한다")
+        #expect(Set(screen.items) == Set(words))
+        #expect(screen.alerts == [String(localized: "단어를 불러오지 못했어요. 다시 시도해주세요.")])
+        #expect(screen.reporter.errors.count == 1, "읽기 실패는 한 번 보고한다")
     }
 
-    func test_saveToggleUpdatesOnlyThatWordAndKeepsOrder() {
+    @Test func saveToggleUpdatesOnlyThatWordAndKeepsOrder() {
         let screen = FullScreen()
         screen.fetch.content = .success(makeDisplayInfos(3))
         screen.appear.accept(())
@@ -159,29 +160,29 @@ extension ExploreVocabViewModelTests {
 
         screen.toggle.result = .success(true)
         screen.save.accept(target)
-        XCTAssertEqual(screen.items.map(\.isSaved), [false, true, false])
-        XCTAssertEqual(screen.items.map(\.word.id), order)
-        XCTAssertEqual(screen.toggle.toggled, [target.word.id])
+        #expect(screen.items.map(\.isSaved) == [false, true, false])
+        #expect(screen.items.map(\.word.id) == order)
+        #expect(screen.toggle.toggled == [target.word.id])
     }
 
-    func test_saveToggleFailureKeepsListAndAlerts() {
+    @Test func saveToggleFailureKeepsListAndAlerts() {
         let screen = FullScreen()
         screen.fetch.content = .success(makeDisplayInfos(3))
         screen.appear.accept(())
 
         screen.toggle.result = .failure(CocoaError(.fileWriteOutOfSpace))
         screen.save.accept(screen.items[1])
-        XCTAssertEqual(screen.items.map(\.isSaved), [false, false, false])
-        XCTAssertEqual(screen.alerts, [String(localized: "저장하지 못했어요. 다시 시도해주세요.")])
-        XCTAssertTrue(screen.reporter.errors.isEmpty, "저장 실패는 saveOrRollback이 기록한다")
+        #expect(screen.items.map(\.isSaved) == [false, false, false])
+        #expect(screen.alerts == [String(localized: "저장하지 못했어요. 다시 시도해주세요.")])
+        #expect(screen.reporter.errors.isEmpty, "저장 실패는 saveOrRollback이 기록한다")
     }
 
-    func test_startLearningMapsEveryOutcome() {
+    @Test func startLearningMapsEveryOutcome() {
         let screen = FullScreen()
         let words = makeQuizWords(4)
         screen.start.result = .success(.success(QuizData(words: words, allWord: words)))
         screen.startLearning.accept(())
-        XCTAssertEqual(screen.quizzes.map { $0.words.map(\.id) }, [words.map(\.id)])
+        #expect(screen.quizzes.map { $0.words.map(\.id) } == [words.map(\.id)])
 
         screen.start.result = .success(.noWords)
         screen.startLearning.accept(())
@@ -190,49 +191,49 @@ extension ExploreVocabViewModelTests {
         screen.start.result = .failure(CocoaError(.fileReadUnknown))
         screen.startLearning.accept(())
 
-        XCTAssertEqual(screen.quizzes.count, 1)
-        XCTAssertEqual(screen.alerts, [
+        #expect(screen.quizzes.count == 1)
+        #expect(screen.alerts == [
             String(localized: "학습할 단어가 없습니다."),
             String(localized: "최소 4개 이상의 단어가 필요합니다."),
             String(localized: "학습을 시작하지 못했어요. 다시 시도해주세요.")
         ])
-        XCTAssertEqual(screen.reporter.errors.count, 1, "단어 부족은 실패가 아니다 — 읽기 실패만 보고한다")
+        #expect(screen.reporter.errors.count == 1, "단어 부족은 실패가 아니다 — 읽기 실패만 보고한다")
     }
 
-    func test_sameWordSetKeepsShuffledOrderAndChangedSetReshuffles() {
+    @Test func sameWordSetKeepsShuffledOrderAndChangedSetReshuffles() {
         let screen = FullScreen()
         let words = makeDisplayInfos(6)
         screen.fetch.content = .success(words)
         screen.appear.accept(())
         let firstOrder = screen.items.map(\.word.id)
-        XCTAssertEqual(Set(firstOrder), Set(words.map(\.word.id)))
+        #expect(Set(firstOrder) == Set(words.map(\.word.id)))
 
         // 같은 구성이면 입력 순서가 달라도 기존 순서를 유지한다
         screen.fetch.content = .success(words.reversed())
         screen.appear.accept(())
-        XCTAssertEqual(screen.items.map(\.word.id), firstOrder)
+        #expect(screen.items.map(\.word.id) == firstOrder)
 
         let changed = words + makeDisplayInfos(1)
         screen.fetch.content = .success(changed)
         screen.appear.accept(())
-        XCTAssertEqual(Set(screen.items.map(\.word.id)), Set(changed.map(\.word.id)))
-        XCTAssertEqual(screen.items.count, 7)
+        #expect(Set(screen.items.map(\.word.id)) == Set(changed.map(\.word.id)))
+        #expect(screen.items.count == 7)
     }
 
-    func test_activeBookChangeReloadsOnMain() async {
+    @Test func activeBookChangeReloadsOnMain() async {
         let screen = FullScreen()
         screen.fetch.content = .success(makeDisplayInfos(2))
-        let reloaded = expectation(description: "active book change reloads words")
+        let reloaded = TestExpectation(description: "active book change reloads words")
         screen.onItems = { items in
             guard !items.isEmpty else { return }
-            XCTAssertTrue(Thread.isMainThread)
+            #expect(Thread.isMainThread)
             reloaded.fulfill()
         }
 
         screen.fetch.notifyActiveBookChanged()
 
         await fulfillment(of: [reloaded], timeout: 2)
-        XCTAssertEqual(screen.fetch.executions, 1)
+        #expect(screen.fetch.executions == 1)
     }
 
     private func makeDisplayInfos(_ count: Int) -> [VocabDisplayInfo] {

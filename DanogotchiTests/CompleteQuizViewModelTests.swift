@@ -1,49 +1,52 @@
 @testable import Danogotchi
+import Foundation
 import RxCocoa
 import RxSwift
-import XCTest
+import Testing
 
 @MainActor
-final class CompleteQuizViewModelTests: XCTestCase {
-    func test_perfectResultShowsBonusSummaryAndOffersOnlyFinish() {
+final class CompleteQuizViewModelTests {
+    @Test func perfectResultShowsBonusSummaryAndOffersOnlyFinish() {
         let gain = ExperienceGain(earned: 80, perfectBonus: 20)
         let screen = CompleteQuizTestScreen(correct: 4, total: 4, incorrect: [], experience: gain)
 
-        XCTAssertEqual(screen.score, "4 / 4")
-        XCTAssertEqual(screen.summary, String(localized: "\(4)개 전부 정답! 보너스 +\(20)"))
-        XCTAssertEqual(screen.correctCount, String(localized: "\(4)개"))
-        XCTAssertEqual(screen.incorrectCount, String(localized: "\(0)개"))
-        XCTAssertEqual(screen.experience, "+\(gain.total) EXP")
-        XCTAssertEqual(screen.primaryTitle, String(localized: "계속 학습하기"))
-        XCTAssertEqual(screen.secondaryTitle, String(localized: "학습 끝내기"))
-        XCTAssertEqual(screen.isEndLearningHidden, true)
+        #expect(screen.score == "4 / 4")
+        #expect(screen.summary == String(localized: "\(4)개 전부 정답! 보너스 +\(20)"))
+        #expect(screen.correctCount == String(localized: "\(4)개"))
+        #expect(screen.incorrectCount == String(localized: "\(0)개"))
+        #expect(screen.experience == "+\(gain.total) EXP")
+        #expect(screen.primaryTitle == String(localized: "계속 학습하기"))
+        #expect(screen.secondaryTitle == String(localized: "학습 끝내기"))
+        #expect(screen.isEndLearningHidden == true)
 
         screen.secondaryTap.accept(())
         guard case .finish? = screen.secondaryActions.last else {
-            return XCTFail("오답이 없으면 보조 버튼은 학습 끝내기다: \(String(describing: screen.secondaryActions.last))")
+            Issue.record("오답이 없으면 보조 버튼은 학습 끝내기다: \(String(describing: screen.secondaryActions.last))")
+            return
         }
     }
 
-    func test_imperfectResultOffersRetryOfIncorrectWordsAndShowsEndLearning() {
+    @Test func imperfectResultOffersRetryOfIncorrectWordsAndShowsEndLearning() {
         let words = makeQuizWords(4)
         let incorrect = [words[1], words[3]]
         let screen = CompleteQuizTestScreen(correct: 2, total: 4, incorrect: incorrect,
                                             experience: ExperienceGain(earned: 40, perfectBonus: 0))
 
-        XCTAssertEqual(screen.summary, String(localized: "\(4)개를 학습했어요"))
-        XCTAssertEqual(screen.correctCount, String(localized: "\(2)개"))
-        XCTAssertEqual(screen.incorrectCount, String(localized: "\(2)개"))
-        XCTAssertEqual(screen.secondaryTitle, String(localized: "틀린 문제 다시 풀기"))
-        XCTAssertEqual(screen.isEndLearningHidden, false)
+        #expect(screen.summary == String(localized: "\(4)개를 학습했어요"))
+        #expect(screen.correctCount == String(localized: "\(2)개"))
+        #expect(screen.incorrectCount == String(localized: "\(2)개"))
+        #expect(screen.secondaryTitle == String(localized: "틀린 문제 다시 풀기"))
+        #expect(screen.isEndLearningHidden == false)
 
         screen.secondaryTap.accept(())
         guard case let .retryIncorrect(retried)? = screen.secondaryActions.last else {
-            return XCTFail("오답이 있으면 보조 버튼은 재풀이다: \(String(describing: screen.secondaryActions.last))")
+            Issue.record("오답이 있으면 보조 버튼은 재풀이다: \(String(describing: screen.secondaryActions.last))")
+            return
         }
-        XCTAssertEqual(retried, incorrect)
+        #expect(retried == incorrect)
     }
 
-    func test_primaryAndEndLearningButtonsMapToFixedActions() {
+    @Test func primaryAndEndLearningButtonsMapToFixedActions() {
         let screen = CompleteQuizTestScreen(correct: 1, total: 4, incorrect: makeQuizWords(3),
                                             experience: ExperienceGain(earned: 20, perfectBonus: 0))
 
@@ -51,12 +54,16 @@ final class CompleteQuizViewModelTests: XCTestCase {
         screen.primaryTap.accept(())
         screen.endLearningTap.accept(())
 
-        XCTAssertEqual(screen.primaryActions.count, 2)
+        #expect(screen.primaryActions.count == 2)
         for action in screen.primaryActions {
-            guard case .nextQuiz = action else { return XCTFail("주 버튼은 항상 다음 퀴즈다: \(action)") }
+            guard case .nextQuiz = action else {
+                Issue.record("주 버튼은 항상 다음 퀴즈다: \(action)")
+                return
+            }
         }
         guard case .finish? = screen.endLearningActions.last else {
-            return XCTFail("학습 끝내기는 finish다: \(String(describing: screen.endLearningActions.last))")
+            Issue.record("학습 끝내기는 finish다: \(String(describing: screen.endLearningActions.last))")
+            return
         }
     }
 }
