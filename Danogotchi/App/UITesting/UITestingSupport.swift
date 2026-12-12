@@ -89,10 +89,10 @@
             URLProtocol.registerClass(StubImageURLProtocol.self)
         }
 
-        /// 위치 조회 없이 날씨 반환, 인자 지정 시 비·그 밖의 가짜 네트워크는 실패(날씨 숨김)
+        /// 위치 조회 없는 날씨 가짜 유스케이스, 기본 실패(날씨 숨김)·인자 지정 시 비
         static func makeFetchCurrentWeatherUseCaseIfRequested() -> FetchCurrentWeatherUseCase? {
-            if ProcessInfo.processInfo.arguments.contains("-uiTestingWeather") { return FixedWeatherUseCase() }
             guard usesFakeNetwork else { return nil }
+            if ProcessInfo.processInfo.arguments.contains("-uiTestingWeather") { return FixedWeatherUseCase() }
             return UnavailableWeatherUseCase()
         }
 
