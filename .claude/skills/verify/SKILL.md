@@ -1,6 +1,6 @@
 ---
 name: verify
-description: 변경을 실제로 빌드·테스트·실행해 확인하고 근거와 함께 보고한다. 커밋 전에는 `/verify`(변경한 부분), develop PR 전에는 `/verify pr`(전체 흐름 + 변경 기능)로 쓴다. "검증해줘", "확인해줘" 요청이나 커밋·PR 직전에 사용.
+description: 변경을 실제로 빌드·테스트·실행해 확인하고 근거와 함께 보고한다. 커밋 전에는 `/verify`(변경한 부분), PR 전에는 `/verify pr`(전체 흐름 + 변경 기능)로 쓴다. "검증해줘", "확인해줘" 요청이나 커밋·PR 직전에 사용.
 ---
 
 # verify
@@ -10,11 +10,11 @@ description: 변경을 실제로 빌드·테스트·실행해 확인하고 근�
 ## 범위
 
 - `/verify`: 커밋 전. 변경한 부분만 확인한다.
-- `/verify pr`: develop PR 전. 변경한 기능에 더해 앱 전체 흐름(온보딩 → 캐릭터 → 단어장 → 퀴즈 → 완료 → 캘린더·학습 통계 → 설정)을 확인한다.
+- `/verify pr`: PR 전. 변경한 기능에 더해 앱 전체 흐름(온보딩 → 캐릭터 → 단어장 → 퀴즈 → 완료 → 캘린더·학습 통계 → 설정)을 확인한다.
 
 ## 순서
 
-1. 바뀐 파일 파악: `/verify`는 `git status --short`, `/verify pr`은 `git diff --name-only origin/develop/vX.Y.Z...HEAD`.
+1. 바뀐 파일 파악: `/verify`는 `git status --short`, `/verify pr`은 `git diff --name-only origin/<PR 대상>...HEAD`(develop 브랜치에서 main으로 보낼 때는 `origin/main`).
 2. 포맷·린트: 바뀐 Swift 파일에 `swiftformat`을 실행한 뒤 린트한다.
 3. 빌드: `build`.
 4. 테스트
