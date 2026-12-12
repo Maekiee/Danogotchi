@@ -89,10 +89,11 @@
             URLProtocol.registerClass(StubImageURLProtocol.self)
         }
 
-        /// 위치 조회 없이 비 오는 날씨 반환
+        /// 위치 조회 없이 날씨 반환, 인자 지정 시 비·그 밖의 가짜 네트워크는 실패(날씨 숨김)
         static func makeFetchCurrentWeatherUseCaseIfRequested() -> FetchCurrentWeatherUseCase? {
-            guard ProcessInfo.processInfo.arguments.contains("-uiTestingWeather") else { return nil }
-            return FixedWeatherUseCase()
+            if ProcessInfo.processInfo.arguments.contains("-uiTestingWeather") { return FixedWeatherUseCase() }
+            guard usesFakeNetwork else { return nil }
+            return UnavailableWeatherUseCase()
         }
 
         /// 첫 답안 기록만 실패 처리, 저장 실패·재시도 흐름 테스트용
@@ -184,6 +185,12 @@
         @MainActor func getWeather() async throws -> CurrentWeather {
             CurrentWeather(cityName: "Seoul", temperature: 20, feelsLike: 20, humidity: 80,
                            weatherType: .rain, description: "rain", iconCode: "10d")
+        }
+    }
+
+    private struct UnavailableWeatherUseCase: FetchCurrentWeatherUseCase {
+        @MainActor func getWeather() async throws -> CurrentWeather {
+            throw URLError(.notConnectedToInternet)
         }
     }
 

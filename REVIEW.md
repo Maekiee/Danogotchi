@@ -20,7 +20,7 @@ Nit는 리뷰당 최대 5개까지만 보고한다.
 
 ## 항상 확인할 것
 - Unit·Integration·UI 테스트가 실제 API를 호출하지 않는다. 실제 API를 부르는 테스트는 `*LiveTests` 이름이고 `LIVE_TESTS=1`일 때만 돈다.
-- Integration 테스트 클래스를 추가했으면 `Unit.xctestplan`의 `skippedTests`와 `Integration.xctestplan`의 `selectedTests`에 모두 들어 있다.
+- Integration 테스트 suite를 추가했으면 `@Suite(.tags(.integration))`가 붙어 있다. 테스트 플랜은 태그로 거르므로 클래스 목록을 고치지 않는다(`docs/test-types.md`).
 - 새 분석 이벤트의 속성에 사용자가 입력한 텍스트나 식별 가능한 정보가 없다.
 
 ## 근거와 요약
