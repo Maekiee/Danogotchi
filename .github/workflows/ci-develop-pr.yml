@@ -90,9 +90,9 @@ jobs:
       - name: Integration
         run: xcodebuild $XCODEBUILD $TEST_OPTIONS test-without-building -destination "$DESTINATION" -testPlan Integration -resultBundlePath results/Integration.xcresult
 
-      # 실패한 테스트는 한 번만 재시도
-      - name: UI
-        run: xcodebuild $XCODEBUILD $UI_TEST_OPTIONS test-without-building -destination "$DESTINATION" -only-testing:DanogotchiUITests -retry-tests-on-failure -test-iterations 2 -resultBundlePath results/UI.xcresult
+      # UI 전체는 main PR CI에서 실행, 실패한 테스트는 한 번만 재시도
+      - name: UI (Smoke)
+        run: xcodebuild $XCODEBUILD $UI_TEST_OPTIONS test-without-building -destination "$DESTINATION" -testPlan Smoke -retry-tests-on-failure -test-iterations 2 -resultBundlePath results/Smoke.xcresult
 
       # 실패 문구는 xcresult에만 남음
       - name: Keep test results
