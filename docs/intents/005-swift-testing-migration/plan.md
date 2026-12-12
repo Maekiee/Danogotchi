@@ -375,3 +375,6 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
   - 사용자 요청으로 base를 `develop/v2.5.0`으로 바꾸고, 제목과 본문을 문제·결과 동작·검증 순서로 다시 썼다.
   - develop CI는 base 변경으로 시작되지 않는다. 그래서 돌던 main PR CI를 취소하고 PR을 닫았다가 다시 열어 develop CI를 시작했다(사용자 결정).
   - develop CI(run 48818485309)의 `format`·`test`가 통과했다. Unit 2분 9초, Integration 1분 41초를 `ci-speed.md`에 기록했다. 빌드도 전보다 길어 한 번 잰 값으로 판단하지 않는다.
+- 2026-12-12, 10단계 기록: 문서만 바꾼 push에도 `test` job이 다시 돌았다. 계획의 "문서만 바뀐 push라 테스트 job은 생략된다"가 틀렸다.
+  - `.github/actions/changes`는 이번 push가 아니라 PR base부터 비교한다. PR에 Swift 파일이 있으면 문서 커밋에도 `test` job 전체가 돈다.
+  - 자동 머지는 그 run(48930085260)이 통과한 뒤 됐다. 두 번째 측정값이라 별도 문서 PR로 `ci-speed.md`에 더했다.
