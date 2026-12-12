@@ -248,7 +248,7 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
   - 확인: A10에 따라 Unit·Integration 각각 "후" 중앙값이 "전" 중앙값보다 길지 않다. 길면 멈추고 알린다.
   - 커밋: `docs: Swift Testing 마이그레이션 후 측정과 비교 자료 정리`
 
-- [ ] **10. PR을 열고 CI 시간을 기록한다** (A9, R11)
+- [x] **10. PR을 열고 CI 시간을 기록한다** (A9, R11)
   - `/code-review` → `/simplify` → `/verify pr` 순서로 실행한다. 고친 것은 커밋한다.
   - **멈춤:** 사용자에게 push와 PR 생성을 확인받는다. `/ship`은 사용자가 입력한다.
     - PR은 `develop/v2.5.0`으로 보낸다. 본문은 문제, 결과 동작, 검증 순서로 쓴다.
@@ -371,3 +371,7 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
     - 가짜 응답을 세션별로 나누기, CI Live 단계를 태그로 고르기: 이번 브랜치에서 바뀐 부분이 아니고, 직렬 실행에서는 효과가 없다.
     - Xcode가 바꾼 플랜의 `options` 줄바꿈: 편집기에서 저장하면 다시 생긴다.
   - 확인: 빌드 경고는 늘지 않았다(남은 테스트 경고 3개는 마이그레이션 전부터 있다). All 480개, Unit 375개가 통과했다. Unit·Integration을 5번씩 다시 재서 비교 자료의 "후" 값을 바꿨다(Unit 16.1초, Integration 14.0초).
+- 2026-12-12, 10단계 PR: `/ship`이 PR #46을 `main`으로 열었다.
+  - 사용자 요청으로 base를 `develop/v2.5.0`으로 바꾸고, 제목과 본문을 문제·결과 동작·검증 순서로 다시 썼다.
+  - develop CI는 base 변경으로 시작되지 않는다. 그래서 돌던 main PR CI를 취소하고 PR을 닫았다가 다시 열어 develop CI를 시작했다(사용자 결정).
+  - develop CI(run 48818485309)의 `format`·`test`가 통과했다. Unit 2분 9초, Integration 1분 41초를 `ci-speed.md`에 기록했다. 빌드도 전보다 길어 한 번 잰 값으로 판단하지 않는다.
