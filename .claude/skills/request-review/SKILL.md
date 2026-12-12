@@ -1,6 +1,6 @@
 ---
 name: request-review
-description: 구현 세션(A)에서 herdr로 리뷰 세션(B)을 열거나 다시 써서 리뷰를 요청한다. 구현을 마치고 리뷰를 받을 때, 리뷰 지적을 반영한 뒤 다시 리뷰를 받을 때, B가 보낸 `[리뷰 결과 N회차]`를 받았을 때 사용. 리뷰가 끝나면 develop 브랜치로 PR까지 만든다.
+description: 구현 세션(A)에서 herdr로 리뷰 세션(B)을 열거나 다시 써서 리뷰를 요청한다. 구현을 마치고 리뷰를 받을 때, 리뷰 지적을 반영한 뒤 다시 리뷰를 받을 때, B가 보낸 `[리뷰 결과 N회차]`를 받았을 때 사용. 리뷰가 끝나면 대상 브랜치(develop 브랜치, 또는 develop 브랜치에서 실행하면 main)로 PR까지 만든다.
 ---
 
 # request-review
@@ -12,12 +12,14 @@ description: 구현 세션(A)에서 herdr로 리뷰 세션(B)을 열거나 다�
 1. `test "${HERDR_ENV:-}" = 1`이 실패하면 herdr 밖이라고 알리고 멈춘다.
 2. 바뀐 파일을 모두 커밋한다. 리뷰 범위를 커밋으로 정하기 때문이다. `git status --short`가 비어 있어야 한다.
 3. 회차와 범위를 정한다. 회차는 직전에 받은 `[리뷰 결과 N회차 ...]`의 N + 1이고, 받은 적이 없으면 1이다. 알 수 없으면 사용자에게 묻는다.
-   - 1회차: `origin/<대상>...HEAD`. 대상은 이 브랜치가 갈라져 나온 develop 브랜치다. HEAD에만 있는 커밋이 가장 적은 원격 브랜치를 고른다.
-     ```sh
-     git fetch -q origin
-     for r in origin/main $(git for-each-ref --format='%(refname:short)' 'refs/remotes/origin/develop/v*'); do echo "$(git rev-list --count "$r..HEAD") ${r#origin/}"; done | sort -n | head -2
-     ```
-     첫 줄이 `develop/v*`이고 둘째 줄보다 수가 적을 때만 그 브랜치를 대상으로 쓴다. 첫 줄이 `main`이거나 수가 같으면 사용자에게 묻는다.
+   - 1회차: `origin/<대상>...HEAD`.
+     - 지금 브랜치가 `develop/v*`이면 출시 PR이라 대상은 `main`이다.
+     - 그 밖에는 이 브랜치가 갈라져 나온 develop 브랜치다. HEAD에만 있는 커밋이 가장 적은 원격 브랜치를 고른다.
+       ```sh
+       git fetch -q origin
+       for r in origin/main $(git for-each-ref --format='%(refname:short)' 'refs/remotes/origin/develop/v*'); do echo "$(git rev-list --count "$r..HEAD") ${r#origin/}"; done | sort -n | head -2
+       ```
+       첫 줄이 `develop/v*`이고 둘째 줄보다 수가 적을 때만 그 브랜치를 대상으로 쓴다. 첫 줄이 `main`이거나 수가 같으면 사용자에게 묻는다.
    - 2·3회차: `<직전 요청 때 HEAD>..HEAD`. 직전 지적마다 처리(고침 / 안 고침 + 이유)를 한 줄씩 함께 보낸다.
    - 4회차부터는 사용자가 "결과를 받은 뒤"의 확인에서 승인했을 때만 보내고, 요청 끝에 `사용자 승인`을 적는다.
 4. B 이름: `review-` + worktree 폴더 이름에서 `Danogotchi-iOS-`를 뗀 소문자, 32자 이내.
