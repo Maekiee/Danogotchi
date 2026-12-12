@@ -24,7 +24,8 @@
 | Format·Lint    | ✓       | ✓               | ✓                |              | ✓             |                  |
 | Unit           | ✓       | ✓               | ✓                |              | ✓             | ✓ (main push CI) |
 | Integration    |         | ✓               | ✓                |              | ✓             |                  |
-| UI Test 전체     |         |                 | ✓                |              | ✓ (OS·기기 조합)  |                  |
+| UI Test Smoke  |         |                 | ✓                |              |               |                  |
+| UI Test 전체     |         |                 |                  |              | ✓ (OS·기기 조합)  |                  |
 | Live           |         |                 |                  |              | ✓ (별도 job)    |                  |
 | 에이전틱 테스트       | 변경한 부분  | 전체 흐름 + 변경 기능   |                  | 릴리스 범위 탐색    |               |                  |
 | 에이전틱 E2E       |         |                 |                  | ✓            |               |                  |
@@ -36,6 +37,7 @@
 ## 규칙
 
 - Integration과 UI Test는 실제 API를 호출하지 않는다. 가짜 네트워크·mock 데이터·DEBUG 시드를 쓴다.
+- develop PR CI는 UI Test 중 Smoke만 돌린다. 새로 추가하거나 고친 UI Test는 develop PR 전에 로컬에서 직접 실행한다.
 - Integration suite에는 `.tags(.integration)`을 붙인다. 테스트 플랜은 태그로 거르므로 고치지 않는다.
 - `Unit.xctestplan`의 Exclude Tags는 일치 방식을 "Any Tag"(JSON `"mode" : "or"`)로 둔다. "All Tags"면 두 태그를 모두 가진 테스트만 빠져서 Integration·Live가 Unit에서 돈다.
 - 실제 API를 호출하는 자동 테스트는 이름을 `*LiveTests`로 하고 `LIVE_TESTS=1`일 때만 실행되게 한다. `DanogotchiTests`의 Live suite에는 `.tags(.live)`와 `.enabled(if: ProcessInfo.processInfo.environment["LIVE_TESTS"] == "1")`을 붙인다.
