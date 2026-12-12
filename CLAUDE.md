@@ -37,9 +37,10 @@ xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination 'pl
 
 - `develop/vX.Y.Z`는 `main`에서 만든다. 기능, 리팩터링, 개발 중인 기능의 문서는 `develop/vX.Y.Z`에서 브랜치를 만들어 다시 그 브랜치로 PR을 보낸다.
 - CI와 이미 배포된 버전의 문서는 `main`에서 브랜치를 만들어 `main`으로 PR을 보낸다. 단, CI가 `develop/vX.Y.Z`에만 있는 파일(테스트 플랜, 설정 등)을 쓰면 `develop/vX.Y.Z`에서 브랜치를 만들어 그 브랜치로 PR을 보낸다.
-- PR을 열기 전에 `/code-review` → `/simplify` → `/verify pr` → `/ship` 순서로 실행한다.
+- `develop/vX.Y.Z`로 가는 PR은 구현을 마친 뒤 `/request-review`로 시작한다. 리뷰 세션 리뷰(최대 3회) → `/simplify` → `swift-simplifier` → `/verify pr` → PR 생성까지 이어진다.
+- `main`으로 가는 PR은 열기 전에 `/code-review` → `/simplify` → `/verify pr` → `/ship` 순서로 실행한다.
 - PR 본문은 문제, 결과 동작, 검증 순서로 쓴다.
-- `develop/vX.Y.Z`로 가는 PR은 Claude가 `.claude/scripts/auto-merge.sh <PR 번호>`로 자동 머지를 건다(필수 체크 format, test 통과 시 머지). `main`으로 가는 PR은 사람이 직접 머지한다.
+- PR은 사람이 직접 머지한다. Claude는 머지하거나 자동 머지를 걸지 않는다.
 - 유스케이스는 저장소 접근이 있을 때만 만든다. 계산 규칙은 엔티티에 둔다.
 - 새 파일에는 최상위 타입을 하나만 둔다. 프로토콜과 기본 구현, 뷰 컨트롤러와 Delegate, `private` 타입, 테스트 더블은 함께 둘 수 있다.
 - 주석은 한 줄 개조식으로 쓴다.
