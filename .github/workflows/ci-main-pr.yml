@@ -88,8 +88,11 @@ jobs:
       - name: UI (iPhone 17e)
         run: xcodebuild $XCODEBUILD $UI_TEST_OPTIONS test-without-building -destination "$DESTINATION" -only-testing:DanogotchiUITests -retry-tests-on-failure -test-iterations 2 -resultBundlePath results/UI-iPhone17e.xcresult
 
+      # 다 쓴 첫 시뮬레이터를 꺼서 두 번째 부팅·첫 앱 실행에 러너 자원을 돌림
       - name: Boot iPhone 18 Pro Max
-        run: .github/scripts/boot-simulator.sh "$LARGE_DESTINATION"
+        run: |
+          xcrun simctl shutdown all
+          .github/scripts/boot-simulator.sh "$LARGE_DESTINATION"
 
       - name: UI (iPhone 18 Pro Max)
         run: xcodebuild $XCODEBUILD $UI_TEST_OPTIONS test-without-building -destination "$LARGE_DESTINATION" -only-testing:DanogotchiUITests -retry-tests-on-failure -test-iterations 2 -resultBundlePath results/UI-iPhone18ProMax.xcresult
