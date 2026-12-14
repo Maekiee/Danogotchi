@@ -24,8 +24,8 @@ final class ThemeImageCollectionViewCell: UICollectionViewCell {
     private let checkmarkIcon: UIImageView = {
         let view = UIImageView()
         view.image = UIImage(systemName: "checkmark.circle.fill")
-        view.tintColor = AppColor.appWhite
-        view.backgroundColor = AppColor.black
+        view.tintColor = UIKitAppColor.appWhite
+        view.backgroundColor = UIKitAppColor.black
         view.layer.cornerRadius = AppRadius.radius12
         view.clipsToBounds = true
         view.isHidden = true
@@ -105,7 +105,7 @@ final class ThemeImageCollectionViewCell: UICollectionViewCell {
     
     func setSelected(_ selected: Bool) {
         contentView.layer.borderWidth = selected ? AppBorder.thick : 0
-        contentView.layer.borderColor = selected ? AppColor.appWhite.cgColor : UIColor.clear.cgColor
+        contentView.layer.borderColor = selected ? UIKitAppColor.appWhite.cgColor : UIColor.clear.cgColor
         selectionOverlay.isHidden = !selected
         checkmarkIcon.isHidden = !selected
     }

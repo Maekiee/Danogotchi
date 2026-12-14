@@ -89,8 +89,8 @@ final class ExploreVocabViewController: BaseViewController {
         let symbolConfig = UIImage.SymbolConfiguration(pointSize: 18, weight: .medium, scale: .default)
         config.image = UIImage(systemName: "graduationcap", withConfiguration: symbolConfig)
         config.imagePadding = AppSpacing.space4
-        config.baseForegroundColor = AppColor.white
-        config.background.backgroundColor = AppColor.black.withAlphaComponent(
+        config.baseForegroundColor = UIKitAppColor.white
+        config.background.backgroundColor = UIKitAppColor.black.withAlphaComponent(
             0.25
         )
         config.background.cornerRadius = AppSpacing.space24
@@ -107,7 +107,7 @@ final class ExploreVocabViewController: BaseViewController {
         button.configuration?.titleTextAttributesTransformer =
             UIConfigurationTextAttributesTransformer { incoming in
                 var outgoing = incoming
-                outgoing.font = AppFont.label
+                outgoing.font = UIKitAppFont.label
                 return outgoing
             }
         button.accessibilityIdentifier = "explore.startLearning"

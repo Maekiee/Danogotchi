@@ -35,8 +35,8 @@ final class PetViewController: BaseViewController {
     private let petSpriteView = PetSpriteView()
     private let nameLabel: UILabel = {
         let label = UILabel()
-        label.font = AppFont.title1
-        label.textColor = AppColor.textPrimary
+        label.font = UIKitAppFont.title1
+        label.textColor = UIKitAppColor.textPrimary
         label.textAlignment = .center
         label.accessibilityIdentifier = "pet.name"
         return label
@@ -44,8 +44,8 @@ final class PetViewController: BaseViewController {
 
     private let moodLabel: UILabel = {
         let label = UILabel()
-        label.font = AppFont.headline
-        label.textColor = AppColor.textSecondary
+        label.font = UIKitAppFont.headline
+        label.textColor = UIKitAppColor.textSecondary
         label.textAlignment = .left
         label.numberOfLines = 0
         label.accessibilityIdentifier = "pet.mood"
@@ -55,15 +55,15 @@ final class PetViewController: BaseViewController {
     private let heartBarView = HeartBarView()
     private let levelLabel: UILabel = {
         let label = UILabel()
-        label.font = AppFont.bodyEmphasis
-        label.textColor = AppColor.textPrimary
+        label.font = UIKitAppFont.bodyEmphasis
+        label.textColor = UIKitAppColor.textPrimary
         return label
     }()
 
     private let experiencePercentLabel: UILabel = {
         let label = UILabel()
-        label.font = AppFont.footnote
-        label.textColor = AppColor.textSecondary
+        label.font = UIKitAppFont.footnote
+        label.textColor = UIKitAppColor.textSecondary
         label.textAlignment = .right
         return label
     }()
@@ -72,8 +72,8 @@ final class PetViewController: BaseViewController {
     private lazy var careRowViews = PetCareStat.allCases.map { CareStatRowView(stat: $0) }
     private let dangerLabel: UILabel = {
         let label = UILabel()
-        label.font = AppFont.footnote
-        label.textColor = AppColor.error
+        label.font = UIKitAppFont.footnote
+        label.textColor = UIKitAppColor.error
         label.numberOfLines = 0
         label.textAlignment = .center
         return label

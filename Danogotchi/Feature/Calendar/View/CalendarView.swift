@@ -46,9 +46,9 @@ struct CalendarView: View {
             }
             .padding(AppSpacing.space20)
         }
-        .background(Color(AppColor.background).ignoresSafeArea())
-        .foregroundStyle(Color(AppColor.textPrimary))
-        .font(CalendarStyle.font(AppFont.body))
+        .background(AppColor.background.ignoresSafeArea())
+        .foregroundStyle(AppColor.textPrimary)
+        .font(AppFont.scaled(.body))
         .navigationTitle("캘린더")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -107,15 +107,15 @@ struct CalendarView: View {
             Button { isPickingMonth = true } label: {
                 HStack(spacing: AppSpacing.space4) {
                     Text(CalendarStyle.date(month, calendar: calendar.calendar, template: "yMMM"))
-                        .font(CalendarStyle.font(AppFont.bodyEmphasis))
+                        .font(AppFont.scaled(.bodyEmphasis))
                         .monospacedDigit()
                     Image(systemName: "chevron.down")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Color(AppColor.textSecondary))
+                        .foregroundStyle(AppColor.textSecondary)
                 }
                 .padding(.horizontal, AppSpacing.space12)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .background(Color(AppColor.gray45).opacity(0.12), in: Capsule())
+                .background(AppColor.gray45.opacity(0.12), in: Capsule())
             }
             .buttonStyle(CalendarControlStyle())
             .accessibilityIdentifier("calendar.month")
@@ -129,7 +129,7 @@ struct CalendarView: View {
             }
             HStack(spacing: AppSpacing.space8) {
                 controlButton(disabled: isToday, label: Text("오늘")
-                    .font(CalendarStyle.font(AppFont.label, relativeTo: .subheadline))
+                    .font(AppFont.scaled(.label, relativeTo: .subheadline))
                     .padding(.horizontal, AppSpacing.space12)
                     .frame(minHeight: 44)) {
                         store.send(.todayTapped)
@@ -152,7 +152,7 @@ struct CalendarView: View {
 
     private func controlButton(disabled: Bool, label: some View, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            label.background(Color(AppColor.gray45).opacity(0.12), in: Capsule())
+            label.background(AppColor.gray45.opacity(0.12), in: Capsule())
         }
         .buttonStyle(CalendarControlStyle())
         .disabled(disabled)

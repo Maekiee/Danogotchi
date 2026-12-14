@@ -6,22 +6,22 @@ final class PrimaryFillButton: UIButton {
         var config = UIButton.Configuration.filled()
         config.title = title
         config.titleAlignment = .center
-        config.baseBackgroundColor = AppColor.inverse
-        config.baseForegroundColor = AppColor.onInverse
+        config.baseBackgroundColor = UIKitAppColor.inverse
+        config.baseForegroundColor = UIKitAppColor.onInverse
         config.background.cornerRadius = AppRadius.radius20
         configuration = config
 
         configuration?.titleTextAttributesTransformer =
             UIConfigurationTextAttributesTransformer { incoming in
                 var outgoing = incoming
-                outgoing.font = AppFont.title3
+                outgoing.font = UIKitAppFont.title3
                 return outgoing
             }
 
         configurationUpdateHandler = { button in
             let isEnabled = button.state != .disabled
-            button.configuration?.baseBackgroundColor = isEnabled ? AppColor.inverse : AppColor.gray30
-            button.configuration?.baseForegroundColor = isEnabled ? AppColor.onInverse : AppColor.gray45
+            button.configuration?.baseBackgroundColor = isEnabled ? UIKitAppColor.inverse : UIKitAppColor.gray30
+            button.configuration?.baseForegroundColor = isEnabled ? UIKitAppColor.onInverse : UIKitAppColor.gray45
         }
     }
 

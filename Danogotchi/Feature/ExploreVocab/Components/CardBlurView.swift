@@ -15,11 +15,11 @@ struct CardBlurView: View {
         ZStack {
             VStack(spacing: 6) {
                 Text(title)
-                    .font(Font(AppFont.display))
+                    .font(AppFont.display)
                     .lineLimit(2)
 
                 Text(subtitle)
-                    .font(Font(AppFont.font(.medium, size: 18)))
+                    .font(AppFont.font(.medium, size: 18))
             }
             .foregroundStyle(.white)
             .multilineTextAlignment(.center)
@@ -46,7 +46,7 @@ struct CardBlurView: View {
                     } label: {
                         Image(systemName: "speaker.wave.2")
                             .font(.title3)
-                            .foregroundStyle(isSpeaking ? Color(AppColor.black) : .white)
+                            .foregroundStyle(isSpeaking ? AppColor.black : .white)
                             .background(
                                 Circle()
                                     .fill(.white)
@@ -63,15 +63,15 @@ struct CardBlurView: View {
 
                 HStack(alignment: .bottom) {
                     Text("\(learningCount)번 학습")
-                        .font(Font(AppFont.footnote))
+                        .font(AppFont.footnote)
 
                     Spacer(minLength: AppSpacing.space8)
 
                     HStack(alignment: .firstTextBaseline, spacing: 0) {
                         Text("\(Int(progress * 100))")
-                            .font(Font(AppFont.largeDisplay))
+                            .font(AppFont.largeDisplay)
                         Text("%")
-                            .font(Font(AppFont.font(.bold, size: 14)))
+                            .font(AppFont.font(.bold, size: 14))
                     }
                 }
                 .foregroundStyle(.white)

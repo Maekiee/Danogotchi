@@ -1,7 +1,7 @@
-import UIKit
+import SwiftUI
 
 extension BookTopic {
-    var color: UIColor {
+    var color: Color {
         switch self {
         case .myBook:
             AppColor.lavender

@@ -5,7 +5,7 @@ import UIKit
 class BaseViewController: UIViewController, UIConfigurationLayout, ToastPresentable {
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = AppColor.background
+        view.backgroundColor = UIKitAppColor.background
         AppLogger.lifecycle.debug("✅ Init: \(String(describing: type(of: self)), privacy: .public) ✅")
     }
 
@@ -29,7 +29,7 @@ extension ToastPresentable where Self: UIViewController {
         var style = ToastStyle()
         style.backgroundColor = .black.withAlphaComponent(0.8)
         style.messageColor = .white
-        style.messageFont = AppFont.footnote
+        style.messageFont = UIKitAppFont.footnote
         style.cornerRadius = AppRadius.radius8
         style.verticalPadding = AppSpacing.space12
         style.horizontalPadding = AppSpacing.space16

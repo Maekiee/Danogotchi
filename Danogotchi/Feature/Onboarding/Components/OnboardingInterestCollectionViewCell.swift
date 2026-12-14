@@ -11,7 +11,7 @@ final class OnboardingInterestCollectionViewCell: UICollectionViewCell {
 
     private let titleLabel: UILabel = {
         let label = UILabel()
-        label.font = AppFont.label
+        label.font = UIKitAppFont.label
         return label
     }()
 
@@ -68,12 +68,12 @@ final class OnboardingInterestCollectionViewCell: UICollectionViewCell {
     }
 
     private func setSelected(_ selected: Bool, topic: BookTopic) {
-        contentView.backgroundColor = selected ? topic.color : AppColor.card
+        contentView.backgroundColor = selected ? topic.uiColor : UIKitAppColor.card
         contentView.layer.borderColor = selected
-            ? AppColor.textPrimary.cgColor
-            : AppColor.gray30.cgColor
+            ? UIKitAppColor.textPrimary.cgColor
+            : UIKitAppColor.gray30.cgColor
 
-        let contentColor = selected ? AppColor.textPrimary : AppColor.gray60
+        let contentColor = selected ? UIKitAppColor.textPrimary : UIKitAppColor.gray60
         icon.tintColor = contentColor
         titleLabel.textColor = contentColor
     }

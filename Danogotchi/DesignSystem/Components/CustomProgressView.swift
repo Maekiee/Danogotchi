@@ -6,8 +6,8 @@ import UIKit
 final class CustomProgressView: UIView {
     private let trackView: UIView = {
         let view = UIView()
-        view.backgroundColor = AppColor.surface
-        view.applyBorder(width: AppBorder.thin, color: AppColor.outline)
+        view.backgroundColor = UIKitAppColor.surface
+        view.applyBorder(width: AppBorder.thin, color: UIKitAppColor.outline)
         return view
     }()
 
@@ -17,7 +17,7 @@ final class CustomProgressView: UIView {
     private var currentProgress: Float = 0.0
 
     /// 채움 색은 호출부에서 지정
-    init(fillColor: UIColor = AppColor.inverse) {
+    init(fillColor: UIColor = UIKitAppColor.inverse) {
         super.init(frame: .zero)
         progressFillView.backgroundColor = fillColor
         setupLayout()

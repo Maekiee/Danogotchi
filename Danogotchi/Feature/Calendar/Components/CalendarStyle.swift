@@ -1,12 +1,7 @@
 import SwiftUI
-import UIKit
 
-/// 캘린더 공통 스타일 (글꼴·퍼센트·날짜·농도 색·품사 이름)
+/// 캘린더 공통 스타일 (퍼센트·날짜·농도 색·품사 이름)
 enum CalendarStyle {
-    static func font(_ font: UIFont, relativeTo style: Font.TextStyle = .body) -> Font {
-        .custom(font.fontName, size: font.pointSize, relativeTo: style)
-    }
-
     static func percentValue(_ numerator: Int, _ denominator: Int) -> Int {
         denominator > 0 ? Int((Double(numerator) / Double(denominator) * 100).rounded()) : 0
     }
@@ -40,7 +35,7 @@ enum CalendarStyle {
 
     /// 농도 1~4단계 색
     static func levelColor(_ level: Int) -> Color {
-        Color(AppColor.grass).opacity([0, 0.25, 0.5, 0.75, 1][min(max(level, 0), 4)])
+        AppColor.grass.opacity([0, 0.25, 0.5, 0.75, 1][min(max(level, 0), 4)])
     }
 
     static func partTitle(_ rawValue: String?) -> String {

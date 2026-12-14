@@ -28,7 +28,7 @@ struct CalendarMonthPickerSheet: View {
     var body: some View {
         VStack(spacing: AppSpacing.space24) {
             Text("월 선택")
-                .font(CalendarStyle.font(AppFont.title3, relativeTo: .headline))
+                .font(AppFont.scaled(.title3, relativeTo: .headline))
                 .accessibilityAddTraits(.isHeader)
             HStack(spacing: AppSpacing.space16) {
                 wheel(title: String(localized: "월"), selection: $month, values: months) { value in
@@ -43,10 +43,10 @@ struct CalendarMonthPickerSheet: View {
                     if let picked = date(year: year, month: month) { onSelect(picked) }
                 } label: {
                     Text("선택한 월 보기")
-                        .font(CalendarStyle.font(AppFont.title3, relativeTo: .headline))
-                        .foregroundStyle(Color(AppColor.onInverse))
+                        .font(AppFont.scaled(.title3, relativeTo: .headline))
+                        .foregroundStyle(AppColor.onInverse)
                         .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Color(AppColor.inverse), in: RoundedRectangle(cornerRadius: AppRadius.radius20))
+                        .background(AppColor.inverse, in: RoundedRectangle(cornerRadius: AppRadius.radius20))
                 }
                 Button("취소", action: onCancel)
                     .frame(minHeight: 44)
@@ -55,8 +55,8 @@ struct CalendarMonthPickerSheet: View {
         .padding(AppSpacing.space20)
         .padding(.top, AppSpacing.space8)
         .frame(maxHeight: .infinity, alignment: .top)
-        .foregroundStyle(Color(AppColor.textPrimary))
-        .background(Color(AppColor.background).ignoresSafeArea())
+        .foregroundStyle(AppColor.textPrimary)
+        .background(AppColor.background.ignoresSafeArea())
         .onChange(of: year) { _, newYear in
             if newYear == currentYear, month > currentMonth { month = currentMonth }
         }
@@ -66,8 +66,8 @@ struct CalendarMonthPickerSheet: View {
                        label: @escaping (Int) -> String) -> some View {
         VStack(spacing: AppSpacing.space4) {
             Text(title)
-                .font(CalendarStyle.font(AppFont.footnote, relativeTo: .footnote))
-                .foregroundStyle(Color(AppColor.textSecondary))
+                .font(AppFont.scaled(.footnote, relativeTo: .footnote))
+                .foregroundStyle(AppColor.textSecondary)
             Picker(title, selection: selection) {
                 ForEach(values, id: \.self) { Text(verbatim: label($0)).tag($0) }
             }

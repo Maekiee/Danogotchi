@@ -31,8 +31,8 @@ final class CircularIconButton: UIButton {
         super.init(frame: .zero)
         var config = UIButton.Configuration.filled()
         config.image = icon
-        config.baseForegroundColor = AppColor.white
-        config.background.backgroundColor = AppColor.black.withAlphaComponent(0.25)
+        config.baseForegroundColor = UIKitAppColor.white
+        config.background.backgroundColor = UIKitAppColor.black.withAlphaComponent(0.25)
         config.cornerStyle = .capsule
         config.background.visualEffect = UIBlurEffect(style: .systemMaterialDark)
         configuration = config

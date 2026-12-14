@@ -22,19 +22,19 @@ final class ChoiceButton: UIButton {
     func apply(_ style: Style) {
         switch style {
         case .idle:
-            backgroundColor = AppColor.surface
-            setTitleColor(AppColor.textPrimary, for: .normal)
+            backgroundColor = UIKitAppColor.surface
+            setTitleColor(UIKitAppColor.textPrimary, for: .normal)
         case .correct:
-            backgroundColor = AppColor.appGreen
+            backgroundColor = UIKitAppColor.appGreen
             setTitleColor(.white, for: .normal)
         case .wrong:
-            backgroundColor = AppColor.appRed
+            backgroundColor = UIKitAppColor.appRed
             setTitleColor(.white, for: .normal)
         }
     }
 
     private func configure() {
-        titleLabel?.font = AppFont.title2
-        applyBorder(width: AppBorder.regular, color: AppColor.outline, radius: AppRadius.radius20)
+        titleLabel?.font = UIKitAppFont.title2
+        applyBorder(width: AppBorder.regular, color: UIKitAppColor.outline, radius: AppRadius.radius20)
     }
 }

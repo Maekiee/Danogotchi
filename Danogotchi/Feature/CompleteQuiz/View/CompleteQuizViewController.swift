@@ -38,8 +38,8 @@ final class CompleteQuizViewController: BaseViewController {
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.text = String(localized: "학습 완료!")
-        label.textColor = AppColor.textPrimary
-        label.font = AppFont.display
+        label.textColor = UIKitAppColor.textPrimary
+        label.font = UIKitAppFont.display
         label.textAlignment = .center
         label.accessibilityIdentifier = "completeQuiz.title"
         return label
@@ -104,7 +104,7 @@ final class CompleteQuizViewController: BaseViewController {
     }
 
     override func configView() {
-        view.backgroundColor = AppColor.background
+        view.backgroundColor = UIKitAppColor.background
         primaryButton.accessibilityIdentifier = "completeQuiz.primary"
         secondaryButton.accessibilityIdentifier = "completeQuiz.secondary"
         endLearningButton.accessibilityIdentifier = "completeQuiz.endLearning"

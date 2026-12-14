@@ -21,22 +21,22 @@ final class CompleteActionButton: UIButton {
     private func configure(_ style: Style) {
         switch style {
         case .primary:
-            titleLabel?.font = AppFont.bodyEmphasis
-            backgroundColor = AppColor.inverse
-            setTitleColor(AppColor.onInverse, for: .normal)
+            titleLabel?.font = UIKitAppFont.bodyEmphasis
+            backgroundColor = UIKitAppColor.inverse
+            setTitleColor(UIKitAppColor.onInverse, for: .normal)
             applyOutline()
         case .secondary:
-            titleLabel?.font = AppFont.bodyEmphasis
-            backgroundColor = AppColor.surface
-            setTitleColor(AppColor.textPrimary, for: .normal)
+            titleLabel?.font = UIKitAppFont.bodyEmphasis
+            backgroundColor = UIKitAppColor.surface
+            setTitleColor(UIKitAppColor.textPrimary, for: .normal)
             applyOutline()
         case .text:
-            titleLabel?.font = AppFont.label
-            setTitleColor(AppColor.textPrimary, for: .normal)
+            titleLabel?.font = UIKitAppFont.label
+            setTitleColor(UIKitAppColor.textPrimary, for: .normal)
         }
     }
 
     private func applyOutline() {
-        applyBorder(width: AppBorder.regular, color: AppColor.outline, radius: AppRadius.radius20)
+        applyBorder(width: AppBorder.regular, color: UIKitAppColor.outline, radius: AppRadius.radius20)
     }
 }

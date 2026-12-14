@@ -42,7 +42,7 @@ final class LibraryViewController: BaseViewController {
     private let navigationTitleLabel: UILabel = {
         let label = UILabel()
         label.text = "Vocabulary"
-        label.font = AppFont.headline
+        label.font = UIKitAppFont.headline
         label.alpha = 0
         return label
     }()
@@ -54,7 +54,7 @@ final class LibraryViewController: BaseViewController {
         )
         view.alwaysBounceVertical = false
         view.showsVerticalScrollIndicator = false
-        view.backgroundColor = AppColor.background
+        view.backgroundColor = UIKitAppColor.background
         return view
     }()
     
@@ -192,8 +192,8 @@ extension LibraryViewController {
         ) { supplementaryView, _, _ in
             var config = supplementaryView.defaultContentConfiguration()
             config.text = "Vocabulary"
-            config.textProperties.font = AppFont.title1
-            config.textProperties.color = AppColor.textPrimary
+            config.textProperties.font = UIKitAppFont.title1
+            config.textProperties.color = UIKitAppColor.textPrimary
             config.directionalLayoutMargins = .zero
             supplementaryView.contentConfiguration = config
         }

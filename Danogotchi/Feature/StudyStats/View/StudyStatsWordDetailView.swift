@@ -9,9 +9,9 @@ struct StudyStatsWordDetailView: View {
                 .accessibilityIdentifier("studyStats.detailCard")
                 .padding(AppSpacing.space20)
         }
-        .font(StudyStatsStyle.font(AppFont.body))
-        .foregroundStyle(Color(AppColor.textPrimary))
-        .background(Color(AppColor.background).ignoresSafeArea())
+        .font(AppFont.scaled(.body))
+        .foregroundStyle(AppColor.textPrimary)
+        .background(AppColor.background.ignoresSafeArea())
         .accessibilityIdentifier("studyStats.wordDetail")
         .onAppear { CrashReporter.screenDidAppear("StudyStatsWordDetailView") }
     }

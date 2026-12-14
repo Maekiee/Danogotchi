@@ -12,8 +12,8 @@ final class VocabTopicCardCollectionViewCell: UICollectionViewCell {
     
     private let textLabel: UILabel = {
         let label = UILabel()
-        label.textColor = AppColor.textPrimary
-        label.font = AppFont.largeDisplay
+        label.textColor = UIKitAppColor.textPrimary
+        label.font = UIKitAppFont.largeDisplay
         return label
     }()
 
@@ -21,7 +21,7 @@ final class VocabTopicCardCollectionViewCell: UICollectionViewCell {
         let imageView = UIImageView()
         imageView.contentMode = .scaleAspectFit
         imageView.clipsToBounds = true
-        imageView.tintColor = AppColor.textPrimary
+        imageView.tintColor = UIKitAppColor.textPrimary
         return imageView
     }()
 
@@ -34,10 +34,10 @@ final class VocabTopicCardCollectionViewCell: UICollectionViewCell {
             )
         )
         
-        config.baseForegroundColor = AppColor.textPrimary
+        config.baseForegroundColor = UIKitAppColor.textPrimary
         config.cornerStyle = .capsule
         config.background.backgroundColor = .clear
-        config.background.strokeColor = AppColor.textPrimary
+        config.background.strokeColor = UIKitAppColor.textPrimary
         config.background.strokeWidth = 2
         
         let button = UIButton(configuration: config)
@@ -53,7 +53,7 @@ final class VocabTopicCardCollectionViewCell: UICollectionViewCell {
                 pointSize: 22, weight: .semibold
             )
         )
-        imageView.tintColor = AppColor.textPrimary
+        imageView.tintColor = UIKitAppColor.textPrimary
         imageView.contentMode = .scaleAspectFit
         return imageView
     }()
@@ -117,7 +117,7 @@ final class VocabTopicCardCollectionViewCell: UICollectionViewCell {
         icon.image = UIImage(named: item.key.topic.icon)?
             .withRenderingMode(.alwaysTemplate)
         textLabel.text = item.key.topic.title
-        backgroundColor = item.key.topic.color
+        backgroundColor = item.key.topic.uiColor
         activeIcon.isHidden = !item.isActive
         button.accessibilityIdentifier = "library.book.\(item.key.id)"
         button.accessibilityLabel = item.key.topic.title

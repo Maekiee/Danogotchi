@@ -7,23 +7,23 @@ final class QuizResultCard: UIView {
 
     private let containerView: UIView = {
         let view = UIView()
-        view.backgroundColor = AppColor.surface
-        view.applyBorder(width: AppBorder.regular, color: AppColor.outline, radius: 30)
+        view.backgroundColor = UIKitAppColor.surface
+        view.applyBorder(width: AppBorder.regular, color: UIKitAppColor.outline, radius: 30)
         return view
     }()
 
     private let scoreLabel: UILabel = {
         let label = UILabel()
-        label.font = AppFont.largeDisplay
-        label.textColor = AppColor.textPrimary
+        label.font = UIKitAppFont.largeDisplay
+        label.textColor = UIKitAppColor.textPrimary
         label.textAlignment = .center
         return label
     }()
 
     private let summaryLabel: UILabel = {
         let label = UILabel()
-        label.font = AppFont.label
-        label.textColor = AppColor.textSecondary
+        label.font = UIKitAppFont.label
+        label.textColor = UIKitAppColor.textSecondary
         label.textAlignment = .center
         return label
     }()
@@ -32,9 +32,9 @@ final class QuizResultCard: UIView {
     private let verticalDivider = QuizResultCard.makeDivider()
     private let experienceDivider = QuizResultCard.makeDivider()
 
-    private let correctItem = CountItem(caption: String(localized: "정답"), dotColor: AppColor.appGreen)
-    private let incorrectItem = CountItem(caption: String(localized: "오답"), dotColor: AppColor.appRed)
-    private let experienceItem = CountItem(caption: String(localized: "획득 경험치"), dotColor: AppColor.butter)
+    private let correctItem = CountItem(caption: String(localized: "정답"), dotColor: UIKitAppColor.appGreen)
+    private let incorrectItem = CountItem(caption: String(localized: "오답"), dotColor: UIKitAppColor.appRed)
+    private let experienceItem = CountItem(caption: String(localized: "획득 경험치"), dotColor: UIKitAppColor.butter)
 
     // MARK: - Public Properties
 
@@ -166,7 +166,7 @@ final class QuizResultCard: UIView {
 
     private static func makeDivider() -> UIView {
         let view = UIView()
-        view.backgroundColor = AppColor.outline.withAlphaComponent(0.12)
+        view.backgroundColor = UIKitAppColor.outline.withAlphaComponent(0.12)
         return view
     }
 }
@@ -182,15 +182,15 @@ private final class CountItem: UIView {
 
     private let captionLabel: UILabel = {
         let label = UILabel()
-        label.font = AppFont.footnote
-        label.textColor = AppColor.textSecondary
+        label.font = UIKitAppFont.footnote
+        label.textColor = UIKitAppColor.textSecondary
         return label
     }()
 
     private let countLabel: UILabel = {
         let label = UILabel()
-        label.font = AppFont.title2
-        label.textColor = AppColor.textPrimary
+        label.font = UIKitAppFont.title2
+        label.textColor = UIKitAppColor.textPrimary
         label.textAlignment = .center
         return label
     }()

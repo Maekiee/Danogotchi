@@ -5,19 +5,19 @@ final class RoundedTextField: UITextField {
         super.init(frame: .zero)
 
         borderStyle = .none
-        backgroundColor = AppColor.card
+        backgroundColor = UIKitAppColor.card
         layer.cornerRadius = AppRadius.radius20
         layer.borderWidth = AppBorder.thin
-        layer.borderColor = AppColor.gray30.cgColor
+        layer.borderColor = UIKitAppColor.gray30.cgColor
         clipsToBounds = true
-        font = AppFont.title2
+        font = UIKitAppFont.title2
 
-        textColor = AppColor.textPrimary
+        textColor = UIKitAppColor.textPrimary
         attributedPlaceholder = NSAttributedString(
             string: placeholder,
             attributes: [
-                .font: AppFont.title2,
-                .foregroundColor: AppColor.gray45
+                .font: UIKitAppFont.title2,
+                .foregroundColor: UIKitAppColor.gray45
             ]
         )
         autocapitalizationType = .none

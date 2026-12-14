@@ -18,8 +18,8 @@ final class OnboardingPetNameViewController: BaseViewController {
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.text = String(localized: "이름을 지어주세요")
-        label.font = AppFont.font(.semibold, size: 28)
-        label.textColor = AppColor.textPrimary
+        label.font = UIKitAppFont.font(.semibold, size: 28)
+        label.textColor = UIKitAppColor.textPrimary
         label.numberOfLines = 0
         return label
     }()
@@ -27,8 +27,8 @@ final class OnboardingPetNameViewController: BaseViewController {
     private let nameTextField = RoundedTextField(placeholder: String(localized: "이름"))
     private let errorLabel: UILabel = {
         let label = UILabel()
-        label.font = AppFont.footnote
-        label.textColor = AppColor.error
+        label.font = UIKitAppFont.footnote
+        label.textColor = UIKitAppColor.error
         label.numberOfLines = 0
         return label
     }()

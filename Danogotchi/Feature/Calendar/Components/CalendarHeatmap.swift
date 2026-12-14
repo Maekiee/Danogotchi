@@ -41,7 +41,7 @@ struct CalendarHeatmap: View {
             }
             .defaultScrollAnchor(.trailing)
             .overlay(alignment: .leading) {
-                LinearGradient(colors: [Color(AppColor.card), Color(AppColor.card).opacity(0)],
+                LinearGradient(colors: [AppColor.card, AppColor.card.opacity(0)],
                                startPoint: .leading, endPoint: .trailing)
                     .frame(width: 16)
                     .allowsHitTesting(false)
@@ -60,9 +60,9 @@ struct CalendarHeatmap: View {
                     .frame(height: Self.cell)
             }
         }
-        .font(CalendarStyle.font(AppFont.caption, relativeTo: .caption))
+        .font(AppFont.scaled(.caption, relativeTo: .caption))
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .foregroundStyle(Color(AppColor.textSecondary))
+        .foregroundStyle(AppColor.textSecondary)
         .frame(minWidth: 16, alignment: .leading)
         .padding(.top, Self.cell + AppSpacing.space4)
     }
@@ -81,9 +81,9 @@ struct CalendarHeatmap: View {
             }
         }
         .frame(height: Self.cell, alignment: .topLeading)
-        .font(CalendarStyle.font(AppFont.caption, relativeTo: .caption))
+        .font(AppFont.scaled(.caption, relativeTo: .caption))
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .foregroundStyle(Color(AppColor.textSecondary))
+        .foregroundStyle(AppColor.textSecondary)
     }
 
     @ViewBuilder
@@ -91,11 +91,11 @@ struct CalendarHeatmap: View {
         if let date {
             let level = calendar.days[date]?.level ?? 0
             RoundedRectangle(cornerRadius: 3)
-                .fill(level == 0 ? Color(AppColor.gray45).opacity(0.15) : CalendarStyle.levelColor(level))
+                .fill(level == 0 ? AppColor.gray45.opacity(0.15) : CalendarStyle.levelColor(level))
                 .overlay {
                     if date == selected {
                         RoundedRectangle(cornerRadius: 3)
-                            .strokeBorder(Color(AppColor.textPrimary), lineWidth: AppBorder.regular)
+                            .strokeBorder(AppColor.textPrimary, lineWidth: AppBorder.regular)
                     }
                 }
                 .frame(width: Self.cell, height: Self.cell)

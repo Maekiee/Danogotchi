@@ -14,14 +14,14 @@ struct CalendarStateCard: View {
                 ProgressView("학습 기록을 불러오고 있어요.").padding()
                 ForEach([158, 440], id: \.self) { height in
                     RoundedRectangle(cornerRadius: AppRadius.radius16)
-                        .fill(Color(AppColor.gray45).opacity(0.12)).frame(height: CGFloat(height))
+                        .fill(AppColor.gray45.opacity(0.12)).frame(height: CGFloat(height))
                         .accessibilityHidden(true)
                 }
             }
             .frame(maxWidth: .infinity)
         case .empty:
             CalendarCard {
-                Image(systemName: "book.closed").font(.largeTitle).foregroundStyle(Color(AppColor.primary))
+                Image(systemName: "book.closed").font(.largeTitle).foregroundStyle(AppColor.primary)
                 CalendarHeading(title: String(localized: "학습을 시작하면 잔디와 달력이 채워져요"))
             }
         case .failed:
@@ -32,7 +32,7 @@ struct CalendarStateCard: View {
                     subtitle: String(localized: "잠시 후 다시 시도해 주세요. 저장된 학습 기록은 그대로 남아 있어요.")
                 )
                 Button("다시 시도", action: onRetry)
-                    .buttonStyle(.borderedProminent).tint(Color(AppColor.primary))
+                    .buttonStyle(.borderedProminent).tint(AppColor.primary)
                     .frame(minHeight: 44)
             }
         }

@@ -140,7 +140,7 @@ Status: approved
     - SwiftUI로 옮긴 뒤 달라지는 요소 종류는 `docs/swiftui-migration.md` "시험 결과 (b)"의 표와 "화면 객체를 쓸 때 지킬 것"을 따른다.
   - **변경 범위:** 테스트 이름, 시나리오, 단언은 바꾸지 않는다. 쿼리 문자열도 이 단계에서는 바꾸지 않는다(옮기기만).
   - 확인: UI 테스트 전체 43개 통과. 테스트 본문에 `app.` 쿼리가 없는지 `grep`으로 확인.
-- [ ] 1-2. 디자인 토큰
+- [x] 1-2. 디자인 토큰
   - **기존 UIKit 토큰 이름 바꾸기:** 기존 UIKit 토큰을 `UIKitAppColor`·`UIKitAppFont`로 바꾼다. 아직 UIKit인 화면이 이 이름을 쓰고, 3-4에서 지운다.
     - `BookTopic.color`·`PetCareStat.color`는 `uiColor`로 바꾼다.
   - **컬러셋:** 컬러셋 11개를 만든다. 값은 지금 `AppColor.swift`의 `dynamic(light:dark:)`와 직접 적은 RGB 그대로다.
@@ -518,6 +518,11 @@ Status: approved
 - UIKit 레이아웃 테스트 3개는 지운다. 위 표에 이유를 적었다.
 
 ## 계획 변경 기록 (Deviations)
+- **2026-12-15 1-2에서 계획과 달라진 것:**
+  - **컬러셋 10개:** 다크 표면색은 컬러셋을 따로 만들지 않았다. `card`·`surface` 컬러셋의 다크 값으로 들어가고, 따로 읽는 코드가 없다.
+  - **`AppFont.Style`:** `scaled(_:relativeTo:)`는 `Font`가 아니라 굵기·크기를 가진 `AppFont.Style`을 받는다(`AppFont.scaled(.footnote, relativeTo: .footnote)`). `Font`에서는 글꼴 이름과 크기를 꺼낼 수 없어서다. 이름 없는 크기는 `scaled(_:size:relativeTo:)`를 쓴다.
+  - **`BookTopic.color`:** UIKit용은 `BookTopic+UIColor.swift`의 `uiColor`로 옮기고, SwiftUI용 `color`를 `BookTopic+Color.swift`에 새로 두었다. 학습 통계 도넛 차트가 쓴다. `PetCareStat`의 SwiftUI용 색은 쓰는 화면이 생기는 2-2에서 더한다.
+  - **`AppColor`가 컬러셋을 읽는 방법:** 이름 문자열 대신 Xcode가 만들어 주는 `ColorResource`를 쓴다. 컬러셋이 없으면 빌드가 실패한다.
 - **2026-12-14 0-2 결과로 바꾼 것** (근거는 `docs/swiftui-migration.md` "시험 결과"):
   - **(h) → 1-4:** Store마다 `withDependencies`로 live 값을 넣던 것을, 컨테이너를 만든 직후 `prepareDependencies`를 한 번 부르는 것으로 바꿨다. 앱을 호스트로 도는 테스트로 새지 않는 것을 확인했다. spec 설계 "의존성"의 "Store를 만들 때 넣는다"도 이 뜻으로 읽는다. spec 우려사항 5의 "Store를 만드는 곳에서 빠뜨리는 경우"는 없어진다.
   - **(g) → 1-5:** IQKeyboardManager 제거를 3-4에서 1-5로 당겼다.

@@ -16,16 +16,16 @@ final class VocabBookDetailCollectionViewCell: UICollectionViewCell {
     
     private let titleLabel: UILabel = {
         let label = UILabel()
-        label.textColor = AppColor.black
-        label.font = AppFont.title1
+        label.textColor = UIKitAppColor.black
+        label.font = UIKitAppFont.title1
         label.numberOfLines = 2
         return label
     }()
 
     private let subtitleLabel: UILabel = {
         let label = UILabel()
-        label.textColor = AppColor.black
-        label.font = AppFont.footnote
+        label.textColor = UIKitAppColor.black
+        label.font = UIKitAppFont.footnote
         return label
     }()
 
@@ -33,7 +33,7 @@ final class VocabBookDetailCollectionViewCell: UICollectionViewCell {
         let button = UIButton()
         var config = UIButton.Configuration.plain()
         config.image = UIImage(systemName: "ellipsis")
-        config.baseForegroundColor = AppColor.black
+        config.baseForegroundColor = UIKitAppColor.black
         config.contentInsets = .zero
         button.configuration = config
         return button
@@ -43,7 +43,7 @@ final class VocabBookDetailCollectionViewCell: UICollectionViewCell {
         let button = UIButton()
         var config = UIButton.Configuration.plain()
         config.image = UIImage(systemName: "bookmark")
-        config.baseForegroundColor = AppColor.black
+        config.baseForegroundColor = UIKitAppColor.black
         config.contentInsets = .zero
         button.configuration = config
         return button
@@ -54,25 +54,25 @@ final class VocabBookDetailCollectionViewCell: UICollectionViewCell {
         label.textAlignment = .center
         label.contentInsets = UIEdgeInsets(top: 0, left: 12, bottom: 0, right: 12)
         label.layer.cornerRadius = 12
-        label.layer.borderColor = AppColor.black.cgColor
+        label.layer.borderColor = UIKitAppColor.black.cgColor
         label.layer.borderWidth = AppBorder.regular
-        label.textColor = AppColor.black
-        label.font = AppFont.label
+        label.textColor = UIKitAppColor.black
+        label.font = UIKitAppFont.label
         label.text = ""
         return label
     }()
 
     private let learningCountLabel: UILabel = {
         let label = UILabel()
-        label.textColor = AppColor.black
-        label.font = AppFont.footnote
+        label.textColor = UIKitAppColor.black
+        label.font = UIKitAppFont.footnote
         return label
     }()
 
     private let correctRateLabel: UILabel = {
         let label = UILabel()
-        label.font = AppFont.largeDisplay
-        label.textColor = AppColor.black
+        label.font = UIKitAppFont.largeDisplay
+        label.textColor = UIKitAppColor.black
         return label
     }()
     
@@ -165,7 +165,7 @@ final class VocabBookDetailCollectionViewCell: UICollectionViewCell {
 
         titleLabel.text = item.cardTitle
         subtitleLabel.text = item.cardSubtitle
-        backgroundColor = AppColor.pastel(for: item.cardTitle)
+        backgroundColor = UIKitAppColor.pastel(for: item.cardTitle)
         
         if let partOfSpeech = item.cardPartOfSpeech {
             vocabTypeTag.text = partOfSpeech
@@ -184,11 +184,11 @@ final class VocabBookDetailCollectionViewCell: UICollectionViewCell {
         if let accuracyValue = item.cardAccuracy {
             let percentText = NSMutableAttributedString(
                 string: "\(Int(accuracyValue * 100))",
-                attributes: [.font: AppFont.largeDisplay]
+                attributes: [.font: UIKitAppFont.largeDisplay]
             )
             percentText.append(NSAttributedString(
                 string: "%",
-                attributes: [.font: AppFont.font(.bold, size: 14)]
+                attributes: [.font: UIKitAppFont.font(.bold, size: 14)]
             ))
             correctRateLabel.attributedText = percentText
         } else {

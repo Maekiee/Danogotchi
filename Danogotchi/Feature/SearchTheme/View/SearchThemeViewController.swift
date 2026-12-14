@@ -33,8 +33,8 @@ final class SearchThemeViewController: BaseViewController {
     private let titleText: UILabel = {
         let label = UILabel()
         label.text = String(localized: "배경 테마를 골라주세요")
-        label.font = AppFont.font(.semibold, size: 28)
-        label.textColor = AppColor.textPrimary
+        label.font = UIKitAppFont.font(.semibold, size: 28)
+        label.textColor = UIKitAppColor.textPrimary
         label.numberOfLines = 0
         return label
     }()
@@ -42,7 +42,7 @@ final class SearchThemeViewController: BaseViewController {
     private let myPhotoButton: UIButton = {
         let button = UIButton(type: .system)
         button.setImage(UIImage(systemName: "photo.on.rectangle"), for: .normal)
-        button.tintColor = AppColor.textPrimary
+        button.tintColor = UIKitAppColor.textPrimary
         button.accessibilityLabel = String(localized: "내 사진으로 지정")
         button.accessibilityIdentifier = "searchTheme.myPhoto"
         return button
@@ -56,7 +56,7 @@ final class SearchThemeViewController: BaseViewController {
             collectionViewLayout: waterfallLayout
         )
         view.showsVerticalScrollIndicator = false
-        view.backgroundColor = AppColor.background
+        view.backgroundColor = UIKitAppColor.background
         return view
     }()
 
@@ -67,7 +67,7 @@ final class SearchThemeViewController: BaseViewController {
 
     private let savingIndicator: UIActivityIndicatorView = {
         let view = UIActivityIndicatorView(style: .large)
-        view.color = AppColor.textPrimary
+        view.color = UIKitAppColor.textPrimary
         view.hidesWhenStopped = true
         return view
     }()

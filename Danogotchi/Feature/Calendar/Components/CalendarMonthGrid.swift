@@ -36,8 +36,8 @@ struct CalendarMonthGrid: View {
             LazyVGrid(columns: columns, spacing: AppSpacing.space4) {
                 ForEach(weekdaySymbols, id: \.self) { symbol in
                     Text(symbol)
-                        .font(CalendarStyle.font(AppFont.label, relativeTo: .subheadline))
-                        .foregroundStyle(Color(AppColor.textSecondary))
+                        .font(AppFont.scaled(.label, relativeTo: .subheadline))
+                        .foregroundStyle(AppColor.textSecondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                         .frame(minHeight: 20)
@@ -78,13 +78,13 @@ struct CalendarMonthGrid: View {
         let level = isAdjacent || isFuture ? 0 : day?.level ?? 0
         let isSelected = !isAdjacent && date == selected
         let isToday = !isAdjacent && date == calendar.today
-        let color: Color = isAdjacent ? Color(AppColor.gray45).opacity(0.5)
-            : isFuture ? Color(AppColor.textSecondary).opacity(0.4)
-            : level == 0 ? Color(AppColor.textSecondary)
-            : level == 4 ? .white : Color(AppColor.textPrimary)
+        let color: Color = isAdjacent ? AppColor.gray45.opacity(0.5)
+            : isFuture ? AppColor.textSecondary.opacity(0.4)
+            : level == 0 ? AppColor.textSecondary
+            : level == 4 ? .white : AppColor.textPrimary
         let content = VStack(spacing: AppSpacing.space2) {
             Text("\(calendar.calendar.component(.day, from: date))")
-                .font(CalendarStyle.font(isSelected ? AppFont.bodyEmphasis : AppFont.body))
+                .font(AppFont.scaled(isSelected ? .bodyEmphasis : .body))
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
@@ -97,7 +97,7 @@ struct CalendarMonthGrid: View {
         .overlay {
             if isToday {
                 RoundedRectangle(cornerRadius: AppRadius.radius8)
-                    .strokeBorder(Color(AppColor.grass), lineWidth: AppBorder.regular)
+                    .strokeBorder(AppColor.grass, lineWidth: AppBorder.regular)
             }
         }
         if isAdjacent {
