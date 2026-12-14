@@ -3,7 +3,7 @@ import Foundation
 
 @DependencyClient
 struct StudyStatsClient {
-    var fetch: @Sendable (_ now: Date) async throws -> StudyStats
+    var fetch: @Sendable () async throws -> StudyStats
     var reportError: @Sendable (_ error: Error) -> Void
 }
 

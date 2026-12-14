@@ -60,7 +60,7 @@
                 }
             }
             return CalendarClient(
-                fetch: { _, _ in
+                fetch: {
                     if scenario == "error" { throw CocoaError(.fileReadUnknown) }
                     return StudyCalendar(histories: scenario == "empty" ? [] : histories,
                                          now: now, calendar: fixedCalendar)

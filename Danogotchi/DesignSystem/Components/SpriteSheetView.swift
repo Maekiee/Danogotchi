@@ -15,14 +15,16 @@ struct SpriteSheetView: View {
     @State private var animation: SpriteAnimation?
 
     var body: some View {
-        if frames.count > 1, fps > 0 {
+        // 틱마다 새 CGImage를 만들지 않도록 body에서 한 번만 자른다
+        let images = frames.compactMap(crop)
+        if images.count > 1, fps > 0 {
             TimelineView(.animation(minimumInterval: 1 / fps)) { context in
                 let index = current(at: context.date)
-                    .frameIndex(at: context.date, frameCount: frames.count, fps: fps, loops: loops)
-                image(of: frames[index])
+                    .frameIndex(at: context.date, frameCount: images.count, fps: fps, loops: loops)
+                image(of: images[index])
             }
             .onChange(of: key, initial: true) { animation = current(at: .now) }
-        } else if let first = frames.first {
+        } else if let first = images.first {
             image(of: first)
         }
     }
@@ -31,19 +33,20 @@ struct SpriteSheetView: View {
         animation?.updated(key: key, now: date) ?? SpriteAnimation(key: key, startedAt: date)
     }
 
-    @ViewBuilder private func image(of unitRect: CGRect) -> some View {
+    private func crop(_ unitRect: CGRect) -> CGImage? {
         let width = CGFloat(sheet.width), height = CGFloat(sheet.height)
-        let pixelRect = CGRect(
+        return sheet.cropping(to: CGRect(
             x: (unitRect.minX * width).rounded(), y: (unitRect.minY * height).rounded(),
             width: (unitRect.width * width).rounded(), height: (unitRect.height * height).rounded()
-        )
-        if let cropped = sheet.cropping(to: pixelRect) {
-            let image = Image(decorative: cropped, scale: 1).interpolation(.none).resizable()
-            if stretches {
-                image
-            } else {
-                image.scaledToFit()
-            }
+        ))
+    }
+
+    @ViewBuilder private func image(of frame: CGImage) -> some View {
+        let image = Image(decorative: frame, scale: 1).interpolation(.none).resizable()
+        if stretches {
+            image
+        } else {
+            image.scaledToFit()
         }
     }
 }

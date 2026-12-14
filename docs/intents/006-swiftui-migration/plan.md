@@ -177,19 +177,15 @@ Status: approved
     - `onClose`·`onNavigate`·`onThemeSaved`는 `Action.delegate`로 바꾼다.
   - **전달용 Reducer:**
     - `SceneDelegate`가 `AppDIContainer`를 만든 직후 `prepareDependencies { container.installLiveClients(into: &$0) }`를 한 번 부른다(0-2 (h)). Coordinator는 Store를 만들 때 `withDependencies`를 쓰지 않는다.
-    - `MainCoordinator`, `OnboardingCoordinator`, `SettingCoordinator`는 delegate 액션을 Coordinator 클로저로 넘기는 `Reduce`를 덧붙인다. 예:
+    - `MainCoordinator`, `OnboardingCoordinator`, `SettingCoordinator`는 delegate 액션을 Coordinator 클로저로 넘기는 `Reduce`를 덧붙인다. 덧붙이는 코드는 `Reducer+Forwarding.swift`의 `forwarding(_:to:)` 하나에 둔다. 예:
 
     ```swift
     let store = Store(initialState: CalendarFeature.State()) {
-        CalendarFeature()
-        Reduce { _, action in
-            guard case let .delegate(event) = action else { return .none }
-            return .run { _ in await onDelegate(event) }
-        }
+        CalendarFeature().forwarding(\.delegate, to: onDelegate)
     }
     ```
 
-    - Coordinator는 `Reduce` 안에서 직접 부르지 않고 위처럼 `.run` effect에서 부른다. 액션을 처리하는 중에 같은 Store로 액션을 다시 보내면 런타임 경고가 난다(TCA `Core.swift:85`, 1.25 마이그레이션 가이드).
+    - `forwarding`은 Coordinator를 `Reduce` 안에서 직접 부르지 않고 `.run` effect에서 부른다. 액션을 처리하는 중에 같은 Store로 액션을 다시 보내면 런타임 경고가 난다(TCA `Core.swift:85`, 1.25 마이그레이션 가이드).
   - **live 클로저의 실행 스레드:**
     - `.run` effect는 메인 스레드 밖에서 클라이언트를 부를 수 있다.
     - `viewContext`로 만든 Repository(단어장, 펫)를 쓰는 live 클로저가 메인 스레드에서 부르는지 확인한다. 아니면 클로저를 `@MainActor`로 만든다. 흐름 단계도 클라이언트를 더할 때 같은 기준을 따른다.
@@ -524,9 +520,11 @@ Status: approved
   - **README:** 기술 스택 표에서 IQKeyboardManager 배지를 지웠다.
   - **확인 방법:** 런치 화면은 앱을 디버거 대기 상태(`simctl launch --wait-for-debugger`)로 멈춰 놓고 찍었다. 그냥 실행하면 알림 권한 창이 바로 덮는다. 키보드 화면 3개는 제거 전과 후를 같은 조작으로 찍어 픽셀 차이가 0인 것을 확인했다(iOS 27.2).
 - **2026-12-15 1-4에서 계획과 달라진 것:**
-  - **달력은 dependency로 받지 않는다:** `CalendarFeature`는 현재 시각만 `@Dependency(\.date.now)`로 받고, 달력은 지금처럼 불러올 때마다 `Calendar.current`를 읽는다. `\.calendar`의 live 값은 자동으로 바뀌는 달력(`autoupdatingCurrent`)이라, 상태에 남은 예전 달력의 시간대도 같이 바뀐다. 그러면 시간대가 바뀐 것을 알아채는 비교(`old.timeZone != new.timeZone`)가 동작하지 않는다.
-  - **UI 테스트 대체 값:** 캘린더·학습 통계 대체 클라이언트는 넘겨받은 시각·달력을 쓰지 않고 자기 고정 값으로 결과를 만든다. `\.date`를 앱 전체에서 바꾸지 않기 위해서다.
-  - **`prepareDependencies`는 프로세스에서 한 번만 부른다:** 씬이 다시 연결되면 `SceneDelegate`가 컨테이너를 새로 만들지만 클라이언트는 첫 컨테이너의 것을 계속 쓴다(두 번 부르면 런타임 경고가 난다). 코드에 `shortcut:` 주석으로 남겼고, 컨테이너를 앱에서 한 번만 만드는 3-3에서 없앤다.
+  - **시각과 달력은 live 클로저가 읽는다:** `CalendarClient.fetch`·`StudyStatsClient.fetch`는 인자를 받지 않는다. Reducer는 받은 값을 `fetch`로 넘기기만 했고, 화면이 쓰는 시각·달력은 결과(`StudyCalendar`)에 들어 있어서다. live 클로저가 부를 때마다 `Date()`와 `Calendar.current`를 읽는다. `\.calendar` dependency는 쓰지 않는다. live 값이 자동으로 바뀌는 달력(`autoupdatingCurrent`)이라 시간대가 바뀐 것을 알아채는 비교(`old.timeZone != new.timeZone`)가 동작하지 않는다.
+  - **UI 테스트 대체 값:** 캘린더·학습 통계 대체 클라이언트는 자기 고정 시각·달력으로 결과를 만든다. `\.date`를 앱 전체에서 바꾸지 않는다.
+  - **`PhotoThemeClient.previewPixelSize`:** 클로저가 아니라 값(`Int`)이다. 실행 중에 바뀌지 않는다.
+  - **전달용 `Reduce`는 도우미 하나:** Store를 만드는 4곳에 같은 `Reduce`가 복사돼 있어 `Feature/Common/Reducer+Forwarding.swift`의 `forwarding(_:to:)`로 모았다. 2단계 화면도 이것을 쓰고, Coordinator가 없어지는 3단계에서 지운다.
+  - **`prepareDependencies`는 프로세스에서 한 번만 부른다:** 씬이 다시 연결되면 `SceneDelegate`가 컨테이너를 새로 만들지만 클라이언트는 첫 컨테이너의 것을 계속 쓴다(두 번 부르면 런타임 경고가 난다). 코드에 `shortcut:` 주석으로 남겼고, 컨테이너를 앱에서 한 번만 만드는 3-3에서 없앤다. 그 사이 씬이 다시 연결되면 첫 컨테이너와 새 컨테이너의 Core Data 스택이 함께 살아 있다. 1단계 클라이언트 3개는 통계를 읽거나 테마 이미지를 저장할 뿐이라 UIKit 화면과 `viewContext` 상태를 나누지 않는다. `viewContext`로 쓰는 클라이언트를 처음 더하는 2-1에서, 그 전에 컨테이너를 프로세스에서 한 번만 만들도록 먼저 고친다.
   - **통계 읽기 context:** 캘린더·학습 통계 클라이언트는 앱이 시작할 때 읽기용 background context를 하나씩 만들어 계속 쓴다. 전에는 화면을 열 때마다 만들었다. 읽을 때마다 context를 비우므로 결과는 같다.
   - **`LiveClientsTests`의 컨테이너:** 인메모리 Core Data·가짜 네트워크를 가진 테스트 컨테이너를 따로 만들지 않고, 기존 `AppDIContainerTests`처럼 `AppDIContainer`를 그대로 쓴다. 저장소를 열지 않으므로 조회 결과는 보지 않고 unimplemented 이슈가 없는지만 본다. 설치를 뺐을 때 클라이언트 3개 모두에서 실패하는 것을 확인했다. 실제 Repository와 Core Data 스택까지 내려가므로 `.tags(.integration)`을 붙여 Integration 플랜에서 돈다. 네트워크를 부르는 클라이언트를 더하는 단계는 네트워크를 부르지 않는 엔드포인트를 고르거나 그때 가짜를 넣는다.
   - **`AppDIContainerTests`:** `make*Feature` 호출 4줄을 지웠다. 그 함수들이 없어졌고, 같은 배선은 `LiveClientsTests`가 본다.
@@ -534,7 +532,7 @@ Status: approved
   - **테스트 추가:** 사진 선택기가 첫 등장에서 한 번만 열리는 것을 `PhotoThemeFeatureTests.firstAppearanceOpensPickerOnce`로 확인한다.
 - **2026-12-15 1-3에서 계획과 달라진 것:**
   - **`PrimaryFillButton` 비활성 색:** `configurationUpdateHandler`의 `gray30`·`gray45`가 아니라 시스템 색(`tertiarySystemFill`, `tertiaryLabel`)을 쓴다. UIKit filled 버튼은 비활성일 때 시스템이 색을 바꿔 그려서, 화면에 보이던 색은 시스템 색이었다(다크 배경 `#312E2C`). SwiftUI·UIKit 버튼을 나란히 띄워 라이트·다크의 배경색과 글자색이 같은 것을 확인했다.
-  - **`SpriteSheetView` 추가:** 시트에서 칸을 잘라 재생하는 부분을 `PetSpriteView`·`WeatherSpriteView`가 함께 쓴다.
+  - **`SpriteSheetView` 추가:** 시트에서 칸을 잘라 재생하는 부분을 `PetSpriteView`·`WeatherSpriteView`가 함께 쓴다. 칸은 틱마다가 아니라 `body`에서 한 번만 자른다.
   - **스프라이트 타입 파일 분리:** `PetSpriteSheet`·`PetSpriteClip`·`WeatherSpriteSheet`를 UIKit 뷰 파일에서 떼어 각자 파일로 옮겼다. SwiftUI 뷰도 쓰는 타입이라 3-4에서 UIKit 뷰 파일만 지우면 된다.
   - **높이:** `PrimaryFillButton`·`RoundedTextField`는 최소 높이 48을 가진다. 지금 쓰는 곳이 모두 48이다.
   - **테두리 모디파이어:** `View+RoundedBorder.swift`의 `roundedBorder(_:width:radius:)`다.

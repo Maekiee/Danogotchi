@@ -204,7 +204,7 @@ private struct CalendarControlStyle: ButtonStyle {
         CalendarView(store: Store(initialState: CalendarFeature.State()) {
             CalendarFeature()
         } withDependencies: {
-            $0.calendarClient.fetch = { now, calendar in StudyCalendar(histories: [], now: now, calendar: calendar) }
+            $0.calendarClient.fetch = { StudyCalendar(histories: [], now: Date(), calendar: .current) }
             $0.calendarClient.reportError = { _ in }
         })
     }

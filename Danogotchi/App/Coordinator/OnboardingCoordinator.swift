@@ -98,11 +98,7 @@ extension OnboardingCoordinator: SearchThemeViewControllerDelegate {
             }
         }
         let store = Store(initialState: PhotoThemeFeature.State(showsCloseButton: true)) {
-            PhotoThemeFeature()
-            Reduce { _, action in
-                guard case let .delegate(event) = action else { return .none }
-                return .run { _ in await onDelegate(event) }
-            }
+            PhotoThemeFeature().forwarding(\.delegate, to: onDelegate)
         }
         let vc = UIHostingController(rootView: PhotoThemeView(store: store, targetAspectRatio: container.screenAspectRatio))
 

@@ -3,7 +3,7 @@ import Foundation
 
 @DependencyClient
 struct CalendarClient {
-    var fetch: @Sendable (_ now: Date, _ calendar: Calendar) async throws -> StudyCalendar
+    var fetch: @Sendable () async throws -> StudyCalendar
     var reportError: @Sendable (_ error: Error) -> Void
 }
 

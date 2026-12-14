@@ -12,7 +12,7 @@ final class CalendarFeatureTests {
 
     @Test func appearedLoadsCurrentMonthAndSelectsToday() async {
         let calendar = makeCalendar()
-        let store = makeStore(fetch: { _, _ in calendar })
+        let store = makeStore(fetch: { calendar })
         await store.send(.appeared) { $0.loadStatus = .loading(self.firstID) }
         await store.receive(.loaded(firstID, calendar)) {
             $0.loadStatus = .idle
@@ -82,7 +82,7 @@ final class CalendarFeatureTests {
 
     @Test func dayChangeMovesTodaySelectionButKeepsOtherDates() async {
         let tomorrow = makeCalendar(now: statsDate(2026, 10, 1))
-        let store = makeStore(state: loadedState(), fetch: { _, _ in tomorrow })
+        let store = makeStore(state: loadedState(), fetch: { tomorrow })
         await store.send(.refresh) { $0.loadStatus = .loading(self.firstID) }
         await store.receive(.loaded(firstID, tomorrow)) {
             $0.loadStatus = .idle
@@ -93,7 +93,7 @@ final class CalendarFeatureTests {
 
         var state = loadedState()
         state.selectedDate = statsDate(2026, 9, 24, 0)
-        let other = makeStore(state: state, fetch: { _, _ in tomorrow })
+        let other = makeStore(state: state, fetch: { tomorrow })
         await other.send(.refresh) { $0.loadStatus = .loading(self.firstID) }
         await other.receive(.loaded(firstID, tomorrow)) {
             $0.loadStatus = .idle
@@ -107,7 +107,7 @@ final class CalendarFeatureTests {
         let moved = StudyCalendar(histories: [], now: statsDate(), calendar: utc)
         var state = loadedState()
         state.selectedDate = statsDate(2026, 9, 24, 0)
-        let store = makeStore(state: state, fetch: { _, _ in moved })
+        let store = makeStore(state: state, fetch: { moved })
         await store.send(.refresh) { $0.loadStatus = .loading(self.firstID) }
         await store.receive(.loaded(firstID, moved)) {
             $0.loadStatus = .idle
@@ -119,7 +119,7 @@ final class CalendarFeatureTests {
 
     @Test func refreshFailureKeepsExistingCalendar() async {
         let errors = LockIsolated(0)
-        let store = makeStore(state: loadedState(), fetch: { _, _ in throw CocoaError(.fileReadUnknown) },
+        let store = makeStore(state: loadedState(), fetch: { throw CocoaError(.fileReadUnknown) },
                               reportError: { _ in errors.withValue { $0 += 1 } })
         await store.send(.refresh) { $0.loadStatus = .loading(self.firstID) }
         await store.receive(.loadFailed(firstID)) { $0.loadStatus = .failed }
@@ -130,7 +130,7 @@ final class CalendarFeatureTests {
     @Test func disappearedCancelsLoadingAndStatsButtonWorksWhileLoading() async {
         let calendar = makeCalendar()
         let errors = LockIsolated(0)
-        let store = makeStore(fetch: { _, _ in
+        let store = makeStore(fetch: {
             try await Task.sleep(for: .seconds(3600))
             return calendar
         }, reportError: { _ in errors.withValue { $0 += 1 } })
@@ -172,14 +172,13 @@ final class CalendarFeatureTests {
 
     private func makeStore(
         state: CalendarFeature.State = CalendarFeature.State(),
-        fetch: @escaping @Sendable (Date, Calendar) async throws -> StudyCalendar = { _, _ in throw CancellationError() },
+        fetch: @escaping @Sendable () async throws -> StudyCalendar = { throw CancellationError() },
         reportError: @escaping @Sendable (Error) -> Void = { _ in }
     ) -> TestStoreOf<CalendarFeature> {
         TestStore(initialState: state) {
             CalendarFeature()
         } withDependencies: {
             $0.calendarClient = CalendarClient(fetch: fetch, reportError: reportError)
-            $0.date = .constant(statsDate())
             $0.uuid = .incrementing
         }
     }

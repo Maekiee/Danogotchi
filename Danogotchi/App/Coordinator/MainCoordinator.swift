@@ -64,11 +64,7 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
             }
         }
         let store = Store(initialState: CalendarFeature.State()) {
-            CalendarFeature()
-            Reduce { _, action in
-                guard case let .delegate(event) = action else { return .none }
-                return .run { _ in await onDelegate(event) }
-            }
+            CalendarFeature().forwarding(\.delegate, to: onDelegate)
         }
         let vc = UIHostingController(rootView: CalendarView(store: store))
         
@@ -89,11 +85,7 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
                 }
             }
             let store = Store(initialState: StudyStatsFeature.State()) {
-                StudyStatsFeature()
-                Reduce { _, action in
-                    guard case let .delegate(event) = action else { return .none }
-                    return .run { _ in await onDelegate(event) }
-                }
+                StudyStatsFeature().forwarding(\.delegate, to: onDelegate)
             }
             nav.pushViewController(UIHostingController(rootView: StudyStatsView(store: store)), animated: true)
         case let .words(words):

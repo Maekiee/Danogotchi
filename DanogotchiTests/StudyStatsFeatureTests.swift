@@ -11,7 +11,7 @@ final class StudyStatsFeatureTests {
     @Test func closeButtonTappedSendsCloseAndCancelsLoading() async {
         let errorCount = LockIsolated(0)
         let stats = makeStats()
-        let store = makeStore(fetch: { _ in
+        let store = makeStore(fetch: {
             try await Task.sleep(for: .seconds(3600))
             return stats
         }, reportError: { _ in errorCount.withValue { $0 += 1 } })
@@ -25,7 +25,7 @@ final class StudyStatsFeatureTests {
     @Test func appearedLoadsOnlyWhenStatsIsNil() async {
         let fetchCount = LockIsolated(0)
         let stats = makeStats()
-        let store = makeStore(fetch: { _ in
+        let store = makeStore(fetch: {
             fetchCount.withValue { $0 += 1 }
             return stats
         })
@@ -43,7 +43,7 @@ final class StudyStatsFeatureTests {
         let stats = makeStats()
         var state = StudyStatsFeature.State()
         state.stats = stats
-        let store = makeStore(state: state, fetch: { _ in stats })
+        let store = makeStore(state: state, fetch: { stats })
         await store.send(.topicSelected("travel")) { $0.selectedTopic = "travel" }
         await store.send(.topicSelected(nil))
         await store.send(.partSelected("noun")) { $0.selectedPart = "noun" }
@@ -54,7 +54,7 @@ final class StudyStatsFeatureTests {
         let attempts = LockIsolated(0)
         let errorCount = LockIsolated(0)
         let stats = makeStats()
-        let store = makeStore(fetch: { _ in
+        let store = makeStore(fetch: {
             if attempts.withValue({ $0 += 1; return $0 }) == 1 {
                 do { try await Task.sleep(for: .seconds(3600)) } catch { throw CocoaError(.fileReadUnknown) }
             }
@@ -75,7 +75,7 @@ final class StudyStatsFeatureTests {
         let attempts = LockIsolated(0)
         let errors = LockIsolated<[NSError]>([])
         let stats = makeStats()
-        let store = makeStore(fetch: { _ in
+        let store = makeStore(fetch: {
             let attempt = attempts.withValue { $0 += 1; return $0 }
             if attempt == 1 { throw CocoaError(.fileReadUnknown) }
             return stats
@@ -101,7 +101,7 @@ final class StudyStatsFeatureTests {
         let stats = StudyStats(records: .init(histories: rows, sessions: []), now: statsDate())
         var state = StudyStatsFeature.State()
         state.stats = stats
-        let store = makeStore(state: state, fetch: { _ in stats })
+        let store = makeStore(state: state, fetch: { stats })
         await store.send(.wordsTapped)
         await store.receive(.delegate(.navigate(.words(stats.words))))
         #expect(stats.words.count == 2)
@@ -113,7 +113,7 @@ final class StudyStatsFeatureTests {
         state.stats = stats
         state.selectedTopic = "travel"
         state.selectedPart = "noun"
-        let store = makeStore(state: state, fetch: { _ in stats })
+        let store = makeStore(state: state, fetch: { stats })
         // 로딩 중엔 선택 유지, 새 통계 도착 시 초기화
         await store.send(.refresh) { $0.loadStatus = .loading(self.firstID) }
         await store.receive(.loaded(firstID, stats)) {
@@ -129,14 +129,13 @@ final class StudyStatsFeatureTests {
 
     private func makeStore(
         state: StudyStatsFeature.State = StudyStatsFeature.State(),
-        fetch: @escaping @Sendable (Date) async throws -> StudyStats,
+        fetch: @escaping @Sendable () async throws -> StudyStats,
         reportError: @escaping @Sendable (Error) -> Void = { _ in }
     ) -> TestStoreOf<StudyStatsFeature> {
         TestStore(initialState: state) {
             StudyStatsFeature()
         } withDependencies: {
             $0.studyStatsClient = StudyStatsClient(fetch: fetch, reportError: reportError)
-            $0.date = .constant(statsDate())
             $0.uuid = .incrementing
         }
     }

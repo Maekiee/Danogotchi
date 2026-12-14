@@ -47,7 +47,6 @@ struct CalendarFeature {
     private enum CancelID { case load }
 
     @Dependency(\.calendarClient) var client
-    @Dependency(\.date.now) var now
     @Dependency(\.uuid) var uuid
 
     var body: some ReducerOf<Self> {
@@ -125,13 +124,10 @@ struct CalendarFeature {
 
     private func load(_ state: inout State) -> Effect<Action> {
         let id = uuid()
-        let date = now
-        // \.calendar의 live 값은 자동 갱신 달력이라 시간대 변경 비교가 안 됨
-        let calendar = Calendar.current
         state.loadStatus = .loading(id)
         return .run { [client] send in
             do {
-                let result = try await client.fetch(date, calendar)
+                let result = try await client.fetch()
                 try Task.checkCancellation()
                 await send(.loaded(id, result))
             } catch is CancellationError {

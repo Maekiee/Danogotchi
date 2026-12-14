@@ -1,5 +1,4 @@
 import ComposableArchitecture
-import OSLog
 
 extension AppDependencies {
     /// 모든 기능 클라이언트의 live 값 설치, 앱 시작 때 한 번 호출
@@ -22,7 +21,7 @@ extension AppDependencies {
         return PhotoThemeClient(
             save: { imageData, crop in try await useCase.execute(imageData: imageData, crop: crop) },
             reportError: reportError,
-            previewPixelSize: { [height = Int(screenPixelSize.height)] in height }
+            previewPixelSize: Int(screenPixelSize.height)
         )
     }
 }

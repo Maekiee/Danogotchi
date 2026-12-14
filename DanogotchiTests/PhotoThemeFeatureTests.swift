@@ -228,7 +228,7 @@ final class PhotoThemeFeatureTests {
                 $0.photoThemeClient = PhotoThemeClient(
                     save: { imageData, crop in try await save.execute(imageData: imageData, crop: crop) },
                     reportError: { error in reportedErrors.withValue { $0.append(error) } },
-                    previewPixelSize: { 2556 }
+                    previewPixelSize: 2556
                 )
             }
         }

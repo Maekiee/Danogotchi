@@ -43,7 +43,6 @@ struct StudyStatsFeature {
     private enum CancelID { case load }
 
     @Dependency(\.studyStatsClient) var client
-    @Dependency(\.date.now) var now
     @Dependency(\.uuid) var uuid
 
     var body: some ReducerOf<Self> {
@@ -90,11 +89,10 @@ struct StudyStatsFeature {
 
     private func load(_ state: inout State) -> Effect<Action> {
         let id = uuid()
-        let date = now
         state.loadStatus = .loading(id)
         return .run { [client] send in
             do {
-                let stats = try await client.fetch(date)
+                let stats = try await client.fetch()
                 try Task.checkCancellation()
                 await send(.loaded(id, stats))
             } catch is CancellationError {

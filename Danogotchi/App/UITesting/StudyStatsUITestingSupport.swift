@@ -54,7 +54,7 @@
             }
             let records = StudyStatsRecords(histories: scenario == "empty" ? [] : histories, sessions: [])
             return StudyStatsClient(
-                fetch: { _ in
+                fetch: {
                     if scenario == "error" { throw CocoaError(.fileReadUnknown) }
                     return StudyStats(records: records, now: now)
                 },

@@ -18,7 +18,7 @@
                 StudyStatsView(store: Store(initialState: state) {
                     StudyStatsFeature()
                 } withDependencies: {
-                    $0.studyStatsClient.fetch = { now in StudyStats(records: records, now: now) }
+                    $0.studyStatsClient.fetch = { StudyStats(records: records, now: Date()) }
                     $0.studyStatsClient.reportError = { _ in }
                 })
             }

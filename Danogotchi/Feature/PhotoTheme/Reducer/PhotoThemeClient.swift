@@ -6,7 +6,7 @@ struct PhotoThemeClient {
     var save: @Sendable (_ imageData: Data, _ crop: PhotoThemeCrop) async throws -> Void
     var reportError: @Sendable (_ error: Error) -> Void
     /// 미리보기 디코딩 최대 픽셀 크기
-    var previewPixelSize: @Sendable () -> Int = { 0 }
+    var previewPixelSize = 0
 }
 
 extension PhotoThemeClient: TestDependencyKey {

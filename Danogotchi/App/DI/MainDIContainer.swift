@@ -75,7 +75,7 @@ final class MainDIContainer {
         let reportError = dependencies.reportError
         let calendarUseCase: FetchCalendarUseCase = DefaultFetchCalendarUseCase(repository: makeStatsHistoryRepository())
         values.calendarClient = CalendarClient(
-            fetch: { now, calendar in try await calendarUseCase.execute(now: now, calendar: calendar) },
+            fetch: { try await calendarUseCase.execute(now: Date(), calendar: .current) },
             reportError: { error in
                 AppLogger.database.error("캘린더 조회 실패: \(String(describing: error), privacy: .public)")
                 reportError(error)
@@ -83,7 +83,7 @@ final class MainDIContainer {
         )
         let statsUseCase: FetchStudyStatsUseCase = DefaultFetchStudyStatsUseCase(repository: makeStatsHistoryRepository())
         values.studyStatsClient = StudyStatsClient(
-            fetch: { now in try await statsUseCase.execute(now: now) },
+            fetch: { try await statsUseCase.execute(now: Date()) },
             reportError: { error in
                 AppLogger.database.error("학습 통계 조회 실패: \(String(describing: error), privacy: .public)")
                 reportError(error)
