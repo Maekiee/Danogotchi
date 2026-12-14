@@ -291,7 +291,7 @@ Status: approved
   - **지우기:** `OnboardingCoordinator`, 화면 3개의 ViewController·ViewModel·셀
   - **테스트:** `OnboardingInterestViewModelTests` 7, `EggSelectionViewModelTests` 4, `OnboardingPetNameViewModelTests` 10, `PersistenceViewModelTests` 중 1개 → 각 `FeatureTests`. 흐름 이동은 `OnboardingFlowFeatureTests`로 확인한다.
   - 확인: `OnboardingFlowUITests`, `PhotoThemeOnboardingUITests` 통과
-- [ ] 2-5. 설정 흐름 (2-3 뒤)
+- [x] 2-5. 설정 흐름 (2-3 뒤)
   - 브랜치 `refactor/swiftui-setting`
   - **새로 만들기:** `SettingFeature`, `SettingFlowFeature`와 `SettingClient`, `MailComposeView`, `SafariView`
     - `SettingFlowFeature`의 구성: `StackState`(searchTheme, photoTheme), `@Presents`(mail, safari, alert)
@@ -514,6 +514,26 @@ Status: approved
 - UIKit 레이아웃 테스트 3개는 지운다. 위 표에 이유를 적었다.
 
 ## 계획 변경 기록 (Deviations)
+- **2026-12-15 2-5에서 계획과 달라진 것:**
+  - **메일·Safari는 `@Presents`가 아니다:** 자식 Reducer가 없어서 `SettingFlowFeature.State`의 `mailBody: String?`과 `isPrivacyPolicyPresented`를 binding으로 띄운다. 알림만 `@Presents`다. 알림 설정 실패 알림은 `SettingFeature`가, 메일 알림은 `SettingFlowFeature`가 띄운다.
+  - **메뉴 동작은 흐름이 한다:** `SettingFeature`는 누른 메뉴를 delegate로 넘기기만 한다. 문의 메일 본문도 흐름이 `SettingClient.mailBody`로 받는다.
+  - **`SettingClient`:** 읽기(`appVersion`, `isReminderEnabled`, `appearanceMode`, `mailBody`)는 바로 부르고, `setReminderEnabled`(학습 기록을 viewContext로 읽음)·`setAppearanceMode`(창에 적용)·`canSendMail`은 `@MainActor`라 effect에서 부른다. 읽기를 바로 불러서 화면이 뜨는 첫 프레임부터 스위치와 화면 모드가 저장값이다.
+  - **개인정보 처리방침:** `fullScreenCover`로 띄운다. 전에도 전체 화면이었고 닫으면 `SettingTabViewController`를 다시 기록했다(`onDismiss`에서 기록). 왼쪽 끝을 쓸어 닫는 동작이 남는지는 확인하지 않았다.
+  - **메일을 보낸 뒤:** 작성 화면이 닫힌 뒤(`sheet(onDismiss:)`)에 "메일 전송 성공" 알림을 띄운다(`isMailSent`). 전에도 dismiss가 끝난 뒤에 띄웠다. 임시 저장·취소 때 남기던 디버그 로그는 옮기지 않았다.
+  - **앱스토어 링크:** TCA의 `openURL` 의존성으로 연다(View의 `openURL` 환경값 대신, 테스트에서 주소를 본다).
+  - **`AlertState.notice`:** 제목을 받을 수 있게 했다(기본값 "알림").
+  - **`AppearanceMode.icon`(`UIImage`)을 `symbolName`으로 바꿨다:** 쓰던 곳이 지운 화면뿐이다.
+  - **화면에서 달라진 것:** 행마다 구분선 두께(1/3pt)만큼 높아 맨 아래 행이 2pt 아래에 있다. 세그먼트 높이가 31pt다(전 32pt). 스위치·화면 모드·앱 버전 행은 눌러도 눌림 표시가 없다(전에는 잠깐 선택됐다 풀렸다).
+  - **접근성 트리에서 달라진 것:** 스위치에 라벨 "학습 알림"이 붙는다. 스위치·화면 모드·앱 버전 행은 식별자만 있는 컨테이너다(전에는 행 라벨·값이 있었다). 머리글에 제목 trait가 붙는다. 세그먼트 안 이미지의 라벨이 심벌 이름이다(세그먼트 버튼 라벨은 그대로 "시스템"·"라이트"·"다크"). Safari가 떠 있는 동안 아래 설정 화면 요소가 트리에 남는다. 그래서 화면 객체 `SettingScreen.browserDone`이 `setting.close`(라벨이 같은 "닫기")를 빼고 찾게 했다(테스트 본문과 단언은 그대로).
+  - **테스트:**
+    - `SettingFeatureTests` 5개: 옮긴 것 4, 더한 것 1(메뉴·닫기 전달). `sectionsFollowCategoryOrderAndVersionComesFromEnvironment`는 `versionComesFromEnvironment`가 됐다. 섹션은 View가 `SettingMenu.Category.allCases`를 그대로 그려서 Reducer에 볼 것이 없다.
+    - `SettingFlowFeatureTests` 9개: 옮긴 것 2(`selectingMenuEmitsActionAndOnlyInquiryBuildsMailBody`, `settingMyPhotoPushesPhotoThemeScreen`), 더한 것 7(메일 계정 없음 안내, 보낸 뒤 알림 시점, 취소·실패, 앱스토어·개인정보 처리방침, 테마 저장 뒤 pop, 내 사진 저장 뒤 루트로, 닫기 전달).
+    - 유스케이스 더블은 `SettingTestSupport.swift`로 옮겨 두 테스트가 함께 쓴다. `AppDIContainerTests`에서 `makeSettingTabViewModel` 줄을 지웠고 `LiveClientsTests`가 `settingClient`를 본다.
+  - **확인:**
+    - 전환 전과 후를 같은 조작으로 찍었다(`setshots.sh`: 목록, 메일 안내 알림, 화면 모드 2종, Safari × 라이트·다크). 식별자가 있는 요소의 x 위치와 크기가 같다.
+    - `SettingUITests` 5개와 `ExploreNavigationUITests`가 통과하고 `screen:` 순서가 0-1 기준과 같다. 직접 조작한 경로(설정 → 배경 테마 → 내 사진 → 뒤로 → 뒤로 → 닫기)도 같다.
+    - 직접 조작으로 본 것: 내 사진 저장 뒤 설정 목록으로, 검색 테마 저장 뒤 설정 목록으로, 개인정보 처리방침을 두 번 열고 닫기, 알림 설정 저장을 일부러 실패시켰을 때 알림이 뜨고 스위치가 되돌아오기.
+    - **확인하지 못한 것:** 메일 작성 화면(시뮬레이터에 메일 계정이 없다), 앱스토어 열기(시뮬레이터에 App Store가 없다).
 - **2026-12-15 2-4에서 계획과 달라진 것:**
   - **클라이언트는 `OnboardingClient` 하나다:** 관심 주제·펫 이름·흐름이 함께 쓴다(`selectInterest`, `createPet`, `isComplete`, `reportError`). 알 선택은 의존성이 없다. 첫 화면을 정하는 `hasSelectedTheme`은 `AppFlowCoordinator`가 읽어 `OnboardingFlowFeature.State(hasSelectedTheme:)`에 넘긴다.
   - **내 사진 테마를 저장한 뒤:** 저장 delegate를 받으면 화면만 닫고(`isPhotoThemeSaved`), `fullScreenCover(onDismiss:)`가 보내는 `photoThemeDismissed`에서 다음 갈래를 확인한다. 닫히기 전에 알 선택을 push하면 `screen:` 순서가 기준(SearchTheme → EggSelection)과 뒤바뀐다. UIKit도 dismiss가 끝난 뒤에 넘어갔다.

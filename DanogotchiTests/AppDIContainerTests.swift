@@ -19,8 +19,5 @@ final class AppDIContainerTests {
         let main = app.makeMainDIContainer()
         _ = main.makeExploreVocabViewModel()
         _ = main.makePetViewModel()
-
-        let setting = main.makeSettingDIContainer()
-        _ = setting.makeSettingTabViewModel()
     }
 }

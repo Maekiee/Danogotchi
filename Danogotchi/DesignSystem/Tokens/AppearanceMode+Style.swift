@@ -9,15 +9,12 @@ extension AppearanceMode {
         }
     }
 
-    var icon: UIImage? {
-        let name = switch self {
+    var symbolName: String {
+        switch self {
         case .system: "circle.lefthalf.filled"
         case .light: "sun.max"
         case .dark: "moon"
         }
-        let image = UIImage(systemName: name)
-        image?.accessibilityLabel = title
-        return image
     }
 
     var title: String {

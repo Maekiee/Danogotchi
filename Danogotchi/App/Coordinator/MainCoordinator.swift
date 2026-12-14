@@ -40,18 +40,18 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
     }
 
     func exploreVocabDidTapSetting() {
-        let nav = UINavigationController()
-        nav.modalPresentationStyle = .fullScreen
-        let settingCoordinator = SettingCoordinator(
-            container: container.makeSettingDIContainer(),
-            navigationController: nav
-        )
-        settingCoordinator.delegate = self
-        addChild(settingCoordinator)
-        settingCoordinator.start()
-        navigationController.present(nav, animated: true)
+        let onDelegate: @MainActor @Sendable (SettingFlowFeature.Action.Delegate) -> Void = { [weak self] _ in
+            self?.navigationController.dismiss(animated: true)
+        }
+        let store = Store(initialState: SettingFlowFeature.State()) {
+            SettingFlowFeature().forwarding(\.delegate, to: onDelegate)
+        }
+        let view = SettingFlowView(store: store, screenAspectRatio: container.makeSettingDIContainer().screenAspectRatio)
+        let vc = UIHostingController(rootView: view)
+        vc.modalPresentationStyle = .fullScreen
+        navigationController.present(vc, animated: true)
     }
-    
+
     /// 학습 통계
     func didTapCalendarButton() {
         let nav = UINavigationController()
@@ -135,11 +135,5 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
 extension MainCoordinator: PetViewControllerDelegate {
     func petDidTapClose() {
         navigationController.dismiss(animated: true)
-    }
-}
-
-extension MainCoordinator: SettingCoordinatorDelegate {
-    func settingCoordinatorDidFinish() {
-        childCoordinators.removeAll { $0 is SettingCoordinator }
     }
 }
