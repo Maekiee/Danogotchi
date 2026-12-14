@@ -5,6 +5,7 @@ struct VocabBookDetailView: View {
     @Bindable var store: StoreOf<VocabBookDetailFeature>
 
     var body: some View {
+        let menu = $store.scope(state: \.menu, action: \.menu)
         ScrollView {
             LazyVStack(spacing: AppSpacing.space16) {
                 ForEach(store.words, id: \.word.id) { item in
@@ -13,7 +14,8 @@ struct VocabBookDetailView: View {
                         onMore: { store.send(.moreTapped(item.word)) },
                         onSave: { store.send(.saveTapped(item.word)) }
                     )
-                    .confirmationDialog(menu(for: item.word))
+                    // 메뉴를 연 단어의 카드에만 메뉴를 붙인다(iOS 26부터 메뉴가 붙인 뷰를 가리키며 뜬다)
+                    .confirmationDialog(store.menuVocabID == item.word.id ? menu : .constant(nil))
                 }
             }
             .padding(AppSpacing.space16)
@@ -53,17 +55,6 @@ struct VocabBookDetailView: View {
             store.send(.appeared)
         }
         .alert($store.scope(state: \.alert, action: \.alert))
-    }
-
-    /// 메뉴를 연 단어의 카드에만 메뉴를 붙인다(iOS 26부터 메뉴가 붙인 뷰를 가리키며 뜬다)
-    private func menu(
-        for vocab: Vocab
-    ) -> Binding<Store<ConfirmationDialogState<VocabBookDetailFeature.Action.Menu>, VocabBookDetailFeature.Action.Menu>?> {
-        let menu = $store.scope(state: \.menu, action: \.menu)
-        return Binding(
-            get: { store.menuVocabID == vocab.id ? menu.wrappedValue : nil },
-            set: { menu.wrappedValue = $0 }
-        )
     }
 
     private var addButton: some View {

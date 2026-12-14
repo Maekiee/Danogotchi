@@ -9,7 +9,7 @@ struct EggSelectionView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("함께할 알을 골라주세요")
-                .font(AppFont.font(.semibold, size: 28))
+                .font(AppFont.screenTitle)
                 .foregroundStyle(AppColor.textPrimary)
             eggs
                 .padding(.top, AppSpacing.space24)

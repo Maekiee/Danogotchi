@@ -9,10 +9,7 @@ struct SearchThemeView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            RoundedTextField(placeholder: String(localized: "이미지를 검색해주세요"), text: $store.searchText)
-                .accessibilityIdentifier("searchTheme.searchField")
-                .onSubmit { store.send(.searchSubmitted) }
-                .disabled(store.isSaving)
+            SearchThemeField(store: store)
                 .padding(.top, AppSpacing.space12)
                 .padding(.horizontal, AppSpacing.space16)
             results
@@ -50,7 +47,7 @@ struct SearchThemeView: View {
 
     private var header: some View {
         Text("배경 테마를 골라주세요")
-            .font(AppFont.font(.semibold, size: 28))
+            .font(AppFont.screenTitle)
             .foregroundStyle(AppColor.textPrimary)
             .padding(.trailing, 44 + AppSpacing.space8)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -111,6 +108,18 @@ struct SearchThemeView: View {
                     .tint(AppColor.textPrimary)
             }
         }
+    }
+}
+
+/// 검색어를 이 뷰만 읽어서 글자를 칠 때 목록을 다시 계산하지 않는다
+private struct SearchThemeField: View {
+    @Bindable var store: StoreOf<SearchThemeFeature>
+
+    var body: some View {
+        RoundedTextField(placeholder: String(localized: "이미지를 검색해주세요"), text: $store.searchText)
+            .accessibilityIdentifier("searchTheme.searchField")
+            .onSubmit { store.send(.searchSubmitted) }
+            .disabled(store.isSaving)
     }
 }
 

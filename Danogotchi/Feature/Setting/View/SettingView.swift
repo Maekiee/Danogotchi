@@ -11,7 +11,7 @@ struct SettingView: View {
                     ForEach(category.list, id: \.action) { menu in
                         row(menu)
                             .frame(minHeight: 52)
-                            .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+                            .listRowInsets(EdgeInsets(top: 0, leading: AppSpacing.space20, bottom: 0, trailing: AppSpacing.space20))
                             .listRowBackground(AppColor.card)
                     }
                 } header: {
@@ -19,7 +19,12 @@ struct SettingView: View {
                         .font(AppFont.font(.medium, size: 17))
                         .foregroundStyle(AppColor.textPrimary)
                         .textCase(nil)
-                        .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 8, trailing: 0))
+                        .listRowInsets(EdgeInsets(
+                            top: AppSpacing.space8,
+                            leading: AppSpacing.space4,
+                            bottom: AppSpacing.space8,
+                            trailing: 0
+                        ))
                 }
             }
         }
@@ -46,24 +51,17 @@ struct SettingView: View {
 
     @ViewBuilder
     private func row(_ menu: SettingMenu) -> some View {
-        let identifier = "setting.menu.\(menu.action.rawValue)"
         switch menu.action {
         case .studyReminder:
-            HStack {
-                title(menu)
-                Spacer()
+            labeled(menu) {
                 Toggle(menu.title, isOn: $store.isReminderOn)
                     .labelsHidden()
                     // 스위치가 자기 틀보다 2pt 오른쪽까지 그려진다
-                    .padding(.trailing, 2)
+                    .padding(.trailing, AppSpacing.space2)
                     .accessibilityIdentifier("setting.reminderSwitch")
             }
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier(identifier)
         case .appearanceMode:
-            HStack {
-                title(menu)
-                Spacer()
+            labeled(menu) {
                 Picker(menu.title, selection: $store.appearanceMode) {
                     ForEach(AppearanceMode.allCases, id: \.self) { mode in
                         Image(systemName: mode.symbolName)
@@ -75,17 +73,11 @@ struct SettingView: View {
                 .fixedSize()
                 .accessibilityIdentifier("setting.appearanceControl")
             }
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier(identifier)
         case .appVersion:
-            HStack {
-                title(menu)
-                Spacer()
+            labeled(menu) {
                 Text(store.appVersion)
                     .foregroundStyle(AppColor.textSecondary)
             }
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier(identifier)
         case .searchTheme, .inquiry, .appStore, .privacyPolicy:
             Button {
                 store.send(.menuTapped(menu.action))
@@ -96,11 +88,27 @@ struct SettingView: View {
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Color(.tertiaryLabel))
-                        .padding(.trailing, 2)
+                        // UIKit 목록의 화살표 자리와 맞춘다
+                        .padding(.trailing, AppSpacing.space2)
                 }
             }
-            .accessibilityIdentifier(identifier)
+            .accessibilityIdentifier(identifier(menu))
         }
+    }
+
+    /// 제목과 오른쪽 요소를 한 줄에 놓는다. 행 식별자는 컨테이너에 붙여 안쪽 요소의 식별자를 남긴다
+    private func labeled(_ menu: SettingMenu, @ViewBuilder trailing: () -> some View) -> some View {
+        HStack {
+            title(menu)
+            Spacer()
+            trailing()
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(identifier(menu))
+    }
+
+    private func identifier(_ menu: SettingMenu) -> String {
+        "setting.menu.\(menu.action.rawValue)"
     }
 
     private func title(_ menu: SettingMenu) -> some View {

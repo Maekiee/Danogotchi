@@ -30,7 +30,7 @@ struct AddVocabFeature {
     enum Action: BindableAction {
         case binding(BindingAction<State>)
         case saveButtonTapped
-        case saveResponse(Result<Bool, Error>)
+        case saveResponse(Result<Void, Error>)
         case toastDismissed
         case alert(PresentationAction<Never>)
         case delegate(Delegate)
@@ -57,7 +57,6 @@ struct AddVocabFeature {
                             } else {
                                 try await client.add(word, meaning, partOfSpeech)
                             }
-                            return true
                         }))
                 }
 

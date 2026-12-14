@@ -32,7 +32,7 @@ struct VocabBookDetailFeature {
         case saveResponse(Vocab.ID, Result<Bool, Error>)
         case moreTapped(Vocab)
         case menu(PresentationAction<Menu>)
-        case deleteResponse(Vocab.ID, Result<Bool, Error>)
+        case deleteResponse(Vocab.ID, Result<Void, Error>)
         case addButtonTapped
         case toastDismissed
         case alert(PresentationAction<Never>)
@@ -61,9 +61,7 @@ struct VocabBookDetailFeature {
                 state.isLoadingWords = true
                 return .merge(
                     .run { [client, key = state.key, loaded = state.words.map(\.word)] send in
-                        let result = await Result { try await client.fetchWords(key, loaded) }
-                        guard !Task.isCancelled else { return }
-                        await send(.wordsResponse(result))
+                        await send(.wordsResponse(Result { try await client.fetchWords(key, loaded) }))
                     }
                     .cancellable(id: CancelID.load, cancelInFlight: true),
                     .run { [client, key = state.key] send in
@@ -135,10 +133,7 @@ struct VocabBookDetailFeature {
 
             case let .menu(.presented(.deleteTapped(vocab))):
                 return .run { [client] send in
-                    await send(.deleteResponse(vocab.id, Result {
-                        try await client.delete(vocab)
-                        return true
-                    }))
+                    await send(.deleteResponse(vocab.id, Result { try await client.delete(vocab) }))
                 }
 
             case let .deleteResponse(id, .success):

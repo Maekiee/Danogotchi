@@ -16,7 +16,7 @@ struct VocabBookDetailCard: View {
                         .foregroundStyle(AppColor.black)
                         .padding(.horizontal, AppSpacing.space12)
                         .frame(height: 24)
-                        .roundedBorder(AppColor.black, width: AppBorder.regular, radius: 12)
+                        .roundedBorder(AppColor.black, width: AppBorder.regular, radius: AppRadius.radius12)
                 }
                 Spacer()
                 if isMyBook { moreButton } else { saveButton }
@@ -50,15 +50,18 @@ struct VocabBookDetailCard: View {
         .accessibilityIdentifier("bookDetail.cell.\(item.cardTitle)")
     }
 
+    /// 소수점 아래는 버린다
+    private var accuracyPercent: Int { Int(item.accuracy * 100) }
+
     private var accuracy: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(verbatim: "\(Int(item.accuracy * 100))")
+            Text(verbatim: "\(accuracyPercent)")
                 .font(AppFont.largeDisplay)
             Text(verbatim: "%")
                 .font(AppFont.font(.bold, size: 14))
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(Int(item.accuracy * 100))%"))
+        .accessibilityLabel(Text(verbatim: "\(accuracyPercent)%"))
         .accessibilityAddTraits(.isStaticText)
     }
 

@@ -54,9 +54,9 @@ struct WaterfallColumns<Item: Identifiable, Cell: View>: View {
     }
 
     /// 열마다 들어가는 항목 번호. 높이가 같은 열이면 앞 열에 놓는다
-    static func columns(heights: [CGFloat], spacing: CGFloat, count: Int = 2) -> [[Int]] {
-        var columns = [[Int]](repeating: [], count: count)
-        var bottoms = [CGFloat](repeating: 0, count: count)
+    static func columns(heights: [CGFloat], spacing: CGFloat) -> [[Int]] {
+        var columns = [[Int]](repeating: [], count: 2)
+        var bottoms = [CGFloat](repeating: 0, count: 2)
         for (index, height) in heights.enumerated() {
             let column = bottoms.firstIndex(of: bottoms.min() ?? 0) ?? 0
             columns[column].append(index)

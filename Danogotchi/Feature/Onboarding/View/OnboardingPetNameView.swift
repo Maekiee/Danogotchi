@@ -7,7 +7,7 @@ struct OnboardingPetNameView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("이름을 지어주세요")
-                .font(AppFont.font(.semibold, size: 28))
+                .font(AppFont.screenTitle)
                 .foregroundStyle(AppColor.textPrimary)
             RoundedTextField(placeholder: String(localized: "이름"), text: $store.name)
                 .accessibilityIdentifier("petName.field")

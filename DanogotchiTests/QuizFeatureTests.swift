@@ -25,7 +25,7 @@ final class QuizFeatureTests {
         await fixture.store.send(.choiceTapped(fixture.store.state.correctIndex))
         await fixture.store.receive(\.recordResponse.failure)
         #expect(fixture.store.state.alert == .saveFailure(isRetryable: true))
-        #expect(fixture.store.state.answerResult == nil)
+        #expect(fixture.store.state.selectedIndex == nil)
         #expect(!fixture.store.state.canAnswer)
         #expect(fixture.commits.value.isEmpty)
 
@@ -39,7 +39,7 @@ final class QuizFeatureTests {
         await fixture.store.receive(\.recordResponse.success)
         #expect(fixture.records.value.count == 2)
         #expect(fixture.records.value.first == fixture.records.value.last)
-        #expect(fixture.store.state.answerResult?.isCorrect == true)
+        #expect(fixture.store.state.selectedIndex == fixture.store.state.correctIndex)
 
         await fixture.clock.advance(by: .seconds(1))
         await fixture.store.receive(\.delegate.completed, fixture.result(correct: 1, earned: 20))
@@ -74,7 +74,7 @@ final class QuizFeatureTests {
         await fixture.store.receive(\.recordResponse.failure)
 
         #expect(fixture.store.state.alert == .saveFailure(isRetryable: false))
-        #expect(fixture.store.state.answerResult == nil)
+        #expect(fixture.store.state.selectedIndex == nil)
         #expect(!fixture.store.state.canAnswer)
     }
 
@@ -98,7 +98,7 @@ final class QuizFeatureTests {
         let fixture = Fixture(questionCount: 2)
         #expect(Set(fixture.store.state.choices).count == 4)
         await fixture.answer()
-        #expect(fixture.store.state.answerResult?.isCorrect == true)
+        #expect(fixture.store.state.selectedIndex == fixture.store.state.correctIndex)
 
         // 1초 뒤 다음 문제로 넘어간다
         await fixture.clock.advance(by: .seconds(1))
@@ -106,7 +106,8 @@ final class QuizFeatureTests {
         #expect(fixture.store.state.canAnswer)
         #expect(fixture.store.state.progressTitle == "2 / 2")
         await fixture.answer(correct: false)
-        #expect(fixture.store.state.answerResult?.isCorrect == false)
+        #expect(fixture.store.state.selectedIndex != nil)
+        #expect(fixture.store.state.selectedIndex != fixture.store.state.correctIndex)
 
         await fixture.clock.advance(by: .seconds(1))
         await fixture.store.receive(

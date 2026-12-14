@@ -4,7 +4,7 @@ import Foundation
 /// 단어장 목록 → 단어장 상세 → 단어 추가·수정
 @Reducer
 struct LibraryFlowFeature {
-    @Reducer
+    @Reducer(state: .equatable)
     enum Path {
         case bookDetail(VocabBookDetailFeature)
         case addVocab(AddVocabFeature)
@@ -61,5 +61,3 @@ struct LibraryFlowFeature {
         .forEach(\.path, action: \.path)
     }
 }
-
-extension LibraryFlowFeature.Path.State: Equatable {}

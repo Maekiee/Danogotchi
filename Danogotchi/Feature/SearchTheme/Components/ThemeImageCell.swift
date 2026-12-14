@@ -45,7 +45,7 @@ struct ThemeImageCell: View {
             .contentShape(Rectangle())
             .task(id: item.thumbnailUrl) {
                 guard let url = URL(string: item.thumbnailUrl) else { return }
-                loaded = await loader.load(url: url)
+                loaded = if let cached = loader.cachedImage(for: url) { cached } else { await loader.load(url: url) }
             }
     }
 }

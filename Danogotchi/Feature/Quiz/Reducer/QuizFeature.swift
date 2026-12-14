@@ -19,14 +19,8 @@ struct QuizFeature {
 
         struct PendingAnswer: Equatable {
             let word: Vocab
-            let result: AnswerResult
-            let answer: QuizAnswer
-        }
-
-        struct AnswerResult: Equatable {
-            let isCorrect: Bool
             let selectedIndex: Int
-            let correctIndex: Int
+            let answer: QuizAnswer
         }
 
         let quizData: QuizData
@@ -35,7 +29,8 @@ struct QuizFeature {
         var choices: [String] = []
         var correctIndex = 0
         var phase = Phase.acceptingAnswer
-        var answerResult: AnswerResult?
+        /// 채점이 끝난 문제에서 고른 보기
+        var selectedIndex: Int?
         var correctCount = 0
         var earnedExperience = 0
         var incorrectWords: [Vocab] = []
@@ -103,24 +98,23 @@ struct QuizFeature {
             case let .choiceTapped(selected):
                 guard state.phase == .acceptingAnswer, let word = state.word,
                       state.choices.indices.contains(selected) else { return .none }
-                let isCorrect = selected == state.correctIndex
                 return save(State.PendingAnswer(
                     word: word,
-                    result: State.AnswerResult(isCorrect: isCorrect, selectedIndex: selected, correctIndex: state.correctIndex),
-                    answer: QuizAnswer(id: uuid(), word: word, isCorrect: isCorrect, createAt: now,
+                    selectedIndex: selected,
+                    answer: QuizAnswer(id: uuid(), word: word, isCorrect: selected == state.correctIndex, createAt: now,
                                        session: state.session, questionIndex: state.index)
                 ), in: &state)
 
             case let .recordResponse(.success(earned)):
                 guard case let .answerFailed(pending) = state.phase else { return .none }
                 state.earnedExperience += earned
-                if pending.result.isCorrect {
+                if pending.answer.history.isCorrect {
                     state.correctCount += 1
                 } else {
                     state.incorrectWords.append(pending.word)
                 }
                 state.phase = .answered
-                state.answerResult = pending.result
+                state.selectedIndex = pending.selectedIndex
                 return .run { send in
                     try await clock.sleep(for: .seconds(1))
                     await send(.advance)
@@ -137,7 +131,7 @@ struct QuizFeature {
                 guard state.index + 1 < state.quizData.words.count else { return commit(&state) }
                 state.phase = .acceptingAnswer
                 state.index += 1
-                state.answerResult = nil
+                state.selectedIndex = nil
                 state.makeChoices()
                 return .none
 

@@ -64,9 +64,9 @@ struct QuizView: View {
 
     /// 고른 보기는 정오답 색, 틀렸으면 정답 보기도 함께 표시
     private func style(at index: Int) -> ChoiceButton.Style {
-        guard let result = store.answerResult else { return .idle }
-        if index == result.correctIndex { return .correct }
-        return index == result.selectedIndex ? .wrong : .idle
+        guard let selected = store.selectedIndex else { return .idle }
+        if index == store.correctIndex { return .correct }
+        return index == selected ? .wrong : .idle
     }
 }
 
