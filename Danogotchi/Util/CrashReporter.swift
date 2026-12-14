@@ -1,6 +1,7 @@
 import CoreData
 import FirebaseCrashlytics
 import Foundation
+import OSLog
 
 enum CrashReporter {
     /// Crashlytics 전송을 허용하는 userInfo 키
@@ -44,6 +45,10 @@ enum CrashReporter {
     /// 화면 breadcrumb와 current_screen 갱신, Amplitude 화면 조회 전송
     static func screenDidAppear(_ name: String) {
         log("screen: \(name)")
+        #if DEBUG
+            // SwiftUI 전환 전후 화면 진입 순서 비교용
+            AppLogger.ui.debug("screen: \(name, privacy: .public)")
+        #endif
         setValue(name, for: .currentScreen)
         AnalyticsReporter.screenViewed(name)
     }
