@@ -79,18 +79,15 @@ struct SearchThemeView: View {
         WaterfallColumns(items: store.images, aspectRatio: \.aspectRatio) {
             store.send(.endReached)
         } cell: { image in
+            let isSelected = image.themeImageUrl == store.selectedThemeURL
             Button {
                 store.send(.imageTapped(image))
             } label: {
-                ThemeImageCell(
-                    item: image,
-                    isSelected: image.themeImageUrl == store.selectedThemeURL,
-                    loader: imageLoader
-                )
+                ThemeImageCell(item: image, isSelected: isSelected, loader: imageLoader)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("searchTheme.cell.\(image.id)")
-            .accessibilityAddTraits(image.themeImageUrl == store.selectedThemeURL ? .isSelected : [])
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
         // 검색어가 바뀌면 목록을 맨 위에서 다시 보여 준다
         .id(store.query)

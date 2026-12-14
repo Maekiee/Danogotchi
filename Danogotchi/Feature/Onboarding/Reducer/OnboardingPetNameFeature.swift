@@ -15,7 +15,8 @@ struct OnboardingPetNameFeature {
         /// 앞뒤 공백을 뺀 이름이 1자 이상 상한 이하일 때만 값이 있다
         var validName: String? {
             let name = trimmedName
-            return name.isEmpty || name.count > Self.maxNameLength ? nil : name
+            guard !name.isEmpty, name.count <= Self.maxNameLength else { return nil }
+            return name
         }
 
         var errorMessage: String? {
