@@ -1,4 +1,6 @@
+import ComposableArchitecture
 import OSLog
+import SwiftUI
 import UIKit
 
 final class AppFlowCoordinator: Coordinator {
@@ -75,22 +77,16 @@ extension AppFlowCoordinator {
     }
     
     private func startOnBoardingFlow() {
-        let nav = UINavigationController()
-        nav.isNavigationBarHidden = true
-        let onboardingCoordinator = OnboardingCoordinator(
-            navigationController: nav,
-            container: container.makeOnboardingDIContainer()
+        let onboarding = container.makeOnboardingDIContainer()
+        let onDelegate: @MainActor @Sendable (OnboardingFlowFeature.Action.Delegate) -> Void = { [weak self] _ in
+            self?.switchToMainScene()
+        }
+        let hasSelectedTheme = onboarding.makeOnboardingProgressUseCase().hasSelectedTheme
+        let store = Store(initialState: OnboardingFlowFeature.State(hasSelectedTheme: hasSelectedTheme)) {
+            OnboardingFlowFeature().forwarding(\.delegate, to: onDelegate)
+        }
+        window.rootViewController = UIHostingController(
+            rootView: OnboardingFlowView(store: store, screenAspectRatio: onboarding.screenAspectRatio)
         )
-        onboardingCoordinator.delegate = self
-        addChild(onboardingCoordinator)
-        onboardingCoordinator.start()
-        window.rootViewController = nav
-    }
-}
-
-extension AppFlowCoordinator: OnboardingCoordinatorDelegate {
-    func onboardingDidComplete() {
-        childCoordinators.removeAll { $0 is OnboardingCoordinator }
-        switchToMainScene()
     }
 }

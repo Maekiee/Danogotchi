@@ -16,29 +16,21 @@ final class OnboardingDIContainer {
         dependencies.makeOnboardingProgressUseCase()
     }
 
-    func makeOnboardingInterestViewModel() -> OnboardingInterestViewModel {
-        OnboardingInterestViewModel(selectInterestUseCase: DefaultSelectInterestUseCase(
-            // 온보딩에서는 vocab_book_toggled를 보내지 않음, interest_selected만 기록
-            setActiveBookUseCase: dependencies.makeSetActiveBookUseCase(analytics: NoopAnalyticsTracker()),
-            vocabBookRepository: dependencies.vocabBookRepository,
-            analytics: dependencies.analytics
-        ))
-    }
-
     /// 이 흐름의 클라이언트 live 값 설치
-    func installLiveClients(into _: inout DependencyValues) {}
-
-    func makeEggSelectionViewModel() -> EggSelectionViewModel {
-        EggSelectionViewModel()
-    }
-
-    func makeOnboardingPetNameViewModel(petType: PetType) -> OnboardingPetNameViewModel {
-        OnboardingPetNameViewModel(
+    func installLiveClients(into values: inout DependencyValues) {
+        values.onboardingClient = .live(
+            selectInterestUseCase: DefaultSelectInterestUseCase(
+                // 온보딩에서는 vocab_book_toggled를 보내지 않음, interest_selected만 기록
+                setActiveBookUseCase: dependencies.makeSetActiveBookUseCase(analytics: NoopAnalyticsTracker()),
+                vocabBookRepository: dependencies.vocabBookRepository,
+                analytics: dependencies.analytics
+            ),
             createPetUseCase: DefaultCreatePetUseCase(
                 petRepository: dependencies.petRepository,
                 analytics: dependencies.analytics
             ),
-            petType: petType
+            progressUseCase: makeOnboardingProgressUseCase(),
+            reportError: reportError
         )
     }
 }

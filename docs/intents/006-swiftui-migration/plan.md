@@ -276,7 +276,7 @@ Status: approved
   - **지우기:** `SearchThemeViewController`, `SearchThemeViewModel`, `ThemeImageCollectionViewCell`, `WaterFallLayout.swift`
   - **테스트:** `SearchThemeViewModelTests` 6, `SearchThemeSavingTests` 4 → `SearchThemeFeatureTests`. `WaterfallLayoutTests` 5 → `WaterfallColumnsTests` 2(3개는 대응표의 이유로 지움).
   - 확인: `OnboardingFlowUITests`(테마 부분), `SettingUITests`(테마 부분), `PhotoThemeOnboardingUITests` 통과
-- [ ] 2-4. 온보딩 흐름 (2-3 뒤)
+- [x] 2-4. 온보딩 흐름 (2-3 뒤)
   - 브랜치 `refactor/swiftui-onboarding`
   - **새로 만들기:** `OnboardingInterestFeature`, `EggSelectionFeature`, `OnboardingPetNameFeature`, `OnboardingFlowFeature`와 각 Client
     - `OnboardingFlowFeature`의 구성: 루트 interest 또는 eggSelection, `StackState`(searchTheme, eggSelection, petName), `@Presents` photoTheme
@@ -514,6 +514,22 @@ Status: approved
 - UIKit 레이아웃 테스트 3개는 지운다. 위 표에 이유를 적었다.
 
 ## 계획 변경 기록 (Deviations)
+- **2026-12-15 2-4에서 계획과 달라진 것:**
+  - **클라이언트는 `OnboardingClient` 하나다:** 관심 주제·펫 이름·흐름이 함께 쓴다(`selectInterest`, `createPet`, `isComplete`, `reportError`). 알 선택은 의존성이 없다. 첫 화면을 정하는 `hasSelectedTheme`은 `AppFlowCoordinator`가 읽어 `OnboardingFlowFeature.State(hasSelectedTheme:)`에 넘긴다.
+  - **내 사진 테마를 저장한 뒤:** 저장 delegate를 받으면 화면만 닫고(`isPhotoThemeSaved`), `fullScreenCover(onDismiss:)`가 보내는 `photoThemeDismissed`에서 다음 갈래를 확인한다. 닫히기 전에 알 선택을 push하면 `screen:` 순서가 기준(SearchTheme → EggSelection)과 뒤바뀐다. UIKit도 dismiss가 끝난 뒤에 넘어갔다.
+  - **`PhotoThemeView` 제목:** `navigationBarTitleDisplayMode(.inline)`을 붙였다. SwiftUI `NavigationStack`의 첫 화면이 되면 큰 제목으로 나온다.
+  - **펫 만들기:** 클라이언트 호출이 effect라 `isSaving`을 두고, 만드는 중에 완료를 다시 눌러도 한 번만 만든다.
+  - **알 칸:** `Button`이고 준비중 칸은 `disabled`다(누르면 아무 일도 없다, 전과 같다). 기본 버튼 스타일은 비활성 칸을 한 번 더 흐리게 해서 아무것도 바꾸지 않는 `EggButtonStyle`을 쓴다. Reducer도 준비중 칸을 고르지 않는다.
+  - **뒤로 가기:** 내비게이션 바를 숨긴 화면은 SwiftUI에서도 왼쪽 끝을 쓸어 뒤로 가지 못한다(iOS 27.2에서 확인, 전과 같다).
+  - **접근성 트리에서 달라진 것:** 관심 주제 칸과 알 칸이 `Button`이다(전에는 식별자만 있는 셀, 알 칸은 `StaticText`). 라벨·식별자·선택 trait는 같다. 관심 주제 목록이 `collectionView`가 아니라서 화면 객체 `OnboardingInterestScreen.firstTopic`의 쿼리 종류를 바꿨다. 내 사진 테마가 떠 있는 동안 아래 배경 테마 검색 요소가 트리에 남는다.
+  - **지운 것:** 계획에 적은 것에 더해 `OnboardingInterestItem`(State가 고른 주제만 든다). `EggItem`은 그대로 쓴다. `OnboardingDIContainer`에는 `installLiveClients`, `makeOnboardingProgressUseCase`, `screenAspectRatio`만 남았다.
+  - **테스트:**
+    - 옮긴 것: `OnboardingInterestFeatureTests` 8(`PersistenceViewModelTests`의 1개 포함, 그 파일은 지웠다), `EggSelectionFeatureTests` 4, `OnboardingPetNameFeatureTests` 10. 실제 유스케이스를 인메모리 Core Data에 올리는 `OnboardingTestEnvironment`(`OnboardingTestSupport.swift`)를 함께 쓴다.
+    - `selectionWhileDownloadingIsIgnored`는 받는 중인 State에서 시작한다(effect가 끝나는 시점에 기대지 않는다). `emptyInputShowsNoGuidanceAndLocksDone`은 방출 횟수 대신 값만 본다(State에서 계산하는 값이라 방출이 없다).
+    - `OnboardingFlowFeatureTests` 10개를 새로 썼다. 스택에서 빠질 때 배경 테마 검색의 요청이 취소되는지도 여기서 본다(2-3에서 넘긴 것).
+    - `AppFlowCoordinatorTests.onboardingCompletionReplacesOnboardingWithMainFlow`는 `OnboardingCoordinator` 없이 `switchToMainScene()`을 불러 확인한다.
+    - `AppDIContainerTests`에서 온보딩 `make*ViewModel` 3줄을 지웠다. `LiveClientsTests`가 `onboardingClient`를 본다.
+  - **확인:** 전환 전과 후를 같은 조작으로 찍었다(`onbshots.sh`: 관심 주제 3종, 내 사진, 알 선택 3종, 펫 이름 3종 × 라이트·다크). 식별자가 있는 요소의 위치와 크기가 같다. `OnboardingFlowUITests`·`PhotoThemeOnboardingUITests` 8개가 재시도 없이 통과하고 `screen:` 순서가 0-1 기준과 같다.
 - **2026-12-15 2-3에서 계획과 달라진 것:**
   - **다음 쪽을 읽는 조건:** 끝 근처 항목의 `onAppear`를 쓰지 않는다. iOS 27.2에서 `LazyVStack`이 화면 아래 480pt쯤까지 칸을 미리 만들고 `onAppear`도 부른다. 그대로 두면 스크롤하기 전에 둘째 쪽을 읽어 `test_scrollingThemeResultsLoadsNextPage`의 단언과 어긋난다. `WaterfallColumns`가 목록 내용의 아래 끝을 스크롤 좌표로 재서(`PreferenceKey`), 화면 아래 100pt 안으로 들어올 때마다 한 번 `onEndReached`를 부른다. UIKit 화면이 쓰던 조건과 같다.
   - **`WaterfallColumns`:** `ScrollView`까지 포함한다(열 폭을 알아야 높이를 계산해 짧은 열을 고를 수 있다). 열 배치 함수는 `columns(heights:spacing:count:)`다. 칸은 `LazyVStack` 두 개에 나눠 놓는다.

@@ -22,6 +22,7 @@ final class LiveClientsTests {
             @Dependency(\.vocabBookDetailClient) var bookDetail
             @Dependency(\.addVocabClient) var addVocab
             @Dependency(\.searchThemeClient) var searchTheme
+            @Dependency(\.onboardingClient) var onboarding
 
             // 저장소를 열지 않아 조회 자체는 실패할 수 있다 — 연결 여부만 본다
             _ = try? await calendar.fetch()
@@ -32,6 +33,7 @@ final class LiveClientsTests {
             _ = try? await addVocab.update(UUID(), "", "", .noun)
             // 빈 주소라 내려받기 전에 실패한다
             _ = try? await searchTheme.save("")
+            _ = try? await onboarding.isComplete()
             #expect(photoTheme.previewPixelSize == 2556)
         }
     }
