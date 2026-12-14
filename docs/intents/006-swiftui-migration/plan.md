@@ -72,7 +72,10 @@ Status: approved
 
 **모든 단계에 공통으로 적용하는 규칙:**
 
-- **브랜치:** `develop/v2.6.0`에서 `refactor/swiftui-<slug>`로 만들고, PR은 `/request-review` 흐름으로 `develop/v2.6.0`에 보낸다. 0-2만 PR을 만들지 않는다.
+- **브랜치:** `develop/v2.6.0`에서 `refactor/swiftui-<slug>`로 만들고, PR은 `/request-review` 흐름으로 `develop/v2.6.0`에 보낸다.
+  - 0단계와 1단계는 단계마다 브랜치 하나, PR 하나다. 하위 단계(0-1, 0-2, 1-1 ~ 1-5)는 커밋 단위다.
+  - 0단계는 `refactor/swiftui-baseline`, 1단계는 `refactor/swiftui-foundation`이다.
+  - 2단계와 3단계는 하위 단계마다 브랜치와 PR을 만든다.
 - **확인 순서:**
   1. 영향받는 단위 테스트 suite를 실행한다.
   2. PR 전에 Unit·Integration 플랜을 실행한다.
@@ -84,13 +87,12 @@ Status: approved
 ### 0. 준비
 
 - [ ] 0-1. 마이그레이션 전 기록
-  - 브랜치 `refactor/swiftui-baseline`
   - **로그 추가:** `CrashReporter.screenDidAppear`에 `#if DEBUG` `AppLogger.ui.debug("screen: \(name, privacy: .public)")`를 더한다.
   - **화면 진입 기록 기준:** spec A1~A19 조작을 MobileBuildMCP로 한 번씩 하고, `screen:` 로그 순서를 `docs/swiftui-migration.md`의 "화면 진입 기록 기준"에 흐름별로 적는다. 모달을 닫은 뒤 다시 기록되는 것도 포함한다.
   - **전후 비교 "전" 칸:** spec 설계 "비교 자료" 표의 항목을 잰다.
   - 확인: Unit 플랜 통과, 기록 문서 작성
 - [ ] 0-2. 시험
-  - 버리는 브랜치 `spike/swiftui-migration`. PR은 만들지 않고, 결과만 `docs/swiftui-migration.md` "시험 결과"에 0-1 PR과 같은 방식으로 따로 올린다.
+  - 시험 코드는 버리는 브랜치 `spike/swiftui-migration`에 두고 push하지 않는다. 결과만 `docs/swiftui-migration.md` "시험 결과"에 적어 0단계 브랜치에 커밋한다.
   - **시험 환경:**
     - 로컬 런타임 iOS 26.5, 27.2에서 시험한다.
     - iOS 17 런타임이 없으므로 설치할지 사용자에게 묻는다. 설치하지 않으면 iOS 17은 확인하지 못한 것으로 적는다.
@@ -129,17 +131,15 @@ Status: approved
 
 ### 1. 공용 준비
 
-1-1 ~ 1-5는 차례로 합친다. 1-5는 다른 단계와 병렬로 해도 된다.
+1-1 ~ 1-5는 한 브랜치에서 차례로 커밋한다.
 
 - [ ] 1-1. UI 테스트 화면 객체 (UIKit 그대로인 상태에서)
-  - 브랜치 `refactor/swiftui-ui-screens`
   - **화면 객체 작성:** `DanogotchiUITests/Screens/<화면>Screen.swift`를 만든다. 테스트 본문의 `app.` 쿼리를 모두 화면 객체 프로퍼티·메서드로 옮긴다.
     - 대상: 온보딩 4개, 내 사진 테마, 단어 둘러보기, 펫, 단어장 목록·상세, 단어 추가, 퀴즈, 학습 완료, 설정, 캘린더, 학습 통계
     - 공용 실행 도우미와 `element(_:)`는 `UITestHelpers.swift`에 둔다.
   - **변경 범위:** 테스트 이름, 시나리오, 단언은 바꾸지 않는다. 쿼리 문자열도 이 단계에서는 바꾸지 않는다(옮기기만).
   - 확인: UI 테스트 전체 43개 통과. 테스트 본문에 `app.` 쿼리가 없는지 `grep`으로 확인.
 - [ ] 1-2. 디자인 토큰
-  - 브랜치 `refactor/swiftui-tokens`
   - **기존 UIKit 토큰 이름 바꾸기:** 기존 UIKit 토큰을 `UIKitAppColor`·`UIKitAppFont`로 바꾼다. 아직 UIKit인 화면이 이 이름을 쓰고, 3-4에서 지운다.
     - `BookTopic.color`·`PetCareStat.color`는 `uiColor`로 바꾼다.
   - **컬러셋:** 컬러셋 11개를 만든다. 값은 지금 `AppColor.swift`의 `dynamic(light:dark:)`와 직접 적은 RGB 그대로다.
@@ -151,7 +151,6 @@ Status: approved
     - 캘린더·학습 통계는 `scaled`를, 나머지는 고정 크기를 쓴다.
   - 확인: 바꾼 SwiftUI 화면을 라이트·다크로 스크린샷 비교. `ExploreNavigationUITests`, `CalendarUITests`, `StudyStatsUITests` 통과.
 - [ ] 1-3. SwiftUI 공용 컴포넌트
-  - 브랜치 `refactor/swiftui-components`
   - **UIKit 컴포넌트 이름 바꾸기:** UIKit 컴포넌트 6개를 `UIKit<이름>`으로 바꾼다. 예: `UIKitPrimaryFillButton`. 쓰는 곳도 함께 바꾼다.
   - **같은 이름의 SwiftUI 컴포넌트를 만든다:**
     - `PrimaryFillButton`: 비활성 색은 지금 `configurationUpdateHandler` 값을 따른다.
@@ -167,7 +166,6 @@ Status: approved
   - **테스트:** `SpriteAnimationTests`를 쓴다. 기존 `CALayer` 테스트 7개의 규칙을 순수 함수로 확인한다("테스트 대응표"). 기존 `PetSpriteTests`·`WeatherSpriteTests`는 `UIKit*` 이름으로 고쳐 3-4까지 둔다.
   - 확인: 단위 테스트, `#Preview` 스크린샷
 - [ ] 1-4. 의존성 클라이언트 틀과 기존 SwiftUI 기능 전환
-  - 브랜치 `refactor/swiftui-clients`
   - **live 클라이언트 설치 함수:**
     - `AppDependencies+LiveClients.swift`에 `func installLiveClients(into values: inout DependencyValues)`를 둔다.
     - 각 `*DIContainer`의 `installLiveClients(into:)`를 차례로 부른다. 처음에는 빈 함수다.
@@ -202,7 +200,6 @@ Status: approved
   - **Preview:** 세 기능의 `#Preview`는 Store에 `withDependencies`로 보여 줄 값을 넣는다(spec 설계 "의존성"의 Preview).
   - 확인: `CalendarUITests`, `StudyStatsUITests`, `PhotoThemeOnboardingUITests`, `SettingUITests` 통과
 - [ ] 1-5. LaunchScreen
-  - 브랜치 `refactor/swiftui-launch-screen`
   - **지우기:**
     - `LaunchScreen.storyboard`와 `ko.lproj`·`ja.lproj`의 `LaunchScreen.strings`를 지운다.
     - `project.pbxproj`의 `INFOPLIST_KEY_UILaunchStoryboardName` 두 줄을 지운다.
@@ -516,4 +513,4 @@ Status: approved
 - UIKit 레이아웃 테스트 3개는 지운다. 위 표에 이유를 적었다.
 
 ## 계획 변경 기록 (Deviations)
-- 해당 없음
+- **2026-12-14 PR 단위:** 0단계와 1단계는 단계마다 PR 하나로 묶고, 하위 단계는 커밋 단위로 줄였다. 하위 단계마다 PR을 만들면 PR이 7개라 머지를 기다리는 횟수가 많아서다(사용자 결정). 2단계와 3단계는 그대로다.
