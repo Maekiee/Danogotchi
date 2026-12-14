@@ -111,20 +111,17 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
 
     /// 학습하기
     func exploreVocabDidTapStartQuiz(quizData: QuizData) {
-        let nav = UINavigationController()
-        nav.setNavigationBarHidden(true, animated: false)
-        nav.modalPresentationStyle = .fullScreen
-        let quizCoordinator = QuizCoordinator(
-            container: container.makeQuizDIContainer(),
-            navigationController: nav,
-            quizData: quizData
-        )
-        quizCoordinator.delegate = self
-        addChild(quizCoordinator)
-        quizCoordinator.start()
-        navigationController.present(nav, animated: true)
+        let onDelegate: @MainActor @Sendable (QuizFlowFeature.Action.Delegate) -> Void = { [weak self] _ in
+            self?.navigationController.dismiss(animated: true)
+        }
+        let store = Store(initialState: QuizFlowFeature.State(quizData: quizData)) {
+            QuizFlowFeature().forwarding(\.delegate, to: onDelegate)
+        }
+        let vc = UIHostingController(rootView: QuizFlowView(store: store))
+        vc.modalPresentationStyle = .fullScreen
+        navigationController.present(vc, animated: true)
     }
-    
+
     /// 펫 탭
     func didTapPet() {
         let vm = container.makePetViewModel()
@@ -151,11 +148,5 @@ extension MainCoordinator: LibraryCoordinatorDelegate {
 extension MainCoordinator: SettingCoordinatorDelegate {
     func settingCoordinatorDidFinish() {
         childCoordinators.removeAll { $0 is SettingCoordinator }
-    }
-}
-
-extension MainCoordinator: QuizCoordinatorDelegate {
-    func quizCoordinatorDidFinish() {
-        childCoordinators.removeAll { $0 is QuizCoordinator }
     }
 }

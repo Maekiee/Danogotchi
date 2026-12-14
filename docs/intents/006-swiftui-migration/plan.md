@@ -224,8 +224,8 @@ Status: approved
   - **테스트의 기본 dependency:** `uuid`·`date`·`continuousClock`을 쓰는 Reducer의 테스트는 값을 넣는다. 예: `.incrementing`, `.constant(...)`, `TestClock()`
   - **지우기:** 지운 ViewModel·ViewController를 쓰던 `*DIContainer` 함수도 지운다.
 
-- [ ] 2-1. 학습 흐름 (첫 흐름)
-  - 브랜치 `refactor/swiftui-quiz`
+- [x] 2-1. 학습 흐름 (첫 흐름)
+  - 브랜치 `refactor/swiftui-flows` (2단계 전체가 이 브랜치의 PR 하나)
   - **새로 만들기:** `QuizFeature`, `CompleteQuizFeature`, `QuizFlowFeature`(퀴즈와 학습 완료 `fullScreenCover`)와 `QuizClient`, `QuizFlowView`
   - **퀴즈 동작:**
     - 1초 자동 넘김은 `continuousClock`으로 Reducer에 둔다.
@@ -514,6 +514,22 @@ Status: approved
 - UIKit 레이아웃 테스트 3개는 지운다. 위 표에 이유를 적었다.
 
 ## 계획 변경 기록 (Deviations)
+- **2026-12-15 2-1에서 계획과 달라진 것:**
+  - **컨테이너를 프로세스에서 한 번만 만든다:** `SceneDelegate`가 `AppDIContainer`를 static으로 들고, 씬이 다시 연결되면 다시 쓴다(`attach(window:)`로 화면 모드를 적용할 창만 바꾼다). `QuizClient`가 `viewContext`로 쓰기 시작해서, 클라이언트와 UIKit 화면이 같은 Core Data 스택을 보게 했다. 1-4의 `didInstallClients`와 `shortcut:` 주석은 없어졌다. 씬 재연결은 재현하지 못했다.
+  - **`QuizClient`:** 엔드포인트는 `record`, `commit`, `refreshReminder`, `startQuiz`, `reportError`다. `viewContext` 저장소를 쓰는 넷은 `@MainActor` 클로저다.
+  - **UI 테스트용 저장 실패:** `EarnExperienceUseCase`를 퀴즈마다가 아니라 앱 시작 때 한 번 만든다. `-uiTestingQuizSaveFailsOnce`는 퀴즈마다 한 번이 아니라 실행마다 한 번 실패한다. 이 인자를 쓰는 테스트는 퀴즈를 한 번만 연다.
+  - **흐름을 닫을 때의 화면 진입 기록:** 학습 완료에서 흐름을 끝내면 SwiftUI는 `fullScreenCover(onDismiss:)`를 부른다. 그대로 두면 `QuizViewController`가 한 번 더 기록돼 0-1 기준과 달라진다. `QuizFlowFeature.State.isFinished`를 두고 끝내는 중에는 기록하지 않는다.
+  - **도메인 타입:** `QuizData`, `QuizResult`, `ExperienceGain`에 `Equatable`을 붙였다(State와 delegate 액션에 들어간다).
+  - **로그:** `quiz: start`·`quiz: complete`는 Coordinator 대신 각 View의 `onAppear`에서 남긴다. 남는 횟수는 같다(퀴즈마다 한 번, 학습 완료마다 한 번).
+  - **닫기 버튼 아이콘:** `imageScale(.large)`를 붙였다. UIKit system 버튼이 SF Symbol을 그리던 크기와 같다.
+  - **접근성 트리에서 달라진 것:** 버튼 안의 글자가 따로 `StaticText`로 나오지 않는다(버튼 라벨은 같다). 학습 완료가 떠 있는 동안 아래 퀴즈 화면 요소가 트리에 남는다(보기 버튼은 비활성). UI 테스트 단언은 바꾸지 않았다.
+  - **테스트:**
+    - 저장 실패 알림은 버튼을 누르면 닫히므로, 재시도를 두 번 보내 한 번만 처리되는지 보던 단언은 뺐다. 복구할 수 없는 실패는 알림에 재시도 버튼이 없는 것(`.saveFailure(isRetryable: false)`)으로 본다.
+    - `QuizCoordinatorTests`의 화면 종류 확인은 `QuizFlowFeatureTests`에서 State 확인으로 바꿨다. "계속 학습하기"의 세 갈래(새 퀴즈, 단어 부족, 오류)를 보는 테스트 2개를 더했다.
+    - State의 `init`이 `uuid`·`date`·`withRandomNumberGenerator`를 읽으므로, 테스트는 `fixQuizDependencies`(`StudyStatsTestSupport.swift`)로 값을 넣고 State를 만든다. 보기 순서가 실행마다 달라 `TestStore`는 `exhaustivity = .off`로 쓴다.
+    - `AppDIContainerTests`에서 `QuizDIContainer`의 `make*` 호출 4줄을 지웠다. `LiveClientsTests`가 `quizClient.startQuiz`를 본다.
+  - **확인:** 전환 전과 후를 같은 조작으로 찍었다(`quizshots.sh`: 퀴즈, 중단 알림, 정답·오답 표시, 학습 완료 2종, 다시 풀기, 저장 실패 알림 × 라이트·다크). 식별자가 있는 요소의 위치와 크기, 알림의 문구·버튼이 같다. 글자는 0.2pt 안에서 어긋난다. `QuizFlowUITests` 4개의 `screen:` 순서가 0-1 기준과 같다.
+- **2026-12-15 PR 단위(2·3단계):** 2단계와 3단계도 단계마다 PR 하나로 묶고, 하위 단계(2-1 ~ 2-6, 3-1 ~ 3-5)는 커밋 단위로 한다(사용자 결정). 2단계 브랜치 `refactor/swiftui-flows`는 1단계 브랜치 위에, 3단계 브랜치는 2단계 브랜치 위에 만든다. 앞 단계 PR의 CI가 통과하면 머지를 기다리지 않고 다음 단계를 시작한다. 각 하위 단계에 적힌 브랜치 이름과 "병렬 워크트리로 해도 된다"는 쓰지 않는다.
 - **2026-12-15 1-5에서 계획과 달라진 것:**
   - **`CFBundleLocalizations` 추가:** `LaunchScreen.strings`를 지우면 앱 번들에서 `ko.lproj`가 없어지고 `ja.lproj`만 남는다(한국어는 문자열 카탈로그의 원본 언어라 따로 만들어지지 않는다). 번들이 알리는 지원 언어를 전과 같게 두려고 `Info.plist`에 `CFBundleLocalizations`(ko, ja)를 넣었다. 표시 언어는 넣기 전과 후 모두 같았다: 한국어+일본어 → 한국어, 영어+일본어 → 일본어, 영어 → 한국어.
   - **런치 화면 색이 바뀐다:** 전에는 시스템 배경색(라이트 `#FFFFFF`, 다크 `#000000`)이었고, 이제 `backgroundColor`(라이트 `#FCFAF4`, 다크 `#1A1712`)다. 첫 화면 배경과 같은 색이다.

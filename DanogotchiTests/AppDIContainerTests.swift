@@ -29,13 +29,6 @@ final class AppDIContainerTests {
         _ = library.makeVocabDetailViewModel(key: VocabBookKey(topic: .travel, level: .a1))
         _ = library.makeAddVocabViewModel()
 
-        let quiz = main.makeQuizDIContainer()
-        _ = quiz.makeQuizViewModel(quizData: QuizData(words: [], allWord: []))
-        _ = quiz.makeCompleteQuizViewModel(result: QuizResult(
-            correct: 0, total: 0, incorrectWords: [], experience: ExperienceGain(earned: 0, perfectBonus: 0)
-        ))
-        _ = quiz.makeStartQuizUseCase()
-
         let setting = main.makeSettingDIContainer()
         _ = setting.makeSettingTabViewModel()
         _ = setting.makeSearchThemeViewModel()

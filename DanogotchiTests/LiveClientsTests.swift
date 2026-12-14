@@ -17,10 +17,12 @@ final class LiveClientsTests {
             @Dependency(\.calendarClient) var calendar
             @Dependency(\.studyStatsClient) var studyStats
             @Dependency(\.photoThemeClient) var photoTheme
+            @Dependency(\.quizClient) var quiz
 
             // 저장소를 열지 않아 조회 자체는 실패할 수 있다 — 연결 여부만 본다
             _ = try? await calendar.fetch()
             _ = try? await studyStats.fetch()
+            _ = try? await quiz.startQuiz()
             #expect(photoTheme.previewPixelSize == 2556)
         }
     }
