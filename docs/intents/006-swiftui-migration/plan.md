@@ -240,7 +240,7 @@ Status: approved
   - **지우기:** `QuizCoordinator`, `QuizViewController`, `QuizViewModel`, `QuisQuestionCard`, `ChoiceButton`(SwiftUI로 다시 만듦), CompleteQuiz의 ViewController·ViewModel·UIKit 컴포넌트
   - **테스트:** `QuizViewModelTests` 7 → `QuizFeatureTests`, `CompleteQuizViewModelTests` 3 → `CompleteQuizFeatureTests`, `QuizCoordinatorTests` 5 → `QuizFlowFeatureTests`
   - 확인: `QuizFlowUITests` 통과. 화면 진입 기록 `QuizViewController`, `CompleteQuizViewController`
-- [ ] 2-2. 단어장 흐름
+- [x] 2-2. 단어장 흐름
   - 브랜치 `refactor/swiftui-library`
   - **새로 만들기:** `LibraryFeature`, `VocabBookDetailFeature`, `AddVocabFeature`, `LibraryFlowFeature`(`StackState`: bookDetail, addVocab)와 각 Client
   - **단어장 목록:**
@@ -489,7 +489,7 @@ Status: approved
 | `QuizViewModelTests` (7) | `QuizFeatureTests` | 2-1 | `newQuizInstanceStartsNewSessionAndUnansweredQuizStoresNothing`: 세션 ID·시각을 `uuid`·`date`로 고정해 확인 |
 | `CompleteQuizViewModelTests` (3) | `CompleteQuizFeatureTests` | 2-1 | 없음 |
 | `QuizCoordinatorTests` (5) | `QuizFlowFeatureTests` | 2-1 | 화면 타입·`modalPresentationStyle` 대신 State를 확인한다. 예: `startShowsQuizScreenAsRoot` → 초기 State에 퀴즈가 있다. `closeAsksForConfirmationInsteadOfFinishing` → 취소·파괴 역할 버튼의 `AlertState` |
-| `LibraryViewModelTests` (2) | `LibraryFeatureTests` | 2-2 | 없음 |
+| `LibraryViewModelTests` (2) | `LibraryFeatureTests` | 2-2 | `localBooksShowImmediatelyAndServerListIsFetchedOncePerScreen` → `localAndServerBooksShowAndServerListIsFetchedOncePerScreen`(읽기가 effect라 "바로"를 단언하지 않음) |
 | `VocabBookDetailViewModelTests` (9) | `VocabBookDetailFeatureTests` | 2-2 | 없음 |
 | `AddVocabViewModelTests` (5) | `AddVocabFeatureTests` | 2-2 | `editModeWithoutPartOfSpeechSelectsFirstSegment` → 이름 유지, 품사 선택 State 확인 |
 | `PersistenceViewModelTests` (6) | `AddVocabFeatureTests` 2, `OnboardingInterestFeatureTests` 1, `VocabBookDetailFeatureTests` 1, `LibraryFeatureTests` 2 | 2-2, 2-4 | `libraryRefreshesOnMainWhenActiveBookChangesElsewhere` → `libraryRefreshesWhenActiveBookChangesElsewhere`(메인 스레드 보장은 Store가 함) |
@@ -514,6 +514,25 @@ Status: approved
 - UIKit 레이아웃 테스트 3개는 지운다. 위 표에 이유를 적었다.
 
 ## 계획 변경 기록 (Deviations)
+- **2026-12-15 2-2에서 계획과 달라진 것:**
+  - **클라이언트의 `live`:** `LibraryClient`, `VocabBookDetailClient`, `AddVocabClient`는 유스케이스를 받아 클라이언트를 만드는 `static func live(...)`를 클라이언트 파일에 둔다. `LibraryDIContainer.installLiveClients`와 테스트가 같은 함수를 쓴다. 테스트는 인메모리 Core Data 위의 실제 유스케이스로 Reducer를 본다.
+  - **`LibraryFeature`의 읽기:** 목록 읽기는 진행 중인 읽기를 취소하고 새로 시작한다. 서버 목록이 오기 전에 시작한 읽기가 뒤늦게 목록을 덮어쓰지 않는다. 학습중 변경 구독은 `appeared`에서 바로 만든다.
+  - **학습하기를 단어 읽는 중에 누른 경우:** `VocabBookDetailFeature.State.pendingActive`에 담아 두고, 단어가 오면 그 단어로 학습중을 바꾼다(서버를 한 번만 읽는 기존 동작).
+  - **수정·삭제 메뉴:** `confirmationDialog`를 화면이 아니라 메뉴를 연 카드에 붙인다(`menuVocabID`). iOS 26부터 메뉴가 붙인 뷰를 가리키는 팝오버로 뜨고 "취소" 버튼이 없다(바깥을 눌러 닫는다). 그 전 버전은 지금처럼 아래에서 올라온다.
+  - **뒤로 버튼:** `minimalBackButton()`(`Feature/Common`)을 두었다. `toolbarRole(.editor)`는 iOS 26부터 제목을 왼쪽에 붙이므로 그 아래 버전에서만 쓴다. 뒤로 버튼의 접근성 라벨은 "뒤로"가 아니라 앞 화면 제목이다.
+  - **알림:** 제목 "알림"과 "확인" 버튼 하나인 알림은 `AlertState.notice(_:)`(`Feature/Common`)로 만든다. `QuizFlowFeature`의 시작 실패 알림도 이걸 쓴다.
+  - **모양이 달라진 것:**
+    - 단어장 목록 제목이 시스템 큰 제목이라 글자가 크고 카드가 23pt쯤 아래에서 시작한다(계획대로).
+    - 단어 추가의 품사 선택은 기본 모양 segmented `Picker`다(높이 32pt, spec 우려사항 13).
+    - 카드의 아이콘에는 `imageScale(.large)`를 붙여 UIKit system 버튼이 그리던 크기와 맞췄다.
+  - **접근성 트리에서 달라진 것:** 정답률 "N%"가 요소 하나로 나온다. 스크롤 표시 요소가 없다. UI 테스트 단언은 바꾸지 않았다.
+  - **테스트:**
+    - `TestStore`를 `exhaustivity = .off`로 쓰고, 받은 액션을 반영하며 기다리는 `TestStore.waitUntil`(`DanogotchiTests/TestStore+WaitUntil.swift`)을 두었다.
+    - 옮긴 것: `LibraryFeatureTests` 4, `VocabBookDetailFeatureTests` 10, `AddVocabFeatureTests` 7. 더한 것: 서버 목록을 받는 중에 나타나면 다시 읽지 않음, 목록의 delegate 전달, 단어를 받기 전에 누른 학습하기, 메뉴 구성(직접 쓴 단어에만 "수정하기"), `LibraryFlowFeatureTests` 4.
+    - `PersistenceViewModelTests`에는 온보딩 테스트 하나만 남았다(2-4에서 옮긴다).
+    - `AppDIContainerTests`에서 `LibraryDIContainer`의 `make*` 호출을 지웠다. `LiveClientsTests`가 세 클라이언트를 본다.
+  - **`PetCareStat` 색:** 1-2 기록에 2-2에서 더한다고 적었지만 단어장 화면은 쓰지 않는다. 캐릭터 화면을 옮기는 3-1에서 더한다.
+  - **확인:** 전환 전과 후를 같은 조작으로 찍었다(`libshots.sh`: 목록, 상세, 저장, 메뉴, 추가, 수정, 토스트 × 라이트·다크). 위에 적은 것 말고는 식별자가 있는 요소의 위치와 크기가 같다. `VocabBookFlowUITests`·`VocabBookEditUITests` 4개가 통과하고 `screen:` 순서가 0-1 기준과 같다.
 - **2026-12-15 2-1에서 계획과 달라진 것:**
   - **컨테이너를 프로세스에서 한 번만 만든다:** `SceneDelegate`가 `AppDIContainer`를 static으로 들고, 씬이 다시 연결되면 다시 쓴다(`attach(window:)`로 화면 모드를 적용할 창만 바꾼다). `QuizClient`가 `viewContext`로 쓰기 시작해서, 클라이언트와 UIKit 화면이 같은 Core Data 스택을 보게 했다. 1-4의 `didInstallClients`와 `shortcut:` 주석은 없어졌다. 씬 재연결은 재현하지 못했다.
   - **`QuizClient`:** 엔드포인트는 `record`, `commit`, `refreshReminder`, `startQuiz`, `reportError`다. `viewContext` 저장소를 쓰는 넷은 `@MainActor` 클로저다.

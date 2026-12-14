@@ -28,18 +28,17 @@ final class MainCoordinator: Coordinator {
 
 extension MainCoordinator: ExploreVocabViewControllerDelegate {
     func exploreVocabDidTapLibrary() {
-        let nav = UINavigationController()
-        nav.modalPresentationStyle = .fullScreen
-        let libraryCoordinator = LibraryCoordinator(
-            container: container.makeLibraryDIContainer(),
-            navigationController: nav
-        )
-        libraryCoordinator.delegate = self
-        addChild(libraryCoordinator)
-        libraryCoordinator.start()
-        navigationController.present(nav, animated: true)
+        let onDelegate: @MainActor @Sendable (LibraryFlowFeature.Action.Delegate) -> Void = { [weak self] _ in
+            self?.navigationController.dismiss(animated: true)
+        }
+        let store = Store(initialState: LibraryFlowFeature.State()) {
+            LibraryFlowFeature().forwarding(\.delegate, to: onDelegate)
+        }
+        let vc = UIHostingController(rootView: LibraryFlowView(store: store))
+        vc.modalPresentationStyle = .fullScreen
+        navigationController.present(vc, animated: true)
     }
-    
+
     func exploreVocabDidTapSetting() {
         let nav = UINavigationController()
         nav.modalPresentationStyle = .fullScreen
@@ -136,12 +135,6 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
 extension MainCoordinator: PetViewControllerDelegate {
     func petDidTapClose() {
         navigationController.dismiss(animated: true)
-    }
-}
-
-extension MainCoordinator: LibraryCoordinatorDelegate {
-    func libraryCoordinatorDidFinish() {
-        childCoordinators.removeAll { $0 is LibraryCoordinator }
     }
 }
 

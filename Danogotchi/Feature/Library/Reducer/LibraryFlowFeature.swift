@@ -1,0 +1,65 @@
+import ComposableArchitecture
+import Foundation
+
+/// 단어장 목록 → 단어장 상세 → 단어 추가·수정
+@Reducer
+struct LibraryFlowFeature {
+    @Reducer
+    enum Path {
+        case bookDetail(VocabBookDetailFeature)
+        case addVocab(AddVocabFeature)
+    }
+
+    @ObservableState
+    struct State: Equatable {
+        var library = LibraryFeature.State()
+        var path = StackState<Path.State>()
+    }
+
+    enum Action {
+        case library(LibraryFeature.Action)
+        case path(StackActionOf<Path>)
+        case delegate(Delegate)
+
+        @CasePathable
+        enum Delegate: Equatable {
+            case close
+        }
+    }
+
+    var body: some ReducerOf<Self> {
+        Scope(state: \.library, action: \.library) { LibraryFeature() }
+        Reduce { state, action in
+            switch action {
+            case .library(.delegate(.close)):
+                return .send(.delegate(.close))
+
+            case let .library(.delegate(.openBook(key))):
+                state.path.append(.bookDetail(VocabBookDetailFeature.State(key: key)))
+                return .none
+
+            case .path(.element(_, .bookDetail(.delegate(.addTapped)))):
+                state.path.append(.addVocab(AddVocabFeature.State()))
+                return .none
+
+            case let .path(.element(_, .bookDetail(.delegate(.editTapped(vocab))))):
+                state.path.append(.addVocab(AddVocabFeature.State(editing: vocab)))
+                return .none
+
+            case let .path(.element(id, .addVocab(.delegate(.editCompleted)))):
+                state.path.pop(from: id)
+                // 돌아간 상세 화면이 토스트를 보여 준다
+                if let detailID = state.path.ids.last {
+                    state.path[id: detailID, case: \.bookDetail]?.toast = String(localized: "단어가 수정 되었습니다.")
+                }
+                return .none
+
+            case .library, .path, .delegate:
+                return .none
+            }
+        }
+        .forEach(\.path, action: \.path)
+    }
+}
+
+extension LibraryFlowFeature.Path.State: Equatable {}

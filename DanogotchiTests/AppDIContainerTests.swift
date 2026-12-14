@@ -24,11 +24,6 @@ final class AppDIContainerTests {
         _ = main.makeExploreVocabViewModel()
         _ = main.makePetViewModel()
 
-        let library = main.makeLibraryDIContainer()
-        _ = library.makeLibraryViewModel()
-        _ = library.makeVocabDetailViewModel(key: VocabBookKey(topic: .travel, level: .a1))
-        _ = library.makeAddVocabViewModel()
-
         let setting = main.makeSettingDIContainer()
         _ = setting.makeSettingTabViewModel()
         _ = setting.makeSearchThemeViewModel()

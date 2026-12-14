@@ -75,11 +75,7 @@ struct QuizFlowFeature {
 
             case let .nextQuizResponse(.failure(error)):
                 client.reportError(error)
-                state.startFailureAlert = AlertState {
-                    TextState("알림")
-                } message: {
-                    TextState("학습을 시작하지 못했어요. 다시 시도해주세요.")
-                }
+                state.startFailureAlert = .notice(TextState("학습을 시작하지 못했어요. 다시 시도해주세요."))
                 return .none
 
             case let .complete(.presented(.delegate(.retryIncorrect(words)))):
