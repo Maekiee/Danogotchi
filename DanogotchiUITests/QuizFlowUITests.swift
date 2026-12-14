@@ -9,80 +9,87 @@ final class QuizFlowUITests: XCTestCase {
 
     func test_closeAsksConfirmationAndOnlyConfirmLeavesQuiz() {
         let app = XCUIApplication.launchMainFlow()
-        app.buttons["explore.startLearning"].tap()
-        let progress = app.staticTexts["quiz.progressTitle"]
+        let explore = ExploreVocabScreen(app: app)
+        let quiz = QuizScreen(app: app)
+        explore.startLearning.tap()
+        let progress = quiz.progress
         XCTAssertTrue(progress.waitForExistence(timeout: 5))
         XCTAssertEqual(progress.label, "1 / 20")
-        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "quiz.choice.")).count, 4)
+        XCTAssertEqual(quiz.choices.count, 4)
 
-        app.buttons["quiz.close"].tap()
-        let alert = app.alerts["학습 중단"]
+        quiz.close.tap()
+        let alert = quiz.stopAlert
         XCTAssertTrue(alert.waitForExistence(timeout: 3))
         alert.buttons["취소"].tap()
         XCTAssertTrue(alert.waitForDisappearance())
         XCTAssertTrue(progress.exists)
 
-        app.buttons["quiz.close"].tap()
+        quiz.close.tap()
         XCTAssertTrue(alert.waitForExistence(timeout: 3))
         alert.buttons["확인"].tap()
-        XCTAssertTrue(app.buttons["explore.library"].waitForExistence(timeout: 5))
+        XCTAssertTrue(explore.library.waitForExistence(timeout: 5))
         XCTAssertTrue(progress.waitForDisappearance())
     }
 
     func test_finishingQuizShowsResultAndContinueRestartsBeforeEnding() {
         let app = XCUIApplication.launchMainFlow()
-        app.buttons["explore.startLearning"].tap()
+        let explore = ExploreVocabScreen(app: app)
+        let complete = CompleteQuizScreen(app: app)
+        explore.startLearning.tap()
         answerAllQuestions(app)
 
-        let title = app.staticTexts["completeQuiz.title"]
+        let title = complete.title
         XCTAssertEqual(title.label, "학습 완료!")
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "^[0-9]+ / 20$")).firstMatch.exists)
-        let primary = app.buttons["completeQuiz.primary"]
+        XCTAssertTrue(complete.score.exists)
+        let primary = complete.primary
         XCTAssertEqual(primary.label, "계속 학습하기")
         // 보조 버튼은 오답 유무에 따라 다르지만, 보이는 "학습 끝내기"는 항상 하나다
-        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label == %@", "학습 끝내기")).count, 1)
+        XCTAssertEqual(complete.endButtons.count, 1)
 
         primary.tap()
-        let progress = app.staticTexts["quiz.progressTitle"]
+        let progress = QuizScreen(app: app).progress
         XCTAssertTrue(progress.waitForExistence(timeout: 5))
         XCTAssertEqual(progress.label, "1 / 20")
         answerAllQuestions(app)
 
-        app.buttons.matching(NSPredicate(format: "label == %@", "학습 끝내기")).firstMatch.tap()
-        XCTAssertTrue(app.buttons["explore.library"].waitForExistence(timeout: 5))
+        complete.endButtons.firstMatch.tap()
+        XCTAssertTrue(explore.library.waitForExistence(timeout: 5))
         XCTAssertFalse(title.exists)
     }
 
     func test_wrongAnswersOfferRetryOfIncorrectWords() throws {
         let app = XCUIApplication.launchMainFlow()
-        app.buttons["explore.startLearning"].tap()
-        XCTAssertTrue(app.staticTexts["quiz.progressTitle"].waitForExistence(timeout: 5))
+        let quiz = QuizScreen(app: app)
+        let complete = CompleteQuizScreen(app: app)
+        ExploreVocabScreen(app: app).startLearning.tap()
+        XCTAssertTrue(quiz.progress.waitForExistence(timeout: 5))
         for index in 0..<20 {
             try answerCurrentQuestion(app, correctly: index >= 3)
         }
 
-        XCTAssertTrue(app.staticTexts["completeQuiz.title"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["17 / 20"].exists)
-        let retry = app.buttons["completeQuiz.secondary"]
+        XCTAssertTrue(complete.title.waitForExistence(timeout: 5))
+        XCTAssertTrue(complete.text("17 / 20").exists)
+        let retry = complete.secondary
         XCTAssertEqual(retry.label, "틀린 문제 다시 풀기")
         retry.tap()
 
         // 틀린 3문제만 다시 출제된다
-        let progress = app.staticTexts["quiz.progressTitle"]
+        let progress = quiz.progress
         XCTAssertTrue(progress.waitForExistence(timeout: 5))
         XCTAssertEqual(progress.label, "1 / 3")
     }
 
     func test_saveFailureShowsRetryAndRetryContinues() {
         let app = XCUIApplication.launchMainFlow(["-uiTestingQuizSaveFailsOnce"])
-        app.buttons["explore.startLearning"].tap()
-        let progress = app.staticTexts["quiz.progressTitle"]
+        let quiz = QuizScreen(app: app)
+        ExploreVocabScreen(app: app).startLearning.tap()
+        let progress = quiz.progress
         XCTAssertTrue(progress.waitForExistence(timeout: 5))
 
-        let choice = app.buttons["quiz.choice.0"]
+        let choice = quiz.choice(0)
         XCTAssertTrue(choice.waitForEnabled(true, timeout: 5))
         choice.tap()
-        let alert = app.alerts["저장 실패"]
+        let alert = quiz.saveFailureAlert
         XCTAssertTrue(alert.waitForExistence(timeout: 5))
         alert.buttons["재시도"].tap()
 
@@ -93,12 +100,13 @@ final class QuizFlowUITests: XCTestCase {
 
     /// 고정 단어는 "travelN"·"… 뜻 N" 형태라 문제와 끝 숫자가 같은 보기가 정답이다
     private func answerCurrentQuestion(_ app: XCUIApplication, correctly: Bool) throws {
-        let progress = app.staticTexts["quiz.progressTitle"]
-        let title = app.staticTexts["completeQuiz.title"]
-        let choices = (0..<4).map { app.buttons["quiz.choice.\($0)"] }
+        let quiz = QuizScreen(app: app)
+        let progress = quiz.progress
+        let title = CompleteQuizScreen(app: app).title
+        let choices = (0..<4).map { quiz.choice($0) }
         XCTAssertTrue(choices[0].waitForEnabled(true, timeout: 5))
 
-        let number = trailingNumber(app.staticTexts["quiz.question"].label)
+        let number = trailingNumber(quiz.question.label)
         let target = try XCTUnwrap(choices.first { (trailingNumber($0.label) == number) == correctly })
         let before = progress.label
         target.tap()
@@ -113,9 +121,10 @@ final class QuizFlowUITests: XCTestCase {
 
     /// 첫 보기만 눌러 끝까지 간다 — 정답 여부는 결과 화면이 처리하므로 보지 않는다
     private func answerAllQuestions(_ app: XCUIApplication) {
-        let progress = app.staticTexts["quiz.progressTitle"]
-        let title = app.staticTexts["completeQuiz.title"]
-        let choice = app.buttons["quiz.choice.0"]
+        let quiz = QuizScreen(app: app)
+        let progress = quiz.progress
+        let title = CompleteQuizScreen(app: app).title
+        let choice = quiz.choice(0)
         for _ in 0..<25 {
             if title.exists || !progress.exists { break }
             XCTAssertTrue(choice.waitForEnabled(true, timeout: 5))

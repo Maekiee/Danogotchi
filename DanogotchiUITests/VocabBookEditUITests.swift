@@ -9,57 +9,59 @@ final class VocabBookEditUITests: XCTestCase {
 
     func test_addEditAndDeleteWordInMyBook() {
         let app = XCUIApplication.launchMainFlow()
-        app.buttons["explore.library"].tap()
-        let myBook = app.buttons["library.book.myBook"]
+        let detail = VocabBookDetailScreen(app: app)
+        let addVocab = AddVocabScreen(app: app)
+        ExploreVocabScreen(app: app).library.tap()
+        let myBook = LibraryScreen(app: app).book("myBook")
         XCTAssertTrue(myBook.waitForExistence(timeout: 5))
         myBook.tap()
-        let emptyGuide = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "생성 및 추가해")).firstMatch
+        let emptyGuide = detail.emptyGuide
         XCTAssertTrue(emptyGuide.waitForExistence(timeout: 5))
 
         // 추가
-        app.buttons["bookDetail.add"].tap()
-        XCTAssertTrue(app.navigationBars["Add a word"].waitForExistence(timeout: 5))
-        let save = app.buttons["addVocab.save"]
+        detail.add.tap()
+        XCTAssertTrue(addVocab.addNavigationBar.waitForExistence(timeout: 5))
+        let save = addVocab.save
         XCTAssertFalse(save.isEnabled)
-        let word = app.textFields["addVocab.word"]
+        let word = addVocab.word
         word.tap()
         word.typeText("apple")
         XCTAssertFalse(save.isEnabled)
-        let meaning = app.textFields["addVocab.meaning"]
+        let meaning = addVocab.meaning
         meaning.tap()
         meaning.typeText("red fruit")
-        app.segmentedControls["addVocab.partOfSpeech"].buttons["Noun"].tap()
+        addVocab.partOfSpeech.buttons["Noun"].tap()
         XCTAssertTrue(save.waitForEnabled(true))
         save.tap()
         // 저장 뒤 폼이 비워져 placeholder가 보이고 버튼이 다시 잠긴다
         XCTAssertTrue(word.waitForValue("단어"))
         XCTAssertTrue(save.waitForEnabled(false))
 
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        let cell = app.element("bookDetail.cell.apple")
+        addVocab.back.tap()
+        let cell = detail.cell("apple")
         XCTAssertTrue(cell.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["red fruit"].exists)
-        XCTAssertTrue(app.staticTexts["Noun"].exists)
+        XCTAssertTrue(detail.text("red fruit").exists)
+        XCTAssertTrue(detail.text("Noun").exists)
 
         // 수정
-        app.buttons["bookDetail.more.apple"].tap()
-        let sheet = app.sheets.firstMatch
+        detail.more("apple").tap()
+        let sheet = detail.actionSheet
         XCTAssertTrue(sheet.waitForExistence(timeout: 3))
         sheet.buttons["수정하기"].tap()
-        XCTAssertTrue(app.navigationBars["Edit a word"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.textFields["addVocab.word"].value as? String, "apple")
-        let editing = app.textFields["addVocab.meaning"]
+        XCTAssertTrue(addVocab.editNavigationBar.waitForExistence(timeout: 5))
+        XCTAssertEqual(addVocab.word.value as? String, "apple")
+        let editing = addVocab.meaning
         XCTAssertEqual(editing.value as? String, "red fruit")
         // 글자가 짧아 가운데를 눌러도 커서는 문장 끝에 놓인다
         editing.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 3))
+        XCTAssertTrue(addVocab.keyboard.waitForExistence(timeout: 3))
         editing.typeText(" (fruit)")
-        app.buttons["addVocab.save"].tap()
+        addVocab.save.tap()
         XCTAssertTrue(cell.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["red fruit (fruit)"].waitForExistence(timeout: 5))
+        XCTAssertTrue(detail.text("red fruit (fruit)").waitForExistence(timeout: 5))
 
         // 삭제
-        app.buttons["bookDetail.more.apple"].tap()
+        detail.more("apple").tap()
         XCTAssertTrue(sheet.waitForExistence(timeout: 3))
         sheet.buttons["지우기"].tap()
         XCTAssertTrue(cell.waitForDisappearance())
