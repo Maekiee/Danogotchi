@@ -1,6 +1,6 @@
 import Foundation
 
-struct PetDisplayInfo {
+struct PetDisplayInfo: Equatable {
     let pet: Pet
     let mood: PetMood
     let progress: Double

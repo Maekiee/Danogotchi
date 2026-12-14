@@ -325,8 +325,8 @@ Status: approved
 
 3-1은 2-1 뒤 언제든, 3-2부터는 차례로 한다.
 
-- [ ] 3-1. 펫
-  - 브랜치 `refactor/swiftui-pet`
+- [x] 3-1. 펫
+  - 브랜치 `refactor/swiftui-app` (3단계 전체가 이 브랜치의 PR 하나)
   - **새로 만들기:** `PetFeature`와 `PetClient`, `PetView`(제목 바와 닫기 버튼을 위한 `NavigationStack`)
   - **화면 동작:**
     - 날씨 배경과 펫은 `WeatherSpriteView`·`PetSpriteView`로 그린다.
@@ -514,6 +514,20 @@ Status: approved
 - UIKit 레이아웃 테스트 3개는 지운다. 위 표에 이유를 적었다.
 
 ## 계획 변경 기록 (Deviations)
+- **2026-12-15 3-1에서 계획과 달라진 것:**
+  - **브랜치:** 3단계 전체를 `refactor/swiftui-app` 하나로 한다(2단계 브랜치 위).
+  - **날씨 유스케이스는 요청마다 새로 만든다:** `PetClient.live`가 유스케이스 대신 만드는 클로저를 받는다. 전에는 화면을 열 때마다 `DeviceLocationProvider`를 새로 만들었는데, 클라이언트는 앱에 하나라 그대로 나눠 쓰면 위치 요청이 끝나기 전에 화면을 다시 열 때 "요청 진행 중" 오류가 난다.
+  - **엔티티에 `Equatable`:** `Pet`, `PetState`, `PetDisplayInfo`. `PetFeature.State`를 `TestStore`로 비교하려면 필요하다.
+  - **다시 활성화될 때의 새로고침:** `scenePhase` 대신 `UIApplication.didBecomeActiveNotification`을 받는다. `UIHostingController`로 띄운 화면에서는 앱이 백그라운드에 갔다 와도 `scenePhase`가 바뀌지 않아 새로고침이 일어나지 않았다(날씨 조회 로그로 확인). 알림으로 바꾼 뒤에는 돌아올 때 조회가 한 번 더 일어난다. 같은 방식으로 `scenePhase`를 쓰는 캘린더·학습 통계는 이 전환 전부터 그랬고, 앱 진입점을 SwiftUI로 바꾸는 3-3에서 다시 확인한다.
+  - **펫 정보를 받기 전:** 이름·수치·버튼을 그리지 않고 날씨 배경과 닫기 버튼만 그린다. 전에는 빈 라벨과 버튼이 있었지만 조회가 화면이 뜨는 중에 끝나 보이지 않았다. 펫이 없는 상태로는 메인에 들어올 수 없다.
+  - **스크롤 영역:** `ScrollView`에 `clipped()`를 붙여 내용이 상단 바와 홈 인디케이터 아래로 지나가지 않게 했다. 전 화면이 스크롤 뷰를 안전 영역에 맞춰 두었기 때문이다.
+  - **하트 크기:** 칸은 20pt지만 UIKit 이미지 뷰가 실제로 그리던 하트는 16pt라 그 값으로 그린다.
+  - **날씨 식별자:** 스프라이트는 꾸밈 이미지라 접근성 트리에 없다. `pet.weather.<종류>`는 같은 자리의 빈 `Color`에 붙인다.
+  - **`PetCareStat` 색:** `uiColor`를 `Color`를 돌려주는 `color`로 바꿨다. UIKit에서 쓰던 곳이 이 화면뿐이다.
+  - **접근성 트리에서 달라진 것:** 체력 요소(라벨 "체력", 값 "40 중 N")가 트리에 잡힌다. 전에는 하트 바의 너비가 0이라 잡히지 않았다. 닫기 버튼의 틀은 36pt에서 26.7pt로, 이름 라벨의 틀은 화면 너비에서 글자 너비로 바뀐다. 수치 줄과 경험치 요소 안의 글자가 자동화 트리에 따로 보인다.
+  - **테스트:** `PetViewModelTests` 14개를 `PetFeatureTests`로 옮기고 닫기 전달 1개를 더했다(15개). 부활은 `reviveTapped`로 알림을 띄운 뒤 확인을 보내는 순서로 확인한다. `AppDIContainerTests`에서 `makePetViewModel` 줄을 지우고 `LiveClientsTests`에 `petClient`를 더했다.
+  - **CPU:** 펫 화면을 연 채 20초 동안 앱이 쓴 CPU 시간(`ps`의 누적 시간, 시뮬레이터 iPhone 17 / iOS 27.2, Debug)은 전 0.09~0.11초, 후 0.45~0.53초다(맑음, 비, 사망 상태 각 한 번). 코어 하나의 0.5%에서 2.5%쯤으로 늘었다. 스프라이트는 이미 `TimelineView(.animation(minimumInterval:))`로 프레임 간격에 맞춰 다시 그린다. Instruments와 실제 기기로는 재지 않았다.
+  - **확인:** 전환 전과 후를 같은 조작으로 찍었다(`petshots.sh`: 기본, 스크롤, 레벨 +1, 비, 밥주기 뒤, 레벨업 가능, 사망, 부활 알림, 부활 뒤, 닫은 뒤 × 라이트·다크). 이름·기분·경험치·수치 줄·버튼의 위치가 같다. 남은 픽셀 차이는 닫기 버튼 글리프, 하트 0.7pt, 글자 1px 이내, 움직이는 스프라이트의 프레임이다. `PetUITests` 5개가 재시도 없이 통과하고 `screen:` 순서가 기준과 같다.
 - **2026-12-15 2-6에서 계획과 달라진 것:**
   - **학습한 단어 목록은 Reducer가 없다:** `Path`의 `words`는 `@ReducerCaseIgnored`로 단어 배열만 든다. `StudyStatsWordListView`는 그대로 두고, 단어 누름과 닫기는 흐름의 `wordTapped`·`closeButtonTapped`로 보낸다.
   - **단어 상세는 `@Presents`가 아니다:** 자식 Reducer가 없어서 `wordDetail: WordDetail?`(단어, 그날 풀이만 보는지)을 `sheet(item:)`에 binding으로 넘긴다.

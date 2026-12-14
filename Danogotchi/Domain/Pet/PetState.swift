@@ -1,7 +1,7 @@
 import Foundation
 
 /// 시간에 따라 변하는 펫 수치와 밸런스 상수
-struct PetState {
+struct PetState: Equatable {
     var satiety: Double
     var hydration: Double
     var fun: Double

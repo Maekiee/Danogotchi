@@ -80,17 +80,14 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
 
     /// 펫 탭
     func didTapPet() {
-        let vm = container.makePetViewModel()
-        let vc = PetViewController(viewModel: vm)
-        vc.delegate = self
-        let nav = UINavigationController(rootViewController: vc)
-        nav.modalPresentationStyle = .fullScreen
-        navigationController.present(nav, animated: true)
-    }
-}
-
-extension MainCoordinator: PetViewControllerDelegate {
-    func petDidTapClose() {
-        navigationController.dismiss(animated: true)
+        let onDelegate: @MainActor @Sendable (PetFeature.Action.Delegate) -> Void = { [weak self] _ in
+            self?.navigationController.dismiss(animated: true)
+        }
+        let store = Store(initialState: PetFeature.State()) {
+            PetFeature().forwarding(\.delegate, to: onDelegate)
+        }
+        let vc = UIHostingController(rootView: PetView(store: store))
+        vc.modalPresentationStyle = .fullScreen
+        navigationController.present(vc, animated: true)
     }
 }

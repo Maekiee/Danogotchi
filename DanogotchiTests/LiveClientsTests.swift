@@ -24,6 +24,7 @@ final class LiveClientsTests {
             @Dependency(\.searchThemeClient) var searchTheme
             @Dependency(\.onboardingClient) var onboarding
             @Dependency(\.settingClient) var setting
+            @Dependency(\.petClient) var pet
 
             // 저장소를 열지 않아 조회 자체는 실패할 수 있다 — 연결 여부만 본다
             _ = try? await calendar.fetch()
@@ -36,6 +37,7 @@ final class LiveClientsTests {
             _ = try? await searchTheme.save("")
             _ = try? await onboarding.isComplete()
             _ = setting.isReminderEnabled()
+            _ = try? await pet.fetchInfo()
             #expect(photoTheme.previewPixelSize == 2556)
         }
     }
