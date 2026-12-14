@@ -159,12 +159,17 @@ final class SearchThemeFeatureTests {
         store?.send(.appeared)
         await fulfillment(of: [request], timeout: 2)
 
-        // 화면이 닫혀 Store가 해제된 뒤 응답이 온다
+        // 화면이 닫혀 Store가 해제되면 요청이 취소된다 — effect가 막 시작한 때에는 한 박자 늦게 닿는다
         store = nil
-        await search.complete(0, with: .failure(URLError(.timedOut)))
-        try? await Task.sleep(nanoseconds: 100_000_000)
+        let deadline = Date().addingTimeInterval(2)
+        while await search.cancelledCalls.isEmpty, Date() < deadline {
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
         let cancelled = await search.cancelledCalls
         #expect(cancelled == [0])
+        // 그 뒤에 온 응답은 보고하지 않는다
+        await search.complete(0, with: .failure(URLError(.timedOut)))
+        try? await Task.sleep(nanoseconds: 100_000_000)
         #expect(reportCount.value == 0)
     }
 
@@ -342,12 +347,17 @@ private actor ControlledSearchRepository: SearchThemeRepository {
             Issue.record("Unexpected request: \(query), page \(page)")
             throw CancellationError()
         }
-        defer { if Task.isCancelled { cancelledCalls.append(index) } }
-        return try await withCheckedThrowingContinuation { continuation in
-            pending[index] = continuation
-            requests[index].fulfill()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                pending[index] = continuation
+                requests[index].fulfill()
+            }
+        } onCancel: {
+            Task { await self.markCancelled(index) }
         }
     }
+
+    private func markCancelled(_ index: Int) { cancelledCalls.append(index) }
 
     func complete(_ index: Int, with result: Result<SearchPhotoEntity, Error>) {
         guard let continuation = pending.removeValue(forKey: index) else {
