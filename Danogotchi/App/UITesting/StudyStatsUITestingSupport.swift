@@ -28,10 +28,7 @@
             return coordinator
         }
 
-        static func makeStudyStatsFeatureIfRequested(
-            onClose: @escaping @MainActor @Sendable () -> Void,
-            onNavigate: @escaping @MainActor @Sendable (StudyStatsDestination) -> Void
-        ) -> StudyStatsFeature? {
+        static func makeStudyStatsClientIfRequested() -> StudyStatsClient? {
             guard let scenario = studyStatsScenario,
                   let timeZone = TimeZone(identifier: "Asia/Seoul") else { return nil }
             var calendar = Calendar(identifier: .gregorian)
@@ -56,13 +53,12 @@
                 }
             }
             let records = StudyStatsRecords(histories: scenario == "empty" ? [] : histories, sessions: [])
-            return StudyStatsFeature(
-                fetch: { now in
+            return StudyStatsClient(
+                fetch: { _ in
                     if scenario == "error" { throw CocoaError(.fileReadUnknown) }
                     return StudyStats(records: records, now: now)
                 },
-                reportError: { _ in }, onClose: onClose, onNavigate: onNavigate,
-                now: { now }
+                reportError: { _ in }
             )
         }
     }

@@ -109,20 +109,4 @@ extension AppDependencies {
             reportError: reportError
         )
     }
-
-    func makePhotoThemeFeature(
-        onThemeSaved: @escaping @MainActor @Sendable () -> Void,
-        onClose: @escaping @MainActor @Sendable () -> Void = {}
-    ) -> PhotoThemeFeature {
-        PhotoThemeFeature(
-            savePhotoThemeUseCase: DefaultSavePhotoThemeUseCase(
-                themeImageRepository: makeThemeImageRepository(),
-                analytics: analytics
-            ),
-            reportError: reportError,
-            previewPixelSize: Int(screenPixelSize.height),
-            onThemeSaved: onThemeSaved,
-            onClose: onClose
-        )
-    }
 }

@@ -1,3 +1,4 @@
+import ComposableArchitecture
 import Foundation
 
 final class SettingDIContainer {
@@ -23,10 +24,6 @@ final class SettingDIContainer {
         dependencies.makeSearchThemeViewModel()
     }
 
-    func makePhotoThemeFeature(
-        onThemeSaved: @escaping @MainActor @Sendable () -> Void,
-        onClose: @escaping @MainActor @Sendable () -> Void = {}
-    ) -> PhotoThemeFeature {
-        dependencies.makePhotoThemeFeature(onThemeSaved: onThemeSaved, onClose: onClose)
-    }
+    /// 이 흐름의 클라이언트 live 값 설치
+    func installLiveClients(into _: inout DependencyValues) {}
 }

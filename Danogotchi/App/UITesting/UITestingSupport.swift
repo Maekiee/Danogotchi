@@ -1,4 +1,5 @@
 #if DEBUG
+    import ComposableArchitecture
     import CoreData
     import Foundation
     import UIKit
@@ -21,6 +22,12 @@
                                                   appropriateFor: nil, create: false) {
                 try? fileManager.removeItem(at: support.appendingPathComponent("ThemeImage"))
             }
+        }
+
+        /// 요청된 시나리오의 클라이언트 대체 값 설치, live 값을 넣은 뒤 호출
+        static func installClientsIfRequested(into values: inout DependencyValues) {
+            if let client = makeCalendarClientIfRequested() { values.calendarClient = client }
+            if let client = makeStudyStatsClientIfRequested() { values.studyStatsClient = client }
         }
 
         /// 온보딩을 건너뛴 메인 화면 상태 생성

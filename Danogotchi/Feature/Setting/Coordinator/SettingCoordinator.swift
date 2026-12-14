@@ -97,19 +97,19 @@ extension SettingCoordinator: SearchThemeViewControllerDelegate {
     }
 
     func didTapMyPhoto() {
-        let feature = container.makePhotoThemeFeature { [weak self] in
+        let onDelegate: @MainActor @Sendable (PhotoThemeFeature.Action.Delegate) -> Void = { [weak self] event in
+            guard case .themeSaved = event else { return }
             self?.navigationController.popToRootViewController(animated: true)
         }
-
-        let store = Store(initialState: PhotoThemeFeature.State()) { feature }
+        let store = Store(initialState: PhotoThemeFeature.State()) {
+            PhotoThemeFeature()
+            Reduce { _, action in
+                guard case let .delegate(event) = action else { return .none }
+                return .run { _ in await onDelegate(event) }
+            }
+        }
         let vc = UIHostingController(rootView: PhotoThemeView(store: store, targetAspectRatio: container.screenAspectRatio))
         navigationController.pushViewController(vc, animated: true)
-
-        guard let transition = navigationController.transitionCoordinator else {
-            store.isPickerPresented = true
-            return
-        }
-        transition.animate(alongsideTransition: nil) { _ in store.isPickerPresented = true }
     }
 }
 

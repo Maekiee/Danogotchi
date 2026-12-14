@@ -130,42 +130,33 @@ final class CalendarFeatureTests {
     @Test func disappearedCancelsLoadingAndStatsButtonWorksWhileLoading() async {
         let calendar = makeCalendar()
         let errors = LockIsolated(0)
-        let destinations = LockIsolated<[StudyStatsDestination]>([])
         let store = makeStore(fetch: { _, _ in
             try await Task.sleep(for: .seconds(3600))
             return calendar
-        }, reportError: { _ in errors.withValue { $0 += 1 } },
-        onNavigate: { route in destinations.withValue { $0.append(route) } })
+        }, reportError: { _ in errors.withValue { $0 += 1 } })
         await store.send(.appeared) { $0.loadStatus = .loading(self.firstID) }
         await store.send(.statsButtonTapped)
+        await store.receive(.delegate(.navigate(.stats)))
         await store.send(.disappeared) { $0.loadStatus = .idle }
         await store.finish()
-        #expect(destinations.value == [.stats])
         #expect(errors.value == 0)
         #expect(store.state.calendar == nil)
     }
 
     @Test func wordTappedOpensDailyDetailOfSelectedDate() async throws {
-        let destinations = LockIsolated<[StudyStatsDestination]>([])
         var state = loadedState()
         state.selectedDate = statsDate(2026, 9, 24, 0)
-        let store = makeStore(state: state, onNavigate: { route in destinations.withValue { $0.append(route) } })
+        let store = makeStore(state: state)
         let word = try #require(state.calendar?.days[statsDate(2026, 9, 24, 0)]?.words.first)
         await store.send(.wordTapped(UUID()))
         await store.send(.wordTapped(word.id))
-        await store.finish()
-        #expect(destinations.value == [.word(word, isDaily: true)])
+        await store.receive(.delegate(.navigate(.word(word, isDaily: true))))
     }
 
-    @Test func closeButtonCallsOnCloseWithoutNavigating() async {
-        let closeCount = LockIsolated(0)
-        let destinations = LockIsolated<[StudyStatsDestination]>([])
-        let store = makeStore(onClose: { closeCount.withValue { $0 += 1 } },
-                              onNavigate: { route in destinations.withValue { $0.append(route) } })
+    @Test func closeButtonSendsCloseWithoutNavigating() async {
+        let store = makeStore()
         await store.send(.closeButtonTapped)
-        await store.finish()
-        #expect(closeCount.value == 1)
-        #expect(destinations.value.isEmpty)
+        await store.receive(.delegate(.close))
     }
 
     /// 첫 기록 7월, 9월 24일 기록, 기준 시각 9월 26일 12시
@@ -182,13 +173,14 @@ final class CalendarFeatureTests {
     private func makeStore(
         state: CalendarFeature.State = CalendarFeature.State(),
         fetch: @escaping @Sendable (Date, Calendar) async throws -> StudyCalendar = { _, _ in throw CancellationError() },
-        reportError: @escaping @Sendable (Error) -> Void = { _ in },
-        onClose: @escaping @MainActor @Sendable () -> Void = {},
-        onNavigate: @escaping @MainActor @Sendable (StudyStatsDestination) -> Void = { _ in }
+        reportError: @escaping @Sendable (Error) -> Void = { _ in }
     ) -> TestStoreOf<CalendarFeature> {
         TestStore(initialState: state) {
-            CalendarFeature(fetch: fetch, reportError: reportError, onClose: onClose, onNavigate: onNavigate,
-                            now: { statsDate() }, calendar: { statsCalendar() })
-        } withDependencies: { $0.uuid = .incrementing }
+            CalendarFeature()
+        } withDependencies: {
+            $0.calendarClient = CalendarClient(fetch: fetch, reportError: reportError)
+            $0.date = .constant(statsDate())
+            $0.uuid = .incrementing
+        }
     }
 }

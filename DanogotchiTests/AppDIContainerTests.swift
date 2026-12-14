@@ -19,13 +19,10 @@ final class AppDIContainerTests {
         _ = onboarding.makeSearchThemeViewModel()
         _ = onboarding.makeEggSelectionViewModel()
         _ = onboarding.makeOnboardingPetNameViewModel(petType: .sprout)
-        _ = onboarding.makePhotoThemeFeature(onThemeSaved: {})
 
         let main = app.makeMainDIContainer()
         _ = main.makeExploreVocabViewModel()
         _ = main.makePetViewModel()
-        _ = main.makeStudyStatsFeature(onClose: {}, onNavigate: { _ in })
-        _ = main.makeCalendarFeature(onClose: {}, onNavigate: { _ in })
 
         let library = main.makeLibraryDIContainer()
         _ = library.makeLibraryViewModel()
@@ -42,6 +39,5 @@ final class AppDIContainerTests {
         let setting = main.makeSettingDIContainer()
         _ = setting.makeSettingTabViewModel()
         _ = setting.makeSearchThemeViewModel()
-        _ = setting.makePhotoThemeFeature(onThemeSaved: {})
     }
 }

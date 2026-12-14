@@ -1,3 +1,4 @@
+import ComposableArchitecture
 import Foundation
 import OSLog
 import UIKit
@@ -71,6 +72,10 @@ final class AppDIContainer {
 
     func makeAppearanceModeUseCase() -> AppearanceModeUseCase {
         dependencies.makeAppearanceModeUseCase()
+    }
+
+    func installLiveClients(into values: inout DependencyValues) {
+        dependencies.installLiveClients(into: &values)
     }
 
     func makeOnboardingDIContainer() -> OnboardingDIContainer {

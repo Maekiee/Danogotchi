@@ -14,10 +14,7 @@
         }
 
         /// 고정 날짜(2026-11-03 화 12시, 서울)와 예시 기록으로 캘린더 생성
-        static func makeCalendarFeatureIfRequested(
-            onClose: @escaping @MainActor @Sendable () -> Void,
-            onNavigate: @escaping @MainActor @Sendable (StudyStatsDestination) -> Void
-        ) -> CalendarFeature? {
+        static func makeCalendarClientIfRequested() -> CalendarClient? {
             guard let scenario = calendarScenario,
                   let timeZone = TimeZone(identifier: "Asia/Seoul") else { return nil }
             var calendar = Calendar(identifier: .gregorian)
@@ -62,14 +59,13 @@
                     }
                 }
             }
-            return CalendarFeature(
-                fetch: { now, calendar in
+            return CalendarClient(
+                fetch: { _, _ in
                     if scenario == "error" { throw CocoaError(.fileReadUnknown) }
                     return StudyCalendar(histories: scenario == "empty" ? [] : histories,
-                                         now: now, calendar: calendar)
+                                         now: now, calendar: fixedCalendar)
                 },
-                reportError: { _ in }, onClose: onClose, onNavigate: onNavigate,
-                now: { now }, calendar: { fixedCalendar }
+                reportError: { _ in }
             )
         }
     }

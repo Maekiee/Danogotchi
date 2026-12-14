@@ -16,10 +16,10 @@
             let records = records
             NavigationStack {
                 StudyStatsView(store: Store(initialState: state) {
-                    StudyStatsFeature(
-                        fetch: { now in StudyStats(records: records, now: now) },
-                        reportError: { _ in }, onClose: {}
-                    )
+                    StudyStatsFeature()
+                } withDependencies: {
+                    $0.studyStatsClient.fetch = { now in StudyStats(records: records, now: now) }
+                    $0.studyStatsClient.reportError = { _ in }
                 })
             }
         }

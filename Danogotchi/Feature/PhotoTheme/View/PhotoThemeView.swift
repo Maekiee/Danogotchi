@@ -31,7 +31,10 @@ struct PhotoThemeView: View {
             }
         }
         .overlay(alignment: .bottom) { bottomBar }
-        .onAppear { CrashReporter.screenDidAppear("PhotoThemeView") }
+        .onAppear {
+            CrashReporter.screenDidAppear("PhotoThemeView")
+            store.send(.appeared)
+        }
         .disabled(store.isSaving || store.isLoading)
         .photosPicker(
             isPresented: $store.isPickerPresented,
@@ -123,19 +126,14 @@ private extension PhotoThemeView {
 // MARK: - Preview
 
 #if DEBUG
-    private struct PreviewSavePhotoThemeUseCase: SavePhotoThemeUseCase {
-        func execute(imageData _: Data, crop _: PhotoThemeCrop) async throws {}
-    }
-
     #Preview("PhotoThemeView") {
         PhotoThemeView(
             store: Store(initialState: PhotoThemeFeature.State()) {
-                PhotoThemeFeature(
-                    savePhotoThemeUseCase: PreviewSavePhotoThemeUseCase(),
-                    reportError: { _ in },
-                    previewPixelSize: 2556,
-                    onThemeSaved: {}
-                )
+                PhotoThemeFeature()
+            } withDependencies: {
+                $0.photoThemeClient.save = { _, _ in }
+                $0.photoThemeClient.reportError = { _ in }
+                $0.photoThemeClient.previewPixelSize = { 2556 }
             },
             targetAspectRatio: 1179 / 2556
         )

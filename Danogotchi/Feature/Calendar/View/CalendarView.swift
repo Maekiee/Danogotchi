@@ -202,10 +202,10 @@ private struct CalendarControlStyle: ButtonStyle {
 #Preview {
     NavigationStack {
         CalendarView(store: Store(initialState: CalendarFeature.State()) {
-            CalendarFeature(
-                fetch: { now, calendar in StudyCalendar(histories: [], now: now, calendar: calendar) },
-                reportError: { _ in }, onClose: {}, onNavigate: { _ in }
-            )
+            CalendarFeature()
+        } withDependencies: {
+            $0.calendarClient.fetch = { now, calendar in StudyCalendar(histories: [], now: now, calendar: calendar) }
+            $0.calendarClient.reportError = { _ in }
         })
     }
 }

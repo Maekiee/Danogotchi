@@ -36,16 +36,18 @@ struct CalendarFeature {
         case wordTapped(UUID)
         case statsButtonTapped
         case closeButtonTapped
+        case delegate(Delegate)
+
+        enum Delegate: Equatable {
+            case close
+            case navigate(StudyStatsDestination)
+        }
     }
 
     private enum CancelID { case load }
 
-    let fetch: @Sendable (Date, Calendar) async throws -> StudyCalendar
-    let reportError: @Sendable (Error) -> Void
-    let onClose: @MainActor @Sendable () -> Void
-    let onNavigate: @MainActor @Sendable (StudyStatsDestination) -> Void
-    var now: @Sendable () -> Date = { Date() }
-    var calendar: @Sendable () -> Calendar = { Calendar.current }
+    @Dependency(\.calendarClient) var client
+    @Dependency(\.date.now) var now
     @Dependency(\.uuid) var uuid
 
     var body: some ReducerOf<Self> {
@@ -100,12 +102,14 @@ struct CalendarFeature {
             case let .wordTapped(id):
                 guard let date = state.selectedDate,
                       let word = state.calendar?.days[date]?.words.first(where: { $0.id == id }) else { return .none }
-                return .run { _ in await onNavigate(.word(word, isDaily: true)) }
+                return .send(.delegate(.navigate(.word(word, isDaily: true))))
             case .statsButtonTapped:
-                return .run { _ in await onNavigate(.stats) }
+                return .send(.delegate(.navigate(.stats)))
             case .closeButtonTapped:
                 if state.isLoading { state.loadStatus = .idle }
-                return .concatenate(.cancel(id: CancelID.load), .run { _ in await onClose() })
+                return .concatenate(.cancel(id: CancelID.load), .send(.delegate(.close)))
+            case .delegate:
+                return .none
             }
         }
     }
@@ -121,19 +125,20 @@ struct CalendarFeature {
 
     private func load(_ state: inout State) -> Effect<Action> {
         let id = uuid()
-        let date = now()
-        let calendar = calendar()
+        let date = now
+        // \.calendar의 live 값은 자동 갱신 달력이라 시간대 변경 비교가 안 됨
+        let calendar = Calendar.current
         state.loadStatus = .loading(id)
-        return .run { send in
+        return .run { [client] send in
             do {
-                let result = try await fetch(date, calendar)
+                let result = try await client.fetch(date, calendar)
                 try Task.checkCancellation()
                 await send(.loaded(id, result))
             } catch is CancellationError {
                 return
             } catch {
                 guard !Task.isCancelled else { return }
-                reportError(error)
+                client.reportError(error)
                 await send(.loadFailed(id))
             }
         }

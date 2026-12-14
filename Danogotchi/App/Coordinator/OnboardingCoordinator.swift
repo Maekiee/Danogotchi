@@ -87,24 +87,28 @@ extension OnboardingCoordinator: SearchThemeViewControllerDelegate {
     }
 
     func didTapMyPhoto() {
-        let feature = container.makePhotoThemeFeature(
-            onThemeSaved: { [weak self] in
+        let onDelegate: @MainActor @Sendable (PhotoThemeFeature.Action.Delegate) -> Void = { [weak self] event in
+            switch event {
+            case .themeSaved:
                 self?.navigationController.dismiss(animated: true) {
                     self?.didSelectTheme()
                 }
-            },
-            onClose: { [weak self] in
+            case .close:
                 self?.navigationController.dismiss(animated: true)
             }
-        )
-        let store = Store(initialState: PhotoThemeFeature.State(showsCloseButton: true)) { feature }
+        }
+        let store = Store(initialState: PhotoThemeFeature.State(showsCloseButton: true)) {
+            PhotoThemeFeature()
+            Reduce { _, action in
+                guard case let .delegate(event) = action else { return .none }
+                return .run { _ in await onDelegate(event) }
+            }
+        }
         let vc = UIHostingController(rootView: PhotoThemeView(store: store, targetAspectRatio: container.screenAspectRatio))
 
         let photoNavigationController = UINavigationController(rootViewController: vc)
         photoNavigationController.modalPresentationStyle = .fullScreen
-        navigationController.present(photoNavigationController, animated: true) {
-            store.isPickerPresented = true
-        }
+        navigationController.present(photoNavigationController, animated: true)
     }
 }
 

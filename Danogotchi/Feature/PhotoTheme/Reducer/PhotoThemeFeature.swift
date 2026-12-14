@@ -21,37 +21,49 @@ struct PhotoThemeFeature {
         var crop: PhotoThemeCrop?
         var hasCrop = false
         var showsCloseButton = false
+        var hasAppeared = false
 
         var canConfirm: Bool { imageData != nil && hasCrop && !isSaving && !isLoading }
     }
 
     enum Action: BindableAction {
         case binding(BindingAction<State>)
+        case appeared
         case imageLoaded(data: Data, image: UIImage?)
         case imageLoadFailed(Error)
         case cropChanged(CGRect, UIImage)
         case confirmTapped
         case saveResponse(Result<Void, Error>)
         case closeButtonTapped
+        case delegate(Delegate)
+
+        @CasePathable
+        enum Delegate {
+            case themeSaved
+            case close
+        }
     }
 
     enum CancelID { case load }
 
-    let savePhotoThemeUseCase: SavePhotoThemeUseCase
-    let reportError: @Sendable (Error) -> Void
-    let previewPixelSize: Int
-    let onThemeSaved: @MainActor @Sendable () -> Void
-    var onClose: @MainActor @Sendable () -> Void = {}
+    @Dependency(\.photoThemeClient) var client
 
     var body: some ReducerOf<Self> {
         BindingReducer()
         Reduce { state, action in
             switch action {
+            case .appeared:
+                // 첫 등장에서 한 번만 사진 선택기를 연다
+                guard !state.hasAppeared else { return .none }
+                state.hasAppeared = true
+                state.isPickerPresented = true
+                return .none
+
             case .binding(\.pickedItem):
                 guard let item = state.pickedItem else { return .none }
                 state.isLoading = true
 
-                let maxPixelSize = previewPixelSize
+                let maxPixelSize = client.previewPixelSize()
                 return .run { send in
                     guard let data = try await item.loadTransferable(type: Data.self) else {
                         throw PhotoThemeError.transferFailed
@@ -97,8 +109,8 @@ struct PhotoThemeFeature {
                 guard state.canConfirm, let imageData = state.imageData, let crop = state.crop else { return .none }
                 state.isSaving = true
 
-                return .run { send in
-                    try await savePhotoThemeUseCase.execute(imageData: imageData, crop: crop)
+                return .run { [client] send in
+                    try await client.save(imageData, crop)
                     await send(.saveResponse(.success(())))
                 } catch: { error, send in
                     await send(.saveResponse(.failure(error)))
@@ -106,7 +118,7 @@ struct PhotoThemeFeature {
 
             case .saveResponse(.success):
                 state.isSaving = false
-                return .run { _ in await onThemeSaved() }
+                return .send(.delegate(.themeSaved))
 
             case let .saveResponse(.failure(error)):
                 state.isSaving = false
@@ -114,14 +126,17 @@ struct PhotoThemeFeature {
                 return .none
 
             case .closeButtonTapped:
-                return .run { _ in await onClose() }
+                return .send(.delegate(.close))
+
+            case .delegate:
+                return .none
             }
         }
     }
 
     private func fail(_ state: inout State, with error: Error) {
         AppLogger.ui.error("사진첩 테마 처리 실패: \(String(describing: error), privacy: .public)")
-        reportError(error)
+        client.reportError(error)
         state.alertMessage = Self.message(for: error)
     }
 
