@@ -2,7 +2,7 @@ import SnapKit
 import UIKit
 
 final class EggCollectionViewCell: UICollectionViewCell {
-    private let spriteView = PetSpriteView()
+    private let spriteView = UIKitPetSpriteView()
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.font = UIKitAppFont.label

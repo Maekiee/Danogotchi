@@ -46,7 +46,7 @@ final class EggSelectionViewController: BaseViewController {
         return view
     }()
 
-    private let nextButton = PrimaryFillButton(title: String(localized: "다음"))
+    private let nextButton = UIKitPrimaryFillButton(title: String(localized: "다음"))
 
     init(viewModel: EggSelectionViewModel) {
         self.viewModel = viewModel

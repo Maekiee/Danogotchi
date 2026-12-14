@@ -30,9 +30,9 @@ final class PetViewController: BaseViewController {
         return stack
     }()
 
-    private let weatherBackgroundView = WeatherSpriteView()
+    private let weatherBackgroundView = UIKitWeatherSpriteView()
     private let petContainerView = UIView()
-    private let petSpriteView = PetSpriteView()
+    private let petSpriteView = UIKitPetSpriteView()
     private let nameLabel: UILabel = {
         let label = UILabel()
         label.font = UIKitAppFont.title1
@@ -68,7 +68,7 @@ final class PetViewController: BaseViewController {
         return label
     }()
 
-    private let experienceGaugeView = CustomProgressView()
+    private let experienceGaugeView = UIKitCustomProgressView()
     private lazy var careRowViews = PetCareStat.allCases.map { CareStatRowView(stat: $0) }
     private let dangerLabel: UILabel = {
         let label = UILabel()
@@ -80,15 +80,15 @@ final class PetViewController: BaseViewController {
     }()
 
     private lazy var careButtons = PetCareStat.allCases.map { stat in
-        let button = PrimaryFillButton(title: stat.actionTitle)
+        let button = UIKitPrimaryFillButton(title: stat.actionTitle)
         button.accessibilityIdentifier = "pet.care.\(stat.rawValue)"
         return (stat: stat, button: button)
     }
 
-    private let levelUpButton = PrimaryFillButton(title: String(localized: "레벨업"))
-    private let reviveButton = PrimaryFillButton(title: String(localized: "부활"))
-    private let debugLevelDownButton = PrimaryFillButton(title: "Lv -1")
-    private let debugLevelUpButton = PrimaryFillButton(title: "Lv +1")
+    private let levelUpButton = UIKitPrimaryFillButton(title: String(localized: "레벨업"))
+    private let reviveButton = UIKitPrimaryFillButton(title: String(localized: "부활"))
+    private let debugLevelDownButton = UIKitPrimaryFillButton(title: "Lv -1")
+    private let debugLevelUpButton = UIKitPrimaryFillButton(title: "Lv +1")
     private let debugLevelSpacer = UIView()
 
     init(viewModel: PetViewModel) {

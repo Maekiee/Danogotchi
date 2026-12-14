@@ -24,7 +24,7 @@ final class OnboardingPetNameViewController: BaseViewController {
         return label
     }()
 
-    private let nameTextField = RoundedTextField(placeholder: String(localized: "이름"))
+    private let nameTextField = UIKitRoundedTextField(placeholder: String(localized: "이름"))
     private let errorLabel: UILabel = {
         let label = UILabel()
         label.font = UIKitAppFont.footnote
@@ -33,7 +33,7 @@ final class OnboardingPetNameViewController: BaseViewController {
         return label
     }()
 
-    private let doneButton = PrimaryFillButton(title: String(localized: "완료"))
+    private let doneButton = UIKitPrimaryFillButton(title: String(localized: "완료"))
 
     init(viewModel: OnboardingPetNameViewModel) {
         self.viewModel = viewModel

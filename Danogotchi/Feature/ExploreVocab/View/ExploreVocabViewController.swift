@@ -59,26 +59,26 @@ final class ExploreVocabViewController: BaseViewController {
         return view
     }()
 
-    private let settingTabButton: CircularIconButton = {
-        let button = CircularIconButton(systemName: "gearshape")
+    private let settingTabButton: UIKitCircularIconButton = {
+        let button = UIKitCircularIconButton(systemName: "gearshape")
         button.accessibilityIdentifier = "explore.setting"
         return button
     }()
 
-    private let calendarButton: CircularIconButton = {
-        let button = CircularIconButton(systemName: "calendar")
+    private let calendarButton: UIKitCircularIconButton = {
+        let button = UIKitCircularIconButton(systemName: "calendar")
         button.accessibilityIdentifier = "explore.studyStats"
         return button
     }()
 
-    private let openPetButton: CircularIconButton = {
-        let button = CircularIconButton(assetNamed: "pet-icon")
+    private let openPetButton: UIKitCircularIconButton = {
+        let button = UIKitCircularIconButton(assetNamed: "pet-icon")
         button.accessibilityIdentifier = "explore.pet"
         return button
     }()
 
-    private let showLibraryVCButton: CircularIconButton = {
-        let button = CircularIconButton(systemName: "square.grid.2x2")
+    private let showLibraryVCButton: UIKitCircularIconButton = {
+        let button = UIKitCircularIconButton(systemName: "square.grid.2x2")
         button.accessibilityIdentifier = "explore.library"
         return button
     }()

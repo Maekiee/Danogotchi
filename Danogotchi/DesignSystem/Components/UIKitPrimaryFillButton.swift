@@ -1,6 +1,6 @@
 import UIKit
 
-final class PrimaryFillButton: UIButton {
+final class UIKitPrimaryFillButton: UIButton {
     init(title: String) {
         super.init(frame: .zero)
         var config = UIButton.Configuration.filled()

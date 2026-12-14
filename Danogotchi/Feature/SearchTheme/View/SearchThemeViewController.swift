@@ -48,7 +48,7 @@ final class SearchThemeViewController: BaseViewController {
         return button
     }()
 
-    private let textField = RoundedTextField(placeholder: String(localized: "이미지를 검색해주세요"))
+    private let textField = UIKitRoundedTextField(placeholder: String(localized: "이미지를 검색해주세요"))
     private lazy var collectionView: UICollectionView = {
         waterfallLayout.delegate = self
         let view = UICollectionView(
@@ -60,9 +60,9 @@ final class SearchThemeViewController: BaseViewController {
         return view
     }()
 
-    private lazy var  submitButton: PrimaryFillButton = {
+    private lazy var  submitButton: UIKitPrimaryFillButton = {
         let button = entryMode == .onboarding ? String(localized: "시작하기") : String(localized: "수정하기")
-        return PrimaryFillButton(title: button)
+        return UIKitPrimaryFillButton(title: button)
     }()
 
     private let savingIndicator: UIActivityIndicatorView = {

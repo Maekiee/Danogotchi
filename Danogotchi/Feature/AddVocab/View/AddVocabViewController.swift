@@ -25,10 +25,10 @@ final class AddVocabViewController: BaseViewController {
 
     // MARK: - UI 프로퍼티
 
-    private let wordTextField = RoundedTextField(placeholder: String(localized: "단어"))
-    private let meaningTextField = RoundedTextField(placeholder: String(localized: "뜻"))
+    private let wordTextField = UIKitRoundedTextField(placeholder: String(localized: "단어"))
+    private let meaningTextField = UIKitRoundedTextField(placeholder: String(localized: "뜻"))
     private let partOfSpeechSegmentedControl = AddVocabViewController.makePartOfSpeechSegmentedControl()
-    private lazy var saveButton = PrimaryFillButton(
+    private lazy var saveButton = UIKitPrimaryFillButton(
         title: viewModel.isEditing ? String(localized: "수정") : String(localized: "저장")
     )
 

@@ -51,7 +51,7 @@ final class QuizViewController: BaseViewController {
         return label
     }()
 
-    private let progressView = CustomProgressView()
+    private let progressView = UIKitCustomProgressView()
     private let totalQuestionLabel: UILabel = {
         let label = UILabel()
         label.textColor = UIKitAppColor.textPrimary

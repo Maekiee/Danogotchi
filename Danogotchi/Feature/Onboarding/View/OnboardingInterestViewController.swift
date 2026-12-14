@@ -55,7 +55,7 @@ final class OnboardingInterestViewController: BaseViewController {
         return view
     }()
 
-    private let nextButton = PrimaryFillButton(title: String(localized: "다음"))
+    private let nextButton = UIKitPrimaryFillButton(title: String(localized: "다음"))
     private let loadingIndicator: UIActivityIndicatorView = {
         let view = UIActivityIndicatorView(style: .large)
         view.color = UIKitAppColor.textPrimary

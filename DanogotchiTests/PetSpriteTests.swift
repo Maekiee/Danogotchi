@@ -85,11 +85,11 @@ final class PetSpriteTests {
             sheetPixelSize: CGSize(width: sheet.width, height: sheet.height)
         ))
 
-        let view = PetSpriteView()
+        let view = UIKitPetSpriteView()
         view.render(sheetName: name, clip: .idle)
 
         let animation = try #require(
-            view.layer.animation(forKey: PetSpriteView.animationKey) as? CAKeyframeAnimation
+            view.layer.animation(forKey: UIKitPetSpriteView.animationKey) as? CAKeyframeAnimation
         )
 
         #expect(animation.keyPath == "contentsRect")
@@ -156,34 +156,34 @@ final class PetSpriteTests {
         // 알 선택 화면이 2번째 칸을 쓴다
         #expect(rects.count > 1)
 
-        let view = PetSpriteView()
+        let view = UIKitPetSpriteView()
         view.renderStill(sheetName: name, clip: .idle, frameIndex: 1)
 
         #expect(view.layer.contentsRect == rects[1])
-        #expect(view.layer.animation(forKey: PetSpriteView.animationKey) == nil)
+        #expect(view.layer.animation(forKey: UIKitPetSpriteView.animationKey) == nil)
     }
 
     @Test("같은 상태로 다시 렌더하면 애니메이션을 재시작하지 않는다") func renderingSameStateDoesNotRestartAnimation() {
-        let view = PetSpriteView()
+        let view = UIKitPetSpriteView()
         let sheetName = PetType.sprout.sheetName(level: 0)
 
         view.render(sheetName: sheetName, clip: .idle)
-        let first = view.layer.animation(forKey: PetSpriteView.animationKey)
+        let first = view.layer.animation(forKey: UIKitPetSpriteView.animationKey)
         view.render(sheetName: sheetName, clip: .idle)
 
         // 돌보기 탭마다 render가 불린다 — 매번 새로 붙이면 클립이 처음으로 튄다
-        #expect(first === view.layer.animation(forKey: PetSpriteView.animationKey))
+        #expect(first === view.layer.animation(forKey: UIKitPetSpriteView.animationKey))
     }
 
     @Test("클립이 바뀌면 애니메이션을 갈아끼운다") func changingClipReplacesAnimation() {
-        let view = PetSpriteView()
+        let view = UIKitPetSpriteView()
         let sheetName = PetType.sprout.sheetName(level: 0)
 
         view.render(sheetName: sheetName, clip: .idle)
-        let idleAnimation = view.layer.animation(forKey: PetSpriteView.animationKey)
+        let idleAnimation = view.layer.animation(forKey: UIKitPetSpriteView.animationKey)
         view.render(sheetName: sheetName, clip: .sick)
 
-        #expect(!(idleAnimation === view.layer.animation(forKey: PetSpriteView.animationKey)))
+        #expect(!(idleAnimation === view.layer.animation(forKey: UIKitPetSpriteView.animationKey)))
     }
 
     @Test("사망하면 기분과 무관하게 sleep을 재생한다") func deadPetPlaysSleepRegardlessOfMood() {

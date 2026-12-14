@@ -151,7 +151,7 @@ Status: approved
   - **이미 SwiftUI인 화면:** 캘린더·학습 통계·내 사진 테마·단어 카드의 `Color(AppColor.x)`, `Font(AppFont.x)`, `CalendarStyle.font`, `StudyStatsStyle.font`를 새 토큰으로 바꾼다.
     - 캘린더·학습 통계는 `scaled`를, 나머지는 고정 크기를 쓴다.
   - 확인: 바꾼 SwiftUI 화면을 라이트·다크로 스크린샷 비교. `ExploreNavigationUITests`, `CalendarUITests`, `StudyStatsUITests` 통과.
-- [ ] 1-3. SwiftUI 공용 컴포넌트
+- [x] 1-3. SwiftUI 공용 컴포넌트
   - **UIKit 컴포넌트 이름 바꾸기:** UIKit 컴포넌트 6개를 `UIKit<이름>`으로 바꾼다. 예: `UIKitPrimaryFillButton`. 쓰는 곳도 함께 바꾼다.
   - **같은 이름의 SwiftUI 컴포넌트를 만든다:**
     - `PrimaryFillButton`: 비활성 색은 지금 `configurationUpdateHandler` 값을 따른다.
@@ -518,6 +518,14 @@ Status: approved
 - UIKit 레이아웃 테스트 3개는 지운다. 위 표에 이유를 적었다.
 
 ## 계획 변경 기록 (Deviations)
+- **2026-12-15 1-3에서 계획과 달라진 것:**
+  - **`PrimaryFillButton` 비활성 색:** `configurationUpdateHandler`의 `gray30`·`gray45`가 아니라 시스템 색(`tertiarySystemFill`, `tertiaryLabel`)을 쓴다. UIKit filled 버튼은 비활성일 때 시스템이 색을 바꿔 그려서, 화면에 보이던 색은 시스템 색이었다(다크 배경 `#312E2C`). SwiftUI·UIKit 버튼을 나란히 띄워 라이트·다크의 배경색과 글자색이 같은 것을 확인했다.
+  - **`SpriteSheetView` 추가:** 시트에서 칸을 잘라 재생하는 부분을 `PetSpriteView`·`WeatherSpriteView`가 함께 쓴다.
+  - **스프라이트 타입 파일 분리:** `PetSpriteSheet`·`PetSpriteClip`·`WeatherSpriteSheet`를 UIKit 뷰 파일에서 떼어 각자 파일로 옮겼다. SwiftUI 뷰도 쓰는 타입이라 3-4에서 UIKit 뷰 파일만 지우면 된다.
+  - **높이:** `PrimaryFillButton`·`RoundedTextField`는 최소 높이 48을 가진다. 지금 쓰는 곳이 모두 48이다.
+  - **테두리 모디파이어:** `View+RoundedBorder.swift`의 `roundedBorder(_:width:radius:)`다.
+  - **테스트:** `FlowLayout`의 줄바꿈 계산을 `FlowLayoutTests` 2개로 확인한다.
+  - **확인 방법:** `#Preview` 스크린샷 대신, SwiftUI·UIKit 컴포넌트를 나란히 놓은 임시 화면을 시뮬레이터에 띄워 라이트·다크로 비교했다. 임시 화면은 커밋하지 않았다.
 - **2026-12-15 1-2에서 계획과 달라진 것:**
   - **컬러셋 10개:** 다크 표면색은 컬러셋을 따로 만들지 않았다. `card`·`surface` 컬러셋의 다크 값으로 들어가고, 따로 읽는 코드가 없다.
   - **`AppFont.Style`:** `scaled(_:relativeTo:)`는 `Font`가 아니라 굵기·크기를 가진 `AppFont.Style`을 받는다(`AppFont.scaled(.footnote, relativeTo: .footnote)`). `Font`에서는 글꼴 이름과 크기를 꺼낼 수 없어서다. 이름 없는 크기는 `scaled(_:size:relativeTo:)`를 쓴다.

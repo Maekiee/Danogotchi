@@ -12,7 +12,7 @@ final class CareStatRowView: UIView {
         return label
     }()
 
-    private lazy var gaugeView = CustomProgressView(fillColor: stat.uiColor)
+    private lazy var gaugeView = UIKitCustomProgressView(fillColor: stat.uiColor)
     private let valueLabel: UILabel = {
         let label = UILabel()
         label.font = UIKitAppFont.footnote
