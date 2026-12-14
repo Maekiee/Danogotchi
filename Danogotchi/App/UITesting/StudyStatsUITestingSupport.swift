@@ -1,4 +1,6 @@
 #if DEBUG
+    import ComposableArchitecture
+    import SwiftUI
     import UIKit
 
     /// UI 테스트용 단어별 학습 기록 예시
@@ -16,16 +18,16 @@
             ProcessInfo.processInfo.environment["STUDY_STATS_UI_TEST"]
         }
 
-        /// 저장소 변경 없이 실제 통계 Coordinator로 진입
+        /// 저장소 변경 없이 캘린더·학습 통계 흐름으로 바로 진입
         @MainActor
-        static func startStudyStatsIfRequested(window: UIWindow, container: AppDIContainer) -> MainCoordinator? {
-            guard studyStatsScenario != nil else { return nil }
-            let navigation = UINavigationController(rootViewController: UIViewController())
-            let coordinator = MainCoordinator(container: container.makeMainDIContainer(), navigationController: navigation)
-            window.rootViewController = navigation
+        static func startStudyStatsIfRequested(window: UIWindow) -> Bool {
+            guard studyStatsScenario != nil else { return false }
+            let store = Store(initialState: StudyStatsFlowFeature.State()) {
+                StudyStatsFlowFeature()
+            }
+            window.rootViewController = UIHostingController(rootView: StudyStatsFlowView(store: store))
             window.makeKeyAndVisible()
-            DispatchQueue.main.async { coordinator.didTapCalendarButton() }
-            return coordinator
+            return true
         }
 
         static func makeStudyStatsClientIfRequested() -> StudyStatsClient? {

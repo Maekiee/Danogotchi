@@ -54,58 +54,15 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
 
     /// 학습 통계
     func didTapCalendarButton() {
-        let nav = UINavigationController()
-        let onDelegate: @MainActor @Sendable (CalendarFeature.Action.Delegate) -> Void = { [weak self, weak nav] event in
-            guard let nav else { return }
-            switch event {
-            case .close: nav.presentingViewController?.dismiss(animated: true)
-            case let .navigate(destination): self?.showStudyStats(destination, in: nav)
-            }
+        let onDelegate: @MainActor @Sendable (StudyStatsFlowFeature.Action.Delegate) -> Void = { [weak self] _ in
+            self?.navigationController.dismiss(animated: true)
         }
-        let store = Store(initialState: CalendarFeature.State()) {
-            CalendarFeature().forwarding(\.delegate, to: onDelegate)
+        let store = Store(initialState: StudyStatsFlowFeature.State()) {
+            StudyStatsFlowFeature().forwarding(\.delegate, to: onDelegate)
         }
-        let vc = UIHostingController(rootView: CalendarView(store: store))
-        
-        nav.setViewControllers([vc], animated: false)
-        nav.modalPresentationStyle = .fullScreen
-        navigationController.present(nav, animated: true)
-    }
-
-    private func showStudyStats(_ destination: StudyStatsDestination, in nav: UINavigationController) {
-        guard nav.transitionCoordinator == nil, nav.presentedViewController == nil else { return }
-        switch destination {
-        case .stats:
-            let onDelegate: @MainActor @Sendable (StudyStatsFeature.Action.Delegate) -> Void = { [weak self, weak nav] event in
-                guard let nav else { return }
-                switch event {
-                case .close: nav.presentingViewController?.dismiss(animated: true)
-                case let .navigate(destination): self?.showStudyStats(destination, in: nav)
-                }
-            }
-            let store = Store(initialState: StudyStatsFeature.State()) {
-                StudyStatsFeature().forwarding(\.delegate, to: onDelegate)
-            }
-            nav.pushViewController(UIHostingController(rootView: StudyStatsView(store: store)), animated: true)
-        case let .words(words):
-            let view = StudyStatsWordListView(
-                words: words,
-                onSelect: { [weak self, weak nav] word in
-                    guard let nav else { return }
-                    self?.showStudyStats(.word(word, isDaily: false), in: nav)
-                },
-                onClose: { [weak nav] in nav?.presentingViewController?.dismiss(animated: true) }
-            )
-            nav.pushViewController(UIHostingController(rootView: view), animated: true)
-        case let .word(word, isDaily):
-            let controller: UIViewController = isDaily
-                ? UIHostingController(rootView: CalendarWordDetailView(word: word))
-                : UIHostingController(rootView: StudyStatsWordDetailView(word: word))
-            controller.modalPresentationStyle = .pageSheet
-            controller.sheetPresentationController?.detents = [.medium(), .large()]
-            controller.sheetPresentationController?.prefersGrabberVisible = true
-            nav.present(controller, animated: true)
-        }
+        let vc = UIHostingController(rootView: StudyStatsFlowView(store: store))
+        vc.modalPresentationStyle = .fullScreen
+        navigationController.present(vc, animated: true)
     }
 
     /// 학습하기

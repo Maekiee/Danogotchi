@@ -308,7 +308,7 @@ Status: approved
   - **지우기:** `SettingCoordinator`, `SettingTabViewController`, `SettingTabViewModel`, `CustomHeaderView`
   - **테스트:** `SettingTabViewModelTests` 5 → `SettingFeatureTests`, `PhotoThemeCoordinatorTests` 1 → `SettingFlowFeatureTests`
   - 확인: `SettingUITests`, `ExploreNavigationUITests`(화면 모드) 통과
-- [ ] 2-6. 캘린더·학습 통계 흐름
+- [x] 2-6. 캘린더·학습 통계 흐름
   - 브랜치 `refactor/swiftui-study-stats-flow`
   - **새로 만들기:** `StudyStatsFlowFeature`
     - 구성: 루트 Calendar, `StackState`(stats, words), `@Presents` wordDetail
@@ -514,6 +514,14 @@ Status: approved
 - UIKit 레이아웃 테스트 3개는 지운다. 위 표에 이유를 적었다.
 
 ## 계획 변경 기록 (Deviations)
+- **2026-12-15 2-6에서 계획과 달라진 것:**
+  - **학습한 단어 목록은 Reducer가 없다:** `Path`의 `words`는 `@ReducerCaseIgnored`로 단어 배열만 든다. `StudyStatsWordListView`는 그대로 두고, 단어 누름과 닫기는 흐름의 `wordTapped`·`closeButtonTapped`로 보낸다.
+  - **단어 상세는 `@Presents`가 아니다:** 자식 Reducer가 없어서 `wordDetail: WordDetail?`(단어, 그날 풀이만 보는지)을 `sheet(item:)`에 binding으로 넘긴다.
+  - **"전환 중이거나 이미 띄운 것이 있으면 무시":** Reducer는 전환 중인지 모른다. 대신 이미 띄운 화면을 다시 띄우지 않는다. 단어 상세가 떠 있으면 모든 이동을 무시하고, 학습 통계는 스택이 비었을 때만, 학습한 단어는 맨 위가 단어 목록이 아닐 때만 push한다.
+  - **바로 시작(`STUDY_STATS_UI_TEST`):** 흐름 화면이 창 루트라 닫기를 눌러도 닫히지 않는다(전에는 빈 화면이 남았다). 이 인자를 쓰는 테스트는 닫기를 누르지 않는다. `SceneDelegate`가 들고 있던 테스트용 `MainCoordinator`를 지웠다.
+  - **접근성 트리에서 달라진 것:** 단어 상세 시트가 떠 있는 동안 `PopoverDismissRegion`(라벨 "팝업 닫기") 요소가 하나 더 있다.
+  - **테스트:** `StudyStatsFlowFeatureTests` 5개를 새로 썼다(학습 통계·단어 목록을 한 번만 push, 캘린더와 단어 목록의 단어 상세 구분, 상세가 떠 있을 때 이동 무시, 세 화면의 닫기 전달).
+  - **확인:** 전환 전과 후를 같은 조작으로 찍었다(`calshots.sh`: 캘린더, 날짜 선택, 그날 단어 상세, 학습 통계, 뒤로, 바로 시작한 캘린더·학습 통계·학습한 단어·단어 상세 × 라이트·다크). 스크롤하지 않은 화면은 요소 위치가 모두 같고, 학습 통계는 픽셀까지 같다. `CalendarUITests`·`StudyStatsUITests`·`ExploreNavigationUITests` 16개가 재시도 없이 통과하고 `screen:` 순서가 0-1 기준과 같다.
 - **2026-12-15 2-5에서 계획과 달라진 것:**
   - **메일·Safari는 `@Presents`가 아니다:** 자식 Reducer가 없어서 `SettingFlowFeature.State`의 `mailBody: String?`과 `isPrivacyPolicyPresented`를 binding으로 띄운다. 알림만 `@Presents`다. 알림 설정 실패 알림은 `SettingFeature`가, 메일 알림은 `SettingFlowFeature`가 띄운다.
   - **메뉴 동작은 흐름이 한다:** `SettingFeature`는 누른 메뉴를 delegate로 넘기기만 한다. 문의 메일 본문도 흐름이 `SettingClient.mailBody`로 받는다.

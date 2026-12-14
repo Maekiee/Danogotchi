@@ -4,9 +4,6 @@ import UIKit
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
     private var appCoordinator: AppFlowCoordinator?
-    #if DEBUG
-        private var studyStatsTestCoordinator: MainCoordinator?
-    #endif
     /// 클라이언트를 프로세스에 한 번 넣으므로 컨테이너도 씬이 다시 연결될 때 다시 쓴다
     private static var container: AppDIContainer?
     
@@ -25,10 +22,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             UITestingSupport.seedPetStateIfRequested(container: container)
             UITestingSupport.seedThemeSelectedIfRequested(container: container)
             UITestingSupport.seedSolidThemeIfRequested(container: container)
-            if let coordinator = UITestingSupport.startStudyStatsIfRequested(window: window, container: container) {
-                studyStatsTestCoordinator = coordinator
-                return
-            }
+            if UITestingSupport.startStudyStatsIfRequested(window: window) { return }
         #endif
         appCoordinator = AppFlowCoordinator(window: window, container: container)
         appCoordinator?.start()
