@@ -86,7 +86,7 @@ Status: approved
 
 ### 0. 준비
 
-- [ ] 0-1. 마이그레이션 전 기록
+- [x] 0-1. 마이그레이션 전 기록
   - **로그 추가:** `CrashReporter.screenDidAppear`에 `#if DEBUG` `AppLogger.ui.debug("screen: \(name, privacy: .public)")`를 더한다.
   - **화면 진입 기록 기준:** spec A1~A19 조작을 MobileBuildMCP로 한 번씩 하고, `screen:` 로그 순서를 `docs/swiftui-migration.md`의 "화면 진입 기록 기준"에 흐름별로 적는다. 모달을 닫은 뒤 다시 기록되는 것도 포함한다.
   - **전후 비교 "전" 칸:** spec 설계 "비교 자료" 표의 항목을 잰다.
@@ -513,4 +513,6 @@ Status: approved
 - UIKit 레이아웃 테스트 3개는 지운다. 위 표에 이유를 적었다.
 
 ## 계획 변경 기록 (Deviations)
+- **2026-12-14 0-1 화면 진입 기록 기준을 모으는 방법:** MobileBuildMCP로 A1~A19를 직접 조작하는 대신, UI 테스트 43개를 하나씩 돌리며 `screen:` 로그를 모았다. 뒤 단계마다 같은 명령으로 다시 모아 비교할 수 있어서다. UI 테스트가 다루지 않는 경로(설정 → 배경 테마 → 내 사진)만 직접 조작했다.
+- **2026-12-14 0-1에서 확인한 것:** 설정에서 개인정보처리방침(Safari)을 닫으면 `SettingTabViewController`가 다시 기록된다. spec 설계 "화면 진입 기록"은 시트를 닫을 때 기록하지 않는다고만 적었다. 2-5에서 Safari를 닫을 때 다시 기록하게 맞춘다. 학습 완료 뒤 `QuizViewController`가 두 번 기록되는 것도 2-1에서 같은 순서로 맞춘다(`docs/swiftui-migration.md` "화면 진입 기록 기준").
 - **2026-12-14 PR 단위:** 0단계와 1단계는 단계마다 PR 하나로 묶고, 하위 단계는 커밋 단위로 줄였다. 하위 단계마다 PR을 만들면 PR이 7개라 머지를 기다리는 횟수가 많아서다(사용자 결정). 2단계와 3단계는 그대로다.
