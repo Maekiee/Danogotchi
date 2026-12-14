@@ -1,0 +1,519 @@
+# Plan: UIKit 코드를 SwiftUI로 옮기기 (from intent.md 2026-12-14)
+Source: ./spec.md
+Status: review
+
+## 바뀌는 파일 (Files that change)
+
+경로는 저장소 루트 기준이다. 화면별 세부 파일은 "작업 순서"의 각 단계에 적는다.
+
+### 새로 만드는 파일
+
+- `Danogotchi/App/Root/DanogotchiApp.swift`, `AppFeature.swift`, `AppView.swift` (new)
+- `Danogotchi/App/DI/AppDependencies+LiveClients.swift` (new): live 클라이언트를 `DependencyValues`에 넣는 함수 하나
+- `Danogotchi/Feature/<화면>/Reducer/<화면>Feature.swift`, `<화면>Client.swift`, `View/<화면>View.swift` (new): 화면 12개
+- `*FlowFeature.swift`와 `*FlowView.swift` (new): 6개
+  - `Feature/Onboarding/`, `Feature/Library/`, `Feature/Quiz/`, `Feature/Setting/`에 하나씩
+  - `Feature/StudyStats/`의 `StudyStatsFlowFeature`
+  - `Feature/Main/`의 `MainFeature`·`MainView`
+- `Danogotchi/Feature/Setting/View/MailComposeView.swift`, `SafariView.swift` (new): `UIViewControllerRepresentable`
+- `Danogotchi/Feature/SearchTheme/Components/WaterfallColumns.swift` (new): 짧은 열 배치 순수 함수와 2열 View
+- `Danogotchi/DesignSystem/Components/` SwiftUI 컴포넌트 (new)
+  - UIKit 컴포넌트와 같은 이름 6개: `PrimaryFillButton`, `RoundedTextField`, `CircularIconButton`, `CustomProgressView`, `PetSpriteView`, `WeatherSpriteView`
+  - 그 밖에 `FlowLayout`, `ToastModifier`, `SpriteAnimation`(프레임 선택 순수 함수)
+- `Danogotchi/App/Assets.xcassets/Colors/*.colorset` 11개 (new)
+  - 의미 색 7개: `textSecondary`, `card`, `surface`, `groupedBackground`, `outline`, `inverse`, `onInverse`
+  - 코드에 적힌 색 4개: `appWhite`, `appGreen`, `appRed`, `surfaceDark`
+- `DanogotchiTests/<화면>FeatureTests.swift` 12개 (new). 이름은 "테스트 대응표"를 따른다.
+- `DanogotchiTests/*FlowFeatureTests.swift` 6개, `AppFeatureTests.swift`, `WaterfallColumnsTests.swift`, `SpriteAnimationTests.swift`, `LiveClientsTests.swift` (new)
+- `DanogotchiUITests/Screens/<화면>Screen.swift` (new): 화면 객체 약 15개
+- `docs/swiftui-migration.md` (new)
+
+### 고치는 파일
+
+- `Danogotchi/App/AppDelegate.swift` (modified): `@main`과 IQKeyboardManager를 지운다.
+- `Danogotchi/App/DI/*.swift` (modified)
+  - 각 `*DIContainer`의 `make<화면>ViewModel`을 `make<화면>Client`로 바꾼다.
+  - 각 컨테이너에 `installLiveClients(into:)`를 둔다.
+- `Danogotchi/App/UITesting/*.swift` (modified)
+  - 시드 시점을 옮긴다.
+  - 기능 대체 구현을 클라이언트 대체 값으로 바꾼다.
+  - 학습 통계 바로 시작을 루트 초기 상태로 바꾼다.
+- `Danogotchi/Util/CrashReporter.swift` (modified): `screenDidAppear`에 DEBUG 전용 `AppLogger.ui` 로그를 더한다.
+- `Danogotchi/Feature/Calendar/`, `Feature/StudyStats/`, `Feature/PhotoTheme/`의 Reducer·View (modified): init 클로저를 클라이언트와 delegate 액션으로 바꾼다.
+- `Danogotchi/Feature/SearchTheme/Model/ThemeImageViewData.swift` (modified): id만 비교하는 `==`·`hash`를 지우고 합성 `Equatable`로 바꾼다. `TestStore` 상태 비교에 필요하다.
+- `Danogotchi/DesignSystem/Tokens/*.swift` (modified)
+  - `AppColor`·`AppFont`는 SwiftUI 타입을 돌려준다.
+  - `BookTopic.color`·`PetCareStat.color`는 `Color`를 돌려준다.
+  - `AppearanceMode.icon`은 SF Symbol 이름을 돌려준다.
+- `Danogotchi/Info.plist`, `Danogotchi.xcodeproj/project.pbxproj`, `Danogotchi.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` (modified)
+- `.swiftlint.yml`, `docs/test-types.md` (modified)
+- `DanogotchiUITests/*UITests.swift` 11개, `UITestHelpers.swift` (modified)
+- `DanogotchiTests/` 기존 테스트 (modified)
+  - `AppDIContainerTests`, `CalendarFeatureTests`, `StudyStatsFeatureTests`, `PhotoThemeFeatureTests`
+  - `PetSpriteTests`, `WeatherSpriteTests`
+
+### 지우는 파일
+
+- `Danogotchi/App/SceneDelegate.swift`, `Danogotchi/App/Coordinator/` 3개
+- `Danogotchi/App/Base.lproj/LaunchScreen.storyboard`, `App/ko.lproj/LaunchScreen.strings`, `App/ja.lproj/LaunchScreen.strings`
+- `Danogotchi/Feature/Common/` 9개
+  - `BaseViewController`, `BaseViewModel`, `AlertPresenter`, `ToastPresentable`, `Coordinator`
+  - `Observable+AsyncStream`, `UIConfigurationLayout`, `UICollectionView+Extension`, `UIView+Extension`
+- 화면 12개의 `View/*ViewController.swift`, `ViewModel/*.swift`, UIKit 셀·컴포넌트
+- `Feature/Library/Coordinator/`, `Feature/Quiz/Coordinator/`, `Feature/Setting/Coordinator/`
+- `Feature/SearchTheme/Components/WaterFallLayout.swift`
+- `Feature/ExploreVocab/Components/CardBlurView.swift`의 `TransparentBlurView`
+- 이름을 `UIKit*`로 바꿔 두었던 UIKit 토큰·컴포넌트(1-2, 1-3 단계)
+- `DanogotchiTests/`의 기존 테스트 18개 파일
+  - RxSwift ViewModel 테스트 14개
+  - `QuizCoordinatorTests`, `AppFlowCoordinatorTests`, `PhotoThemeCoordinatorTests`, `WaterfallLayoutTests`
+
+## 작업 순서 (Order of work)
+
+**모든 단계에 공통으로 적용하는 규칙:**
+
+- **브랜치:** `develop/v2.6.0`에서 `refactor/swiftui-<slug>`로 만들고, PR은 `/request-review` 흐름으로 `develop/v2.6.0`에 보낸다. 0-2만 PR을 만들지 않는다.
+- **확인 순서:**
+  1. 영향받는 단위 테스트 suite를 실행한다.
+  2. PR 전에 Unit·Integration 플랜을 실행한다.
+  3. 그 단계가 고친 화면의 UI 테스트 파일을 `-retry-tests-on-failure -test-iterations 2`로 실행한다.
+  4. MobileBuildMCP로 화면을 조작하고 스크린샷을 남긴다.
+  5. 화면 진입 기록 순서를 0-1 기준과 비교한다.
+- **UI 테스트:** UI 테스트는 같은 Mac에서 한 번에 하나만 돌린다. 병렬 워크트리라도 시뮬레이터를 함께 쓰지 않는다.
+
+### 0. 준비
+
+- [ ] 0-1. 마이그레이션 전 기록
+  - 브랜치 `refactor/swiftui-baseline`
+  - **로그 추가:** `CrashReporter.screenDidAppear`에 `#if DEBUG` `AppLogger.ui.debug("screen: \(name, privacy: .public)")`를 더한다.
+  - **화면 진입 기록 기준:** spec A1~A19 조작을 MobileBuildMCP로 한 번씩 하고, `screen:` 로그 순서를 `docs/swiftui-migration.md`의 "화면 진입 기록 기준"에 흐름별로 적는다. 모달을 닫은 뒤 다시 기록되는 것도 포함한다.
+  - **전후 비교 "전" 칸:** spec 설계 "비교 자료" 표의 항목을 잰다.
+  - 확인: Unit 플랜 통과, 기록 문서 작성
+- [ ] 0-2. 시험
+  - 버리는 브랜치 `spike/swiftui-migration`. PR은 만들지 않고, 결과만 `docs/swiftui-migration.md` "시험 결과"에 0-1 PR과 같은 방식으로 따로 올린다.
+  - **시험 환경:**
+    - 로컬 런타임 iOS 26.5, 27.2에서 시험한다.
+    - iOS 17 런타임이 없으므로 설치할지 사용자에게 묻는다. 설치하지 않으면 iOS 17은 확인하지 못한 것으로 적는다.
+  - **(a) 단어 카드 무한 페이징:**
+    - 방법: 항목 3벌 `LazyVStack` + `scrollTargetBehavior(.paging)` + `scrollPosition(id:)`. 멈춘 뒤 가운데 벌로 애니메이션 없이 옮긴다.
+    - 확인할 것: 빠르게 연속으로 넘길 때 튀지 않는지, 1개일 때 스크롤이 막히는지, VoiceOver로 넘길 수 있는지
+    - **실패하면 여기서 멈추고 사용자에게 대안을 묻는다.**
+  - **(b) XCUITest 요소 종류 표:**
+    - 확인할 것: 아래 SwiftUI 요소가 XCUITest에서 무엇으로 보이는지
+      - `List` 행, `LazyVStack` 안 `Button`, `Toggle`, 이미지 세그먼트 `Picker`
+      - 빈 `TextField`의 `value`, `alert`, `confirmationDialog`, `NavigationStack` 뒤로 버튼
+      - `if`로 뺀 버튼과 `.hidden()` 버튼의 `exists`·`isHittable`
+      - 식별자만 있는 장식 View(`pet.weather.<type>`)
+      - 컨테이너 식별자가 자식에게 퍼지는지(`.accessibilityElement(children: .contain)` 유무)
+    - 결과로 화면 객체 작성 기준을 정한다.
+    - 단언을 바꿔야 하는 경우가 나오면 사용자에게 묻는다.
+  - **(c) 중첩 `fullScreenCover`:** 퀴즈 위 학습 완료를 한 번에 닫기, 루트를 애니메이션 없이 교체하기
+  - **(d) 사진 선택기 자동 열기:** `fullScreenCover`와 push 직후 첫 등장 액션으로 `photosPicker`를 열 때 무시되지 않는지
+  - **(e) `onAppear` 시점:** pop으로 돌아올 때, `fullScreenCover`를 닫을 때, `sheet`를 닫을 때 각각 불리는지
+  - **(f) 화면 모드 첫 프레임:**
+    - SwiftUI `App`에서 저장된 다크 모드가 첫 프레임부터 적용되는지 본다.
+    - `AppDIContainer`가 화면 픽셀 크기와 창을 얻는 방법을 정한다. 연결된 `UIWindowScene`에서 늦게 읽는 방법 등이다.
+    - 허용 목록 밖 `import UIKit`이 필요해지면 사용자에게 묻는다.
+  - **(g) IQKeyboardManager와 SwiftUI 키보드 회피:**
+    - IQKeyboardManager가 켜진 상태에서 `UIHostingController` 안 SwiftUI `TextField`를 띄워 키보드 회피가 두 번 일어나는지 본다.
+    - IQKeyboardManager를 꺼도 UIKit 입력 화면 3개(단어 추가, 펫 이름, 배경 테마 검색)의 입력칸이 가려지지 않는지 본다.
+    - 문제가 없으면 IQKeyboardManager 제거를 1-5 단계로 당긴다(계획 변경 기록에 남김).
+  - **(h) live 클라이언트를 앱 시작에서 한 번에 넣기:**
+    - 앱 시작에서 `prepareDependencies`를 한 번 불러 live 클라이언트를 넣고, Store마다 쓰는 `withDependencies`를 없앨 수 있는지 본다.
+    - 확인할 것:
+      - 단위 테스트는 앱을 호스트로 실행된다(`TEST_HOST`). 앱 시작에서 준비한 live 값이 테스트로 새지 않고, 값을 넣지 않은 클라이언트가 지금처럼 unimplemented로 실패하는지
+      - 클라이언트에 처음 접근하기 전에 `AppDIContainer`를 만들 수 있는지((f)와 함께 봄). 같은 키는 한 번만 준비할 수 있다.
+      - UI 테스트 대체 값을 같은 준비 안에서 넣을 수 있는지
+    - 되면 1-4의 Store별 `withDependencies`를 이 방식으로 바꾼다(계획 변경 기록에 남김). 안 되면 아래 계획대로 한다.
+  - 확인: 시험 결과 문서 작성. (a)·(b)·(f)·(h) 결과에 따라 아래 단계를 고쳐야 하면 계획 변경 기록에 남긴다.
+
+### 1. 공용 준비
+
+1-1 ~ 1-5는 차례로 합친다. 1-5는 다른 단계와 병렬로 해도 된다.
+
+- [ ] 1-1. UI 테스트 화면 객체 (UIKit 그대로인 상태에서)
+  - 브랜치 `refactor/swiftui-ui-screens`
+  - **화면 객체 작성:** `DanogotchiUITests/Screens/<화면>Screen.swift`를 만든다. 테스트 본문의 `app.` 쿼리를 모두 화면 객체 프로퍼티·메서드로 옮긴다.
+    - 대상: 온보딩 4개, 내 사진 테마, 단어 둘러보기, 펫, 단어장 목록·상세, 단어 추가, 퀴즈, 학습 완료, 설정, 캘린더, 학습 통계
+    - 공용 실행 도우미와 `element(_:)`는 `UITestHelpers.swift`에 둔다.
+  - **변경 범위:** 테스트 이름, 시나리오, 단언은 바꾸지 않는다. 쿼리 문자열도 이 단계에서는 바꾸지 않는다(옮기기만).
+  - 확인: UI 테스트 전체 43개 통과. 테스트 본문에 `app.` 쿼리가 없는지 `grep`으로 확인.
+- [ ] 1-2. 디자인 토큰
+  - 브랜치 `refactor/swiftui-tokens`
+  - **기존 UIKit 토큰 이름 바꾸기:** 기존 UIKit 토큰을 `UIKitAppColor`·`UIKitAppFont`로 바꾼다. 아직 UIKit인 화면이 이 이름을 쓰고, 3-4에서 지운다.
+    - `BookTopic.color`·`PetCareStat.color`는 `uiColor`로 바꾼다.
+  - **컬러셋:** 컬러셋 11개를 만든다. 값은 지금 `AppColor.swift`의 `dynamic(light:dark:)`와 직접 적은 RGB 그대로다.
+  - **SwiftUI 토큰:**
+    - `AppColor`는 컬러셋을 읽는 `Color`를 돌려준다. `pastel(for:)`는 지금 계산식 그대로 `Color(hue:saturation:brightness:)`를 쓴다.
+    - `AppFont`는 같은 이름의 `Font`를 고정 크기(`fixedSize`)로 돌려준다.
+    - Dynamic Type을 따르는 `AppFont.scaled(_:relativeTo:)`를 둔다.
+  - **이미 SwiftUI인 화면:** 캘린더·학습 통계·내 사진 테마·단어 카드의 `Color(AppColor.x)`, `Font(AppFont.x)`, `CalendarStyle.font`, `StudyStatsStyle.font`를 새 토큰으로 바꾼다.
+    - 캘린더·학습 통계는 `scaled`를, 나머지는 고정 크기를 쓴다.
+  - 확인: 바꾼 SwiftUI 화면을 라이트·다크로 스크린샷 비교. `ExploreNavigationUITests`, `CalendarUITests`, `StudyStatsUITests` 통과.
+- [ ] 1-3. SwiftUI 공용 컴포넌트
+  - 브랜치 `refactor/swiftui-components`
+  - **UIKit 컴포넌트 이름 바꾸기:** UIKit 컴포넌트 6개를 `UIKit<이름>`으로 바꾼다. 예: `UIKitPrimaryFillButton`. 쓰는 곳도 함께 바꾼다.
+  - **같은 이름의 SwiftUI 컴포넌트를 만든다:**
+    - `PrimaryFillButton`: 비활성 색은 지금 `configurationUpdateHandler` 값을 따른다.
+    - `RoundedTextField`: 자동 대문자·자동 수정을 끈다.
+    - `CircularIconButton`: 블러 배경
+    - `CustomProgressView`: 0.25초 애니메이션
+    - `PetSpriteView`·`WeatherSpriteView`: `TimelineView`에 `SpriteAnimation`으로 프레임을 고르고 `Image(decorative:scale:)`에 `interpolation(.none)`을 쓴다. 정지 프레임도 지원한다.
+  - **새 공용 도우미:**
+    - `FlowLayout`: `Layout`으로 줄바꿈 배치
+    - `ToastModifier`: `.toast(message:onDismiss:)`. 가운데에 0.8초 보인 뒤 `onDismiss`를 부른다.
+    - 테두리 모디파이어: `UIView+Extension.applyBorder` 대응
+  - 각 파일에 `#Preview`를 둔다.
+  - **테스트:** `SpriteAnimationTests`를 쓴다. 기존 `CALayer` 테스트 7개의 규칙을 순수 함수로 확인한다("테스트 대응표"). 기존 `PetSpriteTests`·`WeatherSpriteTests`는 `UIKit*` 이름으로 고쳐 3-4까지 둔다.
+  - 확인: 단위 테스트, `#Preview` 스크린샷
+- [ ] 1-4. 의존성 클라이언트 틀과 기존 SwiftUI 기능 전환
+  - 브랜치 `refactor/swiftui-clients`
+  - **live 클라이언트 설치 함수:**
+    - `AppDependencies+LiveClients.swift`에 `func installLiveClients(into values: inout DependencyValues)`를 둔다.
+    - 각 `*DIContainer`의 `installLiveClients(into:)`를 차례로 부른다. 처음에는 빈 함수다.
+    - 흐름 단계는 자기 컨테이너 파일만 고친다(병렬 충돌 방지).
+  - **기존 기능을 클라이언트로 바꾸기:**
+    - 대상: `CalendarFeature`, `StudyStatsFeature`, `PhotoThemeFeature`
+    - init의 `fetch`·`savePhotoThemeUseCase`·`reportError`·`previewPixelSize`는 `@DependencyClient`(`CalendarClient`, `StudyStatsClient`, `PhotoThemeClient`)로 옮긴다.
+    - `onClose`·`onNavigate`·`onThemeSaved`는 `Action.delegate`로 바꾼다.
+  - **전달용 Reducer:**
+    - `MainCoordinator`, `OnboardingCoordinator`, `SettingCoordinator`는 Store를 만들 때 `withDependencies { dependencies.installLiveClients(into: &$0) }`를 쓴다.
+    - delegate 액션을 Coordinator 클로저로 넘기는 `Reduce`를 덧붙인다. 예:
+
+    ```swift
+    let store = Store(initialState: CalendarFeature.State()) {
+        CalendarFeature()
+        Reduce { _, action in
+            guard case let .delegate(event) = action else { return .none }
+            return .run { _ in await onDelegate(event) }
+        }
+    } withDependencies: { dependencies.installLiveClients(into: &$0) }
+    ```
+
+    - Coordinator는 `Reduce` 안에서 직접 부르지 않고 위처럼 `.run` effect에서 부른다. 액션을 처리하는 중에 같은 Store로 액션을 다시 보내면 런타임 경고가 난다(TCA `Core.swift:85`, 1.25 마이그레이션 가이드).
+  - **live 클로저의 실행 스레드:**
+    - `.run` effect는 메인 스레드 밖에서 클라이언트를 부를 수 있다.
+    - `viewContext`로 만든 Repository(단어장, 펫)를 쓰는 live 클로저가 메인 스레드에서 부르는지 확인한다. 아니면 클로저를 `@MainActor`로 만든다. 흐름 단계도 클라이언트를 더할 때 같은 기준을 따른다.
+  - **사진 선택기 자동 열기:** Coordinator가 `store.isPickerPresented = true`를 쓰던 것을 `PhotoThemeFeature`의 첫 등장 액션으로 옮긴다(0-2 (d) 결과를 따름).
+  - **UI 테스트 대체 구현:** `UITestingSupport`의 `make*FeatureIfRequested`는 클라이언트 대체 값을 돌려주는 함수로 바꾼다.
+  - **테스트:**
+    - `CalendarFeatureTests`·`StudyStatsFeatureTests`·`PhotoThemeFeatureTests`를 `withDependencies`와 delegate 액션 확인으로 고친다.
+    - `LiveClientsTests`를 쓴다. 테스트 컨테이너(인메모리 Core Data, 가짜 네트워크)로 `installLiveClients`를 부른 뒤, 클라이언트마다 읽기 엔드포인트 하나를 호출한다. 빠진 클라이언트는 unimplemented 이슈로 실패한다.
+  - **Preview:** 세 기능의 `#Preview`는 Store에 `withDependencies`로 보여 줄 값을 넣는다(spec 설계 "의존성"의 Preview).
+  - 확인: `CalendarUITests`, `StudyStatsUITests`, `PhotoThemeOnboardingUITests`, `SettingUITests` 통과
+- [ ] 1-5. LaunchScreen
+  - 브랜치 `refactor/swiftui-launch-screen`
+  - **지우기:**
+    - `LaunchScreen.storyboard`와 `ko.lproj`·`ja.lproj`의 `LaunchScreen.strings`를 지운다.
+    - `project.pbxproj`의 `INFOPLIST_KEY_UILaunchStoryboardName` 두 줄을 지운다.
+  - **더하기:** `Info.plist`에 `UILaunchScreen` → `UIColorName` = `backgroundColor`를 넣는다.
+  - 확인:
+    - 시뮬레이터에서 앱을 지웠다 다시 설치하고 라이트·다크 런치 화면을 스크린샷으로 남긴다.
+    - `.app` 안에 `LaunchScreen.storyboardc`가 없는지 확인한다.
+
+### 2. 흐름별
+
+- **순서:** 2-1을 먼저 합쳐 방식을 굳힌다. 그 뒤 2-2, 2-3, 2-6과 3-1은 병렬 워크트리(`Danogotchi-iOS-<slug>`)로 해도 된다. 2-4와 2-5는 2-3 뒤에 한다.
+- **화면마다 지킬 것:**
+  - **식별자:** 기존 ViewController·셀의 `accessibilityIdentifier`·`accessibilityLabel`·`accessibilityValue`·특성을 `grep`으로 모아 새 View에 같은 문자열로 붙인다.
+  - **화면 진입 기록:** View `onAppear`에서 `CrashReporter.screenDidAppear("<지금 ViewController 이름>")`을 부른다.
+  - **알림:** `@Presents var alert: AlertState<Action.Alert>?`로 띄운다. 액션 시트는 `ConfirmationDialogState`로 띄운다.
+  - **번역하지 않는 영어:** 지금 번역하지 않는 영어 문구(`Add a word`, `Edit a word`, `Vocabulary`, 품사 이름 등)는 `Text(verbatim:)`으로 쓴다.
+  - **숨김:** 지금 숨기던 요소는 `if`로 그리지 않는다.
+  - **Preview:** `#Preview`의 Store에는 `withDependencies`로 보여 줄 클라이언트 값을 넣는다. `.dependencies` preview trait은 쓰지 않는다(iOS 18 이상).
+  - **Store 만드는 곳:** Coordinator가 Store를 만들 때 `withDependencies { dependencies.installLiveClients(into: &$0) }`를 빠뜨리지 않는다. PR 전에 `grep -rn "Store(initialState" Danogotchi`로 `#Preview` 밖의 Store를 모두 확인한다.
+  - **테스트의 기본 dependency:** `uuid`·`date`·`continuousClock`을 쓰는 Reducer의 테스트는 값을 넣는다. 예: `.incrementing`, `.constant(...)`, `TestClock()`
+  - **지우기:** 지운 ViewModel·ViewController를 쓰던 `*DIContainer` 함수도 지운다.
+
+- [ ] 2-1. 학습 흐름 (첫 흐름)
+  - 브랜치 `refactor/swiftui-quiz`
+  - **새로 만들기:** `QuizFeature`, `CompleteQuizFeature`, `QuizFlowFeature`(퀴즈와 학습 완료 `fullScreenCover`)와 `QuizClient`, `QuizFlowView`
+  - **퀴즈 동작:**
+    - 1초 자동 넘김은 `continuousClock`으로 Reducer에 둔다.
+    - 세션 ID와 시작 시각은 `uuid`·`date`로 받는다.
+    - 보기 섞기는 `withRandomNumberGenerator`로 한다.
+    - 단계(`acceptingAnswer`, `answerFailed`, `answered`, `commitFailed`, `completed`, `ended`)는 State의 enum으로 옮긴다.
+  - **흐름 동작:**
+    - "학습 중단" 확인 알림은 `QuizFlowFeature`가 띄운다.
+    - "계속 학습하기"는 퀴즈 State를 새로 만들어 바꾸고 학습 완료를 닫는다. 단어가 없거나 4개 미만이면 흐름을 닫고, 오류면 알림을 띄운다.
+    - "틀린 문제 다시 풀기"는 틀린 단어로 퀴즈 State를 바꾼다.
+  - **띄우는 곳:** `MainCoordinator.exploreVocabDidTapStartQuiz`가 `QuizFlowView`를 `UIHostingController`로 전체 화면에 띄운다. 전달용 `Reduce`로 `.delegate(.finished)`를 받아 닫는다.
+  - **지우기:** `QuizCoordinator`, `QuizViewController`, `QuizViewModel`, `QuisQuestionCard`, `ChoiceButton`(SwiftUI로 다시 만듦), CompleteQuiz의 ViewController·ViewModel·UIKit 컴포넌트
+  - **테스트:** `QuizViewModelTests` 7 → `QuizFeatureTests`, `CompleteQuizViewModelTests` 3 → `CompleteQuizFeatureTests`, `QuizCoordinatorTests` 5 → `QuizFlowFeatureTests`
+  - 확인: `QuizFlowUITests` 통과. 화면 진입 기록 `QuizViewController`, `CompleteQuizViewController`
+- [ ] 2-2. 단어장 흐름
+  - 브랜치 `refactor/swiftui-library`
+  - **새로 만들기:** `LibraryFeature`, `VocabBookDetailFeature`, `AddVocabFeature`, `LibraryFlowFeature`(`StackState`: bookDetail, addVocab)와 각 Client
+  - **단어장 목록:**
+    - `navigationTitle(Text(verbatim: "Vocabulary"))`과 큰 제목을 쓴다.
+    - 카드는 화살표 버튼만 누를 수 있다. `library.book.<id>`에 라벨·값을 함께 붙인다.
+  - **단어장 상세:**
+    - 셀 식별자는 컨테이너에 붙이고 안쪽 텍스트는 따로 보이게 한다(0-2 (b) 결과).
+    - 수정·삭제는 `ConfirmationDialogState`로 한다.
+    - 빈 상태 문구와 + 버튼은 내 단어장에서만 보인다.
+  - **흐름 동작:**
+    - 단어 수정 완료 → pop → 상세에 토스트 "단어가 수정 되었습니다." → 목록 다시 읽기
+    - 단어 추가는 화면에 남아 입력을 비우고 토스트 "단어가 추가 되었습니다."를 띄운다.
+  - **띄우는 곳:** `MainCoordinator.exploreVocabDidTapLibrary`가 띄운다. 닫힐 때 UIKit 단어 둘러보기의 `viewWillAppear`가 지금처럼 새로고침한다.
+  - **지우기:** `LibraryCoordinator`, 화면 3개의 ViewController·ViewModel·셀, `PaddingLabel`
+  - **테스트:** `LibraryViewModelTests` 2, `VocabBookDetailViewModelTests` 9, `AddVocabViewModelTests` 5, `PersistenceViewModelTests` 중 5개 → 각 `FeatureTests`. 흐름 이동은 `LibraryFlowFeatureTests`로 확인한다.
+  - 확인: `VocabBookFlowUITests`, `VocabBookEditUITests` 통과
+- [ ] 2-3. 배경 테마 검색 (두 Coordinator에서 띄움)
+  - 브랜치 `refactor/swiftui-search-theme`
+  - **새로 만들기:** `SearchThemeFeature`(`mode: .onboarding/.settings`)와 `SearchThemeClient`, `SearchThemeView`
+  - **목록과 검색:**
+    - 2열은 `WaterfallColumns`로 그린다. 짧은 열 배치는 순수 함수다.
+    - 끝 근처 항목의 `onAppear`에서 다음 쪽을 읽는다.
+    - 쪽을 이어 붙일 때 같은 id는 처음 것만 남긴다.
+    - 검색은 `onSubmit`에서만, 같은 검색어는 다시 실행하지 않는다. 첫 검색어는 `library`다.
+  - **고르기와 저장:**
+    - 선택은 Reducer State에 둔다. 같은 사진을 다시 누르면 선택이 풀린다.
+    - 선택이 없으면 제출 버튼을 그리지 않는다.
+    - 저장 중에는 입력, 내 사진 버튼, 목록을 막는다.
+  - **띄우는 곳:**
+    - `OnboardingCoordinator.showSearchTheme`와 `SettingCoordinator.didTapSearchTheme`가 `UIHostingController`로 push하고, 전달용 `Reduce`로 `themeSaved`·`myPhotoTapped`를 받는다.
+    - 온보딩은 내비게이션 바를 숨기고 화면 안 버튼을 쓴다. 설정은 툴바 버튼을 쓴다.
+  - **그대로 쓰기:** `RemoteImageLoader`(허용 목록)
+  - **지우기:** `SearchThemeViewController`, `SearchThemeViewModel`, `ThemeImageCollectionViewCell`, `WaterFallLayout.swift`
+  - **테스트:** `SearchThemeViewModelTests` 6, `SearchThemeSavingTests` 4 → `SearchThemeFeatureTests`. `WaterfallLayoutTests` 5 → `WaterfallColumnsTests` 2(3개는 대응표의 이유로 지움).
+  - 확인: `OnboardingFlowUITests`(테마 부분), `SettingUITests`(테마 부분), `PhotoThemeOnboardingUITests` 통과
+- [ ] 2-4. 온보딩 흐름 (2-3 뒤)
+  - 브랜치 `refactor/swiftui-onboarding`
+  - **새로 만들기:** `OnboardingInterestFeature`, `EggSelectionFeature`, `OnboardingPetNameFeature`, `OnboardingFlowFeature`와 각 Client
+    - `OnboardingFlowFeature`의 구성: 루트 interest 또는 eggSelection, `StackState`(searchTheme, eggSelection, petName), `@Presents` photoTheme
+  - **화면 동작:**
+    - 관심 주제는 `FlowLayout` 칩으로 그린다. 하나만 고를 수 있고, 다운로드 중에는 고를 수 없다.
+    - 알 선택은 3열 9칸이다. 준비 중인 칸도 누를 수는 있지만 무시한다. `PetSpriteView` 정지 프레임을 쓴다.
+    - 펫 이름은 공백을 빼고 10자까지 받는다. 완료 버튼은 키보드 위에 있다.
+  - **흐름 동작:**
+    - 테마를 저장한 뒤 온보딩 완료 여부를 확인한다. 확인에 실패하면 "데이터 조회 실패" 재시도 알림을 띄운다.
+    - 내 사진 테마는 `fullScreenCover`로 띄운다(제목 "내 사진으로 지정", 닫기 버튼). 저장하면 닫은 뒤 테마 저장과 같은 갈래로 간다.
+  - **띄우는 곳:** `AppFlowCoordinator.startOnBoardingFlow`가 `OnboardingFlowView`를 창 루트로 둔다. 전달용 `Reduce`로 `.delegate(.completed)`를 받아 `switchToMainScene`을 부른다.
+  - **지우기:** `OnboardingCoordinator`, 화면 3개의 ViewController·ViewModel·셀
+  - **테스트:** `OnboardingInterestViewModelTests` 7, `EggSelectionViewModelTests` 4, `OnboardingPetNameViewModelTests` 10, `PersistenceViewModelTests` 중 1개 → 각 `FeatureTests`. 흐름 이동은 `OnboardingFlowFeatureTests`로 확인한다.
+  - 확인: `OnboardingFlowUITests`, `PhotoThemeOnboardingUITests` 통과
+- [ ] 2-5. 설정 흐름 (2-3 뒤)
+  - 브랜치 `refactor/swiftui-setting`
+  - **새로 만들기:** `SettingFeature`, `SettingFlowFeature`와 `SettingClient`, `MailComposeView`, `SafariView`
+    - `SettingFlowFeature`의 구성: `StackState`(searchTheme, photoTheme), `@Presents`(mail, safari, alert)
+  - **화면 구성:**
+    - 화면은 `List`의 `insetGrouped`이고, 머리글은 일반 / 지원 및 피드백 / 앱 정보다.
+    - 알림은 `Toggle`로 한다. 실패하면 알림을 띄우고 원래 값으로 되돌린다.
+    - 화면 모드는 이미지 세그먼트 `Picker`로 한다. 라벨은 지금 `accessibilityLabel` 문자열이다.
+  - **메뉴 동작:**
+    - 문의하기: 메일을 보낼 수 없으면 "메일 전송 실패", 보내면 "메일 전송 성공" 알림을 띄운다. 실패 결과는 `reportError`로 남긴다.
+    - App Store: `openURL`로 연다.
+    - 개인정보처리방침: `SafariView`를 띄운다(0-2 (b)·(e) 결과로 `sheet` 또는 `fullScreenCover`).
+  - **흐름 동작:** 내 사진 테마를 저장하면 루트로 pop한다.
+  - **띄우는 곳:** `MainCoordinator.exploreVocabDidTapSetting`
+  - **지우기:** `SettingCoordinator`, `SettingTabViewController`, `SettingTabViewModel`, `CustomHeaderView`
+  - **테스트:** `SettingTabViewModelTests` 5 → `SettingFeatureTests`, `PhotoThemeCoordinatorTests` 1 → `SettingFlowFeatureTests`
+  - 확인: `SettingUITests`, `ExploreNavigationUITests`(화면 모드) 통과
+- [ ] 2-6. 캘린더·학습 통계 흐름
+  - 브랜치 `refactor/swiftui-study-stats-flow`
+  - **새로 만들기:** `StudyStatsFlowFeature`
+    - 구성: 루트 Calendar, `StackState`(stats, words), `@Presents` wordDetail
+    - wordDetail은 `presentationDetents([.medium, .large])`와 `presentationDragIndicator(.visible)`를 쓴다.
+    - 지금 `showStudyStats`의 "전환 중이거나 이미 띄운 것이 있으면 무시" 조건도 옮긴다.
+  - **띄우는 곳:**
+    - `MainCoordinator.didTapCalendarButton`이 띄운다.
+    - `StudyStatsUITestingSupport.startStudyStatsIfRequested`는 `MainCoordinator` 대신 흐름 Store를 창 루트에 둔다.
+  - **지우기:** `MainCoordinator.showStudyStats`
+  - **테스트:** 이동 규칙을 `StudyStatsFlowFeatureTests`로 확인한다.
+  - 확인: `CalendarUITests`, `StudyStatsUITests`, `ExploreNavigationUITests` 통과
+
+### 3. 메인·루트·정리
+
+3-1은 2-1 뒤 언제든, 3-2부터는 차례로 한다.
+
+- [ ] 3-1. 펫
+  - 브랜치 `refactor/swiftui-pet`
+  - **새로 만들기:** `PetFeature`와 `PetClient`, `PetView`(제목 바와 닫기 버튼을 위한 `NavigationStack`)
+  - **화면 동작:**
+    - 날씨 배경과 펫은 `WeatherSpriteView`·`PetSpriteView`로 그린다.
+    - 하트 바, 돌보기 2열 버튼, 레벨업(최대 레벨이면 숨김), 부활(죽었을 때만, 확인 알림), DEBUG 레벨 ± 버튼을 둔다.
+    - 오류·거절은 토스트로 보인다.
+  - **새로고침:** 처음 나타날 때와 `scenePhase`가 `.active`가 될 때 새로고침한다. 날씨는 읽는 중에 다시 부르지 않는다.
+  - **띄우는 곳:** `MainCoordinator.didTapPet`
+  - **지우기:** `PetViewController`, `PetViewModel`, `CareStatRowView`, `HeartBarView`(SwiftUI로 다시 만듦)
+  - **테스트:** `PetViewModelTests` 14 → `PetFeatureTests`
+  - 확인: `PetUITests` 통과, 펫 화면 CPU 사용량을 Instruments 또는 Xcode 게이지로 전후 비교
+- [ ] 3-2. 단어 둘러보기와 메인
+  - 브랜치 `refactor/swiftui-main`
+  - **새로 만들기:** `ExploreVocabFeature`와 `ExploreVocabClient`, `MainFeature`(`@Presents` destination: library, setting, calendar, quiz, pet), `MainView`
+  - **단어 카드:**
+    - 0-2 (a) 방식으로 무한 페이징한다.
+    - `CardBlurView`는 `Material` 위에 `environment(\.colorScheme, .light)`를 둔다. `TransparentBlurView`는 지운다.
+    - 배경 테마 이미지는 지금처럼 메인 스레드 밖에서 디코드하고 0.3초 교차 전환으로 바꾼다.
+  - **갱신:**
+    - destination이 닫히면 `ExploreVocabFeature`에 새로고침을 보낸다.
+    - `fullScreenCover(onDismiss:)`에서 `CrashReporter.screenDidAppear("ExploreVocabViewController")`를 부른다.
+  - **띄우는 곳:** `AppFlowCoordinator.startMainFlow`가 `MainView`를 창 루트로 둔다.
+  - **지우기:** `MainCoordinator`, `ExploreVocabViewController`, `ExploreVocabViewModel`, `MainWordCardCollectionViewCell`
+  - **테스트:** `ExploreVocabViewModelTests` 10 → `ExploreVocabFeatureTests`. destination 열기·닫기·닫은 뒤 새로고침을 `MainFeatureTests`로 확인한다.
+  - 확인: UI 테스트 전체 통과(메인이 모든 흐름의 입구다)
+- [ ] 3-3. 루트와 앱 진입점
+  - 브랜치 `refactor/swiftui-app-root`
+  - **루트 기능:**
+    - `AppFeature.State.phase`: `.preparing`, `.failed`, `.onboarding(OnboardingFlowFeature.State)`, `.main(MainFeature.State)`
+    - 데이터 준비, 학습 알림 재예약, 온보딩 완료 확인, 실패 재시도 알림은 지금 `AppFlowCoordinator.start()` 순서 그대로 effect로 옮긴다.
+    - 온보딩 → 메인 전환에 0.3초 교차 전환을 둔다.
+    - 나중에 스플래시 단계를 더할 자리는 `phase` enum이다(코드 주석 한 줄).
+  - **앱 진입점:**
+    - `DanogotchiApp`: `@UIApplicationDelegateAdaptor(AppDelegate.self)`, `WindowGroup { AppView(store:) }`
+    - `AppDelegate`에서 `@main`과 scene 설정 메서드를 지운다.
+    - `Info.plist`의 `UISceneConfigurations`를 지운다.
+  - **창·화면 크기:** `AppDIContainer`가 창과 화면 크기를 얻는 방법은 0-2 (f)에서 정한 대로 한다. 화면 모드는 `WindowAppearanceApplier`가 창에 적용한다.
+  - **UI 테스트 지원:**
+    - `UITestingSupport`의 초기화·시드는 `DanogotchiApp.init`에서 Store를 만들기 전에 부른다.
+    - 학습 통계 바로 시작은 `AppFeature` 초기 상태(main + calendar destination)로 바꾼다.
+  - **지우기:** `SceneDelegate`, `AppFlowCoordinator`, `Feature/Common/Coordinator.swift`
+  - **테스트:** `AppFlowCoordinatorTests` 2 → `AppFeatureTests`. `AppDIContainerTests`는 ViewModel 대신 클라이언트를 만든다.
+  - 확인: UI 테스트 전체 통과. 다크 모드로 저장한 뒤 다시 실행해 첫 프레임 스크린샷(A15). 설치 직후 실행(A1).
+- [ ] 3-4. 정리
+  - 브랜치 `refactor/swiftui-cleanup`
+  - **UIKit 잔여 코드:**
+    - `UIKitAppColor`, `UIKitAppFont`, `UIKit*` 컴포넌트 6개, `Feature/Common/`의 UIKit 파일 8개를 지운다.
+    - `CardDisplayable`은 쓰는 곳이 없으면 지운다.
+    - `PetSpriteTests`·`WeatherSpriteTests`에서 `UIKit*` 뷰를 쓰는 테스트를 지운다(1-3에서 대응 테스트를 만들어 둠).
+  - **패키지:**
+    - `project.pbxproj`에서 SnapKit, RxSwift, Toast-Swift, IQKeyboardManager의 `XCRemoteSwiftPackageReference`·제품 의존을 지운다.
+    - `Package.resolved`를 다시 만든다.
+    - `AppDelegate`의 `IQKeyboardManager` 줄을 지운다(0-2 (g)로 먼저 했으면 건너뜀).
+  - **린트:**
+    - `.swiftlint.yml`에서 RxSwift 위치 custom rule, `UIHostingController` 서브클래스 금지 rule, `prohibited_interface_builder`·`private_outlet`·`private_action`을 지운다.
+    - Feature·DesignSystem의 `^import\s+UIKit\b`를 막는 custom rule을 더하고, 허용 목록 파일은 그 rule의 `excluded`로 뺀다.
+    - `closure_parameter_position` 비활성화 주석의 근거(DiffableDataSource)가 없어졌으므로 규칙을 켜고 린트가 통과하는지 본다. 통과하지 않으면 주석만 고친다.
+  - **문서:** `docs/test-types.md` 규칙에 "UI 테스트의 요소 찾기는 `DanogotchiUITests/Screens/` 화면 객체에 둔다"를 더한다.
+  - 확인: spec 성공 기준의 `grep` 4개, SwiftLint, `swiftformat --lint`, Unit·Integration·UI 전체
+- [ ] 3-5. 비교 자료와 전체 확인
+  - 브랜치 `docs/swiftui-migration-record`
+  - **비교 자료:** `docs/swiftui-migration.md`의 "후" 칸을 0-1과 같은 조건으로 채운다. 테스트 대응표 요약과 0-2 요소 종류 표도 넣는다.
+  - **전체 확인:**
+    - `/verify pr`로 전체 흐름을 확인한다.
+    - MobileBuildMCP로 A1~A19를 조작하고 `screen:` 로그 순서를 0-1 기준과 비교한다.
+    - 다크 모드에서 메일·Safari·알림이 다크인지 본다(A15).
+  - 확인: spec 성공 기준 전부
+
+## 위험 (Risks)
+
+- **가장 위험: 단어 카드 무한 페이징(0-2 (a), 3-2)**
+  - iOS 17 SwiftUI에는 스크롤이 멈춘 순간을 알려 주는 API가 없다. 가운데로 옮기는 순간에 위치가 튈 수 있다.
+  - 대응: 다른 작업보다 먼저 시험한다. 안 되면 멈추고 사용자에게 묻는다.
+  - 로컬에 iOS 17 런타임이 없어 최소 지원 OS에서 확인하지 못할 수 있다. 설치 여부를 0-2에서 묻는다.
+- **앱 진입점 교체(3-3)**
+  - 실수하면 앱이 실행되지 않는다. 데이터 준비 실패 처리, 푸시 등록, Firebase 초기화 순서가 바뀔 수 있다.
+  - 대응:
+    - `AppDelegate.didFinishLaunching`의 본문은 그대로 둔다.
+    - 3-3은 다른 화면 작업이 모두 합쳐진 뒤 단독으로 한다.
+    - 설치 직후 실행, 온보딩 완료 뒤 실행, 데이터 준비 실패(DEBUG 시드)를 모두 직접 확인한다.
+- **토큰·컴포넌트 이름 바꾸기(1-2, 1-3)**
+  - UIKit 화면 거의 전부를 기계적으로 고친다. 놓치면 빌드가 깨지고, 색을 잘못 옮기면 모든 화면 색이 바뀐다.
+  - 대응:
+    - 이름 바꾸기는 Xcode 리팩터링이나 `sed`로 한 번에 한다.
+    - 컬러셋 값은 지금 RGB를 그대로 옮긴다.
+    - 라이트·다크 스크린샷을 화면마다 전후 비교한다.
+- **live 클라이언트 빠뜨림**
+  - Release 빌드는 live 값이 없어도 알리지 않고 unimplemented 값을 쓴다. 부르면 throws endpoint는 에러를 던지고, 나머지는 아무 일도 하지 않거나 `nil`·기본값을 돌려준다(spec 우려사항 5). 그래서 기능이 오류 화면을 보이거나 소리 없이 멈출 수 있다.
+  - 빠뜨릴 수 있는 곳은 두 가지다.
+    - 클라이언트를 `installLiveClients`에 더하지 않은 경우
+    - Store를 만드는 곳에서 `installLiveClients`를 부르지 않은 경우. `LiveClientsTests`는 이 경우를 찾지 못한다.
+  - 대응:
+    - `LiveClientsTests`(1-4)가 모든 클라이언트를 한 번씩 호출한다. 새 클라이언트를 더하는 단계는 이 테스트에도 한 줄을 더한다.
+    - Store를 만드는 곳은 흐름 단계마다 `grep`으로 확인한다("화면마다 지킬 것"). 그 흐름의 UI 테스트도 Coordinator가 만든 Store로 화면을 띄우므로 빠뜨리면 실패한다.
+    - 0-2 (h)가 되면 앱 시작에서 한 번만 넣어 이 경우를 없앤다. 3-3 뒤에는 Store가 하나라 이 경우가 없다.
+- **화면 진입 기록 시점**
+  - `onAppear`와 `viewDidAppear`의 차이로 Amplitude `screen_viewed` 수가 바뀔 수 있다.
+  - 대응: 0-1에서 남긴 로그 순서와 단계마다 비교한다. 0-2 (e) 결과로 `onDismiss` 보완이 필요한 곳을 정한다.
+- **IQKeyboardManager와 SwiftUI 키보드 회피 중복**
+  - 전환 기간에 SwiftUI 입력칸이 IQKeyboardManager와 SwiftUI에 의해 두 번 밀려 올라갈 수 있다.
+  - 대응: 0-2 (g)에서 확인한다. 문제가 있으면 IQKeyboardManager 제거를 1-5로 당긴다.
+- **병렬 워크트리 충돌**
+  - 충돌 지점: `Localizable.xcstrings`, `MainCoordinator`(2-1, 2-2, 2-5, 2-6, 3-1이 서로 다른 함수를 고침), `UITestingSupport.swift`, `AppDependencies+LiveClients.swift`
+  - 대응:
+    - 1-4에서 컨테이너별 `installLiveClients`를 미리 만들어 흐름 단계는 자기 컨테이너 파일만 고친다.
+    - 문구 키는 새로 만들지 않고 기존 키를 쓴다.
+    - 합칠 때는 먼저 합쳐진 쪽을 기준으로 다시 맞춘다(rebase).
+- **문자열 카탈로그 자동 추출**
+  - SwiftUI `Text("...")` 문자열은 빌드할 때 `Localizable.xcstrings`에 새 키로 들어간다. 지금 번역하지 않는 영어 문구가 새 키가 되면, 일본어 번역 규칙과 충돌하거나 화면 문구가 바뀐다.
+  - 대응: `Text(verbatim:)` 규칙을 지킨다. PR마다 `Localizable.xcstrings`의 변경을 확인한다.
+- **SwiftUI 접근성 트리 차이로 UI 테스트 실패**
+  - 대응:
+    - 화면 객체(1-1)와 0-2 (b) 표를 기준으로 고친다.
+    - 단언을 바꿔야 하면 사용자에게 묻는다.
+    - 실패 원인은 `xcrun xcresulttool get test-results tests`로 읽는다.
+- **스프라이트 성능**
+  - `TimelineView`가 매 프레임 View를 다시 계산한다.
+  - 대응: 3-1에서 CPU 사용량을 전후 비교한다. 많이 늘면 `TimelineView(.animation(minimumInterval:))`로 스프라이트 프레임 간격에 맞춘다.
+
+## 선택하지 않은 방법 (Alternatives not chosen)
+
+- **공용 컴포넌트를 흐름마다 필요할 때 만들기:** 병렬 흐름이 같은 컴포넌트(`PrimaryFillButton`, `PetSpriteView` 등)를 동시에 만들어 충돌한다.
+- **SwiftUI 토큰·컴포넌트에 임시 새 이름(예: `AppSwiftUIColor`)을 붙이기:** 마지막에 모든 SwiftUI 화면의 이름을 다시 바꿔야 한다. 곧 지울 UIKit 쪽 이름을 바꾸는 편이 바뀌는 곳이 적다.
+- **전환 기간에 `*FlowFeature` init으로 클로저 받기:** 흐름 Reducer가 최종 모양과 달라진다. 3단계에서 init을 다시 고쳐야 하고, Path·Destination에 넣을 수 없다. 대신 띄우는 쪽에서 전달용 `Reduce`를 덧붙인다.
+- **배경 테마 검색을 온보딩·설정에 따로 두 벌 두기:** 같은 화면을 두 벌 관리해야 한다. 내 사진 테마처럼 TCA 화면을 UIKit Coordinator 두 곳에서 띄운다.
+- **배경 테마 검색 썸네일에 `AsyncImage`:**
+  - UI 테스트의 이미지 가짜 서버(`URLProtocol` 등록)가 `AsyncImage`의 세션에도 걸리는지 확인되지 않았다.
+  - 지금 `RemoteImageLoader`의 캐시 동작도 바뀐다.
+- **UI 테스트 화면 객체를 흐름 단계마다 만들기:** UIKit 상태에서 먼저 옮겨야 "옮기기만 해도 통과한다"를 증명할 수 있다. 이후 단계는 화면 객체만 고치면 된다.
+- **0-2 시험 결과를 코드로 남기기:** 시험 코드는 최종 구조와 다르다. 결과만 문서로 남기고 브랜치는 버린다.
+- **흐름 순서를 온보딩부터:** 온보딩은 공용 화면(배경 테마 검색, 내 사진 테마)과 창 루트를 함께 건드린다. 다른 흐름과 겹치지 않는 학습 흐름으로 방식을 먼저 굳힌다.
+
+## 증명 (Proof)
+
+- **단계마다:** 작업 순서의 "확인"과 공통 규칙(영향 suite, Unit·Integration, 해당 UI 테스트, MobileBuildMCP 스크린샷, 화면 진입 기록 비교)
+- **마지막 단계(3-5):**
+  - **남는 UIKit:** `grep -rl "^import UIKit" Danogotchi`의 결과가 spec "남는 UIKit" 표와 같다.
+  - **빠진 패키지:**
+    - `grep -rlE "^import (RxSwift|RxCocoa|RxRelay|SnapKit|Toast|IQKeyboardManagerSwift)" Danogotchi DanogotchiTests`의 결과가 0개다.
+    - `Package.resolved`에 `RxSwift`, `SnapKit`, `Toast-Swift`, `IQKeyboardManager`가 없다.
+  - **지운 화면 전환 코드:**
+    - `grep -rnE "protocol Coordinator|\b(AppFlow|Main|Onboarding|Library|Quiz|Setting)Coordinator\b|\b(UINavigationController|UIHostingController|SceneDelegate)\b" Danogotchi`의 결과가 0개다.
+    - `MailComposeView`의 `makeCoordinator()`와 그 안의 `Coordinator` 클래스는 `UIViewControllerRepresentable`이 delegate를 받는 SwiftUI 관례라 이 검사에서 뺀다.
+    - `find Danogotchi -name "*.storyboard"`의 결과가 0개다.
+  - **Info.plist:** `plutil -p Danogotchi/Info.plist`에 `UILaunchScreen`이 있고 `UISceneDelegateClassName`이 없다.
+  - **테스트:**
+    - `test -testPlan Unit`, `test -testPlan Integration`이 통과한다.
+    - `test -only-testing:DanogotchiUITests -retry-tests-on-failure -test-iterations 2`가 통과한다. 테스트 43개이고, 이름은 1-1 이전과 같다.
+  - **린트·포맷:** SwiftLint와 `swiftformat --lint .`가 통과한다. 허용 목록 밖 Feature 파일에 `import UIKit`을 넣으면 오류가 난다(직접 넣어 보고 되돌림).
+  - **직접 확인:** MobileBuildMCP로 A1~A19 조작, 스크린샷, `screen:` 로그 비교
+  - **비교 자료:** `docs/swiftui-migration.md`에 비교 자료 표의 항목이 모두 있다.
+
+## (추가) 테스트 대응표
+
+**규칙:**
+
+- 새 테스트는 기존 테스트 함수 이름을 그대로 쓴다.
+- 이름에 RxSwift·UIKit 개념이 들어 있거나 뜻이 바뀌는 테스트만 아래 "바뀌는 것"에 적는다.
+
+| 기존 파일 (테스트 수) | 새 파일 | 단계 | 바뀌는 것 |
+|---|---|---|---|
+| `QuizViewModelTests` (7) | `QuizFeatureTests` | 2-1 | `newQuizInstanceStartsNewSessionAndUnansweredQuizStoresNothing`: 세션 ID·시각을 `uuid`·`date`로 고정해 확인 |
+| `CompleteQuizViewModelTests` (3) | `CompleteQuizFeatureTests` | 2-1 | 없음 |
+| `QuizCoordinatorTests` (5) | `QuizFlowFeatureTests` | 2-1 | 화면 타입·`modalPresentationStyle` 대신 State를 확인한다. 예: `startShowsQuizScreenAsRoot` → 초기 State에 퀴즈가 있다. `closeAsksForConfirmationInsteadOfFinishing` → 취소·파괴 역할 버튼의 `AlertState` |
+| `LibraryViewModelTests` (2) | `LibraryFeatureTests` | 2-2 | 없음 |
+| `VocabBookDetailViewModelTests` (9) | `VocabBookDetailFeatureTests` | 2-2 | 없음 |
+| `AddVocabViewModelTests` (5) | `AddVocabFeatureTests` | 2-2 | `editModeWithoutPartOfSpeechSelectsFirstSegment` → 이름 유지, 품사 선택 State 확인 |
+| `PersistenceViewModelTests` (6) | `AddVocabFeatureTests` 2, `OnboardingInterestFeatureTests` 1, `VocabBookDetailFeatureTests` 1, `LibraryFeatureTests` 2 | 2-2, 2-4 | `libraryRefreshesOnMainWhenActiveBookChangesElsewhere` → `libraryRefreshesWhenActiveBookChangesElsewhere`(메인 스레드 보장은 Store가 함) |
+| `SearchThemeViewModelTests` (6) | `SearchThemeFeatureTests` | 2-3 | `releasingViewModelCancelsPendingRequest` → `closingScreenCancelsPendingRequest`. `OnboardingFlowFeatureTests`에서 스택에서 빠질 때 effect가 취소되는지 확인 |
+| `SearchThemeSavingTests` (4) | `SearchThemeFeatureTests` | 2-3 | `closingScreenDuringSaveDoesNotReportLateFailure`: 스택에서 빠질 때로 확인 |
+| `WaterfallLayoutTests` (5) | `WaterfallColumnsTests` (2) | 2-3 | 유지: `itemsFillTwoColumnsAndEachGoesToShortestColumn`, `tallFirstColumnKeepsReceivingItemsOnlyWhenShorter`. 지움(UIKit 레이아웃 구조만 확인, SwiftUI에 해당 개념 없음): `missingDelegateFallsBackToDefaultHeight`(delegate 없음, 비율은 데이터에 있음), `visibleRectReturnsOnlyIntersectingItems`(`LazyVStack`이 맡음), `invalidateLayoutRecomputesWithNewHeights`(캐시 없음) |
+| `OnboardingInterestViewModelTests` (7) | `OnboardingInterestFeatureTests` | 2-4 | 없음 |
+| `EggSelectionViewModelTests` (4) | `EggSelectionFeatureTests` | 2-4 | 없음 |
+| `OnboardingPetNameViewModelTests` (10) | `OnboardingPetNameFeatureTests` | 2-4 | 없음 |
+| `SettingTabViewModelTests` (5) | `SettingFeatureTests` | 2-5 | 없음 |
+| `PhotoThemeCoordinatorTests` (1) | `SettingFlowFeatureTests` | 2-5 | `settingMyPhotoPushesPhotoThemeScreen`: 화면 타입 대신 `path`에 photoTheme이 들어가는지 |
+| `PetViewModelTests` (14) | `PetFeatureTests` | 3-1 | 없음 |
+| `ExploreVocabViewModelTests` (10) | `ExploreVocabFeatureTests` | 3-2 | `activeBookChangeReloadsOnMain` → `activeBookChangeReloads` |
+| `AppFlowCoordinatorTests` (2) | `AppFeatureTests` | 3-3 | `onboardingCompletionReplacesOnboardingWithMainFlow`: `phase`가 `.main`으로 바뀌는지 |
+| `PetSpriteTests` 중 `CALayer` 4개 | `SpriteAnimationTests` | 1-3 | `animationStepsByCellAndRepeatsForever`, `stillRenderShowsOnlyGivenCellWithoutAnimation`, `renderingSameStateDoesNotRestartAnimation`, `changingClipReplacesAnimation` → 시각별 프레임 번호와 시작 시각 유지 규칙으로 확인 |
+| `WeatherSpriteTests` 중 `CALayer` 3개 | `SpriteAnimationTests` | 1-3 | `animationStepsByCellAndRepeatsForever`, `renderingSameWeatherDoesNotRestartAnimation`, `changingWeatherReplacesAnimation` → 위와 같음 |
+
+**합계:**
+
+- 기존 RxSwift ViewModel 테스트 92개는 모두 새 테스트로 이어진다.
+- 기존 Coordinator 테스트 8개도 모두 새 테스트로 이어진다.
+- UIKit 레이아웃 테스트 3개는 지운다. 위 표에 이유를 적었다.
+
+## 계획 변경 기록 (Deviations)
+- 해당 없음
