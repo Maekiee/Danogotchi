@@ -16,7 +16,6 @@ final class AppDIContainerTests {
         let onboarding = app.makeOnboardingDIContainer()
         _ = onboarding.makeOnboardingProgressUseCase()
         _ = onboarding.makeOnboardingInterestViewModel()
-        _ = onboarding.makeSearchThemeViewModel()
         _ = onboarding.makeEggSelectionViewModel()
         _ = onboarding.makeOnboardingPetNameViewModel(petType: .sprout)
 
@@ -26,6 +25,5 @@ final class AppDIContainerTests {
 
         let setting = main.makeSettingDIContainer()
         _ = setting.makeSettingTabViewModel()
-        _ = setting.makeSearchThemeViewModel()
     }
 }

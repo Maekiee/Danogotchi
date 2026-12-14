@@ -257,7 +257,7 @@ Status: approved
   - **지우기:** `LibraryCoordinator`, 화면 3개의 ViewController·ViewModel·셀, `PaddingLabel`
   - **테스트:** `LibraryViewModelTests` 2, `VocabBookDetailViewModelTests` 9, `AddVocabViewModelTests` 5, `PersistenceViewModelTests` 중 5개 → 각 `FeatureTests`. 흐름 이동은 `LibraryFlowFeatureTests`로 확인한다.
   - 확인: `VocabBookFlowUITests`, `VocabBookEditUITests` 통과
-- [ ] 2-3. 배경 테마 검색 (두 Coordinator에서 띄움)
+- [x] 2-3. 배경 테마 검색 (두 Coordinator에서 띄움)
   - 브랜치 `refactor/swiftui-search-theme`
   - **새로 만들기:** `SearchThemeFeature`(`mode: .onboarding/.settings`)와 `SearchThemeClient`, `SearchThemeView`
   - **목록과 검색:**
@@ -514,6 +514,20 @@ Status: approved
 - UIKit 레이아웃 테스트 3개는 지운다. 위 표에 이유를 적었다.
 
 ## 계획 변경 기록 (Deviations)
+- **2026-12-15 2-3에서 계획과 달라진 것:**
+  - **다음 쪽을 읽는 조건:** 끝 근처 항목의 `onAppear`를 쓰지 않는다. iOS 27.2에서 `LazyVStack`이 화면 아래 480pt쯤까지 칸을 미리 만들고 `onAppear`도 부른다. 그대로 두면 스크롤하기 전에 둘째 쪽을 읽어 `test_scrollingThemeResultsLoadsNextPage`의 단언과 어긋난다. `WaterfallColumns`가 목록 내용의 아래 끝을 스크롤 좌표로 재서(`PreferenceKey`), 화면 아래 100pt 안으로 들어올 때마다 한 번 `onEndReached`를 부른다. UIKit 화면이 쓰던 조건과 같다.
+  - **`WaterfallColumns`:** `ScrollView`까지 포함한다(열 폭을 알아야 높이를 계산해 짧은 열을 고를 수 있다). 열 배치 함수는 `columns(heights:spacing:count:)`다. 칸은 `LazyVStack` 두 개에 나눠 놓는다.
+  - **검색어가 바뀌면 목록을 새로 만든다:** `id(store.query)`를 붙였다. 없으면 새 검색 결과가 이전 스크롤 위치에서 보인다(UIKit은 맨 위로 돌아갔다).
+  - **`SearchThemeClient`:** `makeSearchThemeClient()`는 `AppDependencies`에 두고 `installLiveClients`가 설치한다(온보딩·설정 공용이라 내 사진 테마와 같은 자리).
+  - **Coordinator:** `SearchThemeViewControllerDelegate`가 없어져 `didSelectTheme`·`didTapMyPhoto`는 전달용 클로저가 부른다. `didTapMyPhoto`는 `PhotoThemeCoordinatorTests`가 불러서 internal로 둔다.
+  - **고른 사진:** 검색어를 바꿔도 고른 사진은 그대로 남는다(UIKit 화면과 같은 동작).
+  - **접근성 트리에서 달라진 것:** 사진 칸이 `Button`이다(전에는 식별자만 있는 셀). 고른 칸에 `isSelected` trait를 붙였다. 설정에서 연 화면의 내 사진 버튼 라벨이 "내 사진으로 지정"이다(전에는 심벌 이름). 목록이 `collectionView`가 아니라 `scrollView`라 화면 객체 `SearchThemeScreen`의 `results`·`firstResult` 쿼리 종류를 바꿨다(식별자와 테스트 본문은 그대로).
+  - **지운 것:** 계획에 적은 파일에 더해 `UICollectionView+Extension.swift`(빈 결과 문구를 붙이던 확장, 이 화면만 썼다).
+  - **테스트:**
+    - `SearchThemeFeatureTests` 12개: 옮긴 것 10, 더한 것 2(같은 id는 처음 것만 남김, 내 사진 버튼 전달).
+    - 화면을 닫을 때의 두 테스트(`closingScreenCancelsPendingRequest`, `closingScreenDuringSaveDoesNotReportLateFailure`)는 `Store`를 해제해 확인한다. 지금은 Coordinator가 `Store`를 화면과 함께 해제한다. 스택에서 빠질 때의 확인은 온보딩 흐름을 만드는 2-4에서 더한다.
+    - `WaterfallColumnsTests` 2개는 열마다 들어간 항목 번호를 본다.
+  - **확인:** 전환 전과 후를 같은 조작으로 찍었다(`themeshots.sh`: 온보딩의 빈 결과·결과·고르기·풀기·스크롤·입력·새 검색, 설정의 결과·고르기 × 라이트·다크). 식별자가 있는 요소의 위치와 크기가 같다. `OnboardingFlowUITests`·`PhotoThemeOnboardingUITests`·`SettingUITests` 13개가 통과하고 `screen:` 순서가 0-1 기준과 같다. 설정 → 배경 테마 → 내 사진 → 뒤로 → 뒤로 → 닫기도 기준과 같다.
 - **2026-12-15 2-2에서 계획과 달라진 것:**
   - **클라이언트의 `live`:** `LibraryClient`, `VocabBookDetailClient`, `AddVocabClient`는 유스케이스를 받아 클라이언트를 만드는 `static func live(...)`를 클라이언트 파일에 둔다. `LibraryDIContainer.installLiveClients`와 테스트가 같은 함수를 쓴다. 테스트는 인메모리 Core Data 위의 실제 유스케이스로 Reducer를 본다.
   - **`LibraryFeature`의 읽기:** 목록 읽기는 진행 중인 읽기를 취소하고 새로 시작한다. 서버 목록이 오기 전에 시작한 읽기가 뒤늦게 목록을 덮어쓰지 않는다. 학습중 변경 구독은 `appeared`에서 바로 만든다.

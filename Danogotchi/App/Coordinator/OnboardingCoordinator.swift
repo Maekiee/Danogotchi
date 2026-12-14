@@ -34,10 +34,16 @@ final class OnboardingCoordinator: Coordinator {
     }
 
     private func showSearchTheme() {
-        let vm = container.makeSearchThemeViewModel()
-        let vc = SearchThemeViewController(mode: .onboarding, viewModel: vm)
-        vc.delegate = self
-        navigationController.pushViewController(vc, animated: true)
+        let onDelegate: @MainActor @Sendable (SearchThemeFeature.Action.Delegate) -> Void = { [weak self] event in
+            switch event {
+            case .themeSaved: self?.didSelectTheme()
+            case .myPhotoTapped: self?.didTapMyPhoto()
+            }
+        }
+        let store = Store(initialState: SearchThemeFeature.State(mode: .onboarding)) {
+            SearchThemeFeature().forwarding(\.delegate, to: onDelegate)
+        }
+        navigationController.pushViewController(UIHostingController(rootView: SearchThemeView(store: store)), animated: true)
     }
 
     /// 알 선택 화면 표시, 재진입으로 첫 화면이면 루트로 설정
@@ -67,8 +73,8 @@ extension OnboardingCoordinator: OnboardingInterestViewControllerDelegate {
     }
 }
 
-extension OnboardingCoordinator: SearchThemeViewControllerDelegate {
-    func didSelectTheme() {
+extension OnboardingCoordinator {
+    private func didSelectTheme() {
         do {
             if try container.makeOnboardingProgressUseCase().isComplete() {
                 delegate?.onboardingDidComplete()

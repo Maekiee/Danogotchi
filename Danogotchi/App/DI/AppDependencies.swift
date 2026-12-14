@@ -102,8 +102,9 @@ extension AppDependencies {
         return DefaultSearchThemeRepository(apiClient: apiClient)
     }
 
-    func makeSearchThemeViewModel() -> SearchThemeViewModel {
-        SearchThemeViewModel(
+    /// 온보딩·설정 공용
+    func makeSearchThemeClient() -> SearchThemeClient {
+        .live(
             searchThemeUseCase: DefaultSearchThemeUseCase(repository: makeSearchThemeRepository()),
             saveThemeUseCase: DefaultSaveThemeUseCase(themeImageRepository: makeThemeImageRepository(), analytics: analytics),
             reportError: reportError

@@ -20,10 +20,6 @@ final class SettingDIContainer {
         )
     }
 
-    func makeSearchThemeViewModel() -> SearchThemeViewModel {
-        dependencies.makeSearchThemeViewModel()
-    }
-
     /// 이 흐름의 클라이언트 live 값 설치
     func installLiveClients(into _: inout DependencyValues) {}
 }

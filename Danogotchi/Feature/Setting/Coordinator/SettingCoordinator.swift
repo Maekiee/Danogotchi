@@ -44,10 +44,16 @@ extension SettingCoordinator: UIAdaptivePresentationControllerDelegate {
 
 extension SettingCoordinator: SettingTabViewControllerDelegate {
     func didTapSearchTheme() {
-        let vm = container.makeSearchThemeViewModel()
-        let vc = SearchThemeViewController(mode: .settings, viewModel: vm)
-        vc.delegate = self
-        navigationController.pushViewController(vc, animated: true)
+        let onDelegate: @MainActor @Sendable (SearchThemeFeature.Action.Delegate) -> Void = { [weak self] event in
+            switch event {
+            case .themeSaved: self?.navigationController.popViewController(animated: true)
+            case .myPhotoTapped: self?.didTapMyPhoto()
+            }
+        }
+        let store = Store(initialState: SearchThemeFeature.State(mode: .settings)) {
+            SearchThemeFeature().forwarding(\.delegate, to: onDelegate)
+        }
+        navigationController.pushViewController(UIHostingController(rootView: SearchThemeView(store: store)), animated: true)
     }
     
     func didTapInquiry(mailBody: String) {
@@ -91,11 +97,7 @@ extension SettingCoordinator: SettingTabViewControllerDelegate {
     }
 }
 
-extension SettingCoordinator: SearchThemeViewControllerDelegate {
-    func didSelectTheme() {
-        navigationController.popViewController(animated: true)
-    }
-
+extension SettingCoordinator {
     func didTapMyPhoto() {
         let onDelegate: @MainActor @Sendable (PhotoThemeFeature.Action.Delegate) -> Void = { [weak self] event in
             guard case .themeSaved = event else { return }
