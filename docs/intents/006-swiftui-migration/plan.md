@@ -1,6 +1,6 @@
 # Plan: UIKit 코드를 SwiftUI로 옮기기 (from intent.md 2026-12-14)
 Source: ./spec.md
-Status: review
+Status: approved
 
 ## 바뀌는 파일 (Files that change)
 
