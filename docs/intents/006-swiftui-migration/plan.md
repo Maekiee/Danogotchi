@@ -200,7 +200,7 @@ Status: approved
     - `LiveClientsTests`를 쓴다. 테스트 컨테이너(인메모리 Core Data, 가짜 네트워크)로 `withDependencies { container.installLiveClients(into: &$0) }`를 부른 뒤, 클라이언트마다 읽기 엔드포인트 하나를 호출한다. 빠진 클라이언트는 unimplemented 이슈로 실패한다.
   - **Preview:** 세 기능의 `#Preview`는 Store에 `withDependencies`로 보여 줄 값을 넣는다(spec 설계 "의존성"의 Preview).
   - 확인: `CalendarUITests`, `StudyStatsUITests`, `PhotoThemeOnboardingUITests`, `SettingUITests` 통과
-- [ ] 1-5. LaunchScreen
+- [x] 1-5. LaunchScreen
   - **지우기:**
     - `LaunchScreen.storyboard`와 `ko.lproj`·`ja.lproj`의 `LaunchScreen.strings`를 지운다.
     - `project.pbxproj`의 `INFOPLIST_KEY_UILaunchStoryboardName` 두 줄을 지운다.
@@ -518,6 +518,11 @@ Status: approved
 - UIKit 레이아웃 테스트 3개는 지운다. 위 표에 이유를 적었다.
 
 ## 계획 변경 기록 (Deviations)
+- **2026-12-15 1-5에서 계획과 달라진 것:**
+  - **`CFBundleLocalizations` 추가:** `LaunchScreen.strings`를 지우면 앱 번들에서 `ko.lproj`가 없어지고 `ja.lproj`만 남는다(한국어는 문자열 카탈로그의 원본 언어라 따로 만들어지지 않는다). 번들이 알리는 지원 언어를 전과 같게 두려고 `Info.plist`에 `CFBundleLocalizations`(ko, ja)를 넣었다. 표시 언어는 넣기 전과 후 모두 같았다: 한국어+일본어 → 한국어, 영어+일본어 → 일본어, 영어 → 한국어.
+  - **런치 화면 색이 바뀐다:** 전에는 시스템 배경색(라이트 `#FFFFFF`, 다크 `#000000`)이었고, 이제 `backgroundColor`(라이트 `#FCFAF4`, 다크 `#1A1712`)다. 첫 화면 배경과 같은 색이다.
+  - **README:** 기술 스택 표에서 IQKeyboardManager 배지를 지웠다.
+  - **확인 방법:** 런치 화면은 앱을 디버거 대기 상태(`simctl launch --wait-for-debugger`)로 멈춰 놓고 찍었다. 그냥 실행하면 알림 권한 창이 바로 덮는다. 키보드 화면 3개는 제거 전과 후를 같은 조작으로 찍어 픽셀 차이가 0인 것을 확인했다(iOS 27.2).
 - **2026-12-15 1-4에서 계획과 달라진 것:**
   - **달력은 dependency로 받지 않는다:** `CalendarFeature`는 현재 시각만 `@Dependency(\.date.now)`로 받고, 달력은 지금처럼 불러올 때마다 `Calendar.current`를 읽는다. `\.calendar`의 live 값은 자동으로 바뀌는 달력(`autoupdatingCurrent`)이라, 상태에 남은 예전 달력의 시간대도 같이 바뀐다. 그러면 시간대가 바뀐 것을 알아채는 비교(`old.timeZone != new.timeZone`)가 동작하지 않는다.
   - **UI 테스트 대체 값:** 캘린더·학습 통계 대체 클라이언트는 넘겨받은 시각·달력을 쓰지 않고 자기 고정 값으로 결과를 만든다. `\.date`를 앱 전체에서 바꾸지 않기 위해서다.
