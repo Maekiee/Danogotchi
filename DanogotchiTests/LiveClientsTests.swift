@@ -5,6 +5,7 @@ import Testing
 import UIKit
 
 /// 모든 클라이언트에 live 값이 들어가는지 — 빠지면 unimplemented 이슈로 실패한다
+@Suite(.tags(.integration))
 @MainActor
 final class LiveClientsTests {
     @Test func everyClientHasLiveValue() async {

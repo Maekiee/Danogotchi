@@ -528,7 +528,7 @@ Status: approved
   - **UI 테스트 대체 값:** 캘린더·학습 통계 대체 클라이언트는 넘겨받은 시각·달력을 쓰지 않고 자기 고정 값으로 결과를 만든다. `\.date`를 앱 전체에서 바꾸지 않기 위해서다.
   - **`prepareDependencies`는 프로세스에서 한 번만 부른다:** 씬이 다시 연결되면 `SceneDelegate`가 컨테이너를 새로 만들지만 클라이언트는 첫 컨테이너의 것을 계속 쓴다(두 번 부르면 런타임 경고가 난다). 코드에 `shortcut:` 주석으로 남겼고, 컨테이너를 앱에서 한 번만 만드는 3-3에서 없앤다.
   - **통계 읽기 context:** 캘린더·학습 통계 클라이언트는 앱이 시작할 때 읽기용 background context를 하나씩 만들어 계속 쓴다. 전에는 화면을 열 때마다 만들었다. 읽을 때마다 context를 비우므로 결과는 같다.
-  - **`LiveClientsTests`의 컨테이너:** 인메모리 Core Data·가짜 네트워크를 가진 테스트 컨테이너를 따로 만들지 않고, 기존 `AppDIContainerTests`처럼 `AppDIContainer`를 그대로 쓴다. 저장소를 열지 않으므로 조회 결과는 보지 않고 unimplemented 이슈가 없는지만 본다. 설치를 뺐을 때 클라이언트 3개 모두에서 실패하는 것을 확인했다. 네트워크를 부르는 클라이언트를 더하는 단계는 네트워크를 부르지 않는 엔드포인트를 고르거나 그때 가짜를 넣는다.
+  - **`LiveClientsTests`의 컨테이너:** 인메모리 Core Data·가짜 네트워크를 가진 테스트 컨테이너를 따로 만들지 않고, 기존 `AppDIContainerTests`처럼 `AppDIContainer`를 그대로 쓴다. 저장소를 열지 않으므로 조회 결과는 보지 않고 unimplemented 이슈가 없는지만 본다. 설치를 뺐을 때 클라이언트 3개 모두에서 실패하는 것을 확인했다. 실제 Repository와 Core Data 스택까지 내려가므로 `.tags(.integration)`을 붙여 Integration 플랜에서 돈다. 네트워크를 부르는 클라이언트를 더하는 단계는 네트워크를 부르지 않는 엔드포인트를 고르거나 그때 가짜를 넣는다.
   - **`AppDIContainerTests`:** `make*Feature` 호출 4줄을 지웠다. 그 함수들이 없어졌고, 같은 배선은 `LiveClientsTests`가 본다.
   - **Preview:** `#Preview` 안에서는 `@DependencyClient`가 만든 init이 보이지 않아(빌드 오류) 엔드포인트를 하나씩 넣는다(`$0.calendarClient.fetch = …`).
   - **테스트 추가:** 사진 선택기가 첫 등장에서 한 번만 열리는 것을 `PhotoThemeFeatureTests.firstAppearanceOpensPickerOnce`로 확인한다.
