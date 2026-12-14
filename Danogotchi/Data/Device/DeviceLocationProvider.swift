@@ -5,8 +5,8 @@ final class DeviceLocationProvider: NSObject, LocationProviding {
     private var manager: CLLocationManager?
     private var continuation: CheckedContinuation<Coordinate, Error>?
     
-    /// 생성 시점에는 메인 격리 상태를 건드리지 않는다 — 조립부(AppDIContainer)를 nonisolated로 두기 위해서다
-    nonisolated override init() {
+    /// 조립부의 nonisolated 유지를 위한 nonisolated 생성자
+    override nonisolated init() {
         super.init()
     }
     
@@ -55,7 +55,7 @@ extension DeviceLocationProvider: @preconcurrency CLLocationManagerDelegate {
         requestLocationIfAuthorized(manager)
     }
     
-    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+    func locationManager(_: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let location = locations.last else { return }
         resume(with: .success(
             Coordinate(
@@ -65,7 +65,7 @@ extension DeviceLocationProvider: @preconcurrency CLLocationManagerDelegate {
         ))
     }
     
-    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+    func locationManager(_: CLLocationManager, didFailWithError error: Error) {
         resume(with: .failure(error))
     }
 }

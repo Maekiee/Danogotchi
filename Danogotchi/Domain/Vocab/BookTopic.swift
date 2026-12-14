@@ -10,15 +10,15 @@ enum BookTopic: String, CaseIterable, Hashable {
     var title: String {
         switch self {
         case .myBook:
-            return "My Vocabulary"
+            "My Vocabulary"
         case .travel:
-            return "Travel"
+            "Travel"
         case .emotion:
-            return "Emotion"
+            "Emotion"
         case .life:
-            return "Life"
+            "Life"
         case .business:
-            return "Business"
+            "Business"
         }
     }
 }

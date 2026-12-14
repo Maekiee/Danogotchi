@@ -4,15 +4,15 @@ extension BookTopic {
     var icon: String {
         switch self {
         case .myBook:
-            return "book"
+            "book"
         case .travel:
-            return "travel"
+            "travel"
         case .emotion:
-            return "emotional"
+            "emotional"
         case .life:
-            return "life"
+            "life"
         case .business:
-            return "business"
+            "business"
         }
     }
 }

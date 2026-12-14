@@ -1,0 +1,31 @@
+{
+  "configurations" : [
+    {
+      "id" : "6B0E6B57-5E0C-4B7C-9A39-0E0B8C3F1A02",
+      "name" : "Default",
+      "options" : {}
+    }
+  ],
+  "defaultOptions" : {
+    "language" : "ko",
+    "region" : "KR"
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : true,
+      "selectedTests" : [
+        "ExploreNavigationUITests\/test_studyStatsOpensFromExploreAndCloseReturns()",
+        "OnboardingFlowUITests\/test_eggAndNameScreensFinishOnboardingIntoMain()",
+        "PetUITests\/test_careRaisesStatChangesMoodAndDisablesFullStat()",
+        "QuizFlowUITests\/test_finishingQuizShowsResultAndContinueRestartsBeforeEnding()",
+        "VocabBookFlowUITests\/test_saveToggleReflectsInMyBook()"
+      ],
+      "target" : {
+        "containerPath" : "container:Danogotchi.xcodeproj",
+        "identifier" : "76196C4B3063C002005A049F",
+        "name" : "DanogotchiUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

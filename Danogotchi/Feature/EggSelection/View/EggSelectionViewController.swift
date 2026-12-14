@@ -3,13 +3,11 @@ import RxSwift
 import SnapKit
 import UIKit
 
-
 protocol EggSelectionViewControllerDelegate: AnyObject {
     func eggSelectionDidFinish(type: PetType)
 }
 
 final class EggSelectionViewController: BaseViewController {
-
     weak var delegate: EggSelectionViewControllerDelegate?
 
     private let disposeBag = DisposeBag()
@@ -23,9 +21,11 @@ final class EggSelectionViewController: BaseViewController {
     private typealias DataSource = UICollectionViewDiffableDataSource<Section, EggItem>
     private typealias Snapshot = NSDiffableDataSourceSnapshot<Section, EggItem>
 
+    // swiftlint:disable:next implicitly_unwrapped_optional
     private var dataSource: DataSource!
 
     // MARK: - UI 프로퍼티
+
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.text = String(localized: "함께할 알을 골라주세요")
@@ -34,6 +34,7 @@ final class EggSelectionViewController: BaseViewController {
         label.numberOfLines = 0
         return label
     }()
+
     private lazy var collectionView: UICollectionView = {
         let view = UICollectionView(
             frame: .zero,
@@ -44,6 +45,7 @@ final class EggSelectionViewController: BaseViewController {
         view.backgroundColor = AppColor.background
         return view
     }()
+
     private let nextButton = PrimaryFillButton(title: String(localized: "다음"))
 
     init(viewModel: EggSelectionViewModel) {
@@ -51,8 +53,9 @@ final class EggSelectionViewController: BaseViewController {
         super.init(nibName: nil, bundle: nil)
     }
 
+    @available(*, unavailable)
     @MainActor
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
@@ -69,7 +72,7 @@ final class EggSelectionViewController: BaseViewController {
         [
             titleLabel,
             collectionView,
-            nextButton,
+            nextButton
         ].forEach { view.addSubview($0) }
     }
 
@@ -121,7 +124,6 @@ extension EggSelectionViewController {
                 owner.delegate?.eggSelectionDidFinish(type: type)
             }.disposed(by: disposeBag)
 
-        // 준비중 슬롯 무시는 ViewModel이 처리한다
         collectionView.rx.itemSelected
             .compactMap { [weak self] indexPath in
                 self?.dataSource.itemIdentifier(for: indexPath)
@@ -132,6 +134,7 @@ extension EggSelectionViewController {
 }
 
 // MARK: - CollectionView
+
 extension EggSelectionViewController {
     private func configDataSource() {
         let cellRegistration = UICollectionView.CellRegistration<
@@ -144,7 +147,7 @@ extension EggSelectionViewController {
             collectionView,
             indexPath,
             itemIdentifier in
-            return collectionView.dequeueConfiguredReusableCell(
+            collectionView.dequeueConfiguredReusableCell(
                 using: cellRegistration,
                 for: indexPath,
                 item: itemIdentifier
@@ -160,7 +163,7 @@ extension EggSelectionViewController {
     }
 
     private static func layout() -> UICollectionViewLayout {
-        return UICollectionViewCompositionalLayout { _, environment in
+        UICollectionViewCompositionalLayout { _, environment in
             let spacing = AppSpacing.space12
 
             let width = environment.container.effectiveContentSize.width

@@ -1,40 +1,40 @@
 import CoreData
+@testable import Danogotchi
 import RxCocoa
 import RxSwift
-import XCTest
-@testable import Danogotchi
+import Testing
 
 @MainActor
-final class OnboardingInterestViewModelTests: XCTestCase {
-    func test_interestCardsExcludeMyBookAndStartUnselected() throws {
+final class OnboardingInterestViewModelTests {
+    @Test func interestCardsExcludeMyBookAndStartUnselected() throws {
         let screen = try InterestTestScreen()
-        XCTAssertEqual(screen.items.map(\.topic), BookTopic.allCases.filter { $0 != .myBook })
-        XCTAssertFalse(screen.items.contains(where: \.isSelected))
-        XCTAssertEqual(screen.isNextEnabled, false)
+        #expect(screen.items.map(\.topic) == BookTopic.allCases.filter { $0 != .myBook })
+        #expect(!screen.items.contains { $0.isSelected })
+        #expect(screen.isNextEnabled == false)
     }
 
-    func test_selectionMarksOneCardAndReselectingKeepsIt() throws {
+    @Test func selectionMarksOneCardAndReselectingKeepsIt() throws {
         let screen = try InterestTestScreen()
         screen.select.accept(.travel)
-        XCTAssertEqual(screen.items.filter(\.isSelected).map(\.topic), [.travel])
-        XCTAssertEqual(screen.isNextEnabled, true)
+        #expect(screen.items.filter(\.isSelected).map(\.topic) == [.travel])
+        #expect(screen.isNextEnabled == true)
 
         screen.select.accept(.travel)
-        XCTAssertEqual(screen.items.filter(\.isSelected).map(\.topic), [.travel])
+        #expect(screen.items.filter(\.isSelected).map(\.topic) == [.travel])
 
         screen.select.accept(.life)
-        XCTAssertEqual(screen.items.filter(\.isSelected).map(\.topic), [.life])
+        #expect(screen.items.filter(\.isSelected).map(\.topic) == [.life])
     }
 
-    func test_nextWithoutSelectionDoesNothing() throws {
+    @Test func nextWithoutSelectionDoesNothing() throws {
         let screen = try InterestTestScreen()
         screen.next.accept(())
-        XCTAssertEqual(screen.finished, 0)
-        XCTAssertTrue(screen.remote.fetchedKeys.isEmpty)
-        XCTAssertTrue(try screen.books.readActiveBooks().isEmpty)
+        #expect(screen.finished == 0)
+        #expect(screen.remote.fetchedKeys.isEmpty)
+        #expect(try screen.books.readActiveBooks().isEmpty)
     }
 
-    func test_nextDownloadsSelectedTopicA1ThenFinishes() async throws {
+    @Test func nextDownloadsSelectedTopicA1ThenFinishes() async throws {
         let screen = try InterestTestScreen()
         let serverWords = makeServerVocabs(lifeA1, words: ["breakfast", "laundry"])
         screen.remote.vocabs[lifeA1] = serverWords
@@ -42,20 +42,20 @@ final class OnboardingInterestViewModelTests: XCTestCase {
 
         screen.next.accept(())
         // 받는 동안 다음 버튼이 막힌다
-        XCTAssertEqual(screen.isLoading, true)
-        XCTAssertEqual(screen.isNextEnabled, false)
-        XCTAssertEqual(screen.finished, 0)
+        #expect(screen.isLoading == true)
+        #expect(screen.isNextEnabled == false)
+        #expect(screen.finished == 0)
         await waitUntil { screen.finished == 1 }
 
-        XCTAssertTrue(screen.alerts.isEmpty)
-        XCTAssertEqual(screen.isLoading, false)
-        XCTAssertEqual(screen.remote.fetchedKeys, [lifeA1])
+        #expect(screen.alerts.isEmpty)
+        #expect(screen.isLoading == false)
+        #expect(screen.remote.fetchedKeys == [lifeA1])
         let active = try screen.books.readActiveBooks()
-        XCTAssertEqual(active.map(\.key), [lifeA1])
-        XCTAssertEqual(active.first?.vocabList.map(\.id), serverWords.map(\.id))
+        #expect(active.map(\.key) == [lifeA1])
+        #expect(active.first?.vocabList.map(\.id) == serverWords.map(\.id))
     }
 
-    func test_downloadFailureAlertsAndStaysThenRetrySucceeds() async throws {
+    @Test func downloadFailureAlertsAndStaysThenRetrySucceeds() async throws {
         let screen = try InterestTestScreen()
         screen.remote.vocabs[travelA1] = makeServerVocabs(travelA1, words: ["airport"])
         screen.remote.vocabsError = URLError(.notConnectedToInternet)
@@ -63,33 +63,33 @@ final class OnboardingInterestViewModelTests: XCTestCase {
 
         screen.next.accept(())
         await waitUntil { !screen.alerts.isEmpty }
-        XCTAssertEqual(screen.alerts, [String(localized: "단어장을 받지 못했어요. 네트워크 연결을 확인하고 다시 시도해주세요.")])
-        XCTAssertEqual(screen.finished, 0)
-        XCTAssertEqual(screen.isNextEnabled, true)
-        XCTAssertTrue(try screen.books.readActiveBooks().isEmpty)
+        #expect(screen.alerts == [String(localized: "단어장을 받지 못했어요. 네트워크 연결을 확인하고 다시 시도해주세요.")])
+        #expect(screen.finished == 0)
+        #expect(screen.isNextEnabled == true)
+        #expect(try screen.books.readActiveBooks().isEmpty)
 
         screen.remote.vocabsError = nil
         screen.next.accept(())
         await waitUntil { screen.finished == 1 }
-        XCTAssertEqual(screen.alerts.count, 1)
-        XCTAssertEqual(try screen.books.readActiveBooks().map(\.key), [travelA1])
+        #expect(screen.alerts.count == 1)
+        #expect(try (screen.books.readActiveBooks().map(\.key)) == [travelA1])
     }
 
-    func test_selectionWhileDownloadingIsIgnored() async throws {
+    @Test func selectionWhileDownloadingIsIgnored() async throws {
         let screen = try InterestTestScreen()
         screen.remote.vocabs[lifeA1] = makeServerVocabs(lifeA1, words: ["breakfast"])
         screen.select.accept(.life)
         screen.next.accept(())
 
         screen.select.accept(.business)
-        XCTAssertEqual(screen.items.filter(\.isSelected).map(\.topic), [.life])
+        #expect(screen.items.filter(\.isSelected).map(\.topic) == [.life])
         await waitUntil { screen.finished == 1 }
 
-        XCTAssertEqual(screen.remote.fetchedKeys, [lifeA1])
-        XCTAssertEqual(try screen.books.readActiveBooks().map(\.key), [lifeA1])
+        #expect(screen.remote.fetchedKeys == [lifeA1])
+        #expect(try (screen.books.readActiveBooks().map(\.key)) == [lifeA1])
     }
 
-    func test_choosingAnotherTopicAgainKeepsOnlyItActiveAndKeepsEarlierWords() async throws {
+    @Test func choosingAnotherTopicAgainKeepsOnlyItActiveAndKeepsEarlierWords() async throws {
         let screen = try InterestTestScreen()
         screen.remote.vocabs[travelA1] = makeServerVocabs(travelA1, words: ["airport"])
         screen.remote.vocabs[lifeA1] = makeServerVocabs(lifeA1, words: ["breakfast"])
@@ -102,10 +102,10 @@ final class OnboardingInterestViewModelTests: XCTestCase {
         screen.next.accept(())
         await waitUntil { screen.finished == 2 }
 
-        XCTAssertEqual(try screen.books.readActiveBooks().map(\.key), [lifeA1])
-        let travel = try XCTUnwrap(screen.books.readBookSummary(key: travelA1))
-        XCTAssertFalse(travel.isActive)
-        XCTAssertEqual(try screen.books.fetchVocabs(inBookId: travel.id).map(\.word), ["airport"])
+        #expect(try (screen.books.readActiveBooks().map(\.key)) == [lifeA1])
+        let travel = try #require(try screen.books.readBookSummary(key: travelA1))
+        #expect(!travel.isActive)
+        #expect(try (screen.books.fetchVocabs(inBookId: travel.id).map(\.word)) == ["airport"])
     }
 }
 
@@ -129,8 +129,13 @@ private final class InterestTestScreen {
         // 첫 설치 상태 — 나의 단어장만 있고 추천 단어장은 서버에서 받는다
         try DatabaseSeeder.seedIfNeeded(context: context)
         viewModel = OnboardingInterestViewModel(selectInterestUseCase: DefaultSelectInterestUseCase(
-            setActiveBookUseCase: DefaultSetActiveBookUseCase(vocabBookRepository: books, remoteVocabBookRepository: remote),
-            vocabBookRepository: books
+            setActiveBookUseCase: DefaultSetActiveBookUseCase(
+                vocabBookRepository: books,
+                remoteVocabBookRepository: remote,
+                analytics: NoopAnalyticsTracker()
+            ),
+            vocabBookRepository: books,
+            analytics: NoopAnalyticsTracker()
         ))
         let output = viewModel.transform(input: .init(topicSelected: select.asObservable(), nextTapped: next.asObservable()))
         output.interestItems.drive(onNext: { [weak self] in self?.items = $0 }).disposed(by: bag)

@@ -1,6 +1,6 @@
-import Foundation
-import XCTest
 @testable import Danogotchi
+import Foundation
+import Testing
 
 let travelA1 = VocabBookKey(topic: .travel, level: .a1)
 let businessA1 = VocabBookKey(topic: .business, level: .a1)
@@ -16,7 +16,7 @@ final class ControlledRemoteVocabBookRepository: RemoteVocabBookRepository {
     private(set) var fetchBooksCount = 0
     private(set) var fetchedKeys: [VocabBookKey] = []
 
-    // 앱 타깃의 비격리 async는 백그라운드에서 돈다 — 기록과 CoreData 훅이 테스트와 같은 메인에서 돌게 한다
+    /// 앱 타깃의 비격리 async는 백그라운드에서 돈다 — 기록과 CoreData 훅이 테스트와 같은 메인에서 돌게 한다
     @MainActor
     func fetchBooks() async throws -> [RemoteVocabBook] {
         fetchBooksCount += 1
@@ -42,11 +42,14 @@ func makeServerVocabs(_ key: VocabBookKey, words: [String]) -> [Vocab] {
 
 /// VM이 Task로 돌린 비동기 작업이 끝나 조건이 참이 될 때까지 메인 액터에서 기다린다
 @MainActor
-func waitUntil(timeout: TimeInterval = 2, file: StaticString = #filePath, line: UInt = #line,
+func waitUntil(timeout: TimeInterval = 2, sourceLocation: SourceLocation = #_sourceLocation,
                _ condition: () -> Bool) async {
     let deadline = Date().addingTimeInterval(timeout)
     while !condition() {
-        guard Date() < deadline else { return XCTFail("조건을 기다리다 시간 초과", file: file, line: line) }
+        guard Date() < deadline else {
+            Issue.record("조건을 기다리다 시간 초과", sourceLocation: sourceLocation)
+            return
+        }
         try? await Task.sleep(nanoseconds: 10_000_000)
     }
 }

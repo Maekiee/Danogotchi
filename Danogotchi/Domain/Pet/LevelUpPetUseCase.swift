@@ -1,36 +1,39 @@
 import Foundation
 
-
 protocol LevelUpPetUseCase {
-    /// 정산 후 요구 경험치를 재검사하고 통과 시에만 레벨을 올린다. 펫이 없으면 nil.
+    /// 정산 후 요구 경험치 충족 시 레벨업, 펫이 없으면 nil
     func execute() throws -> PetActionResult?
 }
 
 final class DefaultLevelUpPetUseCase: LevelUpPetUseCase {
     private let petRepository: PetRepository
+    private let analytics: AnalyticsTracking
     private let now: () -> Date
 
-    init(petRepository: PetRepository, now: @escaping () -> Date = Date.init) {
+    init(petRepository: PetRepository, analytics: AnalyticsTracking, now: @escaping () -> Date = Date.init) {
         self.petRepository = petRepository
+        self.analytics = analytics
         self.now = now
     }
 
-    /// 버튼 활성 상태를 신뢰하지 않고 저장 직전에 다시 검사한다.
-    /// 승급하면 경험치는 0으로 되돌린다 — 초과분은 버려지고 다음 레벨로 이월되지 않는다.
+    /// 저장 직전 레벨업 조건 재검사, 승급 시 경험치 0으로 초기화
     func execute() throws -> PetActionResult? {
-        guard let pet = try petRepository.readPet() else { return nil }
+        guard var pet = try petRepository.readPet() else { return nil }
 
-        var settled = PetStatePolicy.settle(pet, now: now())
-        let canLevelUp = PetLevelPolicy.canLevelUp(settled)
+        pet.state = pet.state.settled(now: now())
+        let canLevelUp = pet.canLevelUp
         if canLevelUp {
-            settled.level += 1
-            settled.experience = 0
+            pet.level += 1
+            pet.experience = 0
         }
 
-        try petRepository.updatePet(settled)
+        try petRepository.updatePet(pet)
+        if canLevelUp {
+            analytics.track(.petLeveledUp(level: pet.level))
+        }
 
         return PetActionResult(
-            info: PetDisplayInfo(pet: settled),
+            info: PetDisplayInfo(pet: pet),
             rejection: canLevelUp ? nil : .notEnoughExperience
         )
     }

@@ -1,7 +1,7 @@
-import UIKit
-import SnapKit
-import RxSwift
 import RxCocoa
+import RxSwift
+import SnapKit
+import UIKit
 
 protocol VocabBookDetailViewControllerDelegate: AnyObject {
     func myBookDetailDidTapBack()
@@ -22,12 +22,14 @@ final class VocabBookDetailViewController: BaseViewController {
         super.init(nibName: nil, bundle: nil)
     }
     
+    @available(*, unavailable)
     @MainActor
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
     // MARK: Collection View
+
     private enum Section {
         case main
     }
@@ -36,9 +38,11 @@ final class VocabBookDetailViewController: BaseViewController {
     
     private typealias Snapshot = NSDiffableDataSourceSnapshot<Section, VocabDisplayInfo>
     
+    // swiftlint:disable:next implicitly_unwrapped_optional
     private var dataSource: DataSource!
 
     // MARK: UI 프로퍼티
+
     private lazy var collectionView: UICollectionView = {
         let view = UICollectionView(
             frame: .zero,
@@ -48,13 +52,14 @@ final class VocabBookDetailViewController: BaseViewController {
         view.backgroundColor = AppColor.background
         return view
     }()
+
     private let addVocabButton: UIButton = {
         let button = UIButton()
         var config = UIButton.Configuration.filled()
         config.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(
-                pointSize: 22,
-                weight: .semibold
-            )
+            pointSize: 22,
+            weight: .semibold
+        )
         config.image = UIImage(systemName: "plus")
 
         config.baseForegroundColor = AppColor.onInverse
@@ -65,6 +70,7 @@ final class VocabBookDetailViewController: BaseViewController {
 
         return button
     }()
+
     private let startLearningButton = UIBarButtonItem(
         title: String(localized: "학습하기"), style: .plain, target: nil, action: nil
     )
@@ -128,6 +134,7 @@ final class VocabBookDetailViewController: BaseViewController {
 }
 
 // MARK: 바인딩
+
 extension VocabBookDetailViewController {
     private func bind() {
         let input = VocabBookDetailViewModel.Input(
@@ -153,7 +160,6 @@ extension VocabBookDetailViewController {
             .bind(to: startLearningRelay)
             .disposed(by: disposeBag)
 
-        // 학습중을 다시 누르면 해제된다 — 버튼은 전환 중에만 막는다
         output.isActiveBook
             .drive(with: self) { owner, isActive in
                 owner.startLearningButton.title = isActive ? String(localized: "학습중") : String(localized: "학습하기")
@@ -172,14 +178,13 @@ extension VocabBookDetailViewController {
             .bind(with: self) { owner, _ in
                 owner.delegate?.floatingButtonDidTap()
             }.disposed(by: disposeBag)
-        
     }
 }
 
 // MARK: 단어 더보기 메뉴
+
 extension VocabBookDetailViewController {
     private func showVocabMenu(for vocab: Vocab) {
-        // 다른 단어장에서 저장해온 단어는 원본이 따로 있으므로 수정할 수 없다.
         let editAction: (() -> Void)? = vocab.sourceWordId == nil
             ? { [weak self] in self?.delegate?.myBookDetailDidTapEditVocab(vocab) }
             : nil
@@ -196,6 +201,7 @@ extension VocabBookDetailViewController {
 }
 
 // MARK: CollectionView Layout
+
 extension VocabBookDetailViewController {
     private func createLayout() -> UICollectionViewLayout {
         let itemSize = NSCollectionLayoutSize(
@@ -227,31 +233,32 @@ extension VocabBookDetailViewController {
     
     private func configDataSource() {
         let registration = UICollectionView.CellRegistration<
-            VocabBookDetailCollectionViewCell, VocabDisplayInfo> {
-                [weak self] cell, indexPath, item in
-                guard let self = self else { return }
-                cell.disposeBag = DisposeBag()
+            VocabBookDetailCollectionViewCell, VocabDisplayInfo
+        > {
+            [weak self] cell, _, item in
+            guard let self else { return }
+            cell.disposeBag = DisposeBag()
                 
-                cell.binding(
-                    with: item,
-                    isMyBook: self.viewModel.topic == .myBook,
-                    isSaved: item.isSaved
-                )
+            cell.binding(
+                with: item,
+                isMyBook: viewModel.topic == .myBook,
+                isSaved: item.isSaved
+            )
 
-                cell.onTouchIcon
-                    .bind(with: self) { owner, _ in
-                        owner.showVocabMenu(for: item.word)
-                    }.disposed(by: cell.disposeBag)
+            cell.onTouchIcon
+                .bind(with: self) { owner, _ in
+                    owner.showVocabMenu(for: item.word)
+                }.disposed(by: cell.disposeBag)
 
-                cell.onSaveVocab
-                    .map { item }
-                    .bind(to: self.saveVocabRelay)
-                    .disposed(by: cell.disposeBag)
+            cell.onSaveVocab
+                .map { item }
+                .bind(to: saveVocabRelay)
+                .disposed(by: cell.disposeBag)
         }
         
         dataSource = DataSource(collectionView: collectionView) {
             collectionView, indexPath, itemIdentifier in
-            return collectionView.dequeueConfiguredReusableCell(
+            collectionView.dequeueConfiguredReusableCell(
                 using: registration,
                 for: indexPath,
                 item: itemIdentifier
@@ -259,9 +266,9 @@ extension VocabBookDetailViewController {
         }
     }
     
-    /// 나의 단어장에만 안내를 띄운다 — 추천 단어장은 단어를 직접 추가할 수 없다.
+    /// 빈 화면 안내, 나의 단어장에만 표시
     private func updateEmptyView(isEmpty: Bool) {
-        if isEmpty && viewModel.topic == .myBook {
+        if isEmpty, viewModel.topic == .myBook {
             collectionView.setView(title: String(localized: "학습할 단어를\n생성 및 추가해 주세요"))
         } else {
             collectionView.restore()

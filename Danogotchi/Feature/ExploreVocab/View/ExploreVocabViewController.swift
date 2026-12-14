@@ -9,7 +9,7 @@ protocol ExploreVocabViewControllerDelegate: AnyObject {
     func exploreVocabDidTapSetting()
     func didTapCalendarButton()
     func exploreVocabDidTapStartQuiz(quizData: QuizData)
-    func didTapCharacter()
+    func didTapPet()
 }
 
 final class ExploreVocabViewController: BaseViewController {
@@ -29,6 +29,7 @@ final class ExploreVocabViewController: BaseViewController {
     private typealias DataSource = UICollectionViewDiffableDataSource<Section, LoopItem>
     private typealias Snapshot = NSDiffableDataSourceSnapshot<Section, LoopItem>
 
+    // swiftlint:disable:next implicitly_unwrapped_optional
     private var dataSource: DataSource!
     
     private static let loopCopyCount = 3
@@ -37,7 +38,6 @@ final class ExploreVocabViewController: BaseViewController {
 
     private var currentThemeImageFileURL: URL?
     private var themeDecodeTask: Task<Void, Never>?
-    /// 배경 디코딩 상한(화면 세로 픽셀). 조립부가 넘긴다
     private let backgroundMaxPixelSize: Int
 
     init(viewModel: ExploreVocabViewModel, backgroundMaxPixelSize: Int) {
@@ -46,36 +46,43 @@ final class ExploreVocabViewController: BaseViewController {
         super.init(nibName: nil, bundle: nil)
     }
 
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
     // MARK: - UI 프로퍼티
+
     private let themeBackgroundImage: UIImageView = {
         let view = UIImageView()
         view.contentMode = .scaleAspectFill
         return view
     }()
+
     private let settingTabButton: CircularIconButton = {
         let button = CircularIconButton(systemName: "gearshape")
         button.accessibilityIdentifier = "explore.setting"
         return button
     }()
+
     private let calendarButton: CircularIconButton = {
         let button = CircularIconButton(systemName: "calendar")
         button.accessibilityIdentifier = "explore.studyStats"
         return button
     }()
-    private let openCharacterButton: CircularIconButton = {
-        let button = CircularIconButton(assetNamed: "character-icon")
-        button.accessibilityIdentifier = "explore.character"
+
+    private let openPetButton: CircularIconButton = {
+        let button = CircularIconButton(assetNamed: "pet-icon")
+        button.accessibilityIdentifier = "explore.pet"
         return button
     }()
+
     private let showLibraryVCButton: CircularIconButton = {
         let button = CircularIconButton(systemName: "square.grid.2x2")
         button.accessibilityIdentifier = "explore.library"
         return button
     }()
+
     let startLearningButton: UIButton = {
         var config = UIButton.Configuration.filled()
         config.title = String(localized: "학습하기")
@@ -106,6 +113,7 @@ final class ExploreVocabViewController: BaseViewController {
         button.accessibilityIdentifier = "explore.startLearning"
         return button
     }()
+
     private let collectionView: UICollectionView = {
         let view = UICollectionView(
             frame: .zero,
@@ -121,7 +129,6 @@ final class ExploreVocabViewController: BaseViewController {
 
     private let saveVocabRelay = PublishRelay<VocabDisplayInfo>()
     private let speakTappedRelay = PublishRelay<String>()
-    /// 셀이 재사용될 때마다 다시 구독하므로 최신 값을 보관한다
     private let speakingTextRelay = BehaviorRelay<String?>(value: nil)
 
     override func viewDidLoad() {
@@ -148,13 +155,12 @@ final class ExploreVocabViewController: BaseViewController {
             settingTabButton,
             calendarButton,
             startLearningButton,
-            openCharacterButton,
+            openPetButton
             
         ].forEach { view.addSubview($0) }
     }
 
     override func configLayout() {
-        
         themeBackgroundImage.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
@@ -174,7 +180,7 @@ final class ExploreVocabViewController: BaseViewController {
             make.height.equalTo(AppSpacing.space24 * 2)
         }
         
-        openCharacterButton.snp.makeConstraints { make in
+        openPetButton.snp.makeConstraints { make in
             make.bottom.equalTo(view.safeAreaLayoutGuide).offset(-AppSpacing.space20)
             make.trailing.equalTo(view.safeAreaLayoutGuide).offset(-AppSpacing.space20)
         }
@@ -189,7 +195,6 @@ final class ExploreVocabViewController: BaseViewController {
             make.trailing.equalTo(view.safeAreaLayoutGuide).offset(-AppSpacing.space20)
         }
     }
-
 }
 
 extension ExploreVocabViewController {
@@ -204,7 +209,6 @@ extension ExploreVocabViewController {
             return
         }
 
-        // 디코딩은 백그라운드에서 끝낸다 — 메인 스레드에서 하면 첫 렌더링 때 프레임이 끊긴다
         let maxPixelSize = backgroundMaxPixelSize
         themeDecodeTask = Task { @MainActor [weak self] in
             let image = await Task.detached(priority: .userInitiated) {
@@ -214,7 +218,7 @@ extension ExploreVocabViewController {
             guard !Task.isCancelled, let self, let image else { return }
 
             UIView.transition(
-                with: self.themeBackgroundImage,
+                with: themeBackgroundImage,
                 duration: 0.3,
                 options: .transitionCrossDissolve
             ) {
@@ -276,13 +280,12 @@ extension ExploreVocabViewController {
                 owner.delegate?.didTapCalendarButton()
             }.disposed(by: disposeBag)
         
-        openCharacterButton.rx.tap
+        openPetButton.rx.tap
             .bind(with: self) { owner, _ in
-                AppLogger.ui.debug("캐릭터 탭 오픈")
-                owner.delegate?.didTapCharacter()
+                AppLogger.ui.debug("펫 탭 오픈")
+                owner.delegate?.didTapPet()
             }.disposed(by: disposeBag)
 
-        // 페이지가 멈춘 뒤에 가운데 벌로 되돌린다 — 내용이 같아 화면상 변화가 없다
         Observable.merge(
             collectionView.rx.didEndDecelerating.asObservable(),
             collectionView.rx.didEndDragging.filter { !$0 }.map { _ in () }
@@ -294,12 +297,13 @@ extension ExploreVocabViewController {
 }
 
 // MARK: - CollectionView
+
 extension ExploreVocabViewController {
     private func configDataSource() {
         let cellRegistration = UICollectionView.CellRegistration<
             MainWordCardCollectionViewCell, LoopItem
         > { [weak self] cell, _, loopItem in
-            guard let self = self else { return }
+            guard let self else { return }
             let item = loopItem.info
             cell.disposeBag = DisposeBag()
 
@@ -307,22 +311,20 @@ extension ExploreVocabViewController {
                 with: item,
                 parentVC: self,
                 isSaved: item.isSaved,
-                // 나의 단어장 단어는 저장할 곳이 없다
                 showsSaveButton: item.word.isSaveable
             )
 
             cell.onTouchTopIcon
                 .map { item.cardTitle }
-                .bind(to: self.speakTappedRelay)
+                .bind(to: speakTappedRelay)
                 .disposed(by: cell.disposeBag)
 
             cell.onSaveVocab
                 .map { item }
-                .bind(to: self.saveVocabRelay)
+                .bind(to: saveVocabRelay)
                 .disposed(by: cell.disposeBag)
 
-            // 발음 중인 단어의 카드만 아이콘 색을 바꾼다
-            self.speakingTextRelay
+            speakingTextRelay
                 .map { $0 == item.cardTitle }
                 .distinctUntilChanged()
                 .bind(with: cell) { cell, isSpeaking in
@@ -334,7 +336,7 @@ extension ExploreVocabViewController {
             collectionView,
             indexPath,
             itemIdentifier in
-            return collectionView.dequeueConfiguredReusableCell(
+            collectionView.dequeueConfiguredReusableCell(
                 using: cellRegistration,
                 for: indexPath,
                 item: itemIdentifier
@@ -343,11 +345,9 @@ extension ExploreVocabViewController {
     }
 
     private func applySnapshot(items: [VocabDisplayInfo]) {
-        // 저장 토글은 목록이 그대로다 — 이때는 스크롤 위치를 건드리지 않는다
         let isSameList = baseItems.map(\.word.id) == items.map(\.word.id)
         baseItems = items
 
-        // 카드가 1장이면 순환할 것이 없다 — 스크롤 자체를 막는다
         let isLoopEnabled = items.count > 1
         collectionView.isScrollEnabled = isLoopEnabled
 
@@ -359,26 +359,22 @@ extension ExploreVocabViewController {
         var snapshot = Snapshot()
         snapshot.appendSections([.main])
         snapshot.appendItems(loopItems)
-        // 저장 상태가 바뀌면 diffable이 삭제+삽입으로 처리한다 — 페이징 카드가 튀지 않도록 애니메이션은 끈다
         dataSource.apply(snapshot, animatingDifferences: false) { [weak self] in
             guard let self, !isSameList else { return }
-            // 목록이 바뀌면 복제 버퍼도 새로 잡아야 한다 — 가운데 벌의 첫 카드로
             moveTo(page: middlePageStart)
         }
     }
 
     // MARK: - 무한 스크롤
-    /// contentInsetAdjustmentBehavior가 .never라 페이지 높이 = 컬렉션뷰 높이다.
+
     private var pageHeight: CGFloat { collectionView.bounds.height }
     private var middlePageStart: Int { baseItems.count * (Self.loopCopyCount / 2) }
 
     private func moveTo(page: Int) {
         guard pageHeight > 0 else {
-            // 레이아웃 전이면 bounds가 0이라 offset을 못 구한다 — viewDidLayoutSubviews로 미룬다
             pendingRecenterPage = page
             return
         }
-        // contentSize가 새 스냅샷 기준으로 확정돼야 offset이 잘리지 않는다
         collectionView.layoutIfNeeded()
         collectionView.setContentOffset(
             CGPoint(x: 0, y: CGFloat(page) * pageHeight),
@@ -386,7 +382,7 @@ extension ExploreVocabViewController {
         )
     }
 
-    /// 가장자리 벌에 착지했으면 같은 카드를 보여주는 가운데 벌로 순간 이동한다.
+    /// 가장자리 벌에 도달하면 같은 카드의 가운데 벌로 이동
     private func recenterIfNeeded() {
         let count = baseItems.count
         guard count > 1, pageHeight > 0 else { return }
@@ -416,8 +412,6 @@ extension ExploreVocabViewController {
 
         let section = NSCollectionLayoutSection(group: group)
 
-        let layout = UICollectionViewCompositionalLayout(section: section)
-
-        return layout
+        return UICollectionViewCompositionalLayout(section: section)
     }
 }

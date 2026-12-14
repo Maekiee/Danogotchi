@@ -1,12 +1,11 @@
-import SwiftUI
-import UIKit
-import XCTest
 @testable import Danogotchi
+import SwiftUI
+import Testing
+import UIKit
 
 @MainActor
-final class PhotoThemeCoordinatorTests: XCTestCase {
-
-    func test_settingMyPhotoPushesPhotoThemeScreen() {
+final class PhotoThemeCoordinatorTests {
+    @Test func settingMyPhotoPushesPhotoThemeScreen() {
         let navigationController = UINavigationController(rootViewController: UIViewController())
         let coordinator = SettingCoordinator(
             container: AppDIContainer(screenPixelSize: CGSize(width: 1179, height: 2556), window: UIWindow())
@@ -16,6 +15,6 @@ final class PhotoThemeCoordinatorTests: XCTestCase {
 
         coordinator.didTapMyPhoto()
 
-        XCTAssertTrue(navigationController.topViewController is UIHostingController<PhotoThemeView>)
+        #expect(navigationController.topViewController is UIHostingController<PhotoThemeView>)
     }
 }

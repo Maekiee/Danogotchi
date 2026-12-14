@@ -2,11 +2,11 @@ import Foundation
 
 extension VocabBookEntity {
     func toDomain() -> VocabBook {
-        guard let id = id,
-              let title = title,
+        guard let id,
+              let title,
               let bookTypeRawValue = bookType,
               let bookType = BookTopic(rawValue: bookTypeRawValue),
-              let createAt = createAt else { preconditionFailure("VocabBookEntity required property is nil") }
+              let createAt else { preconditionFailure("VocabBookEntity required property is nil") }
 
         let vocabList = (vocabs?.allObjects as? [VocabEntity] ?? [])
             .map { $0.toDomain() }
@@ -23,9 +23,9 @@ extension VocabBookEntity {
         )
     }
 
-    /// vocabs 관계를 건드리지 않아 단어를 읽지 않는다
+    /// 단어를 읽지 않는 단어장 요약 변환
     func toSummary() -> VocabBookSummary {
-        guard let id = id,
+        guard let id,
               let bookTypeRawValue = bookType,
               let bookType = BookTopic(rawValue: bookTypeRawValue) else { preconditionFailure("VocabBookEntity required property is nil") }
 

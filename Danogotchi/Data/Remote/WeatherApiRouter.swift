@@ -7,7 +7,7 @@ enum WeatherApiRouter: Endpoint {
     
     var path: String {
         switch self {
-        case .currentWeather: return "/weather"
+        case .currentWeather: "/weather"
         }
     }
     
@@ -16,12 +16,12 @@ enum WeatherApiRouter: Endpoint {
     var queryItems: [URLQueryItem]? {
         switch self {
         case let .currentWeather(lat, lon):
-            return [
+            [
                 URLQueryItem(name: "lat", value: "\(lat)"),
                 URLQueryItem(name: "lon", value: "\(lon)"),
                 URLQueryItem(name: "appid", value: APIConfig.Weather.apiKey),
                 URLQueryItem(name: "units", value: "metric"),
-                URLQueryItem(name: "lang", value: "kr"),
+                URLQueryItem(name: "lang", value: "kr")
             ]
         }
     }

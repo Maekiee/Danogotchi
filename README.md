@@ -130,7 +130,7 @@
 Danogotchi/
 ├── App/           앱 진입점 · AppDIContainer + 기능별 DIContainer · Coordinator 계층 · 크래시 보고 정책 · UI 테스트 지원
 ├── Feature/       Feature 폴더 14개 (View / ViewModel 또는 Reducer / Components / Coordinator) · Common(Base · 익스텐션)
-├── Domain/        주제별 폴더(Vocab · Quiz · Pet · StudyRecord · Theme · Weather · Setting · Common) · Entity · Repository 프로토콜 · UseCase · Policy
+├── Domain/        주제별 폴더(Vocab · Quiz · Pet · StudyRecord · Theme · Weather · Setting · Common) · Entity · Repository 프로토콜 · UseCase
 ├── Data/          Repository 구현 10종(Firestore 포함) · API 라우터 · DTO · CoreData 모델 · Mapper · 기기 서비스
 ├── Core/          API 클라이언트 · CoreDataStack · 이미지 파일 저장소 (앱과 무관한 기술 기반)
 ├── DesignSystem/  색 · 폰트 · 여백 토큰과 공통 컴포넌트 · 스프라이트 · 도메인 타입 표시용 확장
@@ -246,7 +246,7 @@ stateDiagram-v2
 - 저장 성공 이후에만 변경 신호를 방출하는 불변식 보장, 실패는 롤백 후 화면에 전달
 
 ### UseCase는 저장소 접근이 있을 때만
-- 상태 없는 규칙은 `PetStatePolicy` 같은 Policy로 분리해 형식적인 UseCase 지양
+- 정산·돌보기·레벨 규칙은 `PetState`·`Pet` 엔티티가 갖고, UseCase는 읽기 → 엔티티 규칙 → 저장 흐름만 맡아 형식적인 UseCase 지양
 
 ### 싱글턴 제거 + 기능별 DI 컨테이너 (v2.3.0)
 - 상태를 가진 리포지토리만 앱 스코프로 공유, Coordinator는 자기 기능 컨테이너만 수신
@@ -322,36 +322,40 @@ flowchart LR
 덜 공부한 단어를 우선 출제하면서도 매번 다른 문제 세트를 만드는 선택 알고리즘입니다.
 
 ```swift
-static func selectByTournament<G: RandomNumberGenerator>(
-    from vocabs: [Vocab],
-    stats: [UUID: LearningStats],
-    limit: Int,
-    using generator: inout G
-) -> [Vocab] {
-    var candidates = vocabs
-    var selected: [Vocab] = []
+extension Array where Element == Vocab {
+    func selectQuizVocabs<G: RandomNumberGenerator>(
+        stats: [UUID: LearningStats],
+        limit: Int,
+        using generator: inout G
+    ) -> [Vocab] {
+        // 아래 반복은 마지막 후보 1개를 고르지 못해 limit 이하에서 단어가 빠진다
+        guard count > limit else { return shuffled(using: &generator) }
 
-    while selected.count < limit, candidates.count >= 2 {
-        // 서로 다른 두 후보 인덱스를 뽑는다
-        let firstIndex = Int.random(in: 0..<candidates.count, using: &generator)
-        var secondIndex = Int.random(in: 0..<(candidates.count - 1), using: &generator)
-        if secondIndex >= firstIndex { secondIndex += 1 }
+        var candidates = self
+        var selected: [Vocab] = []
 
-        // 이력 없는 신규 단어는 학습횟수 0으로 취급되어 항상 우선 채택된다
-        let firstTotal = stats[candidates[firstIndex].id]?.total ?? 0
-        let secondTotal = stats[candidates[secondIndex].id]?.total ?? 0
+        while selected.count < limit, candidates.count >= 2 {
+            // 서로 다른 두 후보 인덱스를 뽑는다
+            let firstIndex = Int.random(in: 0..<candidates.count, using: &generator)
+            var secondIndex = Int.random(in: 0..<(candidates.count - 1), using: &generator)
+            if secondIndex >= firstIndex { secondIndex += 1 }
 
-        let winnerIndex: Int
-        if firstTotal != secondTotal {
-            winnerIndex = firstTotal < secondTotal ? firstIndex : secondIndex
-        } else {
-            winnerIndex = Bool.random(using: &generator) ? firstIndex : secondIndex
+            // 이력 없는 신규 단어는 학습횟수 0으로 취급되어 항상 우선 채택된다
+            let firstTotal = stats[candidates[firstIndex].id]?.total ?? 0
+            let secondTotal = stats[candidates[secondIndex].id]?.total ?? 0
+
+            let winnerIndex: Int
+            if firstTotal != secondTotal {
+                winnerIndex = firstTotal < secondTotal ? firstIndex : secondIndex
+            } else {
+                winnerIndex = Bool.random(using: &generator) ? firstIndex : secondIndex
+            }
+            selected.append(candidates.remove(at: winnerIndex))
         }
-        selected.append(candidates.remove(at: winnerIndex))
-    }
 
-    // 학습횟수가 낮은 단어가 앞쪽에 몰리는 채택 순서 편향을 제거한다
-    return selected.shuffled(using: &generator)
+        // 학습횟수가 낮은 단어가 앞쪽에 몰리는 채택 순서 편향을 제거한다
+        return selected.shuffled(using: &generator)
+    }
 }
 ```
 
@@ -368,36 +372,36 @@ static func selectByTournament<G: RandomNumberGenerator>(
 
 ```swift
 /// 모든 액션이 가장 먼저 부르는 정산 진입점
-static func settle(_ pet: Pet, now: Date) -> Pet {
-    var settled = pet
-    settled.stateUpdatedAt = now
+func settled(now: Date) -> PetState {
+    var settled = self
+    settled.updatedAt = now
 
-    let elapsedHours = now.timeIntervalSince(pet.stateUpdatedAt) / 3600
+    let elapsedHours = now.timeIntervalSince(updatedAt) / 3600
     // 기기 시각을 미래로 옮겼다 원복한 경우 타임스탬프만 재동기화
     guard elapsedHours > 0 else { return settled }
 
     // 사망 후에는 자동 회복하지 않는다
-    if !pet.isDead {
-        settled.hp = settledHP(pet, elapsedHours: elapsedHours)
+    if !isDead {
+        settled.hp = settledHP(elapsedHours: elapsedHours)
     }
     for stat in PetCareStat.allCases {
-        settled[keyPath: stat.keyPath] = decayed(pet, stat, elapsedHours)
+        settled[keyPath: stat.keyPath] = decayed(stat, elapsedHours)
     }
     return settled
 }
 
 /// 각 수치가 임계값을 통과한 시각으로 구간을 쪼개 회복·정지·감소를 시간순으로 적용
-private static func settledHP(_ pet: Pet, elapsedHours: Double) -> Double {
-    var hp = pet.hp
-    let points = boundaries(pet, elapsedHours: elapsedHours)
+private func settledHP(elapsedHours: Double) -> Double {
+    var result = hp
+    let points = boundaries(elapsedHours: elapsedHours)
 
     for (start, end) in zip(points, points.dropFirst()) {
         // 구간 안에서는 어떤 수치도 임계값을 넘지 않으므로 중간값으로 변화율 결정
-        let rate = hpChangePerHour(pet, at: (start + end) / 2)
-        hp = min(maxHP, max(0, hp + rate * (end - start)))
-        if hp <= 0 { return 0 }
+        let rate = hpChangePerHour(at: (start + end) / 2)
+        result = min(Self.maxHP, max(0, result + rate * (end - start)))
+        if result <= 0 { return 0 }
     }
-    return hp
+    return result
 }
 ```
 
@@ -406,7 +410,7 @@ private static func settledHP(_ pet: Pet, elapsedHours: Double) -> Double {
 * 화면 진입·앱 복귀·돌보기 시점에만 호출, 백그라운드 타이머 없음
 * 수치가 임계값(65·20)을 지나는 시각으로 구간을 나눠, 회복 구간이 감소로 뒤집히지 않게 계산
 * 구간마다 체력 상·하한을 적용해 상한에 막힌 회복분이 피해를 상쇄하지 않음
-* 밸런스 상수는 `PetStatePolicy` 한 파일에 모음
+* 상태 밸런스 상수는 `PetState` 한 파일에 모음
 * 전체 흐름은 [캐릭터 상태 정산](#캐릭터-상태-정산) 다이어그램 참고
 
 ### 3. 배경 테마 이미지 파이프라인 — Kingfisher 제거 후 직접 구현
@@ -802,10 +806,10 @@ return dto.toDomain(key: key, language: Bundle.main.preferredLocalizations.first
 ### 테스트 가능한 구조 설계
 
 - Repository·UseCase·`ApiClient`·`LocationProviding`을 **프로토콜로 추상화**하고 **생성자 주입**으로 연결해, 테스트에서 Controlled·Recording 더블로 대체합니다.
-- 비즈니스 규칙을 `PetStatePolicy`·`StudyReminderPolicy` 등 정책과 UseCase로 분리해 **UI 없이 로직만 단독으로 검증**합니다. ViewModel은 `transform(input:)`의 Output을, 사진 테마·캘린더·학습 통계 Reducer는 TCA `TestStore`로 상태 변화를 검증합니다.
+- 비즈니스 규칙을 `PetState`·`StudyReminder` 등 엔티티와 UseCase로 분리해 **UI 없이 로직만 단독으로 검증**합니다. ViewModel은 `transform(input:)`의 Output을, 사진 테마·캘린더·학습 통계 Reducer는 TCA `TestStore`로 상태 변화를 검증합니다.
 - 시간·랜덤 값은 **매개변수로 주입**합니다.
   - 정책과 캘린더·학습 통계 집계는 `now`·`Calendar`를 받아 테스트에서 시각과 타임존을 고정합니다.
-  - 퀴즈 출제(`selectByTournament`)는 `RandomNumberGenerator`를 받습니다.
+  - 퀴즈 출제(`selectQuizVocabs`)는 `RandomNumberGenerator`를 받습니다.
 - 외부 자원은 테스트용 구현으로 교체합니다.
   - 네트워크: `URLProtocol` 스텁
   - Core Data: 인메모리 저장소, 저장 실패를 일으키는 `FailingSaveContext`
@@ -831,5 +835,5 @@ return dto.toDomain(key: key, language: Bundle.main.preferredLocalizations.first
 ### 테스트 환경
 
 - 프레임워크: XCTest, XCUITest, TCA `TestStore`
-- 테스트 대상: Policy, UseCase, ViewModel, Coordinator, Reducer, Repository, ApiClient, 이미지 디코딩·렌더링
+- 테스트 대상: Entity, Policy, UseCase, ViewModel, Coordinator, Reducer, Repository, ApiClient, 이미지 디코딩·렌더링
 - CI: GitHub Actions + fastlane (`fastlane test`)

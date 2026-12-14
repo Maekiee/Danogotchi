@@ -1,8 +1,7 @@
-import UIKit
-import SnapKit
-import RxSwift
 import RxCocoa
-
+import RxSwift
+import SnapKit
+import UIKit
 
 protocol LibraryViewControllerDelegate: AnyObject {
     func libraryDidTapClose()
@@ -19,12 +18,14 @@ final class LibraryViewController: BaseViewController {
         super.init(nibName: nil, bundle: nil)
     }
     
+    @available(*, unavailable)
     @MainActor
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
-    //MARK: 컬렉션 뷰
+    // MARK: 컬렉션 뷰
+
     private enum Section {
         case main
     }
@@ -33,9 +34,11 @@ final class LibraryViewController: BaseViewController {
 
     private typealias Snapshot = NSDiffableDataSourceSnapshot<Section, VocabBookCardInfo>
     
+    // swiftlint:disable:next implicitly_unwrapped_optional
     private var dataSource: DataSource!
     
-    //MARK: UI 프로퍼티
+    // MARK: UI 프로퍼티
+
     private let navigationTitleLabel: UILabel = {
         let label = UILabel()
         label.text = "Vocabulary"
@@ -43,6 +46,7 @@ final class LibraryViewController: BaseViewController {
         label.alpha = 0
         return label
     }()
+
     private lazy var collectionView: UICollectionView = {
         let view = UICollectionView(
             frame: .zero,
@@ -129,6 +133,7 @@ extension LibraryViewController {
 }
 
 // MARK: CollectionView Layout
+
 extension LibraryViewController {
     private func createLayout() -> UICollectionViewLayout {
         let itemSize = NSCollectionLayoutSize(
@@ -171,7 +176,7 @@ extension LibraryViewController {
     
     private func configDataSource() {
         let registration = UICollectionView.CellRegistration
-        <VocabTopicCardCollectionViewCell, VocabBookCardInfo> { [weak self] cell, _ ,item in
+        <VocabTopicCardCollectionViewCell, VocabBookCardInfo> { [weak self] cell, _, item in
             guard let self else { return }
             cell.binding(with: item)
 
@@ -195,7 +200,6 @@ extension LibraryViewController {
         
         dataSource = DataSource(collectionView: collectionView) {
             collectionView, indexPath, itemIdentifier in
-            
             collectionView.dequeueConfiguredReusableCell(
                 using: registration,
                 for: indexPath,

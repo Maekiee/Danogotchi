@@ -1,7 +1,6 @@
-import UIKit
 import OSLog
 import Toast
-
+import UIKit
 
 class BaseViewController: UIViewController, UIConfigurationLayout, ToastPresentable {
     override func viewDidLoad() {
@@ -10,7 +9,7 @@ class BaseViewController: UIViewController, UIConfigurationLayout, ToastPresenta
         AppLogger.lifecycle.debug("✅ Init: \(String(describing: type(of: self)), privacy: .public) ✅")
     }
 
-    /// 하위 클래스가 override하면 반드시 super를 호출해야 화면 breadcrumb가 남는다
+    /// 화면 breadcrumb 기록, override 시 super 호출 필수
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         CrashReporter.screenDidAppear(String(describing: type(of: self)))
@@ -20,9 +19,9 @@ class BaseViewController: UIViewController, UIConfigurationLayout, ToastPresenta
         AppLogger.lifecycle.debug("☑️ Deinit 해제: \(String(describing: type(of: self)), privacy: .public) ☑️")
     }
     
-    func configHierarchy() { }
-    func configLayout() { }
-    func configView() { }
+    func configHierarchy() {}
+    func configLayout() {}
+    func configView() {}
 }
 
 extension ToastPresentable where Self: UIViewController {

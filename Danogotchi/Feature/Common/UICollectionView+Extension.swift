@@ -11,10 +11,10 @@ extension UICollectionView {
             label.numberOfLines = 0
             return label
         }()
-        self.backgroundView = titleLabel
+        backgroundView = titleLabel
     }
     
     func restore() {
-        self.backgroundView = nil
+        backgroundView = nil
     }
 }

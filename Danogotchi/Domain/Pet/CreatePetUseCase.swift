@@ -1,39 +1,46 @@
 import Foundation
 
-
 protocol CreatePetUseCase {
-    /// 온보딩에서 펫을 만든다. 이미 있으면 만들지 않고 기존 펫을 돌려준다. 저장 실패는 오류로 전달한다.
+    /// 온보딩 펫 생성, 이미 있으면 기존 펫 반환
     func execute(type: PetType, name: String) throws -> Pet?
 }
 
 final class DefaultCreatePetUseCase: CreatePetUseCase {
     private let petRepository: PetRepository
+    private let analytics: AnalyticsTracking
     private let now: () -> Date
 
-    init(petRepository: PetRepository, now: @escaping () -> Date = Date.init) {
+    init(petRepository: PetRepository, analytics: AnalyticsTracking, now: @escaping () -> Date = Date.init) {
         self.petRepository = petRepository
+        self.analytics = analytics
         self.now = now
     }
 
-    /// 초기 수치는 정책 상수에서 가져와 Repository가 밸런스값을 모르게 한다.
-    /// 이름 공백 제거·길이 검증은 입력 화면의 책임이라 여기서 하지 않는다.
+    /// PetState 상수로 초기 수치 설정, 이름 검증은 입력 화면 책임
     func execute(type: PetType, name: String) throws -> Pet? {
-        let now = self.now()
+        let now = now()
         let pet = Pet(
             id: UUID(),
             type: type,
             name: name,
             level: 0,
             experience: 0,
-            satiety: PetStatePolicy.initialStat,
-            hydration: PetStatePolicy.initialStat,
-            fun: PetStatePolicy.initialStat,
-            cleanliness: PetStatePolicy.initialStat,
-            hp: PetStatePolicy.maxHP,
-            stateUpdatedAt: now,
+            state: PetState(
+                satiety: PetState.initialStat,
+                hydration: PetState.initialStat,
+                fun: PetState.initialStat,
+                cleanliness: PetState.initialStat,
+                hp: PetState.maxHP,
+                updatedAt: now
+            ),
             createAt: now
         )
 
-        return try petRepository.createPet(pet)
+        let created = try petRepository.createPet(pet)
+        // 이미 펫이 있으면 기존 펫이 돌아오므로 새로 만든 경우만 기록
+        if created?.id == pet.id {
+            analytics.track(.petCreated(type: type))
+        }
+        return created
     }
 }

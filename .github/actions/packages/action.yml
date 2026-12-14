@@ -1,0 +1,18 @@
+name: Swift packages
+description: SPM 패키지를 캐시에서 복원하고 빌드 전에 받아 둔다
+
+runs:
+  using: composite
+  steps:
+    # 기본 DerivedData의 SourcePackages를 그대로 캐시, Crashlytics 실행 스크립트가 이 위치를 찾고 스크립트 샌드박스도 이 위치만 읽게 해 줌
+    # shortcut: 폴더 이름의 해시와 상태 파일의 절대 경로가 체크아웃 경로에 묶임, GitHub 러너는 경로가 항상 같다
+    # PR에서 저장한 캐시는 그 PR에서만 보이므로 base 브랜치 캐시는 ci-develop-push.yml·ci-main-push.yml이 채운다
+    - uses: actions/cache@v6
+      with:
+        path: ~/Library/Developer/Xcode/DerivedData/Danogotchi-*/SourcePackages
+        key: spm-${{ runner.os }}-${{ hashFiles('Danogotchi.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+
+    # 빌드 시간과 따로 재려고 별도 단계로 받음
+    - name: Resolve packages
+      shell: bash
+      run: xcodebuild -resolvePackageDependencies -project Danogotchi.xcodeproj -scheme Danogotchi-dev -skipPackagePluginValidation -quiet

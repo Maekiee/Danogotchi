@@ -1,6 +1,6 @@
 import SwiftUI
 
-// 단어 학습 카드 UI
+/// 단어 학습 카드 UI
 struct StudyStatsWordCard: View {
     let word: VocabStats
 

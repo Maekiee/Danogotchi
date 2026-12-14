@@ -1,12 +1,14 @@
 import Foundation
-import UserNotifications
 import OSLog
+import UserNotifications
 
-/// 같은 identifier로 add하면 기존 예약이 대체되므로, 재예약이 곧 갱신이다.
+/// 로컬 알림 예약, 같은 identifier는 기존 예약 대체
 final class LocalNotificationScheduler: LocalNotificationScheduling {
     private let center = UNUserNotificationCenter.current()
+    /// 취소가 알림 서비스 응답을 동기로 기다려 앱 시작을 막으므로 메인 밖에서 처리, 인스턴스가 여러 개여도 취소→예약 순서가 섞이지 않게 공유
+    private static let queue = DispatchQueue(label: "LocalNotificationScheduler")
 
-    func schedule(_ reminder: StudyReminderPolicy.Reminder) {
+    func schedule(_ reminder: StudyReminder) {
         let content = UNMutableNotificationContent()
         content.title = reminder.title
         content.body = reminder.body
@@ -21,17 +23,20 @@ final class LocalNotificationScheduler: LocalNotificationScheduling {
             )
         )
 
-        center.add(request) { error in
-            if let error {
-                AppLogger.push.error("로컬 알림 예약 실패: \(String(describing: error), privacy: .public)")
-                CrashReporter.record(error)
+        Self.queue.async { [center] in
+            center.add(request) { error in
+                if let error {
+                    AppLogger.push.error("로컬 알림 예약 실패: \(String(describing: error), privacy: .public)")
+                    CrashReporter.record(error)
+                }
             }
         }
     }
 
     func cancel(ids: [String]) {
-        // 재예약(앱 시작·퀴즈 완료·설정 변경)은 항상 전체 취소로 시작한다 — 여기서 한 번만 남긴다
         CrashReporter.log("reminder: reschedule")
-        center.removePendingNotificationRequests(withIdentifiers: ids)
+        Self.queue.async { [center] in
+            center.removePendingNotificationRequests(withIdentifiers: ids)
+        }
     }
 }

@@ -11,17 +11,17 @@ enum VocabLevel: String, CaseIterable {
     var title: String {
         switch self {
         case .a1:
-            return "Beginner"
+            "Beginner"
         case .a2:
-            return "Elementary"
+            "Elementary"
         case .b1:
-            return "Intermediate"
+            "Intermediate"
         case .b2:
-            return "Upper Intermediate"
+            "Upper Intermediate"
         case .c1:
-            return "Advanced"
+            "Advanced"
         case .c2:
-            return "Fluent"
+            "Fluent"
         }
     }
 }

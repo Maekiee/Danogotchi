@@ -1,6 +1,6 @@
 import XCTest
 
-// CALENDAR_UI_TEST 예시 기록: 기준 2026-11-03(화), 8/10 1개, 10/15 5개, 10/20 15개, 10/22 25개, 10/27 45개, 10/29 61개, 11/1 2개, 11/2 1개
+/// CALENDAR_UI_TEST 예시 기록: 기준 2026-11-03(화), 8/10 1개, 10/15 5개, 10/20 15개, 10/22 25개, 10/27 45개, 10/29 61개, 11/1 2개, 11/2 1개
 @MainActor
 final class CalendarUITests: XCTestCase {
     func test_opensOnTodayAndDateTapShowsDailyWordsAndDetail() {
@@ -111,7 +111,7 @@ final class CalendarUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["학습 통계"].waitForExistence(timeout: 10))
     }
 
-    // 탐색 화면의 차트 아이콘으로 고정 기록 캘린더 진입
+    /// 탐색 화면의 차트 아이콘으로 고정 기록 캘린더 진입
     private func launchCalendar(scenario: String = "normal") -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication.launchFresh(seed: "-uiTestingMainFlow", environment: ["CALENDAR_UI_TEST": scenario])
@@ -121,12 +121,12 @@ final class CalendarUITests: XCTestCase {
         return app
     }
 
-    // 스와이프·‹ ›는 한 틱 뒤 애니메이션과 함께 달이 바뀌어 라벨을 기다린다
+    /// 스와이프·‹ ›는 한 틱 뒤 애니메이션과 함께 달이 바뀌어 라벨을 기다린다
     private func waitForMonth(_ text: String, in app: XCUIApplication) -> Bool {
         app.element("calendar.month").waitForLabel(containing: text)
     }
 
-    // 셀이 작아 swipeLeft/Right 거리가 짧을 수 있어 좌표로 빠르게 가로 플릭(페이징은 속도로 넘어감)
+    /// 셀이 작아 swipeLeft/Right 거리가 짧을 수 있어 좌표로 빠르게 가로 플릭(페이징은 속도로 넘어감)
     private func drag(_ element: XCUIElement, by offset: CGFloat) {
         let start = element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: offset, dy: 0)),

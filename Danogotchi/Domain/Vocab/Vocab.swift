@@ -7,7 +7,7 @@ struct Vocab: Hashable, Identifiable {
     let bookType: BookTopic
     let level: VocabLevel?
     let partOfSpeech: PartOfSpeech?
-    let sourceWordId: UUID? 
+    let sourceWordId: UUID?
     let createAt: Date
     var originalTopic: String?
 
@@ -15,6 +15,5 @@ struct Vocab: Hashable, Identifiable {
         bookType == .myBook ? originalTopic : bookType.rawValue
     }
 
-    /// 나의 단어장 단어는 이미 나의 단어장에 있어 저장 대상이 아니다
     var isSaveable: Bool { bookType != .myBook }
 }

@@ -1,7 +1,6 @@
 import UIKit
 
 enum AppFont {
-    
     enum Weight: String {
         case regular = "PretendardJP-Regular"
         case medium = "PretendardJP-Medium"
@@ -10,7 +9,7 @@ enum AppFont {
     }
     
     static func font(_ weight: Weight, size: CGFloat) -> UIFont {
-        return UIFont(name: weight.rawValue, size: size) ?? .systemFont(ofSize: size, weight: weight.systemFallback)
+        UIFont(name: weight.rawValue, size: size) ?? .systemFont(ofSize: size, weight: weight.systemFallback)
     }
     
     static var largeDisplay: UIFont { font(.bold, size: 32) }
@@ -21,19 +20,18 @@ enum AppFont {
     static var headline: UIFont { font(.semibold, size: 17) }
     static var body: UIFont { font(.regular, size: 16) }
     static var bodyEmphasis: UIFont { font(.semibold, size: 16) }
-    static var label: UIFont { font(.medium,   size: 14) }
-    static var footnote: UIFont { font(.regular,  size: 14) }
-    static var caption: UIFont { font(.regular,  size: 10) }
+    static var label: UIFont { font(.medium, size: 14) }
+    static var footnote: UIFont { font(.regular, size: 14) }
+    static var caption: UIFont { font(.regular, size: 10) }
 }
-
 
 private extension AppFont.Weight {
     var systemFallback: UIFont.Weight {
         switch self {
-        case .regular: return .regular
-        case .medium: return .medium
-        case .semibold: return .semibold
-        case .bold: return .bold
+        case .regular: .regular
+        case .medium: .medium
+        case .semibold: .semibold
+        case .bold: .bold
         }
     }
 }

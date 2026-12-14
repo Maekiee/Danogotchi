@@ -1,7 +1,7 @@
 import Foundation
 import Network
 
-/// 네트워크 종류·저전력 모드를 Crashlytics key로 계속 갱신한다. 앱 전체에서 한 번만 시작한다
+/// 네트워크 종류·저전력 모드를 Crashlytics key로 갱신, 앱에서 한 번만 시작
 enum DeviceContextMonitor {
     private static let pathMonitor = NWPathMonitor()
     private static var lowPowerObserver: NSObjectProtocol?

@@ -1,43 +1,41 @@
-import UIKit
-import SnapKit
-import RxSwift
 import RxCocoa
+import RxSwift
+import SnapKit
+import UIKit
 
 final class CustomProgressView: UIView {
-    
     private let trackView: UIView = {
         let view = UIView()
         view.backgroundColor = AppColor.surface
         view.applyBorder(width: AppBorder.thin, color: AppColor.outline)
         return view
     }()
+
     private let progressFillView = UIView()
-    
     
     private var progressWidthConstraint: Constraint?
     private var currentProgress: Float = 0.0
 
-    /// 채움 색은 호출부가 정한다 — 돌봄 수치 4개를 색으로 구분하기 위해서다.
+    /// 채움 색은 호출부에서 지정
     init(fillColor: UIColor = AppColor.inverse) {
         super.init(frame: .zero)
         progressFillView.backgroundColor = fillColor
         setupLayout()
     }
     
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
     private func setupLayout() {
         backgroundColor = .clear
         
-        // 트랙 뷰를 먼저 추가
         addSubview(trackView)
         trackView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
         
-        // 게이지 뷰를 트랙 뷰의 자식으로 추가
         trackView.addSubview(progressFillView)
         progressFillView.snp.makeConstraints { make in
             make.top.bottom.leading.equalToSuperview()
@@ -55,7 +53,6 @@ final class CustomProgressView: UIView {
 
         trackView.clipsToBounds = true
 
-        // bounds 확정 후 저장된 progress로 채움 너비 재계산
         progressWidthConstraint?.update(offset: trackView.bounds.width * CGFloat(currentProgress))
     }
 
@@ -71,15 +68,14 @@ final class CustomProgressView: UIView {
                 self.trackView.layoutIfNeeded()
             }
         } else {
-            self.trackView.layoutIfNeeded()
+            trackView.layoutIfNeeded()
         }
     }
 }
 
 extension Reactive where Base: CustomProgressView {
     var progress: Binder<Float> {
-        return Binder(self.base) { view, progress in
-            // 애니메이션과 함께 progress 설정
+        Binder(base) { view, progress in
             view.setProgress(progress, animated: true)
         }
     }

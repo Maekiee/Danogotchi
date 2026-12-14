@@ -1,6 +1,6 @@
 import Foundation
-import RxSwift
 import RxCocoa
+import RxSwift
 
 final class SettingTabViewModel: BaseViewModel {
     private let disposeBag = DisposeBag()
@@ -50,7 +50,7 @@ final class SettingTabViewModel: BaseViewModel {
         let mailBodyRelay = PublishRelay<String>()
         
         input.itemSelected
-            .map { $0.action }
+            .map(\.action)
             .bind(to: actionRelay)
             .disposed(by: disposeBag)
         
@@ -92,18 +92,18 @@ final class SettingTabViewModel: BaseViewModel {
 
 extension SettingTabViewModel {
     private func makeMailBody() -> String {
-        return String(localized: """
-                    궁금하신 점이나 불편 사항을 편하게 남겨주세요.
-                    
-                    
-                    
-                    
-                    -------------------
-                    앱 버전: \(appEnv.appVersionDisplay)
-                    기기: \(appEnv.deviceModel)
-                    OS 버전: \(appEnv.systemVersion)
-                    문의 ID: \(appEnv.installationID)
-                    -------------------
-                    """)
+        String(localized: """
+        궁금하신 점이나 불편 사항을 편하게 남겨주세요.
+        
+        
+        
+        
+        -------------------
+        앱 버전: \(appEnv.appVersionDisplay)
+        기기: \(appEnv.deviceModel)
+        OS 버전: \(appEnv.systemVersion)
+        문의 ID: \(appEnv.installationID)
+        -------------------
+        """)
     }
 }

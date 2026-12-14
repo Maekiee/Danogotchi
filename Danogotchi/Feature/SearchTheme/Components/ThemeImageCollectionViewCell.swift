@@ -1,7 +1,7 @@
-import UIKit
-import SnapKit
-import RxSwift
 import RxCocoa
+import RxSwift
+import SnapKit
+import UIKit
 
 final class ThemeImageCollectionViewCell: UICollectionViewCell {
     var disposeBag = DisposeBag()
@@ -13,12 +13,14 @@ final class ThemeImageCollectionViewCell: UICollectionViewCell {
         view.clipsToBounds = true
         return view
     }()
+
     private let selectionOverlay: UIView = {
         let view = UIView()
         view.backgroundColor = UIColor.black.withAlphaComponent(0.3)
         view.isHidden = true
         return view
     }()
+
     private let checkmarkIcon: UIImageView = {
         let view = UIImageView()
         view.image = UIImage(systemName: "checkmark.circle.fill")
@@ -30,7 +32,7 @@ final class ThemeImageCollectionViewCell: UICollectionViewCell {
         return view
     }()
     
-    override init(frame: CGRect) {
+    override init(frame _: CGRect) {
         super.init(frame: .zero)
         configHierarchy()
         configLayout()
@@ -46,16 +48,17 @@ final class ThemeImageCollectionViewCell: UICollectionViewCell {
         setSelected(false)
     }
     
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
     func configBind(with item: ThemeImageViewData, isSelected: Bool, loader: RemoteImageLoader) {
         setSelected(isSelected)
+        accessibilityIdentifier = "searchTheme.cell.\(item.id)"
 
         guard let url = URL(string: item.thumbnailUrl) else { return }
 
-        // 이미 받아둔 이미지는 즉시 넣는다 — 재사용 때 한 프레임 비는 것을 막는다
         if let cached = loader.cachedImage(for: url) {
             thumbnail.image = cached
             return
@@ -64,7 +67,7 @@ final class ThemeImageCollectionViewCell: UICollectionViewCell {
         thumbnailTask = Task { @MainActor [weak self] in
             let image = await loader.load(url: url)
             guard !Task.isCancelled, let self, let image else { return }
-            self.thumbnail.image = image
+            thumbnail.image = image
         }
     }
     
@@ -72,7 +75,7 @@ final class ThemeImageCollectionViewCell: UICollectionViewCell {
         [
             thumbnail,
             selectionOverlay,
-            checkmarkIcon,
+            checkmarkIcon
         ].forEach { contentView.addSubview($0) }
     }
     
@@ -97,10 +100,8 @@ final class ThemeImageCollectionViewCell: UICollectionViewCell {
         clipsToBounds = true
 
         contentView.layer.cornerRadius = AppRadius.radius12
-        contentView.clipsToBounds = true //
-
+        contentView.clipsToBounds = true
     }
-    
     
     func setSelected(_ selected: Bool) {
         contentView.layer.borderWidth = selected ? AppBorder.thick : 0

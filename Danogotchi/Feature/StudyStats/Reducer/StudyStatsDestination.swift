@@ -2,6 +2,6 @@ import Foundation
 
 enum StudyStatsDestination: Equatable, Sendable {
     case stats
-    case words(StudyStatsWordList)
+    case words([VocabStats])
     case word(VocabStats, isDaily: Bool)
 }

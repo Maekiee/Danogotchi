@@ -1,7 +1,7 @@
-import UIKit
-import SnapKit
-import RxSwift
 import RxCocoa
+import RxSwift
+import SnapKit
+import UIKit
 
 protocol SettingTabViewControllerDelegate: AnyObject {
     func didTapSearchTheme()
@@ -21,7 +21,8 @@ final class SettingTabViewController: BaseViewController {
         super.init(nibName: nil, bundle: nil)
     }
     
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
@@ -29,7 +30,6 @@ final class SettingTabViewController: BaseViewController {
     
     private var currentAppVersion: String = ""
     
-    /// 셀이 아니라 VC가 인스턴스 하나를 보유한다 — 셀 재사용 때 같은 스위치가 재부착되므로 바인딩을 한 번만 걸면 된다
     private let reminderSwitch = UISwitch()
     private let appearanceControl = UISegmentedControl(items: AppearanceMode.allCases.compactMap(\.icon))
 
@@ -40,6 +40,7 @@ final class SettingTabViewController: BaseViewController {
         label.textColor = AppColor.textPrimary
         return label
     }()
+
     private lazy var collectionView: UICollectionView = {
         let view = UICollectionView(frame: view.bounds, collectionViewLayout: createLayout())
         view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -48,6 +49,8 @@ final class SettingTabViewController: BaseViewController {
         view.bounces = true
         return view
     }()
+
+    // swiftlint:disable:next implicitly_unwrapped_optional
     var dataSource: UICollectionViewDiffableDataSource<Section, SettingMenu>!
     
     override func viewDidLoad() {
@@ -65,17 +68,17 @@ final class SettingTabViewController: BaseViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         
-        if let indexPath = self.collectionView.indexPathsForSelectedItems?.first {
-            if let coordinator = self.transitionCoordinator {
-                coordinator.animate(alongsideTransition: { context in
+        if let indexPath = collectionView.indexPathsForSelectedItems?.first {
+            if let coordinator = transitionCoordinator {
+                coordinator.animate(alongsideTransition: { _ in
                     self.collectionView.deselectItem(at: indexPath, animated: true)
-                }) { (context) in
+                }, completion: { context in
                     if context.isCancelled {
                         self.collectionView.selectItem(at: indexPath, animated: false, scrollPosition: [])
                     }
-                }
+                })
             } else {
-                self.collectionView.deselectItem(at: indexPath, animated: animated)
+                collectionView.deselectItem(at: indexPath, animated: animated)
             }
         }
     }
@@ -92,7 +95,6 @@ final class SettingTabViewController: BaseViewController {
     }
     
     override func configView() {
-        // 네비게이션 바 영역(safeArea 위)까지 리스트 배경과 같은 톤으로 맞춘다
         view.backgroundColor = AppColor.groupedBackground
 
         navigationItem.rightBarButtonItem = UIBarButtonItem(
@@ -119,11 +121,11 @@ final class SettingTabViewController: BaseViewController {
 }
 
 // MARK: DiffableDataSource
+
 extension SettingTabViewController {
     private func configureDataSource() {
-        let cellRegistration = UICollectionView.CellRegistration<UICollectionViewListCell, SettingMenu>
-        { [weak self] cell, indexPath, setting in
-            guard let self = self else { return }
+        let cellRegistration = UICollectionView.CellRegistration<UICollectionViewListCell, SettingMenu> { [weak self] cell, _, setting in
+            guard let self else { return }
             
             var contentConfiguration = UIListContentConfiguration.valueCell()
             contentConfiguration.text = "\(setting.icon)   \(setting.title)"
@@ -150,7 +152,6 @@ extension SettingTabViewController {
                     .customView(configuration: .init(
                         customView: appearanceControl,
                         placement: .trailing(),
-                        // 기본값(.standard)은 스위치 폭만 잡아 세그먼트가 행 밖으로 밀려난다
                         reservedLayoutWidth: .actual
                     ))
                 ]
@@ -164,33 +165,35 @@ extension SettingTabViewController {
         }
         
         let headerRegistration = UICollectionView.SupplementaryRegistration<CustomHeaderView>(
-            elementKind: UICollectionView.elementKindSectionHeader) { [weak self] (headerView, elementKind, indexPath) in
-                guard let self = self else { return }
-                let section = self.dataSource.snapshot().sectionIdentifiers[indexPath.section]
-                headerView.configure(with: section.description)
-            }
+            elementKind: UICollectionView.elementKindSectionHeader
+        ) { [weak self] headerView, _, indexPath in
+            guard let self else { return }
+            let section = dataSource.snapshot().sectionIdentifiers[indexPath.section]
+            headerView.configure(with: section.description)
+        }
         
         dataSource = UICollectionViewDiffableDataSource<Section, SettingMenu>(collectionView: collectionView) {
             collectionView, indexPath, item -> UICollectionViewCell? in
-            return collectionView.dequeueConfiguredReusableCell(
+            collectionView.dequeueConfiguredReusableCell(
                 using: cellRegistration,
                 for: indexPath,
                 item: item
             )
         }
         
-        dataSource.supplementaryViewProvider = { (collectionView, elementKind, indexPath) -> UICollectionReusableView? in
+        dataSource.supplementaryViewProvider = { collectionView, elementKind, indexPath -> UICollectionReusableView? in
             if elementKind == UICollectionView.elementKindSectionHeader {
                 return collectionView.dequeueConfiguredReusableSupplementary(
-                    using: headerRegistration, for: indexPath)
+                    using: headerRegistration, for: indexPath
+                )
             }
             return nil
         }
     }
 }
 
+// MARK: - viewModel biding
 
-//MARK: - viewModel biding
 extension SettingTabViewController {
     private func bind() {
         let input = SettingTabViewModel.Input(
@@ -213,7 +216,6 @@ extension SettingTabViewController {
                 owner.delegate?.didTapClose()
             }.disposed(by: disposeBag)
 
-        // 앱 버전
         output.appVersion
             .drive(with: self) { owner, version in
                 owner.currentAppVersion = version
@@ -231,7 +233,7 @@ extension SettingTabViewController {
 
         output.sections
             .drive(with: self) { owner, sections in
-                sections.forEach { section in
+                for section in sections {
                     var sectionSnapshot = NSDiffableDataSourceSectionSnapshot<SettingMenu>()
                     sectionSnapshot.append(section.items)
                     owner.dataSource.apply(
@@ -246,7 +248,6 @@ extension SettingTabViewController {
             .emit(with: self) { owner, action in
                 switch action {
                 case .studyReminder, .appearanceMode:
-                    // 스위치·세그먼트가 상태를 바꾸므로 행 탭은 선택 해제만 한다
                     owner.collectionView.indexPathsForSelectedItems?.forEach {
                         owner.collectionView.deselectItem(at: $0, animated: true)
                     }

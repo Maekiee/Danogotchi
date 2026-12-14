@@ -13,23 +13,17 @@ final class WaterfallLayout: UICollectionViewLayout {
     private var cache: [UICollectionViewLayoutAttributes] = []
     private var contentHeight: CGFloat = 0
     private var contentWidth: CGFloat {
-        guard let collectionView = collectionView else { return 0 }
+        guard let collectionView else { return 0 }
         let insets = collectionView.contentInset
         return collectionView.bounds.width - (insets.left + insets.right)
     }
     
     override var collectionViewContentSize: CGSize {
-        return CGSize(width: contentWidth, height: contentHeight)
+        CGSize(width: contentWidth, height: contentHeight)
     }
     
     override func prepare() {
-        guard let collectionView = collectionView else { return }
-        
-        // 섹션이 없으면 early return
-        guard collectionView.numberOfSections > 0 else { return }
-        
-        // 캐시가 비어있을 때만 계산
-        guard cache.isEmpty else { return }
+        guard let collectionView, collectionView.numberOfSections > 0, cache.isEmpty else { return }
         
         let columnWidth = contentWidth / CGFloat(numberOfColumns)
         var xOffset: [CGFloat] = []
@@ -70,11 +64,11 @@ final class WaterfallLayout: UICollectionViewLayout {
     }
     
     override func layoutAttributesForElements(in rect: CGRect) -> [UICollectionViewLayoutAttributes]? {
-        return cache.filter { $0.frame.intersects(rect) }
+        cache.filter { $0.frame.intersects(rect) }
     }
     
     override func layoutAttributesForItem(at indexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
-        return cache[indexPath.item]
+        cache[indexPath.item]
     }
     
     override func invalidateLayout() {

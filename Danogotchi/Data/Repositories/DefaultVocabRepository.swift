@@ -1,5 +1,5 @@
-import Foundation
 import CoreData
+import Foundation
 
 final class DefaultVocabRepository {
     private let context: NSManagedObjectContext
@@ -8,7 +8,7 @@ final class DefaultVocabRepository {
         self.context = context
     }
     
-    // CoreData에 저장된 값을 가져오기 위한 헬퍼 함수
+    /// CoreData 단어 엔티티 조회
     private func fetchEntity(id: UUID) throws -> VocabEntity? {
         let request = VocabEntity.fetchRequest()
         request.predicate = NSPredicate(format: "id == %@", id as CVarArg)
@@ -16,7 +16,6 @@ final class DefaultVocabRepository {
         
         return try context.fetch(request).first
     }
-    
 }
 
 extension DefaultVocabRepository: VocabRepository {
@@ -27,7 +26,6 @@ extension DefaultVocabRepository: VocabRepository {
         vocabEntity.meaning = meaning
         vocabEntity.bookType = BookTopic.myBook.rawValue
         vocabEntity.createAt = Date()
-        
         
         try context.saveOrRollback()
         
@@ -45,25 +43,25 @@ extension DefaultVocabRepository: VocabRepository {
     }
 
     func countAllVocabs() throws -> Int {
-        return try context.count(for: VocabEntity.fetchRequest())
+        try context.count(for: VocabEntity.fetchRequest())
     }
 
     func readVocab(id: UUID) throws -> Vocab? {
-        return try fetchEntity(id: id)?.toDomain()
+        try fetchEntity(id: id)?.toDomain()
     }
     
     func updateVocab(id: UUID, word: String?, meaning: String?, partOfSpeech: PartOfSpeech?) throws {
         guard let vocabEntity = try fetchEntity(id: id) else { throw PersistenceError.entityNotFound }
         
-        if let word = word {
+        if let word {
             vocabEntity.word = word
         }
         
-        if let meaning = meaning {
+        if let meaning {
             vocabEntity.meaning = meaning
         }
         
-        if let partOfSpeech = partOfSpeech {
+        if let partOfSpeech {
             vocabEntity.partOfSpeech = partOfSpeech.rawValue
         }
         

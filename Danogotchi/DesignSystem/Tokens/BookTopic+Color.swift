@@ -4,15 +4,15 @@ extension BookTopic {
     var color: UIColor {
         switch self {
         case .myBook:
-            return AppColor.lavender
+            AppColor.lavender
         case .travel:
-            return AppColor.sky
+            AppColor.sky
         case .emotion:
-            return AppColor.coral
+            AppColor.coral
         case .life:
-            return AppColor.butter
+            AppColor.butter
         case .business:
-            return AppColor.sage
+            AppColor.sage
         }
     }
 }

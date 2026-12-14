@@ -50,22 +50,6 @@
         }
       }
     },
-    "%@ · 중복 제외 %lld개" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · 重複を除く%2$lld個"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · 중복 제외 %2$lld개"
-          }
-        }
-      }
-    },
     "%@ 발음" : {
       "localizations" : {
         "ja" : {
@@ -116,6 +100,16 @@
         }
       }
     },
+    "%@만" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のみ"
+          }
+        }
+      }
+    },
     "%@이(가) 위험해요. 체력이 줄고 있어요." : {
       "localizations" : {
         "ja" : {
@@ -147,16 +141,6 @@
     },
     "%lld%%" : {
       "shouldTranslate" : false
-    },
-    "%lld%% 이하" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld%%以下"
-          }
-        }
-      }
     },
     "%lld개" : {
       "localizations" : {
@@ -364,16 +348,6 @@
         }
       }
     },
-    "고유 단어 기준" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ユニーク単語基準"
-          }
-        }
-      }
-    },
     "관심 있는 주제를 골라주세요" : {
       "localizations" : {
         "ja" : {
@@ -440,12 +414,22 @@
         }
       }
     },
-    "누적 학습 단어 ›" : {
+    "누적 학습 단어" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "累計学習単語 ›"
+            "value" : "累計学習単語"
+          }
+        }
+      }
+    },
+    "누적 학습 단어 더보기" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "累計学習単語をもっと見る"
           }
         }
       }
@@ -610,6 +594,16 @@
         }
       }
     },
+    "더보기 >" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もっと見る >"
+          }
+        }
+      }
+    },
     "데이터 조회 실패" : {
       "localizations" : {
         "ja" : {
@@ -722,16 +716,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "まんぞく"
-          }
-        }
-      }
-    },
-    "많이 틀린 단어" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "よく間違える単語"
           }
         }
       }
@@ -1086,6 +1070,16 @@
         }
       }
     },
+    "순서" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並び順"
+          }
+        }
+      }
+    },
     "슬픔" : {
       "localizations" : {
         "ja" : {
@@ -1136,12 +1130,12 @@
         }
       }
     },
-    "아직 학습한 단어가 없어요." : {
+    "아직 학습한 %@가 없습니다" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだ学習した単語はありません。"
+            "value" : "まだ学習した%@はありません"
           }
         }
       }
@@ -1282,16 +1276,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不正解"
-          }
-        }
-      }
-    },
-    "오답 %lld회" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不正解 %lld回"
           }
         }
       }
@@ -1556,12 +1540,12 @@
         }
       }
     },
-    "전체 학습 단어" : {
+    "전체 품사" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべての学習単語"
+            "value" : "すべての品詞"
           }
         }
       }
@@ -1592,64 +1576,22 @@
         }
       }
     },
-    "정답 횟수순 · 단어를 누르면 상세 내용을 볼 수 있어요." : {
+    "정답률 낮은순" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正解回数順 · 単語をタップすると詳細を確認できます。"
+            "value" : "正答率の低い順"
           }
         }
       }
     },
-    "정답률 %@ · 전체 %lld회 풀이" : {
+    "정답률 높은순" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正答率 %1$@ · 全%2$lld回解答"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "정답률 %1$@ · 전체 %2$lld회 풀이"
-          }
-        }
-      }
-    },
-    "정답률 %lld%% 이하 · %lld개" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正答率 %1$lld%%以下 · %2$lld個"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "정답률 %1$lld%% 이하 · %2$lld개"
-          }
-        }
-      }
-    },
-    "정답률 %lld%% 이하인 단어가 없어요" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正答率 %lld%%以下の単語はありません"
-          }
-        }
-      }
-    },
-    "정답률 기준" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正答率の基準"
+            "value" : "正答率の高い順"
           }
         }
       }
@@ -1894,12 +1836,12 @@
         }
       }
     },
-    "풀이 횟수 기준" : {
+    "품사" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "解答回数基準"
+            "value" : "品詞"
           }
         }
       }

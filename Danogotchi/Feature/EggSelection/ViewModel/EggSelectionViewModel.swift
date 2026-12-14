@@ -1,6 +1,6 @@
 import Foundation
-import RxSwift
 import RxCocoa
+import RxSwift
 
 final class EggSelectionViewModel: BaseViewModel {
     private let disposeBag = DisposeBag()
@@ -23,7 +23,7 @@ final class EggSelectionViewModel: BaseViewModel {
         let didSelectEgg = PublishRelay<PetType>()
 
         input.itemSelected
-            .compactMap { $0.petType }
+            .compactMap(\.petType)
             .bind { type in
                 selectedType.accept(type)
             }.disposed(by: disposeBag)
@@ -32,7 +32,6 @@ final class EggSelectionViewModel: BaseViewModel {
             .map { selected in
                 (0..<Self.slotCount).map { index in
                     let type = index < types.count ? types[index] : nil
-                    // type != nil 가드가 없으면 초기 상태(둘 다 nil)에서 준비중 8칸이 전부 선택돼 보인다
                     return EggItem(
                         index: index,
                         petType: type,
@@ -43,7 +42,7 @@ final class EggSelectionViewModel: BaseViewModel {
 
         input.nextTapped
             .withLatestFrom(selectedType)
-            .compactMap { $0 }
+            .compactMap(\.self)
             .bind(to: didSelectEgg)
             .disposed(by: disposeBag)
 

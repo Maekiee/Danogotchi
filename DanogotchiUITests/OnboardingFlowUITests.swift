@@ -1,6 +1,6 @@
 import XCTest
 
-/// 관심사 → 테마 → 알 → 이름 → 메인. 테마 검색은 빈 결과로 대체돼 그 화면 진입까지만 본다
+/// 관심사 → 테마 → 알 → 이름 → 메인. 테마 검색은 기본 빈 결과, -uiTestingThemeResults면 고정 사진으로 대체된다
 @MainActor
 final class OnboardingFlowUITests: XCTestCase {
     override func setUp() {
@@ -56,5 +56,52 @@ final class OnboardingFlowUITests: XCTestCase {
         done.tap()
 
         XCTAssertTrue(app.buttons["explore.library"].waitForExistence(timeout: 10))
+    }
+
+    func test_themeSearchSelectAndSubmitContinuesToEggSelection() {
+        let app = launchToThemeSearchWithResults()
+        // 첫 조회는 기본 검색어(library) 결과다
+        XCTAssertTrue(app.element("searchTheme.cell.library-1-0").waitForExistence(timeout: 5))
+
+        // 검색어를 바꾸면 그 검색어로 다시 조회한다
+        let field = app.textFields["searchTheme.searchField"]
+        field.tap()
+        field.typeText("ocean\n")
+        let photo = app.element("searchTheme.cell.ocean-1-0")
+        XCTAssertTrue(photo.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.element("searchTheme.cell.library-1-0").exists)
+
+        let submit = app.buttons["searchTheme.submit"]
+        XCTAssertFalse(submit.isHittable)
+        photo.tap()
+        XCTAssertTrue(submit.waitForHittable())
+        submit.tap()
+
+        // 이미지를 내려받아 저장한 뒤 알 선택으로 넘어간다
+        XCTAssertTrue(app.staticTexts["함께할 알을 골라주세요"].waitForExistence(timeout: 10))
+    }
+
+    func test_scrollingThemeResultsLoadsNextPage() {
+        let app = launchToThemeSearchWithResults()
+        XCTAssertTrue(app.element("searchTheme.cell.library-1-0").waitForExistence(timeout: 5))
+        let nextPagePhoto = app.element("searchTheme.cell.library-2-0")
+        XCTAssertFalse(nextPagePhoto.exists)
+
+        for _ in 0..<6 where !nextPagePhoto.exists {
+            app.collectionViews.firstMatch.swipeUp()
+        }
+        XCTAssertTrue(nextPagePhoto.waitForExistence(timeout: 5))
+    }
+
+    /// 관심사를 골라 테마 검색 화면까지 간다. 테마 검색은 고정 사진 2페이지를 돌려준다
+    private func launchToThemeSearchWithResults() -> XCUIApplication {
+        let app = XCUIApplication.launchFresh(seed: "-uiTestingThemeResults")
+        XCTAssertTrue(app.staticTexts["관심 있는 주제를 골라주세요"].waitForExistence(timeout: 5))
+        app.element("interest.cell.travel").tap()
+        let next = app.buttons["interest.next"]
+        XCTAssertTrue(next.waitForEnabled(true))
+        next.tap()
+        XCTAssertTrue(app.staticTexts["배경 테마를 골라주세요"].waitForExistence(timeout: 5))
+        return app
     }
 }

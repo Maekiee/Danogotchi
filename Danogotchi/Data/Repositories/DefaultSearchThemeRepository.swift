@@ -6,7 +6,6 @@ final class DefaultSearchThemeRepository {
     init(apiClient: ApiClient) {
         self.apiClient = apiClient
     }
-    
 }
 
 extension DefaultSearchThemeRepository: SearchThemeRepository {

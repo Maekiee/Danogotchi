@@ -1,19 +1,20 @@
 import CoreData
-import XCTest
 @testable import Danogotchi
+import Testing
 
-final class StudyReminderUseCaseTests: XCTestCase {
+@MainActor
+final class StudyReminderUseCaseTests {
     private let now = testBase
     private let studiedAt = hoursAgo(1)
 
     private enum Event: Equatable {
         case cancel([String])
-        case schedule(StudyReminderPolicy.Reminder)
+        case schedule(StudyReminder)
     }
 
     private final class RecordingNotificationScheduler: LocalNotificationScheduling {
         private(set) var events: [Event] = []
-        func schedule(_ reminder: StudyReminderPolicy.Reminder) { events.append(.schedule(reminder)) }
+        func schedule(_ reminder: StudyReminder) { events.append(.schedule(reminder)) }
         func cancel(ids: [String]) { events.append(.cancel(ids)) }
     }
 
@@ -22,6 +23,7 @@ final class StudyReminderUseCaseTests: XCTestCase {
         let settings: TestUserSettings
         let scheduler: RecordingNotificationScheduler
         let context: NSManagedObjectContext
+        let analytics: SpyAnalyticsTracker
     }
 
     private func makeSUT(enabled: Bool) -> SUT {
@@ -29,13 +31,15 @@ final class StudyReminderUseCaseTests: XCTestCase {
         let settings = TestUserSettings()
         settings.isStudyReminderEnabled = enabled
         let scheduler = RecordingNotificationScheduler()
+        let analytics = SpyAnalyticsTracker()
         let useCase = DefaultStudyReminderUseCase(
             userSettings: settings,
             learningHistoryRepository: DefaultLearningHistoryRepository(context: context),
             scheduler: scheduler,
+            analytics: analytics,
             now: { [now] in now }
         )
-        return SUT(useCase: useCase, settings: settings, scheduler: scheduler, context: context)
+        return SUT(useCase: useCase, settings: settings, scheduler: scheduler, context: context, analytics: analytics)
     }
 
     private func recordStudy(in context: NSManagedObjectContext) throws {
@@ -45,54 +49,67 @@ final class StudyReminderUseCaseTests: XCTestCase {
 
     /// 같은 기준 시각으로 정책이 돌려주는 알림 — 시각까지 비교한다
     private func expectedSchedules(studied: Bool) -> [Event] {
-        StudyReminderPolicy.reminders(lastStudiedAt: studied ? studiedAt : nil, now: now).map { .schedule($0) }
+        StudyReminder.all(lastStudiedAt: studied ? studiedAt : nil, now: now).map { .schedule($0) }
     }
 
-    func test_enablingCancelsEverythingThenSchedulesDailyAndInactivityWhenStudied() throws {
+    @Test func enablingCancelsEverythingThenSchedulesDailyAndInactivityWhenStudied() throws {
         let sut = makeSUT(enabled: false)
         try recordStudy(in: sut.context)
 
         try sut.useCase.setEnabled(true)
 
-        XCTAssertTrue(sut.settings.isStudyReminderEnabled)
-        XCTAssertTrue(sut.useCase.isEnabled)
-        XCTAssertEqual(sut.scheduler.events, [.cancel(StudyReminderPolicy.allIdentifiers)] + expectedSchedules(studied: true))
-        XCTAssertEqual(sut.scheduler.events.count, 4)
+        #expect(sut.settings.isStudyReminderEnabled)
+        #expect(sut.useCase.isEnabled)
+        #expect(sut.scheduler.events == ([.cancel(StudyReminder.allIdentifiers)] + expectedSchedules(studied: true)))
+        #expect(sut.scheduler.events.count == 4)
     }
 
-    func test_enablingWithoutHistorySchedulesOnlyDailyReminders() throws {
+    @Test func enablingWithoutHistorySchedulesOnlyDailyReminders() throws {
         let sut = makeSUT(enabled: false)
 
         try sut.useCase.setEnabled(true)
 
-        XCTAssertEqual(sut.scheduler.events, [.cancel(StudyReminderPolicy.allIdentifiers)] + expectedSchedules(studied: false))
-        XCTAssertEqual(sut.scheduler.events.count, 3)
+        #expect(sut.scheduler.events == ([.cancel(StudyReminder.allIdentifiers)] + expectedSchedules(studied: false)))
+        #expect(sut.scheduler.events.count == 3)
     }
 
-    func test_disablingPersistsAndOnlyCancels() throws {
+    @Test func disablingPersistsAndOnlyCancels() throws {
         let sut = makeSUT(enabled: true)
         try recordStudy(in: sut.context)
 
         try sut.useCase.setEnabled(false)
 
-        XCTAssertFalse(sut.settings.isStudyReminderEnabled)
-        XCTAssertEqual(sut.scheduler.events, [.cancel(StudyReminderPolicy.allIdentifiers)])
+        #expect(!sut.settings.isStudyReminderEnabled)
+        #expect(sut.scheduler.events == [.cancel(StudyReminder.allIdentifiers)])
     }
 
-    func test_refreshWhileDisabledOnlyCancels() throws {
+    @Test func setEnabledTracksToggleButRefreshDoesNot() throws {
+        let sut = makeSUT(enabled: false)
+
+        try sut.useCase.setEnabled(true)
+        try sut.useCase.refresh()
+        try sut.useCase.setEnabled(false)
+
+        #expect(sut.analytics.events == [
+            .studyReminderToggled(isEnabled: true),
+            .studyReminderToggled(isEnabled: false)
+        ])
+    }
+
+    @Test func refreshWhileDisabledOnlyCancels() throws {
         let sut = makeSUT(enabled: false)
 
         try sut.useCase.refresh()
 
-        XCTAssertEqual(sut.scheduler.events, [.cancel(StudyReminderPolicy.allIdentifiers)])
+        #expect(sut.scheduler.events == [.cancel(StudyReminder.allIdentifiers)])
     }
 
-    func test_refreshWhileEnabledReschedulesFromLastStudy() throws {
+    @Test func refreshWhileEnabledReschedulesFromLastStudy() throws {
         let sut = makeSUT(enabled: true)
         try recordStudy(in: sut.context)
 
         try sut.useCase.refresh()
 
-        XCTAssertEqual(sut.scheduler.events, [.cancel(StudyReminderPolicy.allIdentifiers)] + expectedSchedules(studied: true))
+        #expect(sut.scheduler.events == ([.cancel(StudyReminder.allIdentifiers)] + expectedSchedules(studied: true)))
     }
 }

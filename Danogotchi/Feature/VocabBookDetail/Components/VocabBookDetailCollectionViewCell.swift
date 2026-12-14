@@ -1,17 +1,17 @@
-import UIKit
-import SnapKit
-import RxSwift
 import RxCocoa
+import RxSwift
+import SnapKit
+import UIKit
 
 final class VocabBookDetailCollectionViewCell: UICollectionViewCell {
     var disposeBag = DisposeBag()
     
     var onTouchIcon: Observable<Void> {
-        return moreIconButton.rx.tap.asObservable()
+        moreIconButton.rx.tap.asObservable()
     }
     
     var onSaveVocab: Observable<Void> {
-        return saveVocabButton.rx.tap.asObservable()
+        saveVocabButton.rx.tap.asObservable()
     }
     
     private let titleLabel: UILabel = {
@@ -21,12 +21,14 @@ final class VocabBookDetailCollectionViewCell: UICollectionViewCell {
         label.numberOfLines = 2
         return label
     }()
+
     private let subtitleLabel: UILabel = {
         let label = UILabel()
         label.textColor = AppColor.black
         label.font = AppFont.footnote
         return label
     }()
+
     private let moreIconButton: UIButton = {
         let button = UIButton()
         var config = UIButton.Configuration.plain()
@@ -36,6 +38,7 @@ final class VocabBookDetailCollectionViewCell: UICollectionViewCell {
         button.configuration = config
         return button
     }()
+
     private let saveVocabButton: UIButton = {
         let button = UIButton()
         var config = UIButton.Configuration.plain()
@@ -45,6 +48,7 @@ final class VocabBookDetailCollectionViewCell: UICollectionViewCell {
         button.configuration = config
         return button
     }()
+
     private let vocabTypeTag: PaddingLabel = {
         let label = PaddingLabel()
         label.textAlignment = .center
@@ -57,19 +61,20 @@ final class VocabBookDetailCollectionViewCell: UICollectionViewCell {
         label.text = ""
         return label
     }()
+
     private let learningCountLabel: UILabel = {
         let label = UILabel()
         label.textColor = AppColor.black
         label.font = AppFont.footnote
         return label
     }()
+
     private let correctRateLabel: UILabel = {
         let label = UILabel()
         label.font = AppFont.largeDisplay
         label.textColor = AppColor.black
         return label
     }()
-    
     
     override func prepareForReuse() {
         super.prepareForReuse()
@@ -83,7 +88,8 @@ final class VocabBookDetailCollectionViewCell: UICollectionViewCell {
         configView()
     }
     
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
@@ -95,7 +101,7 @@ final class VocabBookDetailCollectionViewCell: UICollectionViewCell {
             saveVocabButton,
             correctRateLabel,
             vocabTypeTag,
-            learningCountLabel,
+            learningCountLabel
         ].forEach { contentView.addSubview($0) }
     }
     
@@ -145,14 +151,12 @@ final class VocabBookDetailCollectionViewCell: UICollectionViewCell {
         layer.cornerRadius = AppRadius.radius20
     }
     
-    
     func binding(with item: CardDisplayable, isMyBook: Bool, isSaved: Bool = false) {
         moreIconButton.isHidden = !isMyBook
         saveVocabButton.isHidden = isMyBook
         saveVocabButton.configuration?.image = UIImage(
             systemName: isSaved ? "bookmark.fill" : "bookmark"
         )
-        // explore.save와 같은 규칙 — 단어별 식별자와 저장 상태를 접근성으로 노출한다
         accessibilityIdentifier = "bookDetail.cell.\(item.cardTitle)"
         moreIconButton.accessibilityIdentifier = "bookDetail.more.\(item.cardTitle)"
         saveVocabButton.accessibilityIdentifier = "bookDetail.save.\(item.cardTitle)"
@@ -192,4 +196,3 @@ final class VocabBookDetailCollectionViewCell: UICollectionViewCell {
         }
     }
 }
-

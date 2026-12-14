@@ -10,7 +10,7 @@ struct ImageURLDTO: Decodable {
 
 extension ImageURLDTO {
     func toEntity() -> ImageURLEntity {
-        return ImageURLEntity(
+        ImageURLEntity(
             raw: raw,
             small: small,
             full: full,

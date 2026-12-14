@@ -13,11 +13,10 @@ struct SearchPhotoDTO: Decodable {
 
 extension SearchPhotoDTO {
     func toEntity() -> SearchPhotoEntity {
-        return SearchPhotoEntity(
+        SearchPhotoEntity(
             total: total,
             totalPages: totalPages,
             results: results.map { $0.toEntity() }
         )
     }
 }
-

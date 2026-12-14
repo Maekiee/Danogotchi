@@ -1,6 +1,6 @@
 import SwiftUI
 
-// 제목·부제 UI
+/// 제목·부제 UI
 struct CalendarHeading: View {
     let title: String
     var subtitle: String?

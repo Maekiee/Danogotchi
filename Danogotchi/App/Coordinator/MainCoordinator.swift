@@ -53,7 +53,7 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
         navigationController.present(nav, animated: true)
     }
     
-    // 학습 통계
+    /// 학습 통계
     func didTapCalendarButton() {
         let nav = UINavigationController()
         let feature = container.makeCalendarFeature(
@@ -64,7 +64,7 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
             }
         )
         
-        let store = Store(initialState: CalendarFeature.State() ) { feature }
+        let store = Store(initialState: CalendarFeature.State()) { feature }
         let vc = UIHostingController(rootView: CalendarView(store: store))
         
         nav.setViewControllers([vc], animated: false)
@@ -73,21 +73,21 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
     }
 
     private func showStudyStats(_ destination: StudyStatsDestination, in nav: UINavigationController) {
-        // 전환 중이거나 무언가 떠 있을 때 온 연속 탭은 버린다 — 같은 화면이 두 번 쌓이지 않게 한다
         guard nav.transitionCoordinator == nil, nav.presentedViewController == nil else { return }
         switch destination {
         case .stats:
             let feature = container.makeStudyStatsFeature(
                 onClose: { [weak nav] in nav?.presentingViewController?.dismiss(animated: true) },
-                onNavigate: {[weak self, weak nav] destination in
+                onNavigate: { [weak self, weak nav] destination in
                     guard let nav else { return }
                     self?.showStudyStats(destination, in: nav)
-                })
+                }
+            )
             let store = Store(initialState: StudyStatsFeature.State()) { feature }
             nav.pushViewController(UIHostingController(rootView: StudyStatsView(store: store)), animated: true)
-        case let .words(list):
+        case let .words(words):
             let view = StudyStatsWordListView(
-                list: list,
+                words: words,
                 onSelect: { [weak self, weak nav] word in
                     guard let nav else { return }
                     self?.showStudyStats(.word(word, isDaily: false), in: nav)
@@ -96,7 +96,6 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
             )
             nav.pushViewController(UIHostingController(rootView: view), animated: true)
         case let .word(word, isDaily):
-            // 캘린더는 그날 풀이("이날"), 학습 통계는 전체 기간
             let controller: UIViewController = isDaily
                 ? UIHostingController(rootView: CalendarWordDetailView(word: word))
                 : UIHostingController(rootView: StudyStatsWordDetailView(word: word))
@@ -107,7 +106,7 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
         }
     }
 
-    // 학습하기
+    /// 학습하기
     func exploreVocabDidTapStartQuiz(quizData: QuizData) {
         let nav = UINavigationController()
         nav.setNavigationBarHidden(true, animated: false)
@@ -121,13 +120,12 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
         addChild(quizCoordinator)
         quizCoordinator.start()
         navigationController.present(nav, animated: true)
-        
     }
     
-    // 캐릭터탭
-    func didTapCharacter() {
-        let vm = container.makeCharacterViewModel()
-        let vc = CharacterViewController(viewModel: vm)
+    /// 펫 탭
+    func didTapPet() {
+        let vm = container.makePetViewModel()
+        let vc = PetViewController(viewModel: vm)
         vc.delegate = self
         let nav = UINavigationController(rootViewController: vc)
         nav.modalPresentationStyle = .fullScreen
@@ -135,8 +133,8 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
     }
 }
 
-extension MainCoordinator: CharacterViewControllerDelegate {
-    func characterDidTapClose() {
+extension MainCoordinator: PetViewControllerDelegate {
+    func petDidTapClose() {
         navigationController.dismiss(animated: true)
     }
 }

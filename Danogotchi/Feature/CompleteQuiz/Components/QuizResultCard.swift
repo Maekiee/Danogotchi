@@ -1,10 +1,10 @@
-import UIKit
 import SnapKit
+import UIKit
 
-/// 학습 결과 요약 카드. 점수·정답/오답 개수와 획득 경험치를 보여준다.
+/// 점수·정답/오답 개수·획득 경험치 요약 카드
 final class QuizResultCard: UIView {
-
     // MARK: - UI 프로퍼티
+
     private let containerView: UIView = {
         let view = UIView()
         view.backgroundColor = AppColor.surface
@@ -37,6 +37,7 @@ final class QuizResultCard: UIView {
     private let experienceItem = CountItem(caption: String(localized: "획득 경험치"), dotColor: AppColor.butter)
 
     // MARK: - Public Properties
+
     var scoreText: String? {
         get { scoreLabel.text }
         set { scoreLabel.text = newValue }
@@ -63,6 +64,7 @@ final class QuizResultCard: UIView {
     }
 
     // MARK: - Initialization
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         setupHierarchy()
@@ -70,11 +72,13 @@ final class QuizResultCard: UIView {
         setupView()
     }
 
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
     // MARK: - Setup
+
     private func setupHierarchy() {
         addSubview(containerView)
         [
@@ -108,14 +112,12 @@ final class QuizResultCard: UIView {
                   left: correctItem, right: incorrectItem,
                   below: summaryLabel, topSpacing: AppSpacing.space24)
 
-        // 마지막 행은 항목이 하나뿐이라 2열 배치(`layoutRow`)를 쓰지 않는다
         experienceDivider.snp.makeConstraints { make in
             make.top.equalTo(correctItem.snp.bottom).offset(AppSpacing.space20)
             make.horizontalEdges.equalToSuperview().inset(AppSpacing.space24)
             make.height.equalTo(AppBorder.thin)
         }
 
-        // 카드 높이는 마지막 행의 컨텐츠 높이로 결정된다
         experienceItem.snp.makeConstraints { make in
             make.top.equalTo(experienceDivider.snp.bottom).offset(AppSpacing.space20)
             make.centerX.equalToSuperview()
@@ -123,7 +125,7 @@ final class QuizResultCard: UIView {
         }
     }
 
-    /// 구분선 아래에 좌/우 2열 항목과 가운데 세로 구분선을 한 행으로 배치한다
+    /// 좌우 2열 항목과 세로 구분선 배치
     private func layoutRow(
         divider: UIView,
         verticalDivider: UIView,
@@ -170,8 +172,8 @@ final class QuizResultCard: UIView {
 }
 
 // MARK: - 정답 / 오답 개수 항목
-private final class CountItem: UIView {
 
+private final class CountItem: UIView {
     private let dot: UIView = {
         let view = UIView()
         view.layer.cornerRadius = 4
@@ -214,7 +216,8 @@ private final class CountItem: UIView {
         setupLayout()
     }
 
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 

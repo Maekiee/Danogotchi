@@ -30,7 +30,8 @@ final class RoundedTextField: UITextField {
         rightViewMode = .always
     }
 
-    required init?(coder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 }

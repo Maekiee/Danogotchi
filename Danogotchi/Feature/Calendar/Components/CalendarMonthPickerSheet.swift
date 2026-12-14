@@ -1,6 +1,6 @@
 import SwiftUI
 
-// 월·연도 휠로 달을 고르는 바텀 시트 UI (최근 5개 연도, 미래 달 제외)
+/// 월·연도 휠로 달을 고르는 바텀 시트 UI (최근 5개 연도, 미래 달 제외)
 struct CalendarMonthPickerSheet: View {
     let calendar: StudyCalendar
     let onSelect: (Date) -> Void
@@ -57,7 +57,6 @@ struct CalendarMonthPickerSheet: View {
         .frame(maxHeight: .infinity, alignment: .top)
         .foregroundStyle(Color(AppColor.textPrimary))
         .background(Color(AppColor.background).ignoresSafeArea())
-        // 현재 연도로 바꾸면 미래 달 대신 현재 달
         .onChange(of: year) { _, newYear in
             if newYear == currentYear, month > currentMonth { month = currentMonth }
         }

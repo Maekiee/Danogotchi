@@ -1,6 +1,6 @@
 import Foundation
 
-/// quizData는 재시작마다 바뀌므로 컨테이너 스코프가 아니라 팩토리 인자로 받는다
+/// 퀴즈 화면 조립, 재시작마다 바뀌는 quizData는 팩토리 인자로 전달
 final class QuizDIContainer {
     private let dependencies: AppDependencies
 
@@ -11,11 +11,16 @@ final class QuizDIContainer {
     }
 
     func makeQuizViewModel(quizData: QuizData) -> QuizViewModel {
+        var earnExperienceUseCase: EarnExperienceUseCase = DefaultEarnExperienceUseCase(
+            learningHistoryRepository: dependencies.makeLearningHistoryRepository(),
+            petRepository: dependencies.petRepository,
+            analytics: dependencies.analytics
+        )
+        #if DEBUG
+            earnExperienceUseCase = UITestingSupport.wrapEarnExperienceUseCaseIfRequested(earnExperienceUseCase)
+        #endif
         return QuizViewModel(
-            earnExperienceUseCase: DefaultEarnExperienceUseCase(
-                learningHistoryRepository: dependencies.makeLearningHistoryRepository(),
-                petRepository: dependencies.petRepository
-            ),
+            earnExperienceUseCase: earnExperienceUseCase,
             studyReminderUseCase: dependencies.makeStudyReminderUseCase(),
             quizData: quizData,
             reportError: dependencies.reportError
@@ -23,10 +28,10 @@ final class QuizDIContainer {
     }
 
     func makeCompleteQuizViewModel(result: QuizResult) -> CompleteQuizViewModel {
-        return CompleteQuizViewModel(result: result)
+        CompleteQuizViewModel(result: result)
     }
 
     func makeStartQuizUseCase() -> StartQuizUseCase {
-        return dependencies.makeStartQuizUseCase()
+        dependencies.makeStartQuizUseCase()
     }
 }

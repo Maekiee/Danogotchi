@@ -1,15 +1,16 @@
 import ComposableArchitecture
-import XCTest
 @testable import Danogotchi
+import Foundation
+import Testing
 
 @MainActor
-final class CalendarFeatureTests: XCTestCase {
+final class CalendarFeatureTests {
     private let firstID = UUID(0)
     private let today = statsDate(2026, 9, 26, 0)
     private let september = statsDate(2026, 9, 1, 0)
     private let words = makeQuizWords(2)
 
-    func test_appearedLoadsCurrentMonthAndSelectsToday() async throws {
+    @Test func appearedLoadsCurrentMonthAndSelectsToday() async {
         let calendar = makeCalendar()
         let store = makeStore(fetch: { _, _ in calendar })
         await store.send(.appeared) { $0.loadStatus = .loading(self.firstID) }
@@ -23,8 +24,8 @@ final class CalendarFeatureTests: XCTestCase {
         await store.send(.appeared)
     }
 
-    // 범위는 2022년 1월(현재 연도 포함 5개 연도)~현재 달
-    func test_monthMovesStayInRangeAndClearSelection() async throws {
+    /// 범위는 2022년 1월(현재 연도 포함 5개 연도)~현재 달
+    @Test func monthMovesStayInRangeAndClearSelection() async {
         let store = makeStore(state: loadedState())
         await store.send(.monthMoved(1))
         await store.send(.monthMoved(-1)) {
@@ -38,8 +39,8 @@ final class CalendarFeatureTests: XCTestCase {
         await store.send(.monthPicked(statsDate(2026, 9, 15))) { $0.displayedMonth = self.september }
     }
 
-    func test_emptyRecordsStillMoveToPastMonths() async throws {
-        let empty = DefaultFetchCalendarUseCase.aggregate([], now: statsDate(), calendar: statsCalendar())
+    @Test func emptyRecordsStillMoveToPastMonths() async {
+        let empty = StudyCalendar(histories: [], now: statsDate(), calendar: statsCalendar())
         let store = makeStore(state: CalendarFeature.State(calendar: empty, displayedMonth: september, selectedDate: today))
         await store.send(.monthMoved(-1)) {
             $0.displayedMonth = statsDate(2026, 8, 1, 0)
@@ -51,7 +52,7 @@ final class CalendarFeatureTests: XCTestCase {
         }
     }
 
-    func test_heatmapTapMovesMonthAndIgnoresFuture() async throws {
+    @Test func heatmapTapMovesMonthAndIgnoresFuture() async {
         let store = makeStore(state: loadedState())
         await store.send(.heatmapTapped(statsDate(2026, 7, 10, 14))) {
             $0.selectedDate = statsDate(2026, 7, 10, 0)
@@ -65,7 +66,7 @@ final class CalendarFeatureTests: XCTestCase {
         }
     }
 
-    func test_dateTapIgnoresFutureAndTodayReturnsToCurrentMonth() async throws {
+    @Test func dateTapIgnoresFutureAndTodayReturnsToCurrentMonth() async {
         let store = makeStore(state: loadedState())
         await store.send(.dateTapped(statsDate(2026, 9, 27, 0)))
         await store.send(.dateTapped(statsDate(2026, 9, 24))) { $0.selectedDate = statsDate(2026, 9, 24, 0) }
@@ -79,7 +80,7 @@ final class CalendarFeatureTests: XCTestCase {
         }
     }
 
-    func test_dayChangeMovesTodaySelectionButKeepsOtherDates() async throws {
+    @Test func dayChangeMovesTodaySelectionButKeepsOtherDates() async {
         let tomorrow = makeCalendar(now: statsDate(2026, 10, 1))
         let store = makeStore(state: loadedState(), fetch: { _, _ in tomorrow })
         await store.send(.refresh) { $0.loadStatus = .loading(self.firstID) }
@@ -100,10 +101,10 @@ final class CalendarFeatureTests: XCTestCase {
         }
     }
 
-    // 날짜 키가 새 시간대 자정이라 보던 날짜·달도 같은 날의 새 시간대 자정으로 옮긴다
-    func test_timeZoneChangeKeepsViewedDayInNewTimeZone() async throws {
+    /// 날짜 키가 새 시간대 자정이라 보던 날짜·달도 같은 날의 새 시간대 자정으로 옮긴다
+    @Test func timeZoneChangeKeepsViewedDayInNewTimeZone() async {
         let utc = statsCalendar("UTC")
-        let moved = DefaultFetchCalendarUseCase.aggregate([], now: statsDate(), calendar: utc)
+        let moved = StudyCalendar(histories: [], now: statsDate(), calendar: utc)
         var state = loadedState()
         state.selectedDate = statsDate(2026, 9, 24, 0)
         let store = makeStore(state: state, fetch: { _, _ in moved })
@@ -116,17 +117,17 @@ final class CalendarFeatureTests: XCTestCase {
         }
     }
 
-    func test_refreshFailureKeepsExistingCalendar() async throws {
+    @Test func refreshFailureKeepsExistingCalendar() async {
         let errors = LockIsolated(0)
         let store = makeStore(state: loadedState(), fetch: { _, _ in throw CocoaError(.fileReadUnknown) },
                               reportError: { _ in errors.withValue { $0 += 1 } })
         await store.send(.refresh) { $0.loadStatus = .loading(self.firstID) }
         await store.receive(.loadFailed(firstID)) { $0.loadStatus = .failed }
-        XCTAssertNotNil(store.state.calendar)
-        XCTAssertEqual(errors.value, 1)
+        #expect(store.state.calendar != nil)
+        #expect(errors.value == 1)
     }
 
-    func test_disappearedCancelsLoadingAndStatsButtonWorksWhileLoading() async throws {
+    @Test func disappearedCancelsLoadingAndStatsButtonWorksWhileLoading() async {
         let calendar = makeCalendar()
         let errors = LockIsolated(0)
         let destinations = LockIsolated<[StudyStatsDestination]>([])
@@ -134,44 +135,44 @@ final class CalendarFeatureTests: XCTestCase {
             try await Task.sleep(for: .seconds(3600))
             return calendar
         }, reportError: { _ in errors.withValue { $0 += 1 } },
-           onNavigate: { route in destinations.withValue { $0.append(route) } })
+        onNavigate: { route in destinations.withValue { $0.append(route) } })
         await store.send(.appeared) { $0.loadStatus = .loading(self.firstID) }
         await store.send(.statsButtonTapped)
         await store.send(.disappeared) { $0.loadStatus = .idle }
         await store.finish()
-        XCTAssertEqual(destinations.value, [.stats])
-        XCTAssertEqual(errors.value, 0)
-        XCTAssertNil(store.state.calendar)
+        #expect(destinations.value == [.stats])
+        #expect(errors.value == 0)
+        #expect(store.state.calendar == nil)
     }
 
-    func test_wordTappedOpensDailyDetailOfSelectedDate() async throws {
+    @Test func wordTappedOpensDailyDetailOfSelectedDate() async throws {
         let destinations = LockIsolated<[StudyStatsDestination]>([])
         var state = loadedState()
         state.selectedDate = statsDate(2026, 9, 24, 0)
         let store = makeStore(state: state, onNavigate: { route in destinations.withValue { $0.append(route) } })
-        let word = try XCTUnwrap(state.calendar?.days[statsDate(2026, 9, 24, 0)]?.words.first)
+        let word = try #require(state.calendar?.days[statsDate(2026, 9, 24, 0)]?.words.first)
         await store.send(.wordTapped(UUID()))
         await store.send(.wordTapped(word.id))
         await store.finish()
-        XCTAssertEqual(destinations.value, [.word(word, isDaily: true)])
+        #expect(destinations.value == [.word(word, isDaily: true)])
     }
 
-    func test_closeButtonCallsOnCloseWithoutNavigating() async {
+    @Test func closeButtonCallsOnCloseWithoutNavigating() async {
         let closeCount = LockIsolated(0)
         let destinations = LockIsolated<[StudyStatsDestination]>([])
         let store = makeStore(onClose: { closeCount.withValue { $0 += 1 } },
                               onNavigate: { route in destinations.withValue { $0.append(route) } })
         await store.send(.closeButtonTapped)
         await store.finish()
-        XCTAssertEqual(closeCount.value, 1)
-        XCTAssertTrue(destinations.value.isEmpty)
+        #expect(closeCount.value == 1)
+        #expect(destinations.value.isEmpty)
     }
 
-    // 첫 기록 7월, 9월 24일 기록, 기준 시각 9월 26일 12시
+    /// 첫 기록 7월, 9월 24일 기록, 기준 시각 9월 26일 12시
     private func makeCalendar(now: Date = statsDate()) -> StudyCalendar {
         let rows = [makeQuizAnswer(words[0], createAt: statsDate(2026, 7, 10)).history,
                     makeQuizAnswer(words[1], isCorrect: false, createAt: statsDate(2026, 9, 24)).history]
-        return DefaultFetchCalendarUseCase.aggregate(rows, now: now, calendar: statsCalendar())
+        return StudyCalendar(histories: rows, now: now, calendar: statsCalendar())
     }
 
     private func loadedState() -> CalendarFeature.State {

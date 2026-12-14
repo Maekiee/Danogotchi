@@ -1,20 +1,23 @@
 import Foundation
 
 protocol ToggleSaveVocabUseCase {
-    /// 추천 단어의 저장/해제를 토글하고 결과 상태(저장됨 = true)를 반환한다.
+    /// 추천 단어 저장·해제 전환, 저장되면 true 반환
     func execute(vocab: Vocab) throws -> Bool
 }
 
 final class DefaultToggleSaveVocabUseCase: ToggleSaveVocabUseCase {
     private let vocabBookRepository: VocabBookRepository
     private let vocabRepository: VocabRepository
+    private let analytics: AnalyticsTracking
 
     init(
         vocabBookRepository: VocabBookRepository,
-        vocabRepository: VocabRepository
+        vocabRepository: VocabRepository,
+        analytics: AnalyticsTracking
     ) {
         self.vocabBookRepository = vocabBookRepository
         self.vocabRepository = vocabRepository
+        self.analytics = analytics
     }
 
     func execute(vocab: Vocab) throws -> Bool {
@@ -23,9 +26,11 @@ final class DefaultToggleSaveVocabUseCase: ToggleSaveVocabUseCase {
         }
         if let savedVocab = try vocabBookRepository.findVocab(inBookId: myBook.id, sourceWordId: vocab.id) {
             try vocabRepository.deleteVocab(id: savedVocab.id)
+            analytics.track(.recommendedVocabToggled(isSaved: false))
             return false
         }
         _ = try vocabBookRepository.addVocab(bookId: myBook.id, from: vocab)
+        analytics.track(.recommendedVocabToggled(isSaved: true))
         return true
     }
 }

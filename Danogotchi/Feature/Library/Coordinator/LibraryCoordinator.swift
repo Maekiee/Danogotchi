@@ -4,7 +4,7 @@ protocol LibraryCoordinatorDelegate: AnyObject {
     func libraryCoordinatorDidFinish()
 }
 
-final class LibraryCoordinator:NSObject, Coordinator {
+final class LibraryCoordinator: NSObject, Coordinator {
     var childCoordinators: [Coordinator] = []
     var navigationController: UINavigationController
     private let container: LibraryDIContainer
@@ -27,7 +27,6 @@ extension LibraryCoordinator {
     }
 }
 
-
 extension LibraryCoordinator: LibraryViewControllerDelegate {
     func libraryDidTapClose() {
         navigationController.dismiss(animated: true) { [weak self] in
@@ -42,7 +41,6 @@ extension LibraryCoordinator: LibraryViewControllerDelegate {
         navigationController.pushViewController(vc, animated: true)
     }
 }
-
 
 extension LibraryCoordinator: VocabBookDetailViewControllerDelegate {
     func myBookDetailDidTapBack() {
@@ -64,7 +62,7 @@ extension LibraryCoordinator: VocabBookDetailViewControllerDelegate {
 }
 
 extension LibraryCoordinator: UIAdaptivePresentationControllerDelegate {
-    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+    func presentationControllerDidDismiss(_: UIPresentationController) {
         delegate?.libraryCoordinatorDidFinish()
     }
 }
@@ -72,7 +70,6 @@ extension LibraryCoordinator: UIAdaptivePresentationControllerDelegate {
 extension LibraryCoordinator: AddVocabViewControllerDelegate {
     func addVocabDidFinishEditing() {
         navigationController.popViewController(animated: true)
-        // showToast는 VC 자기 view에 붙으므로, pop으로 노출되는 화면에 띄운다.
         (navigationController.topViewController as? BaseViewController)?
             .showToast(String(localized: "단어가 수정 되었습니다."))
     }

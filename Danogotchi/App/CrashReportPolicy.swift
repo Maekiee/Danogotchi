@@ -3,7 +3,7 @@ import FirebaseFirestore
 import Foundation
 import UserNotifications
 
-/// non-fatal로 남길지 판단. 오프라인·취소·권한 거부는 정상 흐름이라 남기지 않는다
+/// non-fatal 기록 여부 판단, 오프라인·취소·권한 거부 제외
 enum CrashReportPolicy {
     private static let expectedURLErrorCodes: Set<URLError.Code> = [
         .cancelled, .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff
@@ -12,19 +12,19 @@ enum CrashReportPolicy {
     static func shouldRecord(_ error: Error) -> Bool {
         switch error {
         case is CancellationError, LocationError.permissionDenied:
-            return false
-        case NetworkError.transport(let urlError):
-            return shouldRecord(urlError)
+            false
+        case let NetworkError.transport(urlError):
+            shouldRecord(urlError)
         case let urlError as URLError:
-            return !expectedURLErrorCodes.contains(urlError.code)
+            !expectedURLErrorCodes.contains(urlError.code)
         case let locationError as CLError:
-            return locationError.code != .denied && locationError.code != .locationUnknown
+            locationError.code != .denied && locationError.code != .locationUnknown
         case let notificationError as UNError:
-            return notificationError.code != .notificationsNotAllowed
+            notificationError.code != .notificationsNotAllowed
         case let firestoreError as FirestoreErrorCode:
-            return firestoreError.code != .unavailable
+            firestoreError.code != .unavailable
         default:
-            return true
+            true
         }
     }
 }

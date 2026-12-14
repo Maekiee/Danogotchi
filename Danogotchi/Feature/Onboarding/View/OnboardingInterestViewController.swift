@@ -3,13 +3,11 @@ import RxSwift
 import SnapKit
 import UIKit
 
-
 protocol OnboardingInterestViewControllerDelegate: AnyObject {
     func onboardingInterestDidFinish()
 }
 
 final class OnboardingInterestViewController: BaseViewController {
-
     weak var delegate: OnboardingInterestViewControllerDelegate?
 
     private let disposeBag = DisposeBag()
@@ -23,9 +21,11 @@ final class OnboardingInterestViewController: BaseViewController {
     private typealias DataSource = UICollectionViewDiffableDataSource<Section, OnboardingInterestItem>
     private typealias Snapshot = NSDiffableDataSourceSnapshot<Section, OnboardingInterestItem>
 
+    // swiftlint:disable:next implicitly_unwrapped_optional
     private var dataSource: DataSource!
 
     // MARK: - UI 프로퍼티
+
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.text = String(localized: "관심 있는 주제를 골라주세요")
@@ -34,6 +34,7 @@ final class OnboardingInterestViewController: BaseViewController {
         label.numberOfLines = 0
         return label
     }()
+
     private let descriptionLabel: UILabel = {
         let label = UILabel()
         label.text = String(localized: "선택한 주제로 학습을 시작해요. 나중에 언제든 바꿀 수 있어요.")
@@ -42,6 +43,7 @@ final class OnboardingInterestViewController: BaseViewController {
         label.numberOfLines = 0
         return label
     }()
+
     private lazy var collectionView: UICollectionView = {
         let view = UICollectionView(
             frame: .zero,
@@ -52,6 +54,7 @@ final class OnboardingInterestViewController: BaseViewController {
         view.backgroundColor = AppColor.background
         return view
     }()
+
     private let nextButton = PrimaryFillButton(title: String(localized: "다음"))
     private let loadingIndicator: UIActivityIndicatorView = {
         let view = UIActivityIndicatorView(style: .large)
@@ -65,8 +68,9 @@ final class OnboardingInterestViewController: BaseViewController {
         super.init(nibName: nil, bundle: nil)
     }
 
+    @available(*, unavailable)
     @MainActor
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
@@ -85,7 +89,7 @@ final class OnboardingInterestViewController: BaseViewController {
             descriptionLabel,
             collectionView,
             nextButton,
-            loadingIndicator,
+            loadingIndicator
         ].forEach { view.addSubview($0) }
     }
 
@@ -165,6 +169,7 @@ extension OnboardingInterestViewController {
 }
 
 // MARK: - CollectionView
+
 extension OnboardingInterestViewController {
     private func configDataSource() {
         let cellRegistration = UICollectionView.CellRegistration<
@@ -177,7 +182,7 @@ extension OnboardingInterestViewController {
             collectionView,
             indexPath,
             itemIdentifier in
-            return collectionView.dequeueConfiguredReusableCell(
+            collectionView.dequeueConfiguredReusableCell(
                 using: cellRegistration,
                 for: indexPath,
                 item: itemIdentifier
@@ -189,14 +194,12 @@ extension OnboardingInterestViewController {
         var snapshot = Snapshot()
         snapshot.appendSections([.main])
         snapshot.appendItems(items, toSection: .main)
-        // 선택이 바뀌면 diffable이 삭제+삽입으로 처리한다 — 카드가 튀지 않도록 애니메이션은 끈다
         dataSource.apply(snapshot, animatingDifferences: false)
     }
 
     private static func layout() -> UICollectionViewLayout {
         let capsuleHeight: CGFloat = 36
 
-        // 너비를 estimated로 두면 그룹이 한 줄을 채울 때까지 캡슐을 반복하고, 넘치면 다음 줄로 넘어간다
         let item = NSCollectionLayoutItem(
             layoutSize: NSCollectionLayoutSize(
                 widthDimension: .estimated(100),

@@ -2,12 +2,12 @@ import Foundation
 
 extension PetEntity {
     func toDomain() -> Pet {
-        guard let id = id,
-              let name = name,
+        guard let id,
+              let name,
               let typeRawValue = type,
               let type = PetType(rawValue: typeRawValue),
-              let stateUpdatedAt = stateUpdatedAt,
-              let createAt = createAt else {
+              let stateUpdatedAt,
+              let createAt else {
             preconditionFailure("PetEntity required property is nil")
         }
 
@@ -16,13 +16,15 @@ extension PetEntity {
             type: type,
             name: name,
             level: Int(level),
-            experience: Int(totalExperience), // CoreData 속성명은 `totalExperience`로 남아 있지만 담긴 값은 현재 레벨 경험치다
-            satiety: satiety,
-            hydration: hydration,
-            fun: fun,
-            cleanliness: cleanliness,
-            hp: hp,
-            stateUpdatedAt: stateUpdatedAt,
+            experience: Int(totalExperience),
+            state: PetState(
+                satiety: satiety,
+                hydration: hydration,
+                fun: fun,
+                cleanliness: cleanliness,
+                hp: hp,
+                updatedAt: stateUpdatedAt
+            ),
             createAt: createAt
         )
     }
@@ -33,12 +35,12 @@ extension PetEntity {
         name = pet.name
         level = Int64(pet.level)
         totalExperience = Int64(pet.experience)
-        satiety = pet.satiety
-        hydration = pet.hydration
-        fun = pet.fun
-        cleanliness = pet.cleanliness
-        hp = pet.hp
-        stateUpdatedAt = pet.stateUpdatedAt
+        satiety = pet.state.satiety
+        hydration = pet.state.hydration
+        fun = pet.state.fun
+        cleanliness = pet.state.cleanliness
+        hp = pet.state.hp
+        stateUpdatedAt = pet.state.updatedAt
         createAt = pet.createAt
     }
 }

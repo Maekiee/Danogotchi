@@ -1,0 +1,23 @@
+name: Changes
+description: 문서(.md·docs/·.github/images/)만 바뀌었는지 판별한다. 호출 전에 fetch-depth 0으로 checkout 필요
+
+outputs:
+  code:
+    description: 코드가 바뀌었으면 true, 문서만 바뀌었으면 false
+    value: ${{ steps.filter.outputs.code }}
+
+runs:
+  using: composite
+  steps:
+    - id: filter
+      shell: bash
+      env:
+        BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      run: |
+        # 비교 실패·변경 없음이면 테스트 실행
+        if files=$(git diff --name-only "$BASE" "$GITHUB_SHA") && [ -n "$files" ] \
+          && ! grep -qvE '\.md$|^docs/|^\.github/images/' <<< "$files"; then
+          echo "code=false" >> "$GITHUB_OUTPUT"
+        else
+          echo "code=true" >> "$GITHUB_OUTPUT"
+        fi
