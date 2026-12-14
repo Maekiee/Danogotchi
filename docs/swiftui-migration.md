@@ -212,3 +212,161 @@ grep -oE 'screen: [A-Za-z0-9_]+' screen.log
 
 - 문의하기의 메일 작성 화면은 시뮬레이터에 메일 계정이 없어 띄우지 못했다. 닫을 때 `SettingTabViewController`가 다시 기록되는지는 확인하지 못했다.
 - spec A1~A19 가운데 화면이 바뀌는 조작은 위 UI 테스트와 이 경로에 모두 들어 있다. A5(데이터 준비 실패 알림), A8(카드 넘기기), A15~A17(화면 모드, 런치 화면)은 화면 진입 기록이 생기지 않는다.
+
+## 시험 결과 (plan 0-2)
+
+2026-12-14에 버리는 브랜치 `spike/swiftui-migration`에서 시험했다. 시험 코드는 합치지 않는다.
+
+### 시험 환경
+
+- iPhone 17 시뮬레이터, iOS 27.2와 iOS 26.5
+- **iOS 17은 확인하지 못했다.** Xcode 27.2의 `xcodebuild -downloadPlatform iOS -buildVersion <버전>`이 17.0~17.5와 18.0·18.6을 모두 "not available for download"로 거절했다.
+- 시험 화면은 실행 인자로 띄우고, 임시 XCUITest가 요소와 좌표를 읽어 출력했다. 앱 쪽 순서는 `AppLogger.ui` 로그로 봤다.
+- iOS 26.5에서는 지금 `Package.resolved`로 빌드한 앱이 실행 직후 죽어서(아래 "시험 중에 찾은 문제"), 시험 브랜치에서만 `swift-collections`를 1.7.7로 올려 시험했다.
+
+### 결과 요약
+
+| | 항목 | 결과 | 뒤 단계에 주는 영향 |
+|---|---|---|---|
+| (a) | 단어 카드 무한 페이징 | 된다 (iOS 26.5, 27.2) | 3-2에서 이 방식으로 만든다 |
+| (b) | XCUITest 요소 종류 | 단언을 바꿀 곳은 없다. 쿼리만 바뀐다 | 1-1과 흐름 단계의 화면 객체 기준 |
+| (c) | 중첩 `fullScreenCover` | 한 번에 닫힌다 | 없음 |
+| (d) | 사진 선택기 자동 열기 | 두 경우 모두 한 번 열린다 | 없음 |
+| (e) | `onAppear` 시점 | spec의 가정과 같다 | 없음 |
+| (f) | 화면 모드 첫 프레임 | 창이 보이는 순간 적용하면 첫 그리기부터 다크다 | 3-3의 컨테이너·화면 모드 방식 |
+| (g) | IQKeyboardManager | SwiftUI 입력 화면에서 위쪽이 밀린다. 꺼도 UIKit 입력 화면 3개는 가려지지 않는다 | 제거를 1-5로 당긴다 |
+| (h) | live 클라이언트를 앱 시작에서 넣기 | 된다. 테스트로 새지 않는다 | 1-4를 이 방식으로 바꾼다 |
+
+### (a) 단어 카드 무한 페이징
+
+- **방법:** 카드 3벌을 `LazyVStack`에 넣고 `scrollTargetBehavior(.paging)`과 `scrollPosition(id:)`를 쓴다. 가장자리 벌에서 멈추면 같은 카드의 가운데 벌로 애니메이션 없이 옮긴다.
+- **멈춘 때를 아는 방법 두 가지를 모두 시험했다.**
+  - iOS 17 API만 쓰는 방식: 위치가 바뀐 뒤 0.35초 동안 더 바뀌지 않으면 옮긴다.
+  - iOS 18 이상: `onScrollPhaseChange`가 `.idle`이 되면 옮긴다. 지금 UIKit의 `didEndDecelerating`과 같은 때다.
+- **확인한 것 (두 방식, 두 OS 모두 같음):**
+  - 카드 3장에서 위로 7번, 아래로 5번 넘기면 매번 한 장씩 넘어가고 끝에서 처음으로 이어진다.
+  - 가운데 벌로 옮기는 순간의 스크롤 위치 변화는 정확히 `카드 수 × 화면 높이`이고, 옮기기 직전 위치는 화면 높이의 배수다. 즉 멈춘 뒤에만 옮긴다.
+  - 카드 2장에서 8번 연속으로 넘겨도 끝에 걸리지 않는다.
+  - 카드 1장이면 스크롤되지 않는다.
+  - 접근성 스크롤로 한 장씩 넘어가고 가운데 벌 이동도 동작한다. XCUITest가 화면 밖 버튼을 탭하려고 접근성 스크롤을 쓴 것으로 확인했다.
+- **확인하지 못한 것:**
+  - VoiceOver를 켜고 직접 넘겨 보지 않았다.
+  - XCUITest의 연속 스와이프는 한 번에 0.9초쯤 걸린다. 사람이 0.35초 안에 다시 넘기는 빠른 연속 넘기기는 재현하지 못했다. 지금 UIKit도 3벌이고 멈춘 뒤에 옮기므로 끝에 닿는 조건은 같다.
+  - iOS 17에서 `scrollPosition(id:)`가 같은 식으로 동작하는지 모른다.
+- **화면 객체에 주는 영향:** 이웃 카드가 트리에 함께 올라와 카드 안 버튼(`explore.speak`)이 3개 잡히고, 탭할 수 있는 것은 1개다. 화면 객체는 탭할 수 있는 요소를 골라야 한다.
+
+### (b) XCUITest 요소 종류
+
+| SwiftUI 요소 | XCUITest에서 보이는 것 |
+|---|---|
+| `List` | `collectionViews` 1개. 행은 `cells`. `tables`는 0개 |
+| `List` 행의 `Text` | `staticTexts` |
+| 행의 `Button`, `NavigationLink` | `buttons`. 라벨은 안쪽 글자를 ", "로 이은 것 |
+| 식별자를 붙인 `HStack` | 자식마다 그 식별자가 붙는다(요소 2개) |
+| `.accessibilityElement(children: .combine)` + 식별자 | `staticTexts` 1개. 라벨은 "title b, value b" |
+| `Toggle` | `switches`. 값은 "0"·"1". 안에 `switches`가 하나 더 있다 |
+| 이미지 세그먼트 `Picker` | `segmentedControls`. 안쪽 `buttons`의 라벨은 `accessibilityLabel`, 고른 것은 `isSelected` |
+| 빈 `TextField` | `textFields`. `value`가 placeholder 문구다(UIKit과 같음) |
+| `.accessibilityAddTraits(.isSelected)`, `.accessibilityValue` | `isSelected`가 true, `value`가 그 값 |
+| `.disabled(true)` | `isEnabled`가 false |
+| `if`로 뺀 버튼, `.hidden()` 버튼 | `exists`가 false |
+| `.opacity(0)` 버튼 | `exists`는 true, `isHittable`은 false |
+| 식별자만 붙인 `Color` | `otherElements`. `exists`가 true |
+| `Image(systemName:)` | `images`. 라벨은 심볼의 번역된 이름 |
+| 컨테이너에 식별자만 붙임 | 자식이 모두 그 식별자가 되고, 자식에 따로 붙인 식별자는 사라진다 |
+| 컨테이너에 `.accessibilityElement(children: .contain)` + 식별자 | 컨테이너가 `otherElements` 1개가 되고 자식 식별자가 남는다 |
+| `alert` | `alerts["제목"]`. 버튼 순서는 취소, 확인 |
+| `confirmationDialog` | `sheets["제목"]`. 버튼은 동작 버튼만 있고 취소 버튼은 트리에 없다 |
+| `NavigationStack` 뒤로 버튼 | `navigationBars`의 첫 `buttons`. 라벨은 앞 화면 제목, 식별자는 `BackButton`(UIKit과 같음) |
+| `LazyVStack` 안 `Button`·`Text` | `buttons`·`staticTexts` |
+| 식별자를 붙인 `ScrollView` | `scrollViews` |
+| 툴바 `Button` | `buttons`. iOS 26.5에서는 같은 식별자의 `otherElements`가 하나 더 잡힌다 |
+
+- **화면 객체를 쓸 때 지킬 것:**
+  - `Toggle`은 바깥 요소를 탭하면 값이 바뀌지 않는다. 안쪽 `switches`를 탭한다.
+  - 컨테이너에 식별자를 붙일 때는 `.accessibilityElement(children: .contain)`을 함께 쓴다.
+  - `ScrollView` + `LazyVGrid`는 `collectionViews`·`cells`로 잡히지 않는다. 지금 `app.collectionViews`·`app.cells`를 쓰는 곳(테마 검색 결과, 관심 주제)은 식별자로 찾게 바꾼다.
+  - `confirmationDialog`의 취소 버튼은 찾지 않는다. 지금 UI 테스트는 액션 시트의 취소를 누르지 않는다.
+- **단언:** 지금 UI 테스트의 단언 가운데 바꿔야 하는 것은 찾지 못했다.
+
+### (c) 중첩 `fullScreenCover`
+
+- 퀴즈 위에 학습 완료를 띄운 상태에서 루트의 표시 상태를 끄면 둘이 한 번에 닫힌다. 두 `onDismiss`가 1ms 간격으로 불리고, 1.7초 안에 루트를 다시 탭할 수 있다.
+- 닫은 뒤 다시 열 수 있고, 학습 완료만 닫으면 퀴즈가 남는다.
+- 루트를 `if`로 바꾸면 애니메이션 없이 바로 바뀐다.
+
+### (d) 사진 선택기 자동 열기
+
+- `fullScreenCover`로 뜬 직후와 push된 직후, 첫 `onAppear`에서 `photosPicker`를 열면 두 경우 모두 열린다.
+- 선택기를 닫은 뒤 다시 열리지 않는다(한 번만). 버튼으로는 다시 열린다.
+
+### (e) `onAppear` 시점
+
+| 조작 | 아래 화면의 `onAppear` | `onDismiss` |
+|---|---|---|
+| push한 화면에서 pop으로 돌아옴 | 다시 불린다 | — |
+| `fullScreenCover`를 닫음 | 불리지 않는다 | 불린다 |
+| `sheet`를 닫음 | 불리지 않는다 | 불린다 |
+| `alert`를 닫음 | 불리지 않는다 | — |
+
+- push된 화면 위의 `fullScreenCover`를 닫을 때도 그 화면의 `onAppear`는 불리지 않는다.
+- spec 설계 "화면 진입 기록"의 방법(`onAppear` + `fullScreenCover(onDismiss:)`)을 그대로 쓴다.
+
+### (f) 화면 모드 첫 프레임과 컨테이너
+
+시스템은 라이트, 앱은 다크인 상태로 SwiftUI `App` 진입점을 실행했다.
+
+- **실행 순서:** `App.init` → `didFinishLaunching` → 창 `didBecomeVisible` → scene 연결 → 루트 View `init` → 루트 `body` → `onAppear`
+- **화면 크기:** `UIScreen.main.nativeBounds`는 `App.init`과 `didFinishLaunching`에서 이미 올바른 값(1206×2622)이다. 창은 이때 아직 없다.
+- **화면 모드를 적용하는 때에 따른 차이:**
+
+  | 적용하는 때 | 루트 `body`의 첫 `colorScheme` |
+  |---|---|
+  | `UIWindow.didBecomeVisibleNotification`에서 창에 적용 | 다크 |
+  | 루트 `onAppear`에서 창에 적용 | 라이트였다가 2ms 뒤 다크 |
+  | 루트에 `preferredColorScheme(.dark)` | 라이트였다가 2ms 뒤 다크 |
+
+- 영상(60fps)으로는 세 방식 모두 라이트로 그려진 프레임이 보이지 않았다. 런치 화면이 덮고 있는 동안 바뀌기 때문이다.
+- **정한 방식 (3-3):**
+  - `AppDIContainer`는 `AppDelegate.didFinishLaunching`에서 `UIScreen.main.nativeBounds.size`로 만든다. 창은 받지 않는다.
+  - `WindowAppearanceApplier`는 연결된 scene의 창에 적용하고, `UIWindow.didBecomeVisibleNotification`을 받아 새로 보이는 창에도 적용한다. 허용 목록 밖 `import UIKit`은 필요 없다.
+- **주의:** `Info.plist`에 `UISceneDelegateClassName`이 남아 있으면 SwiftUI `App`으로 바꿔도 `SceneDelegate`가 불려 UIKit 창이 위에 뜬다. `AppDelegate`의 scene 설정 메서드만 고쳐서는 막히지 않았다.
+
+### (g) IQKeyboardManager (iOS 27.2)
+
+- **SwiftUI `TextField`를 `UIHostingController`로 띄웠을 때:** 입력칸 위치는 IQKeyboardManager를 켜든 끄든 같다. 켜져 있으면 화면 맨 위 내용이 35pt 더 올라가 상태 바 영역으로 들어간다(y 78 → 43).
+- **IQKeyboardManager를 껐을 때 UIKit 입력 화면 3개:** 켰을 때와 좌표가 모두 같다.
+
+  | 화면 | 입력칸 아래 끝 ~ 키보드 위 끝 | 버튼 |
+  |---|---|---|
+  | 펫 이름 | 390pt | `petName.done` 탭 가능 |
+  | 배경 테마 검색 | 418pt | — |
+  | 단어 추가(뜻) | 338pt | `addVocab.save` 탭 가능 |
+
+- **확인하지 못한 것:**
+  - iOS 26.5 시뮬레이터에서는 소프트웨어 키보드가 뜨지 않아 재지 못했다.
+  - iPhone 17보다 작은 화면(iPhone SE 등)은 시뮬레이터가 없어 보지 못했다.
+
+### (h) live 클라이언트를 앱 시작에서 한 번에 넣기
+
+| 확인 | 결과 |
+|---|---|
+| `App.init` 또는 `didFinishLaunching`에서 `prepareDependencies`로 넣고, `withDependencies` 없이 만든 Store가 클라이언트를 부름 | live 값이 나온다 |
+| 넣지 않고 부름 | 런타임 이슈 2개("has no live implementation", "Unimplemented")가 나고 기본값이 나온다 |
+| 같은 클라이언트를 두 번 넣음 | 런타임 이슈 "has already been accessed or prepared"가 난다 |
+| 같은 준비 안에서 실행 인자에 따라 UI 테스트 대체 값을 넣음 | 대체 값이 나온다 |
+| 앱을 호스트로 도는 Swift Testing 테스트에서 값을 넣지 않고 부름 | unimplemented로 실패가 기록된다. 같은 프로세스의 앱 화면은 live 값을 쓴다 |
+| 같은 조건의 XCTest 테스트 | unimplemented로 실패가 기록된다 |
+| 테스트 안 `withDependencies` 대체 | 대체 값이 나온다 |
+| SwiftUI `App` 진입점에서 Unit 플랜 전체 | 통과 (379개 = 기존 375 + 시험 4) |
+
+- iOS 26.5에서도 앱 쪽 결과는 같다. 호스트 앱 테스트는 iOS 27.2에서만 돌렸다.
+- **정한 방식 (1-4):** Store마다 `withDependencies`를 쓰지 않는다. 컨테이너를 만든 직후 `prepareDependencies { container.installLiveClients(into: &$0) }`를 한 번 부른다.
+
+### 시험 중에 찾은 문제
+
+- **지금 `Package.resolved`로 빌드한 앱이 iOS 26.5 시뮬레이터에서 실행 직후 죽는다.**
+  - dyld 오류: `Symbol not found: _swift_initBorrow`
+  - `swift-collections` 1.7.0의 `InternalCollectionsUtilities`가 이 심볼을 참조한다. 시험 코드가 없는 브랜치에서도 같다.
+  - 시험 브랜치에서 1.7.7로 올리면 참조가 사라지고 정상 실행된다.
+  - CI는 iOS 27.2에서만 돌아 잡히지 않는다. 이 문서의 작업 범위 밖이라 따로 고친다.
