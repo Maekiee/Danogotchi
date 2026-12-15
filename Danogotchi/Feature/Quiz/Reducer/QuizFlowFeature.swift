@@ -11,8 +11,6 @@ struct QuizFlowFeature {
         @Presents var stopAlert: AlertState<Action.StopAlert>?
         /// 학습 완료 화면 위에 뜬다
         @Presents var startFailureAlert: AlertState<Never>?
-        /// 흐름을 닫는 중, 학습 완료가 닫혀도 퀴즈 화면 진입을 기록하지 않는다
-        var isFinished = false
 
         init(quizData: QuizData) {
             quiz = QuizFeature.State(quizData: quizData)
@@ -82,11 +80,7 @@ struct QuizFlowFeature {
                 restart(&state, with: QuizData(words: words, allWord: state.quiz.quizData.allWord))
                 return .none
 
-            case .delegate(.finished):
-                state.isFinished = true
-                return .none
-
-            case .complete, .stopAlert, .startFailureAlert:
+            case .complete, .stopAlert, .startFailureAlert, .delegate:
                 return .none
             }
         }

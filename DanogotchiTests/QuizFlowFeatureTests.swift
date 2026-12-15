@@ -16,10 +16,11 @@ final class QuizFlowFeatureTests {
 
     @Test func finishingActionsNotifyDelegate() async {
         let store = makeStore()
+        let session = store.state.quiz.session.id
         await store.send(.quiz(.delegate(.completed(makeResult(incorrect: [])))))
         await store.send(.complete(.presented(.delegate(.finish))))
         await store.receive(\.delegate.finished)
-        #expect(store.state.isFinished)
+        #expect(store.state.quiz.session.id == session, "닫을 때는 퀴즈가 바뀌지 않아 화면 진입을 다시 기록하지 않는다")
         await store.send(.quiz(.delegate(.aborted)))
         await store.receive(\.delegate.finished)
     }
@@ -57,7 +58,6 @@ final class QuizFlowFeatureTests {
         #expect(store.state.complete == nil)
         #expect(store.state.quiz.quizData == QuizData(words: incorrect, allWord: words))
         #expect(store.state.quiz.session.id != first)
-        #expect(!store.state.isFinished)
     }
 
     @Test func nextQuizReplacesQuizOrFinishesWhenWordsRunOut() async {

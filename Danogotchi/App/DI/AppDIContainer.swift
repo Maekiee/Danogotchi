@@ -1,20 +1,17 @@
 import ComposableArchitecture
 import Foundation
 import OSLog
-import UIKit
 
 /// Composition Root, 앱 스코프 인스턴스와 기능별 컨테이너 생성
 final class AppDIContainer {
     private let dependencies: AppDependencies
     private let databasePreparer: DatabasePreparing
-    private let appearanceApplier: WindowAppearanceApplier
 
     var reportError: @Sendable (Error) -> Void { dependencies.reportError }
 
     /// databasePreparer·reportError는 시작 실패 경로 테스트용
     init(
         screenPixelSize: CGSize,
-        window: UIWindow,
         databasePreparer: DatabasePreparing? = nil,
         reportError: @escaping @Sendable (Error) -> Void = { CrashReporter.record($0) }
     ) {
@@ -31,8 +28,6 @@ final class AppDIContainer {
                 }
             }
         )
-        let appearanceApplier = WindowAppearanceApplier(window: window)
-        self.appearanceApplier = appearanceApplier
         dependencies = AppDependencies(
             screenPixelSize: screenPixelSize,
             coreDataStack: coreDataStack,
@@ -42,24 +37,15 @@ final class AppDIContainer {
             userSettingsRepository: DefaultUserSettingsRepository(),
             vocabBookRepository: DefaultVocabBookRepository(context: coreDataStack.viewContext),
             petRepository: DefaultPetRepository(context: coreDataStack.viewContext),
-            appearanceApplier: appearanceApplier,
+            appearanceApplier: WindowAppearanceApplier(),
             analytics: DefaultAnalyticsTracker(),
             reportError: reportError
         )
         self.databasePreparer = databasePreparer ?? CoreDataPreparer(stack: coreDataStack)
     }
 
-    /// 씬이 다시 연결되면 새 창에 화면 모드를 적용
-    func attach(window: UIWindow) {
-        appearanceApplier.window = window
-    }
-
-    func makeDatabasePreparer() -> DatabasePreparing {
-        databasePreparer
-    }
-
     /// shortcut: DB 준비 직후 한 번만 설정, 세션 중 단어 수·펫 변화 미반영, 필요 시 저장 지점에서 갱신
-    func recordStoreContextForCrashReports() {
+    private func recordStoreContextForCrashReports() {
         do {
             let vocabCount = try dependencies.makeVocabRepository().countAllVocabs()
             CrashReporter.setValue(CrashContext.vocabCountBucket(vocabCount), for: .vocabCountBucket)
@@ -70,24 +56,19 @@ final class AppDIContainer {
         }
     }
 
-    func makeStudyReminderUseCase() -> StudyReminderUseCase {
-        dependencies.makeStudyReminderUseCase()
-    }
-
-    func makeOnboardingProgressUseCase() -> OnboardingProgressUseCase {
-        dependencies.makeOnboardingProgressUseCase()
-    }
-
     func makeAppearanceModeUseCase() -> AppearanceModeUseCase {
         dependencies.makeAppearanceModeUseCase()
     }
 
     func installLiveClients(into values: inout DependencyValues) {
         dependencies.installLiveClients(into: &values)
-    }
-
-    func makeOnboardingDIContainer() -> OnboardingDIContainer {
-        OnboardingDIContainer(dependencies: dependencies)
+        values.appClient = .live(
+            databasePreparer: databasePreparer,
+            recordStoreContext: { [self] in recordStoreContextForCrashReports() },
+            studyReminderUseCase: dependencies.makeStudyReminderUseCase(),
+            onboardingProgressUseCase: dependencies.makeOnboardingProgressUseCase(),
+            reportError: reportError
+        )
     }
 
     func makeMainDIContainer() -> MainDIContainer {
@@ -108,7 +89,7 @@ final class AppDIContainer {
 
         /// UI 테스트 전용, 관심사·테마만 고른 상태 생성(펫 없음)
         func seedThemeSelectedForUITesting() throws {
-            try makeDatabasePreparer().prepareIfNeeded()
+            try databasePreparer.prepareIfNeeded()
             let travel = VocabBookKey(topic: .travel, level: .a1)
             _ = try dependencies.vocabBookRepository.importBook(
                 key: travel, vocabs: UITestingSupport.vocabs(key: travel), isActive: true

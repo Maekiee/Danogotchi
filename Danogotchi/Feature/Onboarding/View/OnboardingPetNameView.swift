@@ -3,6 +3,8 @@ import SwiftUI
 
 struct OnboardingPetNameView: View {
     @Bindable var store: StoreOf<OnboardingPetNameFeature>
+    /// 온보딩이 아직 보이는 단계인지
+    var isFlowActive: () -> Bool = { true }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -30,7 +32,10 @@ struct OnboardingPetNameView: View {
         .padding([.horizontal, .bottom], AppSpacing.space20)
         .background(AppColor.background)
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { CrashReporter.screenDidAppear("OnboardingPetNameViewController") }
+        .onAppear {
+            // 온보딩이 메인으로 바뀔 때 SwiftUI가 이 화면을 한 번 더 만들었다 지운다. 그때는 기록하지 않는다
+            if isFlowActive() { CrashReporter.screenDidAppear("OnboardingPetNameViewController") }
+        }
         .alert($store.scope(state: \.alert, action: \.alert))
     }
 }

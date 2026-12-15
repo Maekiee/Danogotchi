@@ -82,37 +82,13 @@ struct CardBlurView: View {
         .padding(.bottom, 20)
         .frame(height: 180)
         .frame(maxWidth: .infinity)
+        // 사진 위 오버레이라 라이트·다크에서 같게 보이도록 라이트로 고정
         .background {
-            TransparentBlurView(removeAllFilters: true)
-                .blur(radius: 5, opaque: true)
-                .background(.white.opacity(0.15))
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                .environment(\.colorScheme, .light)
         }
         .clipShape(RoundedRectangle(cornerRadius: AppRadius.radius20))
-    }
-}
-
-// MARK: 투평도 조절
-
-struct TransparentBlurView: UIViewRepresentable {
-    var removeAllFilters: Bool = false
-    func makeUIView(context _: Context) -> UIVisualEffectView {
-        let view = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterial))
-        view.overrideUserInterfaceStyle = .light
-        return view
-    }
-    
-    func updateUIView(_ uiView: UIVisualEffectView, context _: Context) {
-        DispatchQueue.main.async {
-            if let backdropLayer = uiView.layer.sublayers?.first {
-                if removeAllFilters {
-                    backdropLayer.filters = []
-                } else {
-                    backdropLayer.filters?.removeAll(where: { filter in
-                        String(describing: filter) != "gaussianBlur"
-                    })
-                }
-            }
-        }
     }
 }
 

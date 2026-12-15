@@ -8,6 +8,8 @@ final class StudyStatsFlowFeatureTests {
     @Test func statsButtonPushesStatsOnlyOnce() async {
         let store = makeStore()
         await store.send(.calendar(.delegate(.navigate(.stats))))
+        // 가려진 캘린더는 읽던 것을 멈춘다
+        await store.receive(\.calendar.disappeared)
         // 연달아 눌러도 한 번만 연다
         await store.send(.calendar(.delegate(.navigate(.stats))))
         #expect(Array(store.state.path) == [.stats(StudyStatsFeature.State())])

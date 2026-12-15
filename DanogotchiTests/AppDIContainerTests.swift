@@ -1,23 +1,14 @@
 @testable import Danogotchi
+import Foundation
 import Testing
-import UIKit
 
 /// Composition Root가 모든 기능 컨테이너와 화면 의존성을 조립할 수 있는지 — 배선 누락은 런타임 크래시로만 드러난다
 @MainActor
 final class AppDIContainerTests {
     @Test func everyFeatureContainerBuildsItsScreens() {
-        let app = AppDIContainer(screenPixelSize: CGSize(width: 1179, height: 2556), window: UIWindow())
+        let app = AppDIContainer(screenPixelSize: CGSize(width: 1179, height: 2556))
 
-        _ = app.makeDatabasePreparer()
-        _ = app.makeStudyReminderUseCase()
         _ = app.makeAppearanceModeUseCase()
-        _ = app.makeOnboardingProgressUseCase()
-
-        let onboarding = app.makeOnboardingDIContainer()
-        _ = onboarding.makeOnboardingProgressUseCase()
-
-        let main = app.makeMainDIContainer()
-        _ = main.makeExploreVocabViewModel()
-        _ = main.makePetViewModel()
+        _ = app.makeMainDIContainer()
     }
 }

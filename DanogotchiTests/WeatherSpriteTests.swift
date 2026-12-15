@@ -120,50 +120,6 @@ final class WeatherSpriteTests {
         #expect(rects.isEmpty)
     }
 
-    @Test("애니메이션은 프레임을 칸 단위로 끊어 무한 반복한다") func animationStepsByCellAndRepeatsForever() throws {
-        let manifest = try loadManifest()
-        let clip = try #require(manifest.clip(.rain))
-
-        let view = UIKitWeatherSpriteView()
-        view.render(.rain)
-
-        let animation = try #require(
-            view.layer.animation(forKey: UIKitWeatherSpriteView.animationKey) as? CAKeyframeAnimation
-        )
-
-        #expect(view.layer.contentsGravity == .resize)
-        #expect(abs(animation.duration - 1) <= .ulpOfOne)
-        #expect(animation.keyPath == "contentsRect")
-        // 보간되면 칸이 스르륵 밀린다 — 이 한 줄이 프레임을 튀게 만든다
-        #expect(animation.calculationMode == .discrete)
-        #expect(animation.values?.count == clip.frameCount)
-        // discrete는 값 n개에 keyTimes n+1개를 요구한다
-        #expect(animation.keyTimes?.count == (clip.frameCount + 1))
-        #expect(abs(animation.duration - (Double(clip.frameCount) / clip.fps)) <= .ulpOfOne)
-        #expect(animation.repeatCount == .infinity)
-    }
-
-    @Test("같은 날씨로 다시 렌더하면 애니메이션을 재시작하지 않는다") func renderingSameWeatherDoesNotRestartAnimation() {
-        let view = UIKitWeatherSpriteView()
-
-        view.render(.snow)
-        let first = view.layer.animation(forKey: UIKitWeatherSpriteView.animationKey)
-        view.render(.snow)
-
-        // 화면 재진입마다 날씨를 다시 받는다 — 매번 새로 붙이면 클립이 처음으로 튄다
-        #expect(first === view.layer.animation(forKey: UIKitWeatherSpriteView.animationKey))
-    }
-
-    @Test("날씨가 바뀌면 애니메이션을 갈아끼운다") func changingWeatherReplacesAnimation() {
-        let view = UIKitWeatherSpriteView()
-
-        view.render(.snow)
-        let snow = view.layer.animation(forKey: UIKitWeatherSpriteView.animationKey)
-        view.render(.clear)
-
-        #expect(!(snow === view.layer.animation(forKey: UIKitWeatherSpriteView.animationKey)))
-    }
-
     @Test("매니페스트 클립 이름이 날씨 케이스와 일대일이다") func manifestClipNamesMatchWeatherCasesOneToOne() throws {
         let manifest = try loadManifest()
 

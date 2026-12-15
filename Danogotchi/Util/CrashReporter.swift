@@ -59,11 +59,6 @@ enum CrashReporter {
         Crashlytics.crashlytics().record(error: sanitized(error))
     }
 
-    /// 일어나면 안 되는 상태 기록, 이름별로 이슈 분리
-    static func recordInvariantViolation(_ name: StaticString) {
-        record(NSError(domain: "danogotchi.invariant.\(name)", code: 0))
-    }
-
     /// breadcrumb용 맥락 로그, 단독 전송 없음
     static func log(_ message: String) {
         Crashlytics.crashlytics().log(message)

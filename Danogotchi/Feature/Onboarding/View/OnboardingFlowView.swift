@@ -5,6 +5,8 @@ struct OnboardingFlowView: View {
     @Bindable var store: StoreOf<OnboardingFlowFeature>
     /// 내 사진 테마를 자를 화면 비율
     let screenAspectRatio: CGFloat
+    /// 온보딩이 아직 보이는 단계인지, 이름 화면의 화면 진입 기록에 쓴다
+    var isActive: () -> Bool = { true }
 
     var body: some View {
         NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
@@ -13,7 +15,7 @@ struct OnboardingFlowView: View {
             switch store.case {
             case let .searchTheme(store): SearchThemeView(store: store)
             case let .eggSelection(store): EggSelectionView(store: store)
-            case let .petName(store): OnboardingPetNameView(store: store)
+            case let .petName(store): OnboardingPetNameView(store: store, isFlowActive: isActive)
             }
         }
         .fullScreenCover(

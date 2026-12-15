@@ -31,7 +31,6 @@ struct StudyStatsFeature {
         case partSelected(String?)
         case wordsTapped
         case closeButtonTapped
-        case disappeared
         case delegate(Delegate)
 
         enum Delegate: Equatable {
@@ -78,9 +77,6 @@ struct StudyStatsFeature {
             case .closeButtonTapped:
                 if state.isLoading { state.loadStatus = .idle }
                 return .concatenate(.cancel(id: CancelID.load), .send(.delegate(.close)))
-            case .disappeared:
-                if state.isLoading { state.loadStatus = .idle }
-                return .cancel(id: CancelID.load)
             case .delegate:
                 return .none
             }

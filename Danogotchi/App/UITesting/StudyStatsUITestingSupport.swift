@@ -1,7 +1,6 @@
 #if DEBUG
     import ComposableArchitecture
-    import SwiftUI
-    import UIKit
+    import Foundation
 
     /// UI 테스트용 단어별 학습 기록 예시
     private struct StudyStatsExample {
@@ -18,16 +17,12 @@
             ProcessInfo.processInfo.environment["STUDY_STATS_UI_TEST"]
         }
 
-        /// 저장소 변경 없이 캘린더·학습 통계 흐름으로 바로 진입
+        /// 저장소 변경 없이 캘린더·학습 통계 흐름을 루트로 띄울 때의 Store, 요청이 없으면 nil
         @MainActor
-        static func startStudyStatsIfRequested(window: UIWindow) -> Bool {
-            guard studyStatsScenario != nil else { return false }
-            let store = Store(initialState: StudyStatsFlowFeature.State()) {
-                StudyStatsFlowFeature()
-            }
-            window.rootViewController = UIHostingController(rootView: StudyStatsFlowView(store: store))
-            window.makeKeyAndVisible()
-            return true
+        static let studyStatsStore: StoreOf<StudyStatsFlowFeature>? = studyStatsScenario == nil ? nil : Store(
+            initialState: StudyStatsFlowFeature.State()
+        ) {
+            StudyStatsFlowFeature()
         }
 
         static func makeStudyStatsClientIfRequested() -> StudyStatsClient? {

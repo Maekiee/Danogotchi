@@ -82,7 +82,6 @@ final class StudyStatsFeatureTests {
         }, reportError: { error in errors.withValue { $0.append(error as NSError) } })
         await store.send(.appeared) { $0.loadStatus = .loading(self.firstID) }
         await store.receive(.loadFailed(firstID)) { $0.loadStatus = .failed }
-        await store.send(.disappeared)
         #expect(errors.value.map(\.domain) == [NSCocoaErrorDomain])
         #expect(errors.value.map(\.code) == [CocoaError.Code.fileReadUnknown.rawValue])
         await store.send(.refresh) { $0.loadStatus = .loading(self.secondID) }

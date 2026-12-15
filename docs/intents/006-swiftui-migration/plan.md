@@ -325,8 +325,8 @@ Status: approved
 
 3-1은 2-1 뒤 언제든, 3-2부터는 차례로 한다.
 
-- [ ] 3-1. 펫
-  - 브랜치 `refactor/swiftui-pet`
+- [x] 3-1. 펫
+  - 브랜치 `refactor/swiftui-app` (3단계 전체가 이 브랜치의 PR 하나)
   - **새로 만들기:** `PetFeature`와 `PetClient`, `PetView`(제목 바와 닫기 버튼을 위한 `NavigationStack`)
   - **화면 동작:**
     - 날씨 배경과 펫은 `WeatherSpriteView`·`PetSpriteView`로 그린다.
@@ -337,8 +337,8 @@ Status: approved
   - **지우기:** `PetViewController`, `PetViewModel`, `CareStatRowView`, `HeartBarView`(SwiftUI로 다시 만듦)
   - **테스트:** `PetViewModelTests` 14 → `PetFeatureTests`
   - 확인: `PetUITests` 통과, 펫 화면 CPU 사용량을 Instruments 또는 Xcode 게이지로 전후 비교
-- [ ] 3-2. 단어 둘러보기와 메인
-  - 브랜치 `refactor/swiftui-main`
+- [x] 3-2. 단어 둘러보기와 메인
+  - 브랜치 `refactor/swiftui-app`
   - **새로 만들기:** `ExploreVocabFeature`와 `ExploreVocabClient`, `MainFeature`(`@Presents` destination: library, setting, calendar, quiz, pet), `MainView`
   - **단어 카드:**
     - 0-2 (a) 방식으로 무한 페이징한다: 3벌 `LazyVStack` + `scrollTargetBehavior(.paging)` + `scrollPosition(id:)`.
@@ -353,8 +353,8 @@ Status: approved
   - **지우기:** `MainCoordinator`, `ExploreVocabViewController`, `ExploreVocabViewModel`, `MainWordCardCollectionViewCell`
   - **테스트:** `ExploreVocabViewModelTests` 10 → `ExploreVocabFeatureTests`. destination 열기·닫기·닫은 뒤 새로고침을 `MainFeatureTests`로 확인한다.
   - 확인: UI 테스트 전체 통과(메인이 모든 흐름의 입구다)
-- [ ] 3-3. 루트와 앱 진입점
-  - 브랜치 `refactor/swiftui-app-root`
+- [x] 3-3. 루트와 앱 진입점
+  - 브랜치 `refactor/swiftui-app`
   - **루트 기능:**
     - `AppFeature.State.phase`: `.preparing`, `.failed`, `.onboarding(OnboardingFlowFeature.State)`, `.main(MainFeature.State)`
     - 데이터 준비, 학습 알림 재예약, 온보딩 완료 확인, 실패 재시도 알림은 지금 `AppFlowCoordinator.start()` 순서 그대로 effect로 옮긴다.
@@ -374,8 +374,8 @@ Status: approved
   - **지우기:** `SceneDelegate`, `AppFlowCoordinator`, `Feature/Common/Coordinator.swift`
   - **테스트:** `AppFlowCoordinatorTests` 2 → `AppFeatureTests`. `AppDIContainerTests`는 ViewModel 대신 클라이언트를 만든다.
   - 확인: UI 테스트 전체 통과. 다크 모드로 저장한 뒤 다시 실행해 첫 프레임 스크린샷(A15). 설치 직후 실행(A1).
-- [ ] 3-4. 정리
-  - 브랜치 `refactor/swiftui-cleanup`
+- [x] 3-4. 정리
+  - 브랜치 `refactor/swiftui-app`
   - **UIKit 잔여 코드:**
     - `UIKitAppColor`, `UIKitAppFont`, `UIKit*` 컴포넌트 6개, `Feature/Common/`의 UIKit 파일 8개를 지운다.
     - `CardDisplayable`은 쓰는 곳이 없으면 지운다.
@@ -389,8 +389,8 @@ Status: approved
     - `closure_parameter_position` 비활성화 주석의 근거(DiffableDataSource)가 없어졌으므로 규칙을 켜고 린트가 통과하는지 본다. 통과하지 않으면 주석만 고친다.
   - **문서:** `docs/test-types.md` 규칙에 "UI 테스트의 요소 찾기는 `DanogotchiUITests/Screens/` 화면 객체에 둔다"를 더한다.
   - 확인: spec 성공 기준의 `grep` 4개, SwiftLint, `swiftformat --lint`, Unit·Integration·UI 전체
-- [ ] 3-5. 비교 자료와 전체 확인
-  - 브랜치 `docs/swiftui-migration-record`
+- [x] 3-5. 비교 자료와 전체 확인
+  - 브랜치 `refactor/swiftui-app`
   - **비교 자료:** `docs/swiftui-migration.md`의 "후" 칸을 0-1과 같은 조건으로 채운다. 테스트 대응표 요약과 0-2 요소 종류 표도 넣는다.
   - **전체 확인:**
     - `/verify pr`로 전체 흐름을 확인한다.
@@ -514,6 +514,65 @@ Status: approved
 - UIKit 레이아웃 테스트 3개는 지운다. 위 표에 이유를 적었다.
 
 ## 계획 변경 기록 (Deviations)
+- **2026-12-15 3-5에서 계획과 달라진 것:**
+  - **A1~A19 확인 방법:** 0-1과 같이 UI 테스트 43개를 하나씩 돌려 `screen:` 순서를 비교했다. UI 테스트가 다루지 않는 것(설정 → 배경 테마 → 내 사진 경로, A5, A15의 알림·Safari, A16)만 시뮬레이터에서 직접 조작했다. 결과는 `docs/swiftui-migration.md` "마이그레이션 뒤 비교"에 있다.
+  - **A5:** 실패를 만드는 DEBUG 시드가 없어, 데이터 준비를 한 번 실패시키는 임시 코드로 확인하고 되돌렸다.
+  - **확인하지 못한 것:** iOS 17(런타임 없음), iOS 26.5(`swift-collections` 문제), 메일 작성 화면(메일 계정 없음). A15의 "알림"은 앱 안의 알림창으로 확인했다.
+  - **"후" 칸의 기준 커밋:** 3-4 커밋(`3d520aa`)이다. 리뷰에서 코드가 바뀌어도 다시 재지 않는다.
+- **2026-12-15 3-4에서 계획과 달라진 것:**
+  - **허용 목록 밖 `import UIKit` 하나(사용자 결정 대기):** `App/DI/AppEnvProvider.swift`가 문의 메일 본문의 기기·OS 버전에 `UIDevice`를 쓴다. 마이그레이션 전부터 있던 파일이고 화면 코드가 아니지만 spec "남는 UIKit" 표에 없다. Foundation에는 같은 값(`iPhone`·`iPad`)을 주는 API가 없어 그대로 두었다. spec 성공 기준의 `grep -rl "^import UIKit" Danogotchi`에는 이 파일이 하나 더 나온다. 표에 더할지, 값을 `AppDelegate`에서 읽어 넘길지는 사용자가 정한다.
+  - **`CardDisplayable`은 프로토콜만 지운다:** 받던 UIKit 셀이 없어져 프로토콜은 지우고, 단어 둘러보기와 단어장 상세 카드가 쓰는 `cardTitle`·`cardSubtitle`·`cardPartOfSpeech`는 `VocabDisplayInfo+Card.swift`에 남겼다.
+  - **쓰는 곳이 없어진 코드:** `AppDIContainer`·`OnboardingDIContainer`의 전달용 접근자 3개와 `CrashReporter.recordInvariantViolation`(마지막으로 쓰던 `UIKitAppColor`가 없어짐)을 지웠다.
+  - **`import UIKit`만 뺀 파일:** `AppBorder`·`AppRadius`·`AppSpacing`(`CGFloat`만 써서 `CoreGraphics`로 바꿈), `AppDependencies`, `AppDIContainer`, `PhotoThemeFeature`. `PhotoThemeFeature`는 자른 사진을 `UIImage`로 들고 있고, 다른 SwiftUI 화면처럼 `SwiftUI`가 다시 내보내는 타입을 쓴다.
+  - **펫 화면의 앱 복귀 새로 고침:** `didBecomeActiveNotification` 대신 캘린더·학습 통계처럼 `scenePhase`를 본다. Feature에 남은 `UIApplication` 사용과 `UIHostingController`를 말하던 주석이 없어진다. 펫 화면을 띄운 채 다른 앱에 다녀오면 `inactive` → `background` → `inactive` → `active`가 오는 것을 임시 로그로 확인했다.
+  - **`closure_parameter_position`은 끈 채로 둔다:** 켜면 여러 줄 캡처 목록 뒤에 매개변수를 둔 두 곳(`QuizFeature`, `QuizFeatureTests`)이 걸린다. 주석만 고쳤다.
+  - **린트 규칙의 패키지 이름:** `ui_framework_in_domain_core`·`presentation_lib_below`의 정규식에서 지운 패키지(`SnapKit`, `Toast`)를 뺐다.
+  - **`Coordinator`라는 이름이 남는 곳:** `MailComposeView`의 `makeCoordinator()`·`Coordinator`(`UIViewControllerRepresentable`의 API 이름)와 Core Data의 `persistentStoreCoordinator`다. 화면 전환을 맡는 Coordinator는 없다.
+  - **브랜치:** 3단계는 PR 하나라 3-4·3-5도 `refactor/swiftui-app`에 커밋한다.
+- **2026-12-15 3-3에서 계획과 달라진 것:**
+  - **시작 준비는 클라이언트 하나다:** `AppClient.start`가 데이터 준비 → 크래시 맥락 기록 → 학습 알림 재예약 → 온보딩 완료 확인을 전과 같은 순서로 하고, 처음 보일 흐름(`onboarding(hasSelectedTheme:)` 또는 `main`)을 돌려준다. `AppFeature`는 실패하면 한 번 보고하고 `failed`와 재시도 알림으로 간다. live 값은 `AppDIContainer.installLiveClients`가 넣는다.
+  - **저장한 화면 모드는 `didFinishLaunching`에서 정한다:** `WindowAppearanceApplier`가 모드를 기억해, 연결된 scene의 창과 그 뒤에 보이는 창(`UIWindow.didBecomeVisibleNotification`)에 적용한다. 재시도할 때 다시 적용하지는 않는다(값이 그대로다).
+  - **교차 전환은 온보딩 → 메인에만 건다:** `onboardingCompleted`를 0.3초 애니메이션과 함께 보낸다. 시작할 때의 `preparing` → 메인·온보딩은 전처럼 바로 보인다.
+    - 동기 effect(`.send(_:animation:)`)로 보내면 상태가 애니메이션 밖에서 반영돼 전환이 즉시 일어났다. `.run` 안에서 보낸다.
+    - 영상(30fps)으로 보면 메인은 0.3초에 걸쳐 나타나지만 온보딩 화면은 서서히 사라지지 않고 바로 빠진다(`NavigationStack`은 `opacity` 전환이 걸리지 않는다). 전에는 창 전체가 교차 전환됐다.
+    - 이름 화면의 키보드가 내려가는 동안 메인의 아래 버튼이 키보드 위로 밀려 올라갔다가 내려와서, 단어 둘러보기의 버튼 줄에 `ignoresSafeArea(.keyboard)`를 걸었다.
+  - **이름 화면의 화면 진입 기록:** 온보딩이 메인으로 바뀔 때 SwiftUI가 `NavigationStack`의 이름 화면을 한 번 더 만들었다 지워서 `OnboardingPetNameViewController` 기록(Amplitude 화면 조회 포함)이 메인 뒤에 한 번 더 남았다. 상태를 그대로 두고 화면만 빼도, 애니메이션을 꺼도 같았다. 이름 화면은 기록하기 전에 앱이 아직 온보딩 단계인지 루트 Store에서 읽는다(`OnboardingFlowView.isActive`). `.task`로 미뤄 취소를 확인하는 방법은 통하지 않았다.
+  - **Store와 컨테이너는 `AppDelegate`가 든다:** 둘 다 `lazy`다. 컨테이너는 UI 테스트 초기화 뒤 `didFinishLaunching`에서, Store는 루트 화면이 처음 읽을 때 만들어진다(실행 순서는 0-2 (f)에서 확인한 `didFinishLaunching` → scene 연결 → 루트 View).
+  - **UI 테스트 지원:** 초기화·시드는 `DanogotchiApp.init`이 아니라 `didFinishLaunching`에서 컨테이너를 만든 직후에 부른다(시드가 컨테이너를 쓴다). 학습 통계 바로 시작은 `AppFeature` 초기 상태로 바꾸지 않고, 전처럼 `StudyStatsFlowView`를 루트로 띄운다(`UITestingSupport.studyStatsStore`). 메인을 아래에 두면 준비하지 않은 저장소를 단어 둘러보기가 읽고 화면 진입 기록도 달라지기 때문이다.
+  - **씬 상태 기록:** `SceneDelegate`가 남기던 `scene: active`·`foreground`·`background`는 `AppDelegate`가 `UIScene` 알림을 받아 남긴다.
+  - **화면 크기 값:** `AppView`가 받는 자르기 비율과 배경 최대 픽셀은 전처럼 `MainDIContainer`·`SettingDIContainer`에서 읽는다. 쓰는 곳이 없어진 `AppDIContainer.makeOnboardingDIContainer`, `attach(window:)`, `OnboardingDIContainer.screenAspectRatio`는 지웠다.
+  - **`forwarding`:** 마지막으로 쓰던 `AppFlowCoordinator`가 없어져 `Reducer+Forwarding.swift`도 지웠다.
+  - **`scenePhase`:** SwiftUI `App` 아래에서는 캘린더가 앱 복귀 때 `inactive` → `active`를 받는다(임시 로그로 확인). 3-1에서 적은 "캘린더·학습 통계가 돌아올 때 새로고침하지 않는다"는 이 단계에서 없어졌다. 펫 화면은 `didBecomeActiveNotification`을 그대로 쓴다.
+  - **창 개수:** `UISceneConfigurations`를 지운 뒤 실행 중인 앱의 scene에는 `UIWindow`가 하나다(lldb로 확인).
+  - **다크로 저장한 뒤 다시 실행(A15):** 30fps 영상에서 런치 화면(시스템 모드를 따라 라이트)이 곧바로 다크 화면으로 넘어가고, 앱이 라이트로 그려진 프레임은 없다. 단어 카드는 버튼보다 한 프레임 늦게 보인다(단어를 effect로 읽는다).
+  - **테스트:** `AppFlowCoordinatorTests` 2개를 `AppFeatureTests` 2개로 옮겼다(준비 실패를 한 번 보고하고 재시도 알림, 재시도하면 다시 준비 / 온보딩 완료가 메인으로 바꿈). `WindowAppearanceApplierTests`는 scene에 붙은 창과 나중에 보이는 창으로 다시 썼다(1 → 2개). `LiveClientsTests`에 `appClient`를 더했고, 디스크 저장소를 열지 않도록 준비가 첫 단계에서 실패하는 컨테이너를 쓴다.
+- **2026-12-15 3-2에서 계획과 달라진 것:**
+  - **iOS 17 경로는 확인하지 못했다:** iOS 17 런타임과 기기를 구하지 못했다(설치된 런타임은 26.5, 27.2). 가운데 벌로 옮기는 때를 0.35초 뒤로 잡는 iOS 17 경로는 코드만 있고 실행해 보지 않았다. 사용자에게 알린다.
+  - **카드 페이저는 따로 둔 컴포넌트다:** `WordCardPager`(`Feature/ExploreVocab/Components/`)가 카드 id 배열과 카드 만드는 클로저를 받는다. 단어 구성이 바뀌면(id 배열이 달라지면) 가운데 벌의 첫 카드로 돌아간다. 한 장이면 넘기지 않는다.
+  - **메뉴 버튼:** `ExploreVocabFeature`는 `menuButtonTapped(Menu)`를 받아 `delegate(.menuTapped)`로 넘기고, `MainFeature`가 destination을 연다. 이미 연 것이 있으면 다시 열지 않는다.
+  - **닫은 뒤 새로고침:** destination을 닫을 때(각 흐름의 `delegate(.close)`, 퀴즈의 `delegate(.finished)`) `explore.refresh`를 보낸다. 화면 기록은 `fullScreenCover(onDismiss:)`가 남긴다.
+  - **카드 섞기:** 단어 구성이 같으면 지금 순서를 지키고, 달라졌을 때만 `withRandomNumberGenerator`로 섞는다(전과 같은 규칙).
+  - **접근성 트리에서 달라진 것:** 위·아래 이웃 카드의 버튼과 글자가 화면 밖 좌표로 트리에 있다. 전에 컬렉션 뷰가 내던 "수평 스크롤 막대" 요소 2개는 없다. 펫 버튼의 이미지는 꾸밈 이미지로 두어 라벨이 전처럼 비어 있다. 학습하기 버튼의 학사모 이미지는 `accessibilityHidden`을 붙였지만 자동화 트리에는 따로 보인다.
+  - **가려진 동안 단어 카드를 접근성 트리에서 뺀다:** `fullScreenCover`는 UIKit `present`와 달리 아래 화면을 트리에 남긴다. 그대로 두면 나의 단어장 상세에서 "이 단어가 없다"를 보는 UI 테스트(`test_saveToggleReflectsInMyBook`)가 아래 카드의 글자를 찾아 실패한다. destination이 있는 동안 카드 페이저에만 `accessibilityHidden`을 건다. 화면 전체에 걸면 다크로 바꾸고 닫은 직후 XCUITest의 설정 버튼 탭이 먹지 않았다(`test_appearanceSegmentFitsInRowAndKeepsSelection`가 3번 모두 실패, 좌표로 누르는 AXe 탭은 정상). 원인은 밝히지 못했고, 버튼은 숨기지 않는 것으로 피했다. 화면 객체와 UI 테스트는 고치지 않았다.
+  - **퀴즈 화면 진입 기록:** 학습 완료에서 새 퀴즈로 돌아올 때의 `QuizViewController` 기록을 `fullScreenCover(onDismiss:)` 대신 퀴즈 세션 id가 바뀔 때 남긴다. `QuizFlowFeature.State.isFinished`는 지웠다. 흐름이 `MainFeature`의 destination이 된 뒤로는 끝낼 때 상태가 바로 없어져 View가 `isFinished`를 읽지 못했고, 닫을 때 기록이 한 번 더 남았다.
+  - **카드 넘김 확인:** 시뮬레이터(iPhone 17 / iOS 27.2)에서 단어 20개로 빠르게 쓸어 위로 45번, 아래로 25번 넘겼다. 매번 한 장씩 넘어가고 20장을 지나면 첫 카드로 이어지며(양방향), 멈춘 뒤 보이는 카드의 위치는 같다. 1초에 350pt를 끄는 느린 드래그는 22번 중 3번 제자리로 돌아왔다(화면 절반을 넘지 않는 드래그). 전 화면에서 같은 드래그가 어땠는지는 비교하지 못했다. 단어가 한 장일 때는 실행해 보지 못했다.
+  - **카드 모양:** `Material`로 바꾼 카드는 전의 블러보다 조금 더 불투명하다(spec에서 받아들인 차이). 버튼과 카드의 위치·크기는 같다.
+  - **닫히는 화면이 보내던 `disappeared`:** 캘린더·학습 통계 View가 `onDisappear`에서 `disappeared`를 보내면, 흐름이 `MainFeature`의 destination이 된 뒤로는 상태가 없어진 다음에 액션이 와서 TCA가 런타임 경고를 냈다(2단계에서도 학습 통계에서 뒤로 갈 때 같은 경고가 났다). View는 더 보내지 않는다. 닫히거나 스택에서 빠지는 화면의 effect는 TCA가 취소한다. 캘린더가 학습 통계에 가려질 때는 `StudyStatsFlowFeature`가 `calendar.disappeared`를 보내 전처럼 읽던 것을 멈춘다. `StudyStatsFeature`의 `disappeared`는 지웠다(단어 목록으로 가릴 수 있는 것은 읽기가 끝난 뒤뿐이다).
+  - **테스트:** `ExploreVocabViewModelTests` 10개를 `ExploreVocabFeatureTests`로 옮기고 테마 이미지 전달과 메뉴 전달 2개를 더했다(12개). `MainFeatureTests` 2개를 새로 만들었다. `AppFlowCoordinatorTests`는 메인 흐름의 창 루트가 `UIHostingController<MainView>`인지 본다. `AppDIContainerTests`에서 `makeExploreVocabViewModel` 줄을 지우고 `LiveClientsTests`에 `exploreVocabClient`를 더했다.
+- **2026-12-15 3-1에서 계획과 달라진 것:**
+  - **브랜치:** 3단계 전체를 `refactor/swiftui-app` 하나로 한다(2단계 브랜치 위).
+  - **날씨 유스케이스는 요청마다 새로 만든다:** `PetClient.live`가 유스케이스 대신 만드는 클로저를 받는다. 전에는 화면을 열 때마다 `DeviceLocationProvider`를 새로 만들었는데, 클라이언트는 앱에 하나라 그대로 나눠 쓰면 위치 요청이 끝나기 전에 화면을 다시 열 때 "요청 진행 중" 오류가 난다.
+  - **엔티티에 `Equatable`:** `Pet`, `PetState`, `PetDisplayInfo`. `PetFeature.State`를 `TestStore`로 비교하려면 필요하다.
+  - **다시 활성화될 때의 새로고침:** `scenePhase` 대신 `UIApplication.didBecomeActiveNotification`을 받는다. `UIHostingController`로 띄운 화면에서는 앱이 백그라운드에 갔다 와도 `scenePhase`가 바뀌지 않아 새로고침이 일어나지 않았다(날씨 조회 로그로 확인). 알림으로 바꾼 뒤에는 돌아올 때 조회가 한 번 더 일어난다. 같은 방식으로 `scenePhase`를 쓰는 캘린더·학습 통계는 이 전환 전부터 그랬고, 앱 진입점을 SwiftUI로 바꾸는 3-3에서 다시 확인한다.
+  - **펫 정보를 받기 전:** 이름·수치·버튼을 그리지 않고 날씨 배경과 닫기 버튼만 그린다. 전에는 빈 라벨과 버튼이 있었지만 조회가 화면이 뜨는 중에 끝나 보이지 않았다. 펫이 없는 상태로는 메인에 들어올 수 없다.
+  - **스크롤 영역:** `ScrollView`에 `clipped()`를 붙여 내용이 상단 바와 홈 인디케이터 아래로 지나가지 않게 했다. 전 화면이 스크롤 뷰를 안전 영역에 맞춰 두었기 때문이다.
+  - **하트 크기:** 칸은 20pt지만 UIKit 이미지 뷰가 실제로 그리던 하트는 16pt라 그 값으로 그린다.
+  - **날씨 식별자:** 스프라이트는 꾸밈 이미지라 접근성 트리에 없다. `pet.weather.<종류>`는 같은 자리의 빈 `Color`에 붙인다.
+  - **`PetCareStat` 색:** `uiColor`를 `Color`를 돌려주는 `color`로 바꿨다. UIKit에서 쓰던 곳이 이 화면뿐이다.
+  - **접근성 트리에서 달라진 것:** 체력 요소(라벨 "체력", 값 "40 중 N")가 트리에 잡힌다. 전에는 하트 바의 너비가 0이라 잡히지 않았다. 닫기 버튼의 틀은 36pt에서 26.7pt로, 이름 라벨의 틀은 화면 너비에서 글자 너비로 바뀐다. 수치 줄과 경험치 요소 안의 글자가 자동화 트리에 따로 보인다.
+  - **테스트:** `PetViewModelTests` 14개를 `PetFeatureTests`로 옮기고 닫기 전달 1개를 더했다(15개). 부활은 `reviveTapped`로 알림을 띄운 뒤 확인을 보내는 순서로 확인한다. `AppDIContainerTests`에서 `makePetViewModel` 줄을 지우고 `LiveClientsTests`에 `petClient`를 더했다.
+  - **CPU:** 펫 화면을 연 채 20초 동안 앱이 쓴 CPU 시간(`ps`의 누적 시간, 시뮬레이터 iPhone 17 / iOS 27.2, Debug)은 전 0.09~0.11초, 후 0.45~0.53초다(맑음, 비, 사망 상태 각 한 번). 코어 하나의 0.5%에서 2.5%쯤으로 늘었다. 스프라이트는 이미 `TimelineView(.animation(minimumInterval:))`로 프레임 간격에 맞춰 다시 그린다. Instruments와 실제 기기로는 재지 않았다.
+  - **확인:** 전환 전과 후를 같은 조작으로 찍었다(`petshots.sh`: 기본, 스크롤, 레벨 +1, 비, 밥주기 뒤, 레벨업 가능, 사망, 부활 알림, 부활 뒤, 닫은 뒤 × 라이트·다크). 이름·기분·경험치·수치 줄·버튼의 위치가 같다. 남은 픽셀 차이는 닫기 버튼 글리프, 하트 0.7pt, 글자 1px 이내, 움직이는 스프라이트의 프레임이다. `PetUITests` 5개가 재시도 없이 통과하고 `screen:` 순서가 기준과 같다.
 - **2026-12-15 2-6에서 계획과 달라진 것:**
   - **학습한 단어 목록은 Reducer가 없다:** `Path`의 `words`는 `@ReducerCaseIgnored`로 단어 배열만 든다. `StudyStatsWordListView`는 그대로 두고, 단어 누름과 닫기는 흐름의 `wordTapped`·`closeButtonTapped`로 보낸다.
   - **단어 상세는 `@Presents`가 아니다:** 자식 Reducer가 없어서 `wordDetail: WordDetail?`(단어, 그날 풀이만 보는지)을 `sheet(item:)`에 binding으로 넘긴다.
