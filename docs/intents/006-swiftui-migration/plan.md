@@ -353,8 +353,8 @@ Status: approved
   - **지우기:** `MainCoordinator`, `ExploreVocabViewController`, `ExploreVocabViewModel`, `MainWordCardCollectionViewCell`
   - **테스트:** `ExploreVocabViewModelTests` 10 → `ExploreVocabFeatureTests`. destination 열기·닫기·닫은 뒤 새로고침을 `MainFeatureTests`로 확인한다.
   - 확인: UI 테스트 전체 통과(메인이 모든 흐름의 입구다)
-- [ ] 3-3. 루트와 앱 진입점
-  - 브랜치 `refactor/swiftui-app-root`
+- [x] 3-3. 루트와 앱 진입점
+  - 브랜치 `refactor/swiftui-app`
   - **루트 기능:**
     - `AppFeature.State.phase`: `.preparing`, `.failed`, `.onboarding(OnboardingFlowFeature.State)`, `.main(MainFeature.State)`
     - 데이터 준비, 학습 알림 재예약, 온보딩 완료 확인, 실패 재시도 알림은 지금 `AppFlowCoordinator.start()` 순서 그대로 effect로 옮긴다.
@@ -514,6 +514,23 @@ Status: approved
 - UIKit 레이아웃 테스트 3개는 지운다. 위 표에 이유를 적었다.
 
 ## 계획 변경 기록 (Deviations)
+- **2026-12-15 3-3에서 계획과 달라진 것:**
+  - **시작 준비는 클라이언트 하나다:** `AppClient.start`가 데이터 준비 → 크래시 맥락 기록 → 학습 알림 재예약 → 온보딩 완료 확인을 전과 같은 순서로 하고, 처음 보일 흐름(`onboarding(hasSelectedTheme:)` 또는 `main`)을 돌려준다. `AppFeature`는 실패하면 한 번 보고하고 `failed`와 재시도 알림으로 간다. live 값은 `AppDIContainer.installLiveClients`가 넣는다.
+  - **저장한 화면 모드는 `didFinishLaunching`에서 정한다:** `WindowAppearanceApplier`가 모드를 기억해, 연결된 scene의 창과 그 뒤에 보이는 창(`UIWindow.didBecomeVisibleNotification`)에 적용한다. 재시도할 때 다시 적용하지는 않는다(값이 그대로다).
+  - **교차 전환은 온보딩 → 메인에만 건다:** `onboardingCompleted`를 0.3초 애니메이션과 함께 보낸다. 시작할 때의 `preparing` → 메인·온보딩은 전처럼 바로 보인다.
+    - 동기 effect(`.send(_:animation:)`)로 보내면 상태가 애니메이션 밖에서 반영돼 전환이 즉시 일어났다. `.run` 안에서 보낸다.
+    - 영상(30fps)으로 보면 메인은 0.3초에 걸쳐 나타나지만 온보딩 화면은 서서히 사라지지 않고 바로 빠진다(`NavigationStack`은 `opacity` 전환이 걸리지 않는다). 전에는 창 전체가 교차 전환됐다.
+    - 이름 화면의 키보드가 내려가는 동안 메인의 아래 버튼이 키보드 위로 밀려 올라갔다가 내려와서, 단어 둘러보기의 버튼 줄에 `ignoresSafeArea(.keyboard)`를 걸었다.
+  - **이름 화면의 화면 진입 기록:** 온보딩이 메인으로 바뀔 때 SwiftUI가 `NavigationStack`의 이름 화면을 한 번 더 만들었다 지워서 `OnboardingPetNameViewController` 기록(Amplitude 화면 조회 포함)이 메인 뒤에 한 번 더 남았다. 상태를 그대로 두고 화면만 빼도, 애니메이션을 꺼도 같았다. 이름 화면은 기록하기 전에 앱이 아직 온보딩 단계인지 루트 Store에서 읽는다(`OnboardingFlowView.isActive`). `.task`로 미뤄 취소를 확인하는 방법은 통하지 않았다.
+  - **Store와 컨테이너는 `AppDelegate`가 든다:** 둘 다 `lazy`다. 컨테이너는 UI 테스트 초기화 뒤 `didFinishLaunching`에서, Store는 루트 화면이 처음 읽을 때 만들어진다(실행 순서는 0-2 (f)에서 확인한 `didFinishLaunching` → scene 연결 → 루트 View).
+  - **UI 테스트 지원:** 초기화·시드는 `DanogotchiApp.init`이 아니라 `didFinishLaunching`에서 컨테이너를 만든 직후에 부른다(시드가 컨테이너를 쓴다). 학습 통계 바로 시작은 `AppFeature` 초기 상태로 바꾸지 않고, 전처럼 `StudyStatsFlowView`를 루트로 띄운다(`UITestingSupport.studyStatsStore`). 메인을 아래에 두면 준비하지 않은 저장소를 단어 둘러보기가 읽고 화면 진입 기록도 달라지기 때문이다.
+  - **씬 상태 기록:** `SceneDelegate`가 남기던 `scene: active`·`foreground`·`background`는 `AppDelegate`가 `UIScene` 알림을 받아 남긴다.
+  - **화면 크기 값:** `AppView`가 받는 자르기 비율과 배경 최대 픽셀은 전처럼 `MainDIContainer`·`SettingDIContainer`에서 읽는다. 쓰는 곳이 없어진 `AppDIContainer.makeOnboardingDIContainer`, `attach(window:)`, `OnboardingDIContainer.screenAspectRatio`는 지웠다.
+  - **`forwarding`:** 마지막으로 쓰던 `AppFlowCoordinator`가 없어져 `Reducer+Forwarding.swift`도 지웠다.
+  - **`scenePhase`:** SwiftUI `App` 아래에서는 캘린더가 앱 복귀 때 `inactive` → `active`를 받는다(임시 로그로 확인). 3-1에서 적은 "캘린더·학습 통계가 돌아올 때 새로고침하지 않는다"는 이 단계에서 없어졌다. 펫 화면은 `didBecomeActiveNotification`을 그대로 쓴다.
+  - **창 개수:** `UISceneConfigurations`를 지운 뒤 실행 중인 앱의 scene에는 `UIWindow`가 하나다(lldb로 확인).
+  - **다크로 저장한 뒤 다시 실행(A15):** 30fps 영상에서 런치 화면(시스템 모드를 따라 라이트)이 곧바로 다크 화면으로 넘어가고, 앱이 라이트로 그려진 프레임은 없다. 단어 카드는 버튼보다 한 프레임 늦게 보인다(단어를 effect로 읽는다).
+  - **테스트:** `AppFlowCoordinatorTests` 2개를 `AppFeatureTests` 2개로 옮겼다(준비 실패를 한 번 보고하고 재시도 알림, 재시도하면 다시 준비 / 온보딩 완료가 메인으로 바꿈). `WindowAppearanceApplierTests`는 scene에 붙은 창과 나중에 보이는 창으로 다시 썼다(1 → 2개). `LiveClientsTests`에 `appClient`를 더했고, 디스크 저장소를 열지 않도록 준비가 첫 단계에서 실패하는 컨테이너를 쓴다.
 - **2026-12-15 3-2에서 계획과 달라진 것:**
   - **iOS 17 경로는 확인하지 못했다:** iOS 17 런타임과 기기를 구하지 못했다(설치된 런타임은 26.5, 27.2). 가운데 벌로 옮기는 때를 0.35초 뒤로 잡는 iOS 17 경로는 코드만 있고 실행해 보지 않았다. 사용자에게 알린다.
   - **카드 페이저는 따로 둔 컴포넌트다:** `WordCardPager`(`Feature/ExploreVocab/Components/`)가 카드 id 배열과 카드 만드는 클로저를 받는다. 단어 구성이 바뀌면(id 배열이 달라지면) 가운데 벌의 첫 카드로 돌아간다. 한 장이면 넘기지 않는다.

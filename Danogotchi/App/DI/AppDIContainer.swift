@@ -7,14 +7,12 @@ import UIKit
 final class AppDIContainer {
     private let dependencies: AppDependencies
     private let databasePreparer: DatabasePreparing
-    private let appearanceApplier: WindowAppearanceApplier
 
     var reportError: @Sendable (Error) -> Void { dependencies.reportError }
 
     /// databasePreparer·reportError는 시작 실패 경로 테스트용
     init(
         screenPixelSize: CGSize,
-        window: UIWindow,
         databasePreparer: DatabasePreparing? = nil,
         reportError: @escaping @Sendable (Error) -> Void = { CrashReporter.record($0) }
     ) {
@@ -31,8 +29,6 @@ final class AppDIContainer {
                 }
             }
         )
-        let appearanceApplier = WindowAppearanceApplier(window: window)
-        self.appearanceApplier = appearanceApplier
         dependencies = AppDependencies(
             screenPixelSize: screenPixelSize,
             coreDataStack: coreDataStack,
@@ -42,16 +38,11 @@ final class AppDIContainer {
             userSettingsRepository: DefaultUserSettingsRepository(),
             vocabBookRepository: DefaultVocabBookRepository(context: coreDataStack.viewContext),
             petRepository: DefaultPetRepository(context: coreDataStack.viewContext),
-            appearanceApplier: appearanceApplier,
+            appearanceApplier: WindowAppearanceApplier(),
             analytics: DefaultAnalyticsTracker(),
             reportError: reportError
         )
         self.databasePreparer = databasePreparer ?? CoreDataPreparer(stack: coreDataStack)
-    }
-
-    /// 씬이 다시 연결되면 새 창에 화면 모드를 적용
-    func attach(window: UIWindow) {
-        appearanceApplier.window = window
     }
 
     func makeDatabasePreparer() -> DatabasePreparing {
@@ -84,10 +75,13 @@ final class AppDIContainer {
 
     func installLiveClients(into values: inout DependencyValues) {
         dependencies.installLiveClients(into: &values)
-    }
-
-    func makeOnboardingDIContainer() -> OnboardingDIContainer {
-        OnboardingDIContainer(dependencies: dependencies)
+        values.appClient = .live(
+            databasePreparer: databasePreparer,
+            recordStoreContext: { [self] in recordStoreContextForCrashReports() },
+            studyReminderUseCase: makeStudyReminderUseCase(),
+            onboardingProgressUseCase: makeOnboardingProgressUseCase(),
+            reportError: reportError
+        )
     }
 
     func makeMainDIContainer() -> MainDIContainer {

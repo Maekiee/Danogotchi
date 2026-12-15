@@ -10,8 +10,6 @@ final class OnboardingDIContainer {
         self.dependencies = dependencies
     }
 
-    var screenAspectRatio: CGFloat { dependencies.screenPixelSize.width / dependencies.screenPixelSize.height }
-
     func makeOnboardingProgressUseCase() -> OnboardingProgressUseCase {
         dependencies.makeOnboardingProgressUseCase()
     }

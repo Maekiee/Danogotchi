@@ -63,6 +63,8 @@ struct ExploreVocabView: View {
         .padding(.horizontal, AppSpacing.space20)
         .padding(.top, AppSpacing.space8)
         .padding(.bottom, AppSpacing.space20)
+        // 온보딩의 키보드가 내려가는 동안 아래 버튼이 밀려 올라가지 않게 한다
+        .ignoresSafeArea(.keyboard)
     }
 
     private var startLearningButton: some View {

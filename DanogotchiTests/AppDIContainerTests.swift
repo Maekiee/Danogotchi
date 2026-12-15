@@ -6,15 +6,12 @@ import UIKit
 @MainActor
 final class AppDIContainerTests {
     @Test func everyFeatureContainerBuildsItsScreens() {
-        let app = AppDIContainer(screenPixelSize: CGSize(width: 1179, height: 2556), window: UIWindow())
+        let app = AppDIContainer(screenPixelSize: CGSize(width: 1179, height: 2556))
 
         _ = app.makeDatabasePreparer()
         _ = app.makeStudyReminderUseCase()
         _ = app.makeAppearanceModeUseCase()
         _ = app.makeOnboardingProgressUseCase()
-
-        let onboarding = app.makeOnboardingDIContainer()
-        _ = onboarding.makeOnboardingProgressUseCase()
 
         _ = app.makeMainDIContainer()
     }
