@@ -1,7 +1,6 @@
 import ComposableArchitecture
 import Foundation
 import OSLog
-import UIKit
 
 /// Composition Root, 앱 스코프 인스턴스와 기능별 컨테이너 생성
 final class AppDIContainer {

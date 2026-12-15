@@ -2,7 +2,6 @@ import ComposableArchitecture
 import OSLog
 import PhotosUI
 import SwiftUI
-import UIKit
 
 @Reducer
 struct PhotoThemeFeature {

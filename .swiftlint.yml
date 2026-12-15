@@ -7,7 +7,7 @@ disabled_rules:
   - todo
   - nesting
   - function_parameter_count
-  - closure_parameter_position   # DiffableDataSource 클로저 매개변수를 줄마다 나누는 스타일 유지
+  - closure_parameter_position   # 여러 줄 캡처 목록 뒤에 매개변수를 두는 스타일 유지
 
 opt_in_rules:
   # 안전성
@@ -29,9 +29,6 @@ opt_in_rules:
   # UIKit·SwiftUI
   - overridden_super_call
   - prohibited_super_call
-  - prohibited_interface_builder
-  - private_action
-  - private_outlet
   - private_subject
   - private_swiftui_state
   - legacy_uigraphics_function
@@ -118,13 +115,8 @@ custom_rules:
     severity: error
   ui_framework_in_domain_core:
     included: '/Danogotchi/(Domain|Core)/'
-    regex: '^import\s+(UIKit|SwiftUI|SnapKit|ComposableArchitecture)\b'
+    regex: '^import\s+(UIKit|SwiftUI|ComposableArchitecture)\b'
     message: "Domain·Core는 UI 프레임워크를 모른다"
-    severity: error
-  rx_below_presentation:
-    included: '/Danogotchi/(Domain|Data|Core|Util)/'
-    regex: '^import\s+(RxSwift|RxCocoa|RxRelay)\b'
-    message: "RxSwift는 Feature·DesignSystem에서만 — Domain·Data는 async로 노출한다"
     severity: error
   presentation_persistence_import:
     included: '/Danogotchi/(Feature|DesignSystem)/'
@@ -133,7 +125,7 @@ custom_rules:
     severity: error
   presentation_lib_below:
     included: '/Danogotchi/(Data|Util)/'
-    regex: '^import\s+(SwiftUI|SnapKit|ComposableArchitecture|Toast)\b'
+    regex: '^import\s+(SwiftUI|ComposableArchitecture)\b'
     message: "Data·Util은 화면 라이브러리를 import하지 않는다"
     severity: error
   data_types_outside_data:
@@ -160,7 +152,12 @@ custom_rules:
     match_kinds: [identifier, typeidentifier]
     message: "DesignSystem 토큰은 Feature·DesignSystem에서만 쓴다"
     severity: error
-  hosting_controller_subclass:
-    regex: '\bclass\s+\w+[^{\n]*:[^{\n]*\bUIHostingController\b'
-    message: "UIHostingController 서브클래스 금지 — Coordinator가 rootView로 감싼다"
+  uikit_in_presentation:
+    included: '/Danogotchi/(Feature|DesignSystem)/'
+    excluded:
+      - '/Danogotchi/DesignSystem/Tokens/AppearanceMode\+Style\.swift'
+      - '/Danogotchi/Feature/Setting/Components/(MailComposeView|SafariView)\.swift'
+      - '/Danogotchi/Feature/PhotoTheme/View/PhotoCropView\.swift'
+    regex: '^import\s+UIKit\b'
+    message: "Feature·DesignSystem은 UIKit을 import하지 않는다 — 허용 목록은 spec 006 '남는 UIKit'"
     severity: error

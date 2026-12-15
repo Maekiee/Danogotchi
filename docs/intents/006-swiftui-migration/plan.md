@@ -374,8 +374,8 @@ Status: approved
   - **지우기:** `SceneDelegate`, `AppFlowCoordinator`, `Feature/Common/Coordinator.swift`
   - **테스트:** `AppFlowCoordinatorTests` 2 → `AppFeatureTests`. `AppDIContainerTests`는 ViewModel 대신 클라이언트를 만든다.
   - 확인: UI 테스트 전체 통과. 다크 모드로 저장한 뒤 다시 실행해 첫 프레임 스크린샷(A15). 설치 직후 실행(A1).
-- [ ] 3-4. 정리
-  - 브랜치 `refactor/swiftui-cleanup`
+- [x] 3-4. 정리
+  - 브랜치 `refactor/swiftui-app`
   - **UIKit 잔여 코드:**
     - `UIKitAppColor`, `UIKitAppFont`, `UIKit*` 컴포넌트 6개, `Feature/Common/`의 UIKit 파일 8개를 지운다.
     - `CardDisplayable`은 쓰는 곳이 없으면 지운다.
@@ -390,7 +390,7 @@ Status: approved
   - **문서:** `docs/test-types.md` 규칙에 "UI 테스트의 요소 찾기는 `DanogotchiUITests/Screens/` 화면 객체에 둔다"를 더한다.
   - 확인: spec 성공 기준의 `grep` 4개, SwiftLint, `swiftformat --lint`, Unit·Integration·UI 전체
 - [ ] 3-5. 비교 자료와 전체 확인
-  - 브랜치 `docs/swiftui-migration-record`
+  - 브랜치 `refactor/swiftui-app`
   - **비교 자료:** `docs/swiftui-migration.md`의 "후" 칸을 0-1과 같은 조건으로 채운다. 테스트 대응표 요약과 0-2 요소 종류 표도 넣는다.
   - **전체 확인:**
     - `/verify pr`로 전체 흐름을 확인한다.
@@ -514,6 +514,15 @@ Status: approved
 - UIKit 레이아웃 테스트 3개는 지운다. 위 표에 이유를 적었다.
 
 ## 계획 변경 기록 (Deviations)
+- **2026-12-15 3-4에서 계획과 달라진 것:**
+  - **허용 목록 밖 `import UIKit` 하나(사용자 결정 대기):** `App/DI/AppEnvProvider.swift`가 문의 메일 본문의 기기·OS 버전에 `UIDevice`를 쓴다. 마이그레이션 전부터 있던 파일이고 화면 코드가 아니지만 spec "남는 UIKit" 표에 없다. Foundation에는 같은 값(`iPhone`·`iPad`)을 주는 API가 없어 그대로 두었다. spec 성공 기준의 `grep -rl "^import UIKit" Danogotchi`에는 이 파일이 하나 더 나온다. 표에 더할지, 값을 `AppDelegate`에서 읽어 넘길지는 사용자가 정한다.
+  - **`CardDisplayable`은 남긴다:** `VocabDisplayInfo`의 `cardTitle` 등을 단어 둘러보기와 단어장 상세 카드가 쓴다.
+  - **`import UIKit`만 뺀 파일:** `AppBorder`·`AppRadius`·`AppSpacing`(`CGFloat`만 써서 `CoreGraphics`로 바꿈), `AppDependencies`, `AppDIContainer`, `PhotoThemeFeature`. `PhotoThemeFeature`는 자른 사진을 `UIImage`로 들고 있고, 다른 SwiftUI 화면처럼 `SwiftUI`가 다시 내보내는 타입을 쓴다.
+  - **펫 화면의 앱 복귀 새로 고침:** `didBecomeActiveNotification` 대신 캘린더·학습 통계처럼 `scenePhase`를 본다. Feature에 남은 `UIApplication` 사용과 `UIHostingController`를 말하던 주석이 없어진다. 펫 화면을 띄운 채 다른 앱에 다녀오면 `inactive` → `background` → `inactive` → `active`가 오는 것을 임시 로그로 확인했다.
+  - **`closure_parameter_position`은 끈 채로 둔다:** 켜면 여러 줄 캡처 목록 뒤에 매개변수를 둔 두 곳(`QuizFeature`, `QuizFeatureTests`)이 걸린다. 주석만 고쳤다.
+  - **린트 규칙의 패키지 이름:** `ui_framework_in_domain_core`·`presentation_lib_below`의 정규식에서 지운 패키지(`SnapKit`, `Toast`)를 뺐다.
+  - **`Coordinator`라는 이름이 남는 곳:** `MailComposeView`의 `makeCoordinator()`·`Coordinator`(`UIViewControllerRepresentable`의 API 이름)와 Core Data의 `persistentStoreCoordinator`다. 화면 전환을 맡는 Coordinator는 없다.
+  - **브랜치:** 3단계는 PR 하나라 3-4·3-5도 `refactor/swiftui-app`에 커밋한다.
 - **2026-12-15 3-3에서 계획과 달라진 것:**
   - **시작 준비는 클라이언트 하나다:** `AppClient.start`가 데이터 준비 → 크래시 맥락 기록 → 학습 알림 재예약 → 온보딩 완료 확인을 전과 같은 순서로 하고, 처음 보일 흐름(`onboarding(hasSelectedTheme:)` 또는 `main`)을 돌려준다. `AppFeature`는 실패하면 한 번 보고하고 `failed`와 재시도 알림으로 간다. live 값은 `AppDIContainer.installLiveClients`가 넣는다.
   - **저장한 화면 모드는 `didFinishLaunching`에서 정한다:** `WindowAppearanceApplier`가 모드를 기억해, 연결된 scene의 창과 그 뒤에 보이는 창(`UIWindow.didBecomeVisibleNotification`)에 적용한다. 재시도할 때 다시 적용하지는 않는다(값이 그대로다).

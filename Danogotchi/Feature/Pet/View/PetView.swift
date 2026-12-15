@@ -3,6 +3,7 @@ import SwiftUI
 
 struct PetView: View {
     @Bindable var store: StoreOf<PetFeature>
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
@@ -38,9 +39,8 @@ struct PetView: View {
             CrashReporter.screenDidAppear("PetViewController")
             store.send(.refresh)
         }
-        // UIHostingController로 띄운 화면에서는 scenePhase가 바뀌지 않아 알림으로 받는다
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-            store.send(.refresh)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { store.send(.refresh) }
         }
     }
 

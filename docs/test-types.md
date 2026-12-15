@@ -43,3 +43,4 @@
 - 실제 API를 호출하는 자동 테스트는 이름을 `*LiveTests`로 하고 `LIVE_TESTS=1`일 때만 실행되게 한다. `DanogotchiTests`의 Live suite에는 `.tags(.live)`와 `.enabled(if: ProcessInfo.processInfo.environment["LIVE_TESTS"] == "1")`을 붙인다.
 - Live가 실패하면 API 응답이 바뀌었는지 먼저 확인하고 병합을 판단한다.
 - 4단계에서 찾은 핵심 시나리오는 작업 브랜치에서 UI Test(XCUITest)로 옮겨 develop PR로 반영한다.
+- UI 테스트의 요소 찾기는 `DanogotchiUITests/Screens/` 화면 객체에 둔다.
