@@ -6,20 +6,21 @@ UIKit+RxSwift 화면을 SwiftUI+TCA로 옮기며 전후를 비교한 자료다. 
 
 - 로컬: Xcode 27.2, iPhone 17 시뮬레이터(iOS 27.2), `Danogotchi-dev` 스킴
 - "전"은 2026-12-14, `develop/v2.6.0`(`eb0b704`)에 화면 진입 로그만 더한 상태다.
+- "후"는 2026-12-15, `refactor/swiftui-app`(`3d520aa`, plan 3-4까지 끝낸 상태)다.
 - 줄 수와 파일 수는 `Danogotchi/App/Secret/`을 뺀 값이다.
 
 ## 코드 규모
 
 | 레이어 | 전: 파일 | 전: 줄 | 후: 파일 | 후: 줄 |
 |---|---|---|---|---|
-| App | 19 | 1,493 | | |
-| Feature | 86 | 8,750 | | |
-| DesignSystem | 19 | 780 | | |
-| Core | 7 | 343 | | |
-| Data | 41 | 1,747 | | |
-| Domain | 91 | 2,257 | | |
-| Util | 8 | 300 | | |
-| 합계 | 271 | 15,670 | | |
+| App | 19 | 1,493 | 17 | 1,097 |
+| Feature | 86 | 8,750 | 102 | 6,947 |
+| DesignSystem | 19 | 780 | 27 | 879 |
+| Core | 7 | 343 | 7 | 343 |
+| Data | 41 | 1,747 | 41 | 1,747 |
+| Domain | 91 | 2,257 | 91 | 2,257 |
+| Util | 8 | 300 | 8 | 300 |
+| 합계 | 271 | 15,670 | 293 | 13,570 |
 
 - 세는 방법: `find Danogotchi/<레이어> -name '*.swift' -not -path '*/Secret/*'`의 파일 수와 `wc -l` 합
 
@@ -27,22 +28,23 @@ UIKit+RxSwift 화면을 SwiftUI+TCA로 옮기며 전후를 비교한 자료다. 
 
 | import | 전 | 후 |
 |---|---|---|
-| `UIKit` | 65 (App 9, Feature 39, DesignSystem 14, Data 1, Util 2) | |
-| `RxSwift`·`RxCocoa` | 30 (Feature 29, DesignSystem 1) | |
-| `SnapKit` | 23 (Feature 22, DesignSystem 1) | |
-| `Toast` | 1 | |
-| `IQKeyboardManagerSwift` | 1 | |
-| `SwiftUI` | 30 (App 2, Feature 28) | |
-| `ComposableArchitecture` | 9 (App 2, Feature 7) | |
+| `UIKit` | 65 (App 9, Feature 39, DesignSystem 14, Data 1, Util 2) | 8 (App 3, Feature 1, DesignSystem 1, Data 1, Util 2) |
+| `RxSwift`·`RxCocoa` | 30 (Feature 29, DesignSystem 1) | 0 |
+| `SnapKit` | 23 (Feature 22, DesignSystem 1) | 0 |
+| `Toast` | 1 | 0 |
+| `IQKeyboardManagerSwift` | 1 | 0 |
+| `SwiftUI` | 30 (App 2, Feature 28) | 77 (App 1, Feature 62, DesignSystem 14) |
+| `ComposableArchitecture` | 9 (App 2, Feature 7) | 67 (App 9, Feature 58) |
 
 - 세는 방법: `grep -rlE --include='*.swift' --exclude-dir=Secret '^import <이름>' Danogotchi | wc -l`
+- "후"의 `UIKit` 8개 가운데 7개는 spec "남는 UIKit" 표의 파일이다. 나머지 하나는 `App/DI/AppEnvProvider.swift`(문의 메일 본문의 기기·OS 버전에 `UIDevice`를 씀)로, 표에 없어 사용자 결정을 기다린다.
 
 ## 패키지
 
 | | 전 | 후 |
 |---|---|---|
-| 직접 의존 패키지 | 8 (SnapKit, RxSwift, Toast-Swift, IQKeyboardManager, firebase-ios-sdk, swift-composable-architecture, SwiftLintPlugins, Amplitude-Swift) | |
-| `Package.resolved` pins | 42 | |
+| 직접 의존 패키지 | 8 (SnapKit, RxSwift, Toast-Swift, IQKeyboardManager, firebase-ios-sdk, swift-composable-architecture, SwiftLintPlugins, Amplitude-Swift) | 4 (firebase-ios-sdk, swift-composable-architecture, SwiftLintPlugins, Amplitude-Swift) |
+| `Package.resolved` pins | 42 | 31 |
 
 - 직접 의존은 `project.pbxproj`의 `XCRemoteSwiftPackageReference` 수다.
 
@@ -50,24 +52,38 @@ UIKit+RxSwift 화면을 SwiftUI+TCA로 옮기며 전후를 비교한 자료다. 
 
 | 항목 | 전 | 후 |
 |---|---|---|
-| 클린 빌드 (Debug, 3회) | 36 / 30 / 30초, 중앙값 30초 | |
-| Release `.app` 크기 | 91.8MB (실행 파일 51.9MB, arm64) | |
+| 클린 빌드 (Debug, 3회) | 36 / 30 / 30초, 중앙값 30초 | 33 / 28 / 28초, 중앙값 28초 |
+| Release `.app` 크기 | 91.8MB (실행 파일 51.9MB, arm64) | 87.5MB (실행 파일 47.9MB, arm64) |
 
 - 클린 빌드: `xcodebuild … clean` 뒤 `xcodebuild … build`에 걸린 시간이다. 패키지도 다시 빌드한다.
-- 앱 크기: `xcodebuild … -configuration Release ONLY_ACTIVE_ARCH=YES build`로 만든 시뮬레이터용 `Danogotchi.app`의 `du -sk` 값(93,956KB)이다.
+- 앱 크기: `xcodebuild … -configuration Release ONLY_ACTIVE_ARCH=YES build`로 만든 시뮬레이터용 `Danogotchi.app`의 `du -sk` 값(93,956KB)이다. "후"는 89,612KB다.
 
 ## 테스트 수와 시간
 
 | 실행 | 전: 테스트 수 | 전: 시간 | 후: 테스트 수 | 후: 시간 |
 |---|---|---|---|---|
-| Unit 플랜 | 375 (통과 368, 예상된 실패 7) | 6.7 / 5.8 / 5.8초, 중앙값 5.8초 | | |
-| Integration 플랜 | 99 | 4.4 / 4.4 / 4.3초, 중앙값 4.4초 | | |
-| UI 전체 (`-only-testing:DanogotchiUITests`) | 43 (통과 42, 건너뜀 1) | 282.1초 | | |
+| Unit 플랜 | 375 (통과 368, 예상된 실패 7) | 6.7 / 5.8 / 5.8초, 중앙값 5.8초 | 415 (통과 408, 예상된 실패 7) | 8.0 / 6.8 / 6.8초, 중앙값 6.8초 |
+| Integration 플랜 | 99 | 4.4 / 4.4 / 4.3초, 중앙값 4.4초 | 100 | 6.7 / 4.3 / 4.3초, 중앙값 4.3초 |
+| UI 전체 (`-only-testing:DanogotchiUITests`) | 43 (통과 42, 건너뜀 1) | 282.1초 | 43 (통과 42, 건너뜀 1) | 289.8초 |
 
 - `build-for-testing` 한 번 뒤 `test-without-building`으로 실행했다.
 - 시간: `xcrun xcresulttool get test-results summary`의 `finishTime - startTime`
 - UI 전체는 테스트 플랜 설정대로 시뮬레이터 클론에 나눠 돌았고, `-retry-tests-on-failure -test-iterations 2`를 붙였다. 건너뜀 1개는 `LiveSmokeUITests`다.
-- 파일 수: `DanogotchiTests` 97개 9,467줄, `DanogotchiUITests` 12개 1,290줄
+- 파일 수: "전" `DanogotchiTests` 97개 9,467줄, `DanogotchiUITests` 12개 1,290줄. "후" `DanogotchiTests` 105개 9,660줄, `DanogotchiUITests` 27개 1,696줄(화면 객체 `Screens/` 포함)
+- "후"의 UI 전체에서 재시도한 테스트는 없다.
+
+## 테스트 방식
+
+| 전 | 후 |
+|---|---|
+| RxSwift ViewModel 테스트 92개(14개 파일): 입력 Relay에 값을 넣고 출력 Driver를 모아 확인 | `<화면>FeatureTests`의 `TestStore` 테스트: 액션을 보내고 State와 받은 액션을 확인. 의존성은 `withDependencies`로 넣는다 |
+| Coordinator 테스트 8개: 화면 타입과 `modalPresentationStyle`을 확인 | `QuizFlowFeatureTests`·`SettingFlowFeatureTests`·`AppFeatureTests`: `path`·`destination`·`phase` State를 확인 |
+| 스프라이트 `CALayer` 테스트 7개: 레이어에 붙은 `CAKeyframeAnimation`을 확인 | `SpriteAnimationTests` 6개: 시각별 프레임 번호를 주는 순수 함수를 확인 |
+| `WaterfallLayoutTests` 5개 | `WaterfallColumnsTests` 2개. UIKit 레이아웃 구조만 보던 3개는 지웠다 |
+| UI 테스트 43개: 테스트 본문에서 `app.` 쿼리로 요소를 찾음 | 같은 43개(이름·시나리오·단언 유지). 요소 찾기는 `DanogotchiUITests/Screens/` 화면 객체에 둔다 |
+
+- 테스트별 대응은 `docs/intents/006-swiftui-migration/plan.md`의 "테스트 대응표"에 있다.
+- SwiftUI 요소가 XCUITest에서 어떤 종류로 보이는지는 아래 "시험 결과 (b)" 표에 있다.
 
 ## 화면 진입 기록 기준
 
@@ -212,6 +228,32 @@ grep -oE 'screen: [A-Za-z0-9_]+' screen.log
 
 - 문의하기의 메일 작성 화면은 시뮬레이터에 메일 계정이 없어 띄우지 못했다. 닫을 때 `SettingTabViewController`가 다시 기록되는지는 확인하지 못했다.
 - spec A1~A19 가운데 화면이 바뀌는 조작은 위 UI 테스트와 이 경로에 모두 들어 있다. A5(데이터 준비 실패 알림), A8(카드 넘기기), A15~A17(화면 모드, 런치 화면)은 화면 진입 기록이 생기지 않는다.
+
+### 마이그레이션 뒤 비교 (plan 3-5)
+
+- 3-4까지 끝낸 빌드(`3d520aa`)로 UI 테스트 43개를 하나씩(재시도 없이) 돌려 같은 방법으로 모았다. 43개 모두 통과했고, `screen:` 순서가 위 표와 모두 같다.
+- "직접 조작한 경로"도 다시 조작했다. 순서가 같다(내 사진 화면에서 사진 선택기가 한 번 자동으로 열린다).
+- UI 테스트가 다루지 않는 인수 조건은 시뮬레이터에서 직접 확인했다.
+
+| 인수 조건 | 확인한 것 |
+|---|---|
+| A5 | 데이터 준비를 한 번 실패시키는 임시 코드로 실행 → "데이터 준비 실패" 알림 → "재시도" → 단어 둘러보기. 임시 코드는 커밋하지 않았다 |
+| A8 | 3-2에서 카드 20장을 빠르게 넘겨 위 45회·아래 25회 모두 한 장씩 넘어가고 끝에서 처음으로 이어졌다. 느리게(350pt/1초) 끌면 22회 중 3회가 제자리로 돌아왔다(전 화면과 비교하지 않음) |
+| A15 | 시스템 라이트·앱 다크로 다시 실행하면 런치 화면 뒤 첫 프레임부터 다크다(3-3, 30fps 영상). 문의하기의 "메일 전송 실패" 알림과 개인정보 처리방침 Safari 화면이 다크다 |
+| A16 | 화면 모드를 "시스템"으로 되돌리고 설정을 닫으면 단어 둘러보기가 라이트다 |
+| A17 | Release `.app`에 `.storyboardc`가 없다 |
+| A23 | Feature 파일에 `import UIKit`을 넣으면 `uikit_in_presentation` 오류가 난다(넣어 보고 되돌림) |
+
+- **확인하지 못한 것:**
+  - iOS 17: 런타임을 설치하지 못해 실행하지 못했다. 단어 카드의 iOS 17 경로(0.35초 뒤 가운데로 옮김)도 실행해 보지 못했다.
+  - iOS 26.5: `swift-collections` 1.7.0이 이 OS에서 실행 직후 죽는 문제(아래 "시험 중에 찾은 문제")가 남아 있어 확인하지 못했다.
+  - 메일 작성 화면: 시뮬레이터에 메일 계정이 없어 띄우지 못했다.
+  - 앱스토어 리뷰 링크, 실제 기기의 CPU 사용량
+- **전과 달라진 것:**
+  - 온보딩 → 메인: 메인은 0.3초에 걸쳐 나타나지만 온보딩 화면은 서서히 사라지지 않고 바로 빠진다.
+  - 단어 카드: 블러가 `Material`이라 전보다 불투명하게 보인다(spec에서 받아들인 차이).
+  - 단어 둘러보기 위에 전체 화면 기능이 떠 있는 동안 아래의 단어 카드는 접근성 트리에서 뺀다.
+  - 캘린더·학습 통계: 다른 앱에 다녀오면 새로 고친다(전에는 `UIHostingController` 안에서 `scenePhase`가 바뀌지 않아 새로 고치지 않았다).
 
 ## 시험 결과 (plan 0-2)
 

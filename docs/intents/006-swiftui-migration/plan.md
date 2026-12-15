@@ -389,7 +389,7 @@ Status: approved
     - `closure_parameter_position` 비활성화 주석의 근거(DiffableDataSource)가 없어졌으므로 규칙을 켜고 린트가 통과하는지 본다. 통과하지 않으면 주석만 고친다.
   - **문서:** `docs/test-types.md` 규칙에 "UI 테스트의 요소 찾기는 `DanogotchiUITests/Screens/` 화면 객체에 둔다"를 더한다.
   - 확인: spec 성공 기준의 `grep` 4개, SwiftLint, `swiftformat --lint`, Unit·Integration·UI 전체
-- [ ] 3-5. 비교 자료와 전체 확인
+- [x] 3-5. 비교 자료와 전체 확인
   - 브랜치 `refactor/swiftui-app`
   - **비교 자료:** `docs/swiftui-migration.md`의 "후" 칸을 0-1과 같은 조건으로 채운다. 테스트 대응표 요약과 0-2 요소 종류 표도 넣는다.
   - **전체 확인:**
@@ -514,6 +514,11 @@ Status: approved
 - UIKit 레이아웃 테스트 3개는 지운다. 위 표에 이유를 적었다.
 
 ## 계획 변경 기록 (Deviations)
+- **2026-12-15 3-5에서 계획과 달라진 것:**
+  - **A1~A19 확인 방법:** 0-1과 같이 UI 테스트 43개를 하나씩 돌려 `screen:` 순서를 비교했다. UI 테스트가 다루지 않는 것(설정 → 배경 테마 → 내 사진 경로, A5, A15의 알림·Safari, A16)만 시뮬레이터에서 직접 조작했다. 결과는 `docs/swiftui-migration.md` "마이그레이션 뒤 비교"에 있다.
+  - **A5:** 실패를 만드는 DEBUG 시드가 없어, 데이터 준비를 한 번 실패시키는 임시 코드로 확인하고 되돌렸다.
+  - **확인하지 못한 것:** iOS 17(런타임 없음), iOS 26.5(`swift-collections` 문제), 메일 작성 화면(메일 계정 없음). A15의 "알림"은 앱 안의 알림창으로 확인했다.
+  - **"후" 칸의 기준 커밋:** 3-4 커밋(`3d520aa`)이다. 리뷰에서 코드가 바뀌어도 다시 재지 않는다.
 - **2026-12-15 3-4에서 계획과 달라진 것:**
   - **허용 목록 밖 `import UIKit` 하나(사용자 결정 대기):** `App/DI/AppEnvProvider.swift`가 문의 메일 본문의 기기·OS 버전에 `UIDevice`를 쓴다. 마이그레이션 전부터 있던 파일이고 화면 코드가 아니지만 spec "남는 UIKit" 표에 없다. Foundation에는 같은 값(`iPhone`·`iPad`)을 주는 API가 없어 그대로 두었다. spec 성공 기준의 `grep -rl "^import UIKit" Danogotchi`에는 이 파일이 하나 더 나온다. 표에 더할지, 값을 `AppDelegate`에서 읽어 넘길지는 사용자가 정한다.
   - **`CardDisplayable`은 남긴다:** `VocabDisplayInfo`의 `cardTitle` 등을 단어 둘러보기와 단어장 상세 카드가 쓴다.
