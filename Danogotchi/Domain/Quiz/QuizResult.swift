@@ -1,6 +1,6 @@
 import Foundation
 
-struct QuizResult {
+struct QuizResult: Equatable {
     let correct: Int
     let total: Int
     let incorrectWords: [Vocab]

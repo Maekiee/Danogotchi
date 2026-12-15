@@ -16,6 +16,7 @@ enum AppFont {
 
         static let largeDisplay = Self(weight: .bold, size: 32)
         static let display = Self(weight: .bold, size: 28)
+        static let screenTitle = Self(weight: .semibold, size: 28)
         static let title1 = Self(weight: .bold, size: 24)
         static let title2 = Self(weight: .semibold, size: 20)
         static let title3 = Self(weight: .semibold, size: 18)
@@ -41,6 +42,7 @@ enum AppFont {
 
     static var largeDisplay: Font { fixed(.largeDisplay) }
     static var display: Font { fixed(.display) }
+    static var screenTitle: Font { fixed(.screenTitle) }
     static var title1: Font { fixed(.title1) }
     static var title2: Font { fixed(.title2) }
     static var title3: Font { fixed(.title3) }

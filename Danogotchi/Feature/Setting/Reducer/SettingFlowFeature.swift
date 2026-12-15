@@ -1,0 +1,126 @@
+import ComposableArchitecture
+import Foundation
+
+/// 설정 → 배경 테마 검색 → 내 사진 테마, 문의 메일과 개인정보 처리방침
+@Reducer
+struct SettingFlowFeature {
+    static let appStoreURL = URL(string: "itms-apps://itunes.apple.com/app/6753820016")
+    static let privacyPolicyURL = URL(
+        string: "https://nebulous-coffee-e6d.notion.site/27ef47543db2800eb0d0d6e910c09cfc?source=copy_link"
+    )
+
+    @Reducer(state: .equatable)
+    enum Path {
+        case searchTheme(SearchThemeFeature)
+        case photoTheme(PhotoThemeFeature)
+    }
+
+    @ObservableState
+    struct State: Equatable {
+        var setting = SettingFeature.State()
+        var path = StackState<Path.State>()
+        /// 값이 있으면 메일 작성 화면을 띄운다
+        var mailBody: String?
+        /// 메일을 보내고 작성 화면이 닫히는 중
+        var isMailSent = false
+        var isPrivacyPolicyPresented = false
+        @Presents var alert: AlertState<Never>?
+    }
+
+    enum Action: BindableAction {
+        case setting(SettingFeature.Action)
+        case path(StackActionOf<Path>)
+        case binding(BindingAction<State>)
+        /// 메일을 보낼 수 없으면 nil
+        case inquiryResponse(mailBody: String?)
+        /// 보냈으면 true, 전송 실패면 오류
+        case mailFinished(Result<Bool, Error>)
+        case mailDismissed
+        case alert(PresentationAction<Never>)
+        case delegate(Delegate)
+
+        @CasePathable
+        enum Delegate: Equatable {
+            case close
+        }
+    }
+
+    @Dependency(\.settingClient) var client
+    @Dependency(\.openURL) var openURL
+
+    var body: some ReducerOf<Self> {
+        BindingReducer()
+        Scope(state: \.setting, action: \.setting) { SettingFeature() }
+        Reduce { state, action in
+            switch action {
+            case .setting(.delegate(.close)):
+                return .send(.delegate(.close))
+
+            case let .setting(.delegate(.menuTapped(menu))):
+                return open(menu, state: &state)
+
+            case let .inquiryResponse(mailBody):
+                state.mailBody = mailBody
+                if mailBody == nil {
+                    state.alert = .notice(
+                        title: TextState("메일 전송 실패"),
+                        TextState("기기에 메일 계정이 설정되어 있지 않습니다. 아이폰 '설정' 앱에서 메일 계정을 추가해주세요.")
+                    )
+                }
+                return .none
+
+            case let .mailFinished(result):
+                state.mailBody = nil
+                switch result {
+                case let .success(isSent): state.isMailSent = isSent
+                case let .failure(error): client.reportError(error)
+                }
+                return .none
+
+            case .mailDismissed:
+                // 작성 화면이 닫힌 뒤에 알린다
+                guard state.isMailSent else { return .none }
+                state.isMailSent = false
+                state.alert = .notice(title: TextState("메일 전송 성공"), TextState("메일이 성공적으로 전송 되었습니다."))
+                return .none
+
+            case let .path(.element(id, .searchTheme(.delegate(.themeSaved)))):
+                state.path.pop(from: id)
+                return .none
+
+            case .path(.element(_, .searchTheme(.delegate(.myPhotoTapped)))):
+                state.path.append(.photoTheme(PhotoThemeFeature.State()))
+                return .none
+
+            case .path(.element(_, .photoTheme(.delegate(.themeSaved)))):
+                state.path.removeAll()
+                return .none
+
+            case .setting, .path, .binding, .alert, .delegate:
+                return .none
+            }
+        }
+        .forEach(\.path, action: \.path)
+        .ifLet(\.$alert, action: \.alert)
+    }
+
+    private func open(_ menu: SettingMenu.Action, state: inout State) -> Effect<Action> {
+        switch menu {
+        case .searchTheme:
+            state.path.append(.searchTheme(SearchThemeFeature.State(mode: .settings)))
+            return .none
+        case .inquiry:
+            return .run { [client] send in
+                await send(.inquiryResponse(mailBody: client.canSendMail() ? client.mailBody() : nil))
+            }
+        case .appStore:
+            guard let url = Self.appStoreURL else { return .none }
+            return .run { [openURL] _ in await openURL(url) }
+        case .privacyPolicy:
+            state.isPrivacyPolicyPresented = true
+            return .none
+        case .studyReminder, .appearanceMode, .appVersion:
+            return .none
+        }
+    }
+}

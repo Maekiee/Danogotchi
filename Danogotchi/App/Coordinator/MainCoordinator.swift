@@ -28,103 +28,56 @@ final class MainCoordinator: Coordinator {
 
 extension MainCoordinator: ExploreVocabViewControllerDelegate {
     func exploreVocabDidTapLibrary() {
-        let nav = UINavigationController()
-        nav.modalPresentationStyle = .fullScreen
-        let libraryCoordinator = LibraryCoordinator(
-            container: container.makeLibraryDIContainer(),
-            navigationController: nav
-        )
-        libraryCoordinator.delegate = self
-        addChild(libraryCoordinator)
-        libraryCoordinator.start()
-        navigationController.present(nav, animated: true)
-    }
-    
-    func exploreVocabDidTapSetting() {
-        let nav = UINavigationController()
-        nav.modalPresentationStyle = .fullScreen
-        let settingCoordinator = SettingCoordinator(
-            container: container.makeSettingDIContainer(),
-            navigationController: nav
-        )
-        settingCoordinator.delegate = self
-        addChild(settingCoordinator)
-        settingCoordinator.start()
-        navigationController.present(nav, animated: true)
-    }
-    
-    /// 학습 통계
-    func didTapCalendarButton() {
-        let nav = UINavigationController()
-        let onDelegate: @MainActor @Sendable (CalendarFeature.Action.Delegate) -> Void = { [weak self, weak nav] event in
-            guard let nav else { return }
-            switch event {
-            case .close: nav.presentingViewController?.dismiss(animated: true)
-            case let .navigate(destination): self?.showStudyStats(destination, in: nav)
-            }
+        let onDelegate: @MainActor @Sendable (LibraryFlowFeature.Action.Delegate) -> Void = { [weak self] _ in
+            self?.navigationController.dismiss(animated: true)
         }
-        let store = Store(initialState: CalendarFeature.State()) {
-            CalendarFeature().forwarding(\.delegate, to: onDelegate)
+        let store = Store(initialState: LibraryFlowFeature.State()) {
+            LibraryFlowFeature().forwarding(\.delegate, to: onDelegate)
         }
-        let vc = UIHostingController(rootView: CalendarView(store: store))
-        
-        nav.setViewControllers([vc], animated: false)
-        nav.modalPresentationStyle = .fullScreen
-        navigationController.present(nav, animated: true)
+        let vc = UIHostingController(rootView: LibraryFlowView(store: store))
+        vc.modalPresentationStyle = .fullScreen
+        navigationController.present(vc, animated: true)
     }
 
-    private func showStudyStats(_ destination: StudyStatsDestination, in nav: UINavigationController) {
-        guard nav.transitionCoordinator == nil, nav.presentedViewController == nil else { return }
-        switch destination {
-        case .stats:
-            let onDelegate: @MainActor @Sendable (StudyStatsFeature.Action.Delegate) -> Void = { [weak self, weak nav] event in
-                guard let nav else { return }
-                switch event {
-                case .close: nav.presentingViewController?.dismiss(animated: true)
-                case let .navigate(destination): self?.showStudyStats(destination, in: nav)
-                }
-            }
-            let store = Store(initialState: StudyStatsFeature.State()) {
-                StudyStatsFeature().forwarding(\.delegate, to: onDelegate)
-            }
-            nav.pushViewController(UIHostingController(rootView: StudyStatsView(store: store)), animated: true)
-        case let .words(words):
-            let view = StudyStatsWordListView(
-                words: words,
-                onSelect: { [weak self, weak nav] word in
-                    guard let nav else { return }
-                    self?.showStudyStats(.word(word, isDaily: false), in: nav)
-                },
-                onClose: { [weak nav] in nav?.presentingViewController?.dismiss(animated: true) }
-            )
-            nav.pushViewController(UIHostingController(rootView: view), animated: true)
-        case let .word(word, isDaily):
-            let controller: UIViewController = isDaily
-                ? UIHostingController(rootView: CalendarWordDetailView(word: word))
-                : UIHostingController(rootView: StudyStatsWordDetailView(word: word))
-            controller.modalPresentationStyle = .pageSheet
-            controller.sheetPresentationController?.detents = [.medium(), .large()]
-            controller.sheetPresentationController?.prefersGrabberVisible = true
-            nav.present(controller, animated: true)
+    func exploreVocabDidTapSetting() {
+        let onDelegate: @MainActor @Sendable (SettingFlowFeature.Action.Delegate) -> Void = { [weak self] _ in
+            self?.navigationController.dismiss(animated: true)
         }
+        let store = Store(initialState: SettingFlowFeature.State()) {
+            SettingFlowFeature().forwarding(\.delegate, to: onDelegate)
+        }
+        let view = SettingFlowView(store: store, screenAspectRatio: container.makeSettingDIContainer().screenAspectRatio)
+        let vc = UIHostingController(rootView: view)
+        vc.modalPresentationStyle = .fullScreen
+        navigationController.present(vc, animated: true)
+    }
+
+    /// 학습 통계
+    func didTapCalendarButton() {
+        let onDelegate: @MainActor @Sendable (StudyStatsFlowFeature.Action.Delegate) -> Void = { [weak self] _ in
+            self?.navigationController.dismiss(animated: true)
+        }
+        let store = Store(initialState: StudyStatsFlowFeature.State()) {
+            StudyStatsFlowFeature().forwarding(\.delegate, to: onDelegate)
+        }
+        let vc = UIHostingController(rootView: StudyStatsFlowView(store: store))
+        vc.modalPresentationStyle = .fullScreen
+        navigationController.present(vc, animated: true)
     }
 
     /// 학습하기
     func exploreVocabDidTapStartQuiz(quizData: QuizData) {
-        let nav = UINavigationController()
-        nav.setNavigationBarHidden(true, animated: false)
-        nav.modalPresentationStyle = .fullScreen
-        let quizCoordinator = QuizCoordinator(
-            container: container.makeQuizDIContainer(),
-            navigationController: nav,
-            quizData: quizData
-        )
-        quizCoordinator.delegate = self
-        addChild(quizCoordinator)
-        quizCoordinator.start()
-        navigationController.present(nav, animated: true)
+        let onDelegate: @MainActor @Sendable (QuizFlowFeature.Action.Delegate) -> Void = { [weak self] _ in
+            self?.navigationController.dismiss(animated: true)
+        }
+        let store = Store(initialState: QuizFlowFeature.State(quizData: quizData)) {
+            QuizFlowFeature().forwarding(\.delegate, to: onDelegate)
+        }
+        let vc = UIHostingController(rootView: QuizFlowView(store: store))
+        vc.modalPresentationStyle = .fullScreen
+        navigationController.present(vc, animated: true)
     }
-    
+
     /// 펫 탭
     func didTapPet() {
         let vm = container.makePetViewModel()
@@ -139,23 +92,5 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
 extension MainCoordinator: PetViewControllerDelegate {
     func petDidTapClose() {
         navigationController.dismiss(animated: true)
-    }
-}
-
-extension MainCoordinator: LibraryCoordinatorDelegate {
-    func libraryCoordinatorDidFinish() {
-        childCoordinators.removeAll { $0 is LibraryCoordinator }
-    }
-}
-
-extension MainCoordinator: SettingCoordinatorDelegate {
-    func settingCoordinatorDidFinish() {
-        childCoordinators.removeAll { $0 is SettingCoordinator }
-    }
-}
-
-extension MainCoordinator: QuizCoordinatorDelegate {
-    func quizCoordinatorDidFinish() {
-        childCoordinators.removeAll { $0 is QuizCoordinator }
     }
 }

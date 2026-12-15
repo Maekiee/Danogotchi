@@ -224,8 +224,8 @@ Status: approved
   - **테스트의 기본 dependency:** `uuid`·`date`·`continuousClock`을 쓰는 Reducer의 테스트는 값을 넣는다. 예: `.incrementing`, `.constant(...)`, `TestClock()`
   - **지우기:** 지운 ViewModel·ViewController를 쓰던 `*DIContainer` 함수도 지운다.
 
-- [ ] 2-1. 학습 흐름 (첫 흐름)
-  - 브랜치 `refactor/swiftui-quiz`
+- [x] 2-1. 학습 흐름 (첫 흐름)
+  - 브랜치 `refactor/swiftui-flows` (2단계 전체가 이 브랜치의 PR 하나)
   - **새로 만들기:** `QuizFeature`, `CompleteQuizFeature`, `QuizFlowFeature`(퀴즈와 학습 완료 `fullScreenCover`)와 `QuizClient`, `QuizFlowView`
   - **퀴즈 동작:**
     - 1초 자동 넘김은 `continuousClock`으로 Reducer에 둔다.
@@ -240,7 +240,7 @@ Status: approved
   - **지우기:** `QuizCoordinator`, `QuizViewController`, `QuizViewModel`, `QuisQuestionCard`, `ChoiceButton`(SwiftUI로 다시 만듦), CompleteQuiz의 ViewController·ViewModel·UIKit 컴포넌트
   - **테스트:** `QuizViewModelTests` 7 → `QuizFeatureTests`, `CompleteQuizViewModelTests` 3 → `CompleteQuizFeatureTests`, `QuizCoordinatorTests` 5 → `QuizFlowFeatureTests`
   - 확인: `QuizFlowUITests` 통과. 화면 진입 기록 `QuizViewController`, `CompleteQuizViewController`
-- [ ] 2-2. 단어장 흐름
+- [x] 2-2. 단어장 흐름
   - 브랜치 `refactor/swiftui-library`
   - **새로 만들기:** `LibraryFeature`, `VocabBookDetailFeature`, `AddVocabFeature`, `LibraryFlowFeature`(`StackState`: bookDetail, addVocab)와 각 Client
   - **단어장 목록:**
@@ -257,7 +257,7 @@ Status: approved
   - **지우기:** `LibraryCoordinator`, 화면 3개의 ViewController·ViewModel·셀, `PaddingLabel`
   - **테스트:** `LibraryViewModelTests` 2, `VocabBookDetailViewModelTests` 9, `AddVocabViewModelTests` 5, `PersistenceViewModelTests` 중 5개 → 각 `FeatureTests`. 흐름 이동은 `LibraryFlowFeatureTests`로 확인한다.
   - 확인: `VocabBookFlowUITests`, `VocabBookEditUITests` 통과
-- [ ] 2-3. 배경 테마 검색 (두 Coordinator에서 띄움)
+- [x] 2-3. 배경 테마 검색 (두 Coordinator에서 띄움)
   - 브랜치 `refactor/swiftui-search-theme`
   - **새로 만들기:** `SearchThemeFeature`(`mode: .onboarding/.settings`)와 `SearchThemeClient`, `SearchThemeView`
   - **목록과 검색:**
@@ -276,7 +276,7 @@ Status: approved
   - **지우기:** `SearchThemeViewController`, `SearchThemeViewModel`, `ThemeImageCollectionViewCell`, `WaterFallLayout.swift`
   - **테스트:** `SearchThemeViewModelTests` 6, `SearchThemeSavingTests` 4 → `SearchThemeFeatureTests`. `WaterfallLayoutTests` 5 → `WaterfallColumnsTests` 2(3개는 대응표의 이유로 지움).
   - 확인: `OnboardingFlowUITests`(테마 부분), `SettingUITests`(테마 부분), `PhotoThemeOnboardingUITests` 통과
-- [ ] 2-4. 온보딩 흐름 (2-3 뒤)
+- [x] 2-4. 온보딩 흐름 (2-3 뒤)
   - 브랜치 `refactor/swiftui-onboarding`
   - **새로 만들기:** `OnboardingInterestFeature`, `EggSelectionFeature`, `OnboardingPetNameFeature`, `OnboardingFlowFeature`와 각 Client
     - `OnboardingFlowFeature`의 구성: 루트 interest 또는 eggSelection, `StackState`(searchTheme, eggSelection, petName), `@Presents` photoTheme
@@ -291,7 +291,7 @@ Status: approved
   - **지우기:** `OnboardingCoordinator`, 화면 3개의 ViewController·ViewModel·셀
   - **테스트:** `OnboardingInterestViewModelTests` 7, `EggSelectionViewModelTests` 4, `OnboardingPetNameViewModelTests` 10, `PersistenceViewModelTests` 중 1개 → 각 `FeatureTests`. 흐름 이동은 `OnboardingFlowFeatureTests`로 확인한다.
   - 확인: `OnboardingFlowUITests`, `PhotoThemeOnboardingUITests` 통과
-- [ ] 2-5. 설정 흐름 (2-3 뒤)
+- [x] 2-5. 설정 흐름 (2-3 뒤)
   - 브랜치 `refactor/swiftui-setting`
   - **새로 만들기:** `SettingFeature`, `SettingFlowFeature`와 `SettingClient`, `MailComposeView`, `SafariView`
     - `SettingFlowFeature`의 구성: `StackState`(searchTheme, photoTheme), `@Presents`(mail, safari, alert)
@@ -308,7 +308,7 @@ Status: approved
   - **지우기:** `SettingCoordinator`, `SettingTabViewController`, `SettingTabViewModel`, `CustomHeaderView`
   - **테스트:** `SettingTabViewModelTests` 5 → `SettingFeatureTests`, `PhotoThemeCoordinatorTests` 1 → `SettingFlowFeatureTests`
   - 확인: `SettingUITests`, `ExploreNavigationUITests`(화면 모드) 통과
-- [ ] 2-6. 캘린더·학습 통계 흐름
+- [x] 2-6. 캘린더·학습 통계 흐름
   - 브랜치 `refactor/swiftui-study-stats-flow`
   - **새로 만들기:** `StudyStatsFlowFeature`
     - 구성: 루트 Calendar, `StackState`(stats, words), `@Presents` wordDetail
@@ -489,7 +489,7 @@ Status: approved
 | `QuizViewModelTests` (7) | `QuizFeatureTests` | 2-1 | `newQuizInstanceStartsNewSessionAndUnansweredQuizStoresNothing`: 세션 ID·시각을 `uuid`·`date`로 고정해 확인 |
 | `CompleteQuizViewModelTests` (3) | `CompleteQuizFeatureTests` | 2-1 | 없음 |
 | `QuizCoordinatorTests` (5) | `QuizFlowFeatureTests` | 2-1 | 화면 타입·`modalPresentationStyle` 대신 State를 확인한다. 예: `startShowsQuizScreenAsRoot` → 초기 State에 퀴즈가 있다. `closeAsksForConfirmationInsteadOfFinishing` → 취소·파괴 역할 버튼의 `AlertState` |
-| `LibraryViewModelTests` (2) | `LibraryFeatureTests` | 2-2 | 없음 |
+| `LibraryViewModelTests` (2) | `LibraryFeatureTests` | 2-2 | `localBooksShowImmediatelyAndServerListIsFetchedOncePerScreen` → `localAndServerBooksShowAndServerListIsFetchedOncePerScreen`(읽기가 effect라 "바로"를 단언하지 않음) |
 | `VocabBookDetailViewModelTests` (9) | `VocabBookDetailFeatureTests` | 2-2 | 없음 |
 | `AddVocabViewModelTests` (5) | `AddVocabFeatureTests` | 2-2 | `editModeWithoutPartOfSpeechSelectsFirstSegment` → 이름 유지, 품사 선택 State 확인 |
 | `PersistenceViewModelTests` (6) | `AddVocabFeatureTests` 2, `OnboardingInterestFeatureTests` 1, `VocabBookDetailFeatureTests` 1, `LibraryFeatureTests` 2 | 2-2, 2-4 | `libraryRefreshesOnMainWhenActiveBookChangesElsewhere` → `libraryRefreshesWhenActiveBookChangesElsewhere`(메인 스레드 보장은 Store가 함) |
@@ -514,6 +514,99 @@ Status: approved
 - UIKit 레이아웃 테스트 3개는 지운다. 위 표에 이유를 적었다.
 
 ## 계획 변경 기록 (Deviations)
+- **2026-12-15 2-6에서 계획과 달라진 것:**
+  - **학습한 단어 목록은 Reducer가 없다:** `Path`의 `words`는 `@ReducerCaseIgnored`로 단어 배열만 든다. `StudyStatsWordListView`는 그대로 두고, 단어 누름과 닫기는 흐름의 `wordTapped`·`closeButtonTapped`로 보낸다.
+  - **단어 상세는 `@Presents`가 아니다:** 자식 Reducer가 없어서 `wordDetail: WordDetail?`(단어, 그날 풀이만 보는지)을 `sheet(item:)`에 binding으로 넘긴다.
+  - **"전환 중이거나 이미 띄운 것이 있으면 무시":** Reducer는 전환 중인지 모른다. 대신 이미 띄운 화면을 다시 띄우지 않는다. 단어 상세가 떠 있으면 모든 이동을 무시하고, 학습 통계는 스택이 비었을 때만, 학습한 단어는 맨 위가 단어 목록이 아닐 때만 push한다.
+  - **바로 시작(`STUDY_STATS_UI_TEST`):** 흐름 화면이 창 루트라 닫기를 눌러도 닫히지 않는다(전에는 빈 화면이 남았다). 이 인자를 쓰는 테스트는 닫기를 누르지 않는다. `SceneDelegate`가 들고 있던 테스트용 `MainCoordinator`를 지웠다.
+  - **접근성 트리에서 달라진 것:** 단어 상세 시트가 떠 있는 동안 `PopoverDismissRegion`(라벨 "팝업 닫기") 요소가 하나 더 있다.
+  - **테스트:** `StudyStatsFlowFeatureTests` 5개를 새로 썼다(학습 통계·단어 목록을 한 번만 push, 캘린더와 단어 목록의 단어 상세 구분, 상세가 떠 있을 때 이동 무시, 세 화면의 닫기 전달).
+  - **확인:** 전환 전과 후를 같은 조작으로 찍었다(`calshots.sh`: 캘린더, 날짜 선택, 그날 단어 상세, 학습 통계, 뒤로, 바로 시작한 캘린더·학습 통계·학습한 단어·단어 상세 × 라이트·다크). 스크롤하지 않은 화면은 요소 위치가 모두 같고, 학습 통계는 픽셀까지 같다. `CalendarUITests`·`StudyStatsUITests`·`ExploreNavigationUITests` 16개가 재시도 없이 통과하고 `screen:` 순서가 0-1 기준과 같다.
+- **2026-12-15 2-5에서 계획과 달라진 것:**
+  - **메일·Safari는 `@Presents`가 아니다:** 자식 Reducer가 없어서 `SettingFlowFeature.State`의 `mailBody: String?`과 `isPrivacyPolicyPresented`를 binding으로 띄운다. 알림만 `@Presents`다. 알림 설정 실패 알림은 `SettingFeature`가, 메일 알림은 `SettingFlowFeature`가 띄운다.
+  - **메뉴 동작은 흐름이 한다:** `SettingFeature`는 누른 메뉴를 delegate로 넘기기만 한다. 문의 메일 본문도 흐름이 `SettingClient.mailBody`로 받는다.
+  - **`SettingClient`:** 읽기(`appVersion`, `isReminderEnabled`, `appearanceMode`, `mailBody`)는 바로 부르고, `setReminderEnabled`(학습 기록을 viewContext로 읽음)·`setAppearanceMode`(창에 적용)·`canSendMail`은 `@MainActor`라 effect에서 부른다. 읽기를 바로 불러서 화면이 뜨는 첫 프레임부터 스위치와 화면 모드가 저장값이다.
+  - **개인정보 처리방침:** `fullScreenCover`로 띄운다. 전에도 전체 화면이었고 닫으면 `SettingTabViewController`를 다시 기록했다(`onDismiss`에서 기록). 왼쪽 끝을 쓸어 닫는 동작이 남는지는 확인하지 않았다.
+  - **메일을 보낸 뒤:** 작성 화면이 닫힌 뒤(`sheet(onDismiss:)`)에 "메일 전송 성공" 알림을 띄운다(`isMailSent`). 전에도 dismiss가 끝난 뒤에 띄웠다. 임시 저장·취소 때 남기던 디버그 로그는 옮기지 않았다.
+  - **앱스토어 링크:** TCA의 `openURL` 의존성으로 연다(View의 `openURL` 환경값 대신, 테스트에서 주소를 본다).
+  - **`AlertState.notice`:** 제목을 받을 수 있게 했다(기본값 "알림").
+  - **`AppearanceMode.icon`(`UIImage`)을 `symbolName`으로 바꿨다:** 쓰던 곳이 지운 화면뿐이다.
+  - **화면에서 달라진 것:** 행마다 구분선 두께(1/3pt)만큼 높아 맨 아래 행이 2pt 아래에 있다. 세그먼트 높이가 31pt다(전 32pt). 스위치·화면 모드·앱 버전 행은 눌러도 눌림 표시가 없다(전에는 잠깐 선택됐다 풀렸다).
+  - **접근성 트리에서 달라진 것:** 스위치에 라벨 "학습 알림"이 붙는다. 스위치·화면 모드·앱 버전 행은 식별자만 있는 컨테이너다(전에는 행 라벨·값이 있었다). 머리글에 제목 trait가 붙는다. 세그먼트 안 이미지의 라벨이 심벌 이름이다(세그먼트 버튼 라벨은 그대로 "시스템"·"라이트"·"다크"). Safari가 떠 있는 동안 아래 설정 화면 요소가 트리에 남는다. 그래서 화면 객체 `SettingScreen.browserDone`이 `setting.close`(라벨이 같은 "닫기")를 빼고 찾게 했다(테스트 본문과 단언은 그대로).
+  - **테스트:**
+    - `SettingFeatureTests` 5개: 옮긴 것 4, 더한 것 1(메뉴·닫기 전달). `sectionsFollowCategoryOrderAndVersionComesFromEnvironment`는 `versionComesFromEnvironment`가 됐다. 섹션은 View가 `SettingMenu.Category.allCases`를 그대로 그려서 Reducer에 볼 것이 없다.
+    - `SettingFlowFeatureTests` 9개: 옮긴 것 2(`selectingMenuEmitsActionAndOnlyInquiryBuildsMailBody`, `settingMyPhotoPushesPhotoThemeScreen`), 더한 것 7(메일 계정 없음 안내, 보낸 뒤 알림 시점, 취소·실패, 앱스토어·개인정보 처리방침, 테마 저장 뒤 pop, 내 사진 저장 뒤 루트로, 닫기 전달).
+    - 유스케이스 더블은 `SettingTestSupport.swift`로 옮겨 두 테스트가 함께 쓴다. `AppDIContainerTests`에서 `makeSettingTabViewModel` 줄을 지웠고 `LiveClientsTests`가 `settingClient`를 본다.
+  - **확인:**
+    - 전환 전과 후를 같은 조작으로 찍었다(`setshots.sh`: 목록, 메일 안내 알림, 화면 모드 2종, Safari × 라이트·다크). 식별자가 있는 요소의 x 위치와 크기가 같다.
+    - `SettingUITests` 5개와 `ExploreNavigationUITests`가 통과하고 `screen:` 순서가 0-1 기준과 같다. 직접 조작한 경로(설정 → 배경 테마 → 내 사진 → 뒤로 → 뒤로 → 닫기)도 같다.
+    - 직접 조작으로 본 것: 내 사진 저장 뒤 설정 목록으로, 검색 테마 저장 뒤 설정 목록으로, 개인정보 처리방침을 두 번 열고 닫기, 알림 설정 저장을 일부러 실패시켰을 때 알림이 뜨고 스위치가 되돌아오기.
+    - **확인하지 못한 것:** 메일 작성 화면(시뮬레이터에 메일 계정이 없다), 앱스토어 열기(시뮬레이터에 App Store가 없다).
+- **2026-12-15 2-4에서 계획과 달라진 것:**
+  - **클라이언트는 `OnboardingClient` 하나다:** 관심 주제·펫 이름·흐름이 함께 쓴다(`selectInterest`, `createPet`, `isComplete`, `reportError`). 알 선택은 의존성이 없다. 첫 화면을 정하는 `hasSelectedTheme`은 `AppFlowCoordinator`가 읽어 `OnboardingFlowFeature.State(hasSelectedTheme:)`에 넘긴다.
+  - **내 사진 테마를 저장한 뒤:** 저장 delegate를 받으면 화면만 닫고(`isPhotoThemeSaved`), `fullScreenCover(onDismiss:)`가 보내는 `photoThemeDismissed`에서 다음 갈래를 확인한다. 닫히기 전에 알 선택을 push하면 `screen:` 순서가 기준(SearchTheme → EggSelection)과 뒤바뀐다. UIKit도 dismiss가 끝난 뒤에 넘어갔다.
+  - **`PhotoThemeView` 제목:** `navigationBarTitleDisplayMode(.inline)`을 붙였다. SwiftUI `NavigationStack`의 첫 화면이 되면 큰 제목으로 나온다.
+  - **펫 만들기:** 클라이언트 호출이 effect라 `isSaving`을 두고, 만드는 중에 완료를 다시 눌러도 한 번만 만든다.
+  - **알 칸:** `Button`이고 준비중 칸은 `disabled`다(누르면 아무 일도 없다, 전과 같다). 기본 버튼 스타일은 비활성 칸을 한 번 더 흐리게 해서 아무것도 바꾸지 않는 `EggButtonStyle`을 쓴다. Reducer도 준비중 칸을 고르지 않는다.
+  - **뒤로 가기:** 내비게이션 바를 숨긴 화면은 SwiftUI에서도 왼쪽 끝을 쓸어 뒤로 가지 못한다(iOS 27.2에서 확인, 전과 같다).
+  - **접근성 트리에서 달라진 것:** 관심 주제 칸과 알 칸이 `Button`이다(전에는 식별자만 있는 셀, 알 칸은 `StaticText`). 라벨·식별자·선택 trait는 같다. 관심 주제 목록이 `collectionView`가 아니라서 화면 객체 `OnboardingInterestScreen.firstTopic`의 쿼리 종류를 바꿨다. 내 사진 테마가 떠 있는 동안 아래 배경 테마 검색 요소가 트리에 남는다.
+  - **지운 것:** 계획에 적은 것에 더해 `OnboardingInterestItem`(State가 고른 주제만 든다). `EggItem`은 그대로 쓴다. `OnboardingDIContainer`에는 `installLiveClients`, `makeOnboardingProgressUseCase`, `screenAspectRatio`만 남았다.
+  - **테스트:**
+    - 옮긴 것: `OnboardingInterestFeatureTests` 8(`PersistenceViewModelTests`의 1개 포함, 그 파일은 지웠다), `EggSelectionFeatureTests` 4, `OnboardingPetNameFeatureTests` 10. 실제 유스케이스를 인메모리 Core Data에 올리는 `OnboardingTestEnvironment`(`OnboardingTestSupport.swift`)를 함께 쓴다.
+    - `selectionWhileDownloadingIsIgnored`는 받는 중인 State에서 시작한다(effect가 끝나는 시점에 기대지 않는다). `emptyInputShowsNoGuidanceAndLocksDone`은 방출 횟수 대신 값만 본다(State에서 계산하는 값이라 방출이 없다).
+    - `OnboardingFlowFeatureTests` 10개를 새로 썼다. 스택에서 빠질 때 배경 테마 검색의 요청이 취소되는지도 여기서 본다(2-3에서 넘긴 것).
+    - `AppFlowCoordinatorTests.onboardingCompletionReplacesOnboardingWithMainFlow`는 `OnboardingCoordinator` 없이 `switchToMainScene()`을 불러 확인한다.
+    - `AppDIContainerTests`에서 온보딩 `make*ViewModel` 3줄을 지웠다. `LiveClientsTests`가 `onboardingClient`를 본다.
+  - **확인:** 전환 전과 후를 같은 조작으로 찍었다(`onbshots.sh`: 관심 주제 3종, 내 사진, 알 선택 3종, 펫 이름 3종 × 라이트·다크). 식별자가 있는 요소의 위치와 크기가 같다. `OnboardingFlowUITests`·`PhotoThemeOnboardingUITests` 8개가 재시도 없이 통과하고 `screen:` 순서가 0-1 기준과 같다.
+- **2026-12-15 2-3에서 계획과 달라진 것:**
+  - **다음 쪽을 읽는 조건:** 끝 근처 항목의 `onAppear`를 쓰지 않는다. iOS 27.2에서 `LazyVStack`이 화면 아래 480pt쯤까지 칸을 미리 만들고 `onAppear`도 부른다. 그대로 두면 스크롤하기 전에 둘째 쪽을 읽어 `test_scrollingThemeResultsLoadsNextPage`의 단언과 어긋난다. `WaterfallColumns`가 목록 내용의 아래 끝을 스크롤 좌표로 재서(`PreferenceKey`), 화면 아래 100pt 안으로 들어올 때마다 한 번 `onEndReached`를 부른다. UIKit 화면이 쓰던 조건과 같다.
+  - **`WaterfallColumns`:** `ScrollView`까지 포함한다(열 폭을 알아야 높이를 계산해 짧은 열을 고를 수 있다). 열 배치 함수는 `columns(heights:spacing:count:)`다. 칸은 `LazyVStack` 두 개에 나눠 놓는다.
+  - **검색어가 바뀌면 목록을 새로 만든다:** `id(store.query)`를 붙였다. 없으면 새 검색 결과가 이전 스크롤 위치에서 보인다(UIKit은 맨 위로 돌아갔다).
+  - **`SearchThemeClient`:** `makeSearchThemeClient()`는 `AppDependencies`에 두고 `installLiveClients`가 설치한다(온보딩·설정 공용이라 내 사진 테마와 같은 자리).
+  - **Coordinator:** `SearchThemeViewControllerDelegate`가 없어져 `didSelectTheme`·`didTapMyPhoto`는 전달용 클로저가 부른다. `didTapMyPhoto`는 `PhotoThemeCoordinatorTests`가 불러서 internal로 둔다.
+  - **고른 사진:** 검색어를 바꿔도 고른 사진은 그대로 남는다(UIKit 화면과 같은 동작).
+  - **접근성 트리에서 달라진 것:** 사진 칸이 `Button`이다(전에는 식별자만 있는 셀). 고른 칸에 `isSelected` trait를 붙였다. 설정에서 연 화면의 내 사진 버튼 라벨이 "내 사진으로 지정"이다(전에는 심벌 이름). 목록이 `collectionView`가 아니라 `scrollView`라 화면 객체 `SearchThemeScreen`의 `results`·`firstResult` 쿼리 종류를 바꿨다(식별자와 테스트 본문은 그대로).
+  - **지운 것:** 계획에 적은 파일에 더해 `UICollectionView+Extension.swift`(빈 결과 문구를 붙이던 확장, 이 화면만 썼다).
+  - **테스트:**
+    - `SearchThemeFeatureTests` 12개: 옮긴 것 10, 더한 것 2(같은 id는 처음 것만 남김, 내 사진 버튼 전달).
+    - 화면을 닫을 때의 두 테스트(`closingScreenCancelsPendingRequest`, `closingScreenDuringSaveDoesNotReportLateFailure`)는 `Store`를 해제해 확인한다. 지금은 Coordinator가 `Store`를 화면과 함께 해제한다. 스택에서 빠질 때의 확인은 온보딩 흐름을 만드는 2-4에서 더한다.
+    - `WaterfallColumnsTests` 2개는 열마다 들어간 항목 번호를 본다.
+  - **확인:** 전환 전과 후를 같은 조작으로 찍었다(`themeshots.sh`: 온보딩의 빈 결과·결과·고르기·풀기·스크롤·입력·새 검색, 설정의 결과·고르기 × 라이트·다크). 식별자가 있는 요소의 위치와 크기가 같다. `OnboardingFlowUITests`·`PhotoThemeOnboardingUITests`·`SettingUITests` 13개가 통과하고 `screen:` 순서가 0-1 기준과 같다. 설정 → 배경 테마 → 내 사진 → 뒤로 → 뒤로 → 닫기도 기준과 같다.
+- **2026-12-15 2-2에서 계획과 달라진 것:**
+  - **클라이언트의 `live`:** `LibraryClient`, `VocabBookDetailClient`, `AddVocabClient`는 유스케이스를 받아 클라이언트를 만드는 `static func live(...)`를 클라이언트 파일에 둔다. `LibraryDIContainer.installLiveClients`와 테스트가 같은 함수를 쓴다. 테스트는 인메모리 Core Data 위의 실제 유스케이스로 Reducer를 본다.
+  - **`LibraryFeature`의 읽기:** 목록 읽기는 진행 중인 읽기를 취소하고 새로 시작한다. 서버 목록이 오기 전에 시작한 읽기가 뒤늦게 목록을 덮어쓰지 않는다. 학습중 변경 구독은 `appeared`에서 바로 만든다.
+  - **학습하기를 단어 읽는 중에 누른 경우:** `VocabBookDetailFeature.State.pendingActive`에 담아 두고, 단어가 오면 그 단어로 학습중을 바꾼다(서버를 한 번만 읽는 기존 동작).
+  - **수정·삭제 메뉴:** `confirmationDialog`를 화면이 아니라 메뉴를 연 카드에 붙인다(`menuVocabID`). iOS 26부터 메뉴가 붙인 뷰를 가리키는 팝오버로 뜨고 "취소" 버튼이 없다(바깥을 눌러 닫는다). 그 전 버전은 지금처럼 아래에서 올라온다.
+  - **뒤로 버튼:** `minimalBackButton()`(`Feature/Common`)을 두었다. `toolbarRole(.editor)`는 iOS 26부터 제목을 왼쪽에 붙이므로 그 아래 버전에서만 쓴다. 뒤로 버튼의 접근성 라벨은 "뒤로"가 아니라 앞 화면 제목이다.
+  - **알림:** 제목 "알림"과 "확인" 버튼 하나인 알림은 `AlertState.notice(_:)`(`Feature/Common`)로 만든다. `QuizFlowFeature`의 시작 실패 알림도 이걸 쓴다.
+  - **모양이 달라진 것:**
+    - 단어장 목록 제목이 시스템 큰 제목이라 글자가 크고 카드가 23pt쯤 아래에서 시작한다(계획대로).
+    - 단어 추가의 품사 선택은 기본 모양 segmented `Picker`다(높이 32pt, spec 우려사항 13).
+    - 카드의 아이콘에는 `imageScale(.large)`를 붙여 UIKit system 버튼이 그리던 크기와 맞췄다.
+  - **접근성 트리에서 달라진 것:** 정답률 "N%"가 요소 하나로 나온다. 스크롤 표시 요소가 없다. UI 테스트 단언은 바꾸지 않았다.
+  - **테스트:**
+    - `TestStore`를 `exhaustivity = .off`로 쓰고, 받은 액션을 반영하며 기다리는 `TestStore.waitUntil`(`DanogotchiTests/TestStore+WaitUntil.swift`)을 두었다.
+    - 옮긴 것: `LibraryFeatureTests` 4, `VocabBookDetailFeatureTests` 10, `AddVocabFeatureTests` 7. 더한 것: 서버 목록을 받는 중에 나타나면 다시 읽지 않음, 목록의 delegate 전달, 단어를 받기 전에 누른 학습하기, 메뉴 구성(직접 쓴 단어에만 "수정하기"), `LibraryFlowFeatureTests` 4.
+    - `PersistenceViewModelTests`에는 온보딩 테스트 하나만 남았다(2-4에서 옮긴다).
+    - `AppDIContainerTests`에서 `LibraryDIContainer`의 `make*` 호출을 지웠다. `LiveClientsTests`가 세 클라이언트를 본다.
+  - **`PetCareStat` 색:** 1-2 기록에 2-2에서 더한다고 적었지만 단어장 화면은 쓰지 않는다. 캐릭터 화면을 옮기는 3-1에서 더한다.
+  - **확인:** 전환 전과 후를 같은 조작으로 찍었다(`libshots.sh`: 목록, 상세, 저장, 메뉴, 추가, 수정, 토스트 × 라이트·다크). 위에 적은 것 말고는 식별자가 있는 요소의 위치와 크기가 같다. `VocabBookFlowUITests`·`VocabBookEditUITests` 4개가 통과하고 `screen:` 순서가 0-1 기준과 같다.
+- **2026-12-15 2-1에서 계획과 달라진 것:**
+  - **컨테이너를 프로세스에서 한 번만 만든다:** `SceneDelegate`가 `AppDIContainer`를 static으로 들고, 씬이 다시 연결되면 다시 쓴다(`attach(window:)`로 화면 모드를 적용할 창만 바꾼다). `QuizClient`가 `viewContext`로 쓰기 시작해서, 클라이언트와 UIKit 화면이 같은 Core Data 스택을 보게 했다. 1-4의 `didInstallClients`와 `shortcut:` 주석은 없어졌다. 씬 재연결은 재현하지 못했다.
+  - **`QuizClient`:** 엔드포인트는 `record`, `commit`, `refreshReminder`, `startQuiz`, `reportError`다. `viewContext` 저장소를 쓰는 넷은 `@MainActor` 클로저다.
+  - **UI 테스트용 저장 실패:** `EarnExperienceUseCase`를 퀴즈마다가 아니라 앱 시작 때 한 번 만든다. `-uiTestingQuizSaveFailsOnce`는 퀴즈마다 한 번이 아니라 실행마다 한 번 실패한다. 이 인자를 쓰는 테스트는 퀴즈를 한 번만 연다.
+  - **흐름을 닫을 때의 화면 진입 기록:** 학습 완료에서 흐름을 끝내면 SwiftUI는 `fullScreenCover(onDismiss:)`를 부른다. 그대로 두면 `QuizViewController`가 한 번 더 기록돼 0-1 기준과 달라진다. `QuizFlowFeature.State.isFinished`를 두고 끝내는 중에는 기록하지 않는다.
+  - **도메인 타입:** `QuizData`, `QuizResult`, `ExperienceGain`에 `Equatable`을 붙였다(State와 delegate 액션에 들어간다).
+  - **로그:** `quiz: start`·`quiz: complete`는 Coordinator 대신 각 View의 `onAppear`에서 남긴다. 남는 횟수는 같다(퀴즈마다 한 번, 학습 완료마다 한 번).
+  - **닫기 버튼 아이콘:** `imageScale(.large)`를 붙였다. UIKit system 버튼이 SF Symbol을 그리던 크기와 같다.
+  - **접근성 트리에서 달라진 것:** 버튼 안의 글자가 따로 `StaticText`로 나오지 않는다(버튼 라벨은 같다). 학습 완료가 떠 있는 동안 아래 퀴즈 화면 요소가 트리에 남는다(보기 버튼은 비활성). UI 테스트 단언은 바꾸지 않았다.
+  - **테스트:**
+    - 저장 실패 알림은 버튼을 누르면 닫히므로, 재시도를 두 번 보내 한 번만 처리되는지 보던 단언은 뺐다. 복구할 수 없는 실패는 알림에 재시도 버튼이 없는 것(`.saveFailure(isRetryable: false)`)으로 본다.
+    - `QuizCoordinatorTests`의 화면 종류 확인은 `QuizFlowFeatureTests`에서 State 확인으로 바꿨다. "계속 학습하기"의 세 갈래(새 퀴즈, 단어 부족, 오류)를 보는 테스트 2개를 더했다.
+    - State의 `init`이 `uuid`·`date`·`withRandomNumberGenerator`를 읽으므로, 테스트는 `fixQuizDependencies`(`StudyStatsTestSupport.swift`)로 값을 넣고 State를 만든다. 보기 순서가 실행마다 달라 `TestStore`는 `exhaustivity = .off`로 쓴다.
+    - `AppDIContainerTests`에서 `QuizDIContainer`의 `make*` 호출 4줄을 지웠다. `LiveClientsTests`가 `quizClient.startQuiz`를 본다.
+  - **확인:** 전환 전과 후를 같은 조작으로 찍었다(`quizshots.sh`: 퀴즈, 중단 알림, 정답·오답 표시, 학습 완료 2종, 다시 풀기, 저장 실패 알림 × 라이트·다크). 식별자가 있는 요소의 위치와 크기, 알림의 문구·버튼이 같다. 글자는 0.2pt 안에서 어긋난다. `QuizFlowUITests` 4개의 `screen:` 순서가 0-1 기준과 같다.
+- **2026-12-15 PR 단위(2·3단계):** 2단계와 3단계도 단계마다 PR 하나로 묶고, 하위 단계(2-1 ~ 2-6, 3-1 ~ 3-5)는 커밋 단위로 한다(사용자 결정). 2단계 브랜치 `refactor/swiftui-flows`는 1단계 브랜치 위에, 3단계 브랜치는 2단계 브랜치 위에 만든다. 앞 단계 PR의 CI가 통과하면 머지를 기다리지 않고 다음 단계를 시작한다. 각 하위 단계에 적힌 브랜치 이름과 "병렬 워크트리로 해도 된다"는 쓰지 않는다.
 - **2026-12-15 1-5에서 계획과 달라진 것:**
   - **`CFBundleLocalizations` 추가:** `LaunchScreen.strings`를 지우면 앱 번들에서 `ko.lproj`가 없어지고 `ja.lproj`만 남는다(한국어는 문자열 카탈로그의 원본 언어라 따로 만들어지지 않는다). 번들이 알리는 지원 언어를 전과 같게 두려고 `Info.plist`에 `CFBundleLocalizations`(ko, ja)를 넣었다. 표시 언어는 넣기 전과 후 모두 같았다: 한국어+일본어 → 한국어, 영어+일본어 → 일본어, 영어 → 한국어.
   - **런치 화면 색이 바뀐다:** 전에는 시스템 배경색(라이트 `#FFFFFF`, 다크 `#000000`)이었고, 이제 `backgroundColor`(라이트 `#FCFAF4`, 다크 `#1A1712`)다. 첫 화면 배경과 같은 색이다.

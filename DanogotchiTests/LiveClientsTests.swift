@@ -17,10 +17,25 @@ final class LiveClientsTests {
             @Dependency(\.calendarClient) var calendar
             @Dependency(\.studyStatsClient) var studyStats
             @Dependency(\.photoThemeClient) var photoTheme
+            @Dependency(\.quizClient) var quiz
+            @Dependency(\.libraryClient) var library
+            @Dependency(\.vocabBookDetailClient) var bookDetail
+            @Dependency(\.addVocabClient) var addVocab
+            @Dependency(\.searchThemeClient) var searchTheme
+            @Dependency(\.onboardingClient) var onboarding
+            @Dependency(\.settingClient) var setting
 
             // 저장소를 열지 않아 조회 자체는 실패할 수 있다 — 연결 여부만 본다
             _ = try? await calendar.fetch()
             _ = try? await studyStats.fetch()
+            _ = try? await quiz.startQuiz()
+            _ = try? await library.fetchBooks([])
+            _ = try? await bookDetail.isActive(travelA1)
+            _ = try? await addVocab.update(UUID(), "", "", .noun)
+            // 빈 주소라 내려받기 전에 실패한다
+            _ = try? await searchTheme.save("")
+            _ = try? await onboarding.isComplete()
+            _ = setting.isReminderEnabled()
             #expect(photoTheme.previewPixelSize == 2556)
         }
     }

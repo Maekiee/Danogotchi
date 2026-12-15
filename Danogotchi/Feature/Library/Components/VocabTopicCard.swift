@@ -1,0 +1,60 @@
+import SwiftUI
+
+/// 단어장 카드, 화살표 버튼만 누를 수 있다
+struct VocabTopicCard: View {
+    let book: VocabBookCardInfo
+    let action: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top) {
+                Image(decorative: book.key.topic.icon)
+                    .renderingMode(.template)
+                    .foregroundStyle(AppColor.textPrimary)
+                Spacer()
+                arrowButton
+            }
+            Spacer(minLength: 0)
+            HStack(spacing: AppSpacing.space8) {
+                Text(verbatim: book.key.topic.title)
+                    .font(AppFont.largeDisplay)
+                    .foregroundStyle(AppColor.textPrimary)
+                if book.isActive {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 22, weight: .semibold))
+                        .foregroundStyle(AppColor.textPrimary)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .padding(AppSpacing.space16)
+        .frame(height: 144)
+        .background(book.key.topic.color, in: RoundedRectangle(cornerRadius: AppRadius.radius20))
+    }
+
+    private var arrowButton: some View {
+        Button(action: action) {
+            Image(systemName: "arrow.right")
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(AppColor.textPrimary)
+                .frame(width: 40, height: 40)
+                .overlay(Capsule().strokeBorder(AppColor.textPrimary, lineWidth: 2))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("library.book.\(book.key.id)")
+        .accessibilityLabel(Text(verbatim: book.key.topic.title))
+        .accessibilityValue(book.isActive ? Text("학습중") : Text(verbatim: ""))
+    }
+}
+
+#if DEBUG
+    #Preview("VocabTopicCard") {
+        VStack(spacing: AppSpacing.space16) {
+            VocabTopicCard(book: VocabBookCardInfo(key: VocabBookKey(topic: .myBook, level: nil), isActive: false)) {}
+            VocabTopicCard(book: VocabBookCardInfo(key: VocabBookKey(topic: .travel, level: .a1), isActive: true)) {}
+        }
+        .padding(AppSpacing.space16)
+        .background(AppColor.background)
+    }
+#endif

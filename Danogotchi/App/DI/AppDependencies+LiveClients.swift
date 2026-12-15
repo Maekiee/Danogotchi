@@ -4,6 +4,7 @@ extension AppDependencies {
     /// 모든 기능 클라이언트의 live 값 설치, 앱 시작 때 한 번 호출
     func installLiveClients(into values: inout DependencyValues) {
         values.photoThemeClient = makePhotoThemeClient()
+        values.searchThemeClient = makeSearchThemeClient()
         OnboardingDIContainer(dependencies: self).installLiveClients(into: &values)
         let main = MainDIContainer(dependencies: self)
         main.installLiveClients(into: &values)

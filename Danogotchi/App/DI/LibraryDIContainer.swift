@@ -1,6 +1,7 @@
 import ComposableArchitecture
 import Foundation
 
+/// 단어장 흐름의 클라이언트 조립
 final class LibraryDIContainer {
     private let dependencies: AppDependencies
 
@@ -9,21 +10,15 @@ final class LibraryDIContainer {
     }
 
     /// 이 흐름의 클라이언트 live 값 설치
-    func installLiveClients(into _: inout DependencyValues) {}
-
-    func makeLibraryViewModel() -> LibraryViewModel {
-        LibraryViewModel(
-            fetchVocabBooksUseCase: DefaultFetchVocabBooksUseCase(
+    func installLiveClients(into values: inout DependencyValues) {
+        values.libraryClient = .live(
+            useCase: DefaultFetchVocabBooksUseCase(
                 vocabBookRepository: dependencies.vocabBookRepository,
                 remoteVocabBookRepository: dependencies.makeRemoteVocabBookRepository()
             ),
             reportError: dependencies.reportError
         )
-    }
-
-    func makeVocabDetailViewModel(key: VocabBookKey) -> VocabBookDetailViewModel {
-        VocabBookDetailViewModel(
-            key: key,
+        values.vocabBookDetailClient = .live(
             fetchVocabsUseCase: dependencies.makeFetchVocabsUseCase(),
             toggleSaveVocabUseCase: dependencies.makeToggleSaveVocabUseCase(),
             deleteVocabUseCase: DefaultDeleteVocabUseCase(vocabRepository: dependencies.makeVocabRepository()),
@@ -31,16 +26,12 @@ final class LibraryDIContainer {
             isActiveBookUseCase: DefaultIsActiveBookUseCase(vocabBookRepository: dependencies.vocabBookRepository),
             reportError: dependencies.reportError
         )
-    }
-
-    func makeAddVocabViewModel(editingVocab: Vocab? = nil) -> AddVocabViewModel {
-        AddVocabViewModel(
+        values.addVocabClient = .live(
             addVocabUseCase: DefaultAddVocabUseCase(
                 vocabBookRepository: dependencies.vocabBookRepository,
                 analytics: dependencies.analytics
             ),
-            updateVocabUseCase: DefaultUpdateVocabUseCase(vocabRepository: dependencies.makeVocabRepository()),
-            editingVocab: editingVocab
+            updateVocabUseCase: DefaultUpdateVocabUseCase(vocabRepository: dependencies.makeVocabRepository())
         )
     }
 }

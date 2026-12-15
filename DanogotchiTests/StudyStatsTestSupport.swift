@@ -1,3 +1,4 @@
+import ComposableArchitecture
 @testable import Danogotchi
 import Foundation
 
@@ -32,4 +33,11 @@ func makeQuizWords(_ count: Int) -> [Vocab] {
         Vocab(id: UUID(), word: "word\($0)", meaning: "meaning\($0)", bookType: .myBook,
               level: nil, partOfSpeech: .noun, sourceWordId: nil, createAt: testBase.addingTimeInterval(Double($0)))
     }
+}
+
+/// 퀴즈 State와 Reducer가 쓰는 기본 dependency를 고정
+func fixQuizDependencies(_ values: inout DependencyValues, uuid: UUIDGenerator = .incrementing) {
+    values.uuid = uuid
+    values.date = .constant(statsDate())
+    values.withRandomNumberGenerator = WithRandomNumberGenerator(SystemRandomNumberGenerator())
 }

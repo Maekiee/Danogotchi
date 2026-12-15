@@ -47,6 +47,7 @@ struct PhotoThemeView: View {
             Text(store.alertMessage ?? "")
         }
         .navigationTitle("내 사진으로 지정")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .navigationBarBackButtonHidden(store.isSaving)

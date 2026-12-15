@@ -30,16 +30,13 @@ final class AppFlowCoordinatorTests {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         let container = AppDIContainer(screenPixelSize: CGSize(width: 1179, height: 2556), window: window)
         let coordinator = AppFlowCoordinator(window: window, container: container)
-        let onboarding = OnboardingCoordinator(navigationController: UINavigationController(),
-                                               container: container.makeOnboardingDIContainer())
-        coordinator.childCoordinators.append(onboarding)
 
-        coordinator.onboardingDidComplete()
+        // 온보딩 흐름이 끝났다고 알릴 때 부르는 전환
+        coordinator.switchToMainScene()
 
         let navigation = window.rootViewController as? UINavigationController
         #expect(navigation?.viewControllers.first is ExploreVocabViewController)
         #expect(navigation?.isNavigationBarHidden == true)
-        #expect(!coordinator.childCoordinators.contains { $0 is OnboardingCoordinator })
         #expect(coordinator.childCoordinators.filter { $0 is MainCoordinator }.count == 1)
     }
 }

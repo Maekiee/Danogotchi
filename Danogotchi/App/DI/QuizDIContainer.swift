@@ -1,41 +1,33 @@
 import ComposableArchitecture
 import Foundation
 
-/// 퀴즈 화면 조립, 재시작마다 바뀌는 quizData는 팩토리 인자로 전달
+/// 학습 흐름의 클라이언트 조립
 final class QuizDIContainer {
     private let dependencies: AppDependencies
-
-    var reportError: @Sendable (Error) -> Void { dependencies.reportError }
 
     init(dependencies: AppDependencies) {
         self.dependencies = dependencies
     }
 
     /// 이 흐름의 클라이언트 live 값 설치
-    func installLiveClients(into _: inout DependencyValues) {}
-
-    func makeQuizViewModel(quizData: QuizData) -> QuizViewModel {
-        var earnExperienceUseCase: EarnExperienceUseCase = DefaultEarnExperienceUseCase(
+    func installLiveClients(into values: inout DependencyValues) {
+        var wrappedUseCase: EarnExperienceUseCase = DefaultEarnExperienceUseCase(
             learningHistoryRepository: dependencies.makeLearningHistoryRepository(),
             petRepository: dependencies.petRepository,
             analytics: dependencies.analytics
         )
         #if DEBUG
-            earnExperienceUseCase = UITestingSupport.wrapEarnExperienceUseCaseIfRequested(earnExperienceUseCase)
+            wrappedUseCase = UITestingSupport.wrapEarnExperienceUseCaseIfRequested(wrappedUseCase)
         #endif
-        return QuizViewModel(
-            earnExperienceUseCase: earnExperienceUseCase,
-            studyReminderUseCase: dependencies.makeStudyReminderUseCase(),
-            quizData: quizData,
+        let earnExperienceUseCase = wrappedUseCase
+        let studyReminderUseCase = dependencies.makeStudyReminderUseCase()
+        let startQuizUseCase = dependencies.makeStartQuizUseCase()
+        values.quizClient = QuizClient(
+            record: { try earnExperienceUseCase.record($0) },
+            commit: { try earnExperienceUseCase.commit(earned: $0, correct: $1, total: $2) },
+            refreshReminder: { try studyReminderUseCase.refresh() },
+            startQuiz: { try startQuizUseCase.execute() },
             reportError: dependencies.reportError
         )
-    }
-
-    func makeCompleteQuizViewModel(result: QuizResult) -> CompleteQuizViewModel {
-        CompleteQuizViewModel(result: result)
-    }
-
-    func makeStartQuizUseCase() -> StartQuizUseCase {
-        dependencies.makeStartQuizUseCase()
     }
 }

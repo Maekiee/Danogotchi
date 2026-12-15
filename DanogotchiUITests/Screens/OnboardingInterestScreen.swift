@@ -9,7 +9,9 @@ struct OnboardingInterestScreen {
     var next: XCUIElement { app.buttons["interest.next"] }
     /// 라벨로 찾는 다음 버튼
     var nextByLabel: XCUIElement { app.buttons["다음"] }
-    var firstTopic: XCUIElement { app.collectionViews.cells.firstMatch }
+    var firstTopic: XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "interest.cell.")).firstMatch
+    }
 
     func cell(_ topic: String) -> XCUIElement {
         app.element("interest.cell.\(topic)")
