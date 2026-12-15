@@ -41,7 +41,7 @@ struct AppFeature {
         Reduce { state, action in
             switch action {
             case .task:
-                // UI 테스트가 처음부터 다른 단계로 시작하면 준비하지 않는다
+                // 루트 화면이 다시 만들어져도 준비는 한 번만 한다
                 guard state.phase == .preparing else { return .none }
                 return start()
 

@@ -521,7 +521,8 @@ Status: approved
   - **"후" 칸의 기준 커밋:** 3-4 커밋(`3d520aa`)이다. 리뷰에서 코드가 바뀌어도 다시 재지 않는다.
 - **2026-12-15 3-4에서 계획과 달라진 것:**
   - **허용 목록 밖 `import UIKit` 하나(사용자 결정 대기):** `App/DI/AppEnvProvider.swift`가 문의 메일 본문의 기기·OS 버전에 `UIDevice`를 쓴다. 마이그레이션 전부터 있던 파일이고 화면 코드가 아니지만 spec "남는 UIKit" 표에 없다. Foundation에는 같은 값(`iPhone`·`iPad`)을 주는 API가 없어 그대로 두었다. spec 성공 기준의 `grep -rl "^import UIKit" Danogotchi`에는 이 파일이 하나 더 나온다. 표에 더할지, 값을 `AppDelegate`에서 읽어 넘길지는 사용자가 정한다.
-  - **`CardDisplayable`은 남긴다:** `VocabDisplayInfo`의 `cardTitle` 등을 단어 둘러보기와 단어장 상세 카드가 쓴다.
+  - **`CardDisplayable`은 프로토콜만 지운다:** 받던 UIKit 셀이 없어져 프로토콜은 지우고, 단어 둘러보기와 단어장 상세 카드가 쓰는 `cardTitle`·`cardSubtitle`·`cardPartOfSpeech`는 `VocabDisplayInfo+Card.swift`에 남겼다.
+  - **쓰는 곳이 없어진 코드:** `AppDIContainer`·`OnboardingDIContainer`의 전달용 접근자 3개와 `CrashReporter.recordInvariantViolation`(마지막으로 쓰던 `UIKitAppColor`가 없어짐)을 지웠다.
   - **`import UIKit`만 뺀 파일:** `AppBorder`·`AppRadius`·`AppSpacing`(`CGFloat`만 써서 `CoreGraphics`로 바꿈), `AppDependencies`, `AppDIContainer`, `PhotoThemeFeature`. `PhotoThemeFeature`는 자른 사진을 `UIImage`로 들고 있고, 다른 SwiftUI 화면처럼 `SwiftUI`가 다시 내보내는 타입을 쓴다.
   - **펫 화면의 앱 복귀 새로 고침:** `didBecomeActiveNotification` 대신 캘린더·학습 통계처럼 `scenePhase`를 본다. Feature에 남은 `UIApplication` 사용과 `UIHostingController`를 말하던 주석이 없어진다. 펫 화면을 띄운 채 다른 앱에 다녀오면 `inactive` → `background` → `inactive` → `active`가 오는 것을 임시 로그로 확인했다.
   - **`closure_parameter_position`은 끈 채로 둔다:** 켜면 여러 줄 캡처 목록 뒤에 매개변수를 둔 두 곳(`QuizFeature`, `QuizFeatureTests`)이 걸린다. 주석만 고쳤다.

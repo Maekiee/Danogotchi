@@ -1,7 +1,6 @@
 #if DEBUG
     import ComposableArchitecture
-    import SwiftUI
-    import UIKit
+    import Foundation
 
     /// UI 테스트용 단어별 학습 기록 예시
     private struct StudyStatsExample {

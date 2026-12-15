@@ -2,7 +2,6 @@ import ComposableArchitecture
 @testable import Danogotchi
 import Foundation
 import Testing
-import UIKit
 
 /// 모든 클라이언트에 live 값이 들어가는지 — 빠지면 unimplemented 이슈로 실패한다
 @Suite(.tags(.integration))

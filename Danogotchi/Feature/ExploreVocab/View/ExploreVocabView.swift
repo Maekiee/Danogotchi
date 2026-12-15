@@ -104,8 +104,8 @@ struct ExploreVocabView: View {
         CardBlurView(
             title: item.cardTitle,
             subtitle: item.cardSubtitle,
-            learningCount: item.cardChipText ?? 0,
-            progress: item.cardAccuracy ?? 0,
+            learningCount: item.learningCount,
+            progress: item.accuracy,
             isSpeaking: store.speakingText == item.cardTitle,
             isSaved: item.isSaved,
             showsSaveButton: item.word.isSaveable,

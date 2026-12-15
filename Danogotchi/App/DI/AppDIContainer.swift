@@ -44,12 +44,8 @@ final class AppDIContainer {
         self.databasePreparer = databasePreparer ?? CoreDataPreparer(stack: coreDataStack)
     }
 
-    func makeDatabasePreparer() -> DatabasePreparing {
-        databasePreparer
-    }
-
     /// shortcut: DB 준비 직후 한 번만 설정, 세션 중 단어 수·펫 변화 미반영, 필요 시 저장 지점에서 갱신
-    func recordStoreContextForCrashReports() {
+    private func recordStoreContextForCrashReports() {
         do {
             let vocabCount = try dependencies.makeVocabRepository().countAllVocabs()
             CrashReporter.setValue(CrashContext.vocabCountBucket(vocabCount), for: .vocabCountBucket)
@@ -58,14 +54,6 @@ final class AppDIContainer {
         } catch {
             AppLogger.database.error("크래시 맥락 읽기 실패: \(String(describing: error), privacy: .public)")
         }
-    }
-
-    func makeStudyReminderUseCase() -> StudyReminderUseCase {
-        dependencies.makeStudyReminderUseCase()
-    }
-
-    func makeOnboardingProgressUseCase() -> OnboardingProgressUseCase {
-        dependencies.makeOnboardingProgressUseCase()
     }
 
     func makeAppearanceModeUseCase() -> AppearanceModeUseCase {
@@ -77,8 +65,8 @@ final class AppDIContainer {
         values.appClient = .live(
             databasePreparer: databasePreparer,
             recordStoreContext: { [self] in recordStoreContextForCrashReports() },
-            studyReminderUseCase: makeStudyReminderUseCase(),
-            onboardingProgressUseCase: makeOnboardingProgressUseCase(),
+            studyReminderUseCase: dependencies.makeStudyReminderUseCase(),
+            onboardingProgressUseCase: dependencies.makeOnboardingProgressUseCase(),
             reportError: reportError
         )
     }
@@ -101,7 +89,7 @@ final class AppDIContainer {
 
         /// UI 테스트 전용, 관심사·테마만 고른 상태 생성(펫 없음)
         func seedThemeSelectedForUITesting() throws {
-            try makeDatabasePreparer().prepareIfNeeded()
+            try databasePreparer.prepareIfNeeded()
             let travel = VocabBookKey(topic: .travel, level: .a1)
             _ = try dependencies.vocabBookRepository.importBook(
                 key: travel, vocabs: UITestingSupport.vocabs(key: travel), isActive: true
