@@ -37,6 +37,7 @@ xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination 'pl
 
 - `develop/vX.Y.Z`는 `main`에서 만든다. 기능, 리팩터링, 개발 중인 기능의 문서는 `develop/vX.Y.Z`에서 브랜치를 만들어 다시 그 브랜치로 PR을 보낸다.
 - CI와 이미 배포된 버전의 문서는 `main`에서 브랜치를 만들어 `main`으로 PR을 보낸다. 단, CI가 `develop/vX.Y.Z`에만 있는 파일(테스트 플랜, 설정 등)을 쓰면 `develop/vX.Y.Z`에서 브랜치를 만들어 그 브랜치로 PR을 보낸다.
+- 출시된 버전의 핫픽스는 `main`에서 브랜치를 만들어 `main`으로 PR을 보낸다. 머지 뒤 `main`의 머지 커밋에 패치 버전 태그(예: `v2.5.1`)를 찍는다. App Store에 출시된 버전은 `+N` 태그로 다시 낼 수 없다. 배포 뒤 `main`의 변경을 개발 중인 `develop/vX.Y.Z`에 merge하는 PR을 보낸다.
 - PR은 구현을 마친 뒤 `/request-review`로 시작한다. 리뷰 세션 리뷰(최대 3회) → `/simplify` → `swift-simplifier` → `/verify pr` → PR 생성까지 이어진다. `develop/vX.Y.Z`를 `main`으로 보내는 PR도 같다.
 - PR 본문은 문제, 결과 동작, 검증 순서로 쓴다.
 - PR은 사람이 직접 머지한다. Claude는 머지하거나 자동 머지를 걸지 않는다.
