@@ -31,7 +31,10 @@ struct PhotoThemeView: View {
             }
         }
         .overlay(alignment: .bottom) { bottomBar }
-        .onAppear { CrashReporter.screenDidAppear("PhotoThemeView") }
+        .onAppear {
+            CrashReporter.screenDidAppear("PhotoThemeView")
+            store.send(.appeared)
+        }
         .disabled(store.isSaving || store.isLoading)
         .photosPicker(
             isPresented: $store.isPickerPresented,
@@ -75,10 +78,10 @@ private extension PhotoThemeView {
         VStack(spacing: AppSpacing.space12) {
             Image(systemName: "photo.on.rectangle")
                 .font(.system(size: 44))
-                .foregroundColor(Color(AppColor.gray45))
+                .foregroundColor(AppColor.gray45)
             Text("배경으로 쓸 사진을 골라주세요")
-                .font(Font(AppFont.body))
-                .foregroundColor(Color(AppColor.textSecondary))
+                .font(AppFont.body)
+                .foregroundColor(AppColor.textSecondary)
         }
     }
 
@@ -88,7 +91,7 @@ private extension PhotoThemeView {
                 capsuleLabel(
                     store.previewImage == nil ? String(localized: "사진첩에서 사진 고르기") : String(localized: "다른 사진 고르기"),
                     foreground: AppColor.white,
-                    background: AppColor.black.withAlphaComponent(0.55)
+                    background: AppColor.black.opacity(0.55)
                 )
             }
             .buttonStyle(.plain)
@@ -109,12 +112,12 @@ private extension PhotoThemeView {
         .padding(.bottom, AppSpacing.space20)
     }
 
-    func capsuleLabel(_ title: String, foreground: UIColor, background: UIColor) -> some View {
+    func capsuleLabel(_ title: String, foreground: Color, background: Color) -> some View {
         Text(title)
-            .font(Font(AppFont.title3))
+            .font(AppFont.title3)
             .frame(maxWidth: .infinity, minHeight: 48)
-            .foregroundColor(Color(foreground))
-            .background(Color(background))
+            .foregroundColor(foreground)
+            .background(background)
             .clipShape(RoundedRectangle(cornerRadius: AppRadius.radius20))
             .contentShape(RoundedRectangle(cornerRadius: AppRadius.radius20))
     }
@@ -123,19 +126,14 @@ private extension PhotoThemeView {
 // MARK: - Preview
 
 #if DEBUG
-    private struct PreviewSavePhotoThemeUseCase: SavePhotoThemeUseCase {
-        func execute(imageData _: Data, crop _: PhotoThemeCrop) async throws {}
-    }
-
     #Preview("PhotoThemeView") {
         PhotoThemeView(
             store: Store(initialState: PhotoThemeFeature.State()) {
-                PhotoThemeFeature(
-                    savePhotoThemeUseCase: PreviewSavePhotoThemeUseCase(),
-                    reportError: { _ in },
-                    previewPixelSize: 2556,
-                    onThemeSaved: {}
-                )
+                PhotoThemeFeature()
+            } withDependencies: {
+                $0.photoThemeClient.save = { _, _ in }
+                $0.photoThemeClient.reportError = { _ in }
+                $0.photoThemeClient.previewPixelSize = 2556
             },
             targetAspectRatio: 1179 / 2556
         )

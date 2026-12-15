@@ -44,7 +44,7 @@ final class HeartBarView: UIView {
         }
 
         let emptyImage = UIImageView(image: UIImage(systemName: "heart.fill"))
-        emptyImage.tintColor = AppColor.gray30
+        emptyImage.tintColor = UIKitAppColor.gray30
         slot.addSubview(emptyImage)
         emptyImage.snp.makeConstraints { make in
             make.edges.equalToSuperview()
@@ -59,7 +59,7 @@ final class HeartBarView: UIView {
         }
 
         let fillImage = UIImageView(image: UIImage(systemName: "heart.fill"))
-        fillImage.tintColor = AppColor.error
+        fillImage.tintColor = UIKitAppColor.error
         clipView.addSubview(fillImage)
         fillImage.snp.makeConstraints { make in
             make.leading.top.equalToSuperview()

@@ -7,15 +7,15 @@ final class CareStatRowView: UIView {
 
     private let titleLabel: UILabel = {
         let label = UILabel()
-        label.font = AppFont.label
-        label.textColor = AppColor.textPrimary
+        label.font = UIKitAppFont.label
+        label.textColor = UIKitAppColor.textPrimary
         return label
     }()
 
-    private lazy var gaugeView = CustomProgressView(fillColor: stat.color)
+    private lazy var gaugeView = UIKitCustomProgressView(fillColor: stat.uiColor)
     private let valueLabel: UILabel = {
         let label = UILabel()
-        label.font = AppFont.footnote
+        label.font = UIKitAppFont.footnote
         label.textAlignment = .right
         return label
     }()
@@ -74,7 +74,7 @@ final class CareStatRowView: UIView {
 
         gaugeView.setProgress(Float(value / PetState.maxStat), animated: true)
         valueLabel.text = "\(displayValue)"
-        valueLabel.textColor = isDanger ? AppColor.error : AppColor.textSecondary
+        valueLabel.textColor = isDanger ? UIKitAppColor.error : UIKitAppColor.textSecondary
         accessibilityValue = isDanger ? String(localized: "\(displayValue)퍼센트, 위험") : String(localized: "\(displayValue)퍼센트")
     }
 }

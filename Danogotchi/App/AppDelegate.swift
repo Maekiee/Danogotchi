@@ -1,6 +1,5 @@
 import FirebaseCore
 import FirebaseMessaging
-import IQKeyboardManagerSwift
 import OSLog
 import UIKit
 
@@ -22,8 +21,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         DeviceContextMonitor.start()
         HangDiagnosticsReporter.shared.start()
 
-        IQKeyboardManager.shared.isEnabled = true
-        
         UNUserNotificationCenter.current().delegate = self
         
         let authOptions: UNAuthorizationOptions = [.alert, .badge, .sound]

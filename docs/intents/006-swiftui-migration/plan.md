@@ -133,14 +133,14 @@ Status: approved
 
 1-1 ~ 1-5는 한 브랜치에서 차례로 커밋한다.
 
-- [ ] 1-1. UI 테스트 화면 객체 (UIKit 그대로인 상태에서)
+- [x] 1-1. UI 테스트 화면 객체 (UIKit 그대로인 상태에서)
   - **화면 객체 작성:** `DanogotchiUITests/Screens/<화면>Screen.swift`를 만든다. 테스트 본문의 `app.` 쿼리를 모두 화면 객체 프로퍼티·메서드로 옮긴다.
     - 대상: 온보딩 4개, 내 사진 테마, 단어 둘러보기, 펫, 단어장 목록·상세, 단어 추가, 퀴즈, 학습 완료, 설정, 캘린더, 학습 통계
     - 공용 실행 도우미와 `element(_:)`는 `UITestHelpers.swift`에 둔다.
     - SwiftUI로 옮긴 뒤 달라지는 요소 종류는 `docs/swiftui-migration.md` "시험 결과 (b)"의 표와 "화면 객체를 쓸 때 지킬 것"을 따른다.
   - **변경 범위:** 테스트 이름, 시나리오, 단언은 바꾸지 않는다. 쿼리 문자열도 이 단계에서는 바꾸지 않는다(옮기기만).
   - 확인: UI 테스트 전체 43개 통과. 테스트 본문에 `app.` 쿼리가 없는지 `grep`으로 확인.
-- [ ] 1-2. 디자인 토큰
+- [x] 1-2. 디자인 토큰
   - **기존 UIKit 토큰 이름 바꾸기:** 기존 UIKit 토큰을 `UIKitAppColor`·`UIKitAppFont`로 바꾼다. 아직 UIKit인 화면이 이 이름을 쓰고, 3-4에서 지운다.
     - `BookTopic.color`·`PetCareStat.color`는 `uiColor`로 바꾼다.
   - **컬러셋:** 컬러셋 11개를 만든다. 값은 지금 `AppColor.swift`의 `dynamic(light:dark:)`와 직접 적은 RGB 그대로다.
@@ -151,7 +151,7 @@ Status: approved
   - **이미 SwiftUI인 화면:** 캘린더·학습 통계·내 사진 테마·단어 카드의 `Color(AppColor.x)`, `Font(AppFont.x)`, `CalendarStyle.font`, `StudyStatsStyle.font`를 새 토큰으로 바꾼다.
     - 캘린더·학습 통계는 `scaled`를, 나머지는 고정 크기를 쓴다.
   - 확인: 바꾼 SwiftUI 화면을 라이트·다크로 스크린샷 비교. `ExploreNavigationUITests`, `CalendarUITests`, `StudyStatsUITests` 통과.
-- [ ] 1-3. SwiftUI 공용 컴포넌트
+- [x] 1-3. SwiftUI 공용 컴포넌트
   - **UIKit 컴포넌트 이름 바꾸기:** UIKit 컴포넌트 6개를 `UIKit<이름>`으로 바꾼다. 예: `UIKitPrimaryFillButton`. 쓰는 곳도 함께 바꾼다.
   - **같은 이름의 SwiftUI 컴포넌트를 만든다:**
     - `PrimaryFillButton`: 비활성 색은 지금 `configurationUpdateHandler` 값을 따른다.
@@ -166,7 +166,7 @@ Status: approved
   - 각 파일에 `#Preview`를 둔다.
   - **테스트:** `SpriteAnimationTests`를 쓴다. 기존 `CALayer` 테스트 7개의 규칙을 순수 함수로 확인한다("테스트 대응표"). 기존 `PetSpriteTests`·`WeatherSpriteTests`는 `UIKit*` 이름으로 고쳐 3-4까지 둔다.
   - 확인: 단위 테스트, `#Preview` 스크린샷
-- [ ] 1-4. 의존성 클라이언트 틀과 기존 SwiftUI 기능 전환
+- [x] 1-4. 의존성 클라이언트 틀과 기존 SwiftUI 기능 전환
   - **live 클라이언트 설치 함수:**
     - `AppDependencies+LiveClients.swift`에 `func installLiveClients(into values: inout DependencyValues)`를 둔다.
     - 각 `*DIContainer`의 `installLiveClients(into:)`를 차례로 부른다. 처음에는 빈 함수다.
@@ -177,19 +177,15 @@ Status: approved
     - `onClose`·`onNavigate`·`onThemeSaved`는 `Action.delegate`로 바꾼다.
   - **전달용 Reducer:**
     - `SceneDelegate`가 `AppDIContainer`를 만든 직후 `prepareDependencies { container.installLiveClients(into: &$0) }`를 한 번 부른다(0-2 (h)). Coordinator는 Store를 만들 때 `withDependencies`를 쓰지 않는다.
-    - `MainCoordinator`, `OnboardingCoordinator`, `SettingCoordinator`는 delegate 액션을 Coordinator 클로저로 넘기는 `Reduce`를 덧붙인다. 예:
+    - `MainCoordinator`, `OnboardingCoordinator`, `SettingCoordinator`는 delegate 액션을 Coordinator 클로저로 넘기는 `Reduce`를 덧붙인다. 덧붙이는 코드는 `Reducer+Forwarding.swift`의 `forwarding(_:to:)` 하나에 둔다. 예:
 
     ```swift
     let store = Store(initialState: CalendarFeature.State()) {
-        CalendarFeature()
-        Reduce { _, action in
-            guard case let .delegate(event) = action else { return .none }
-            return .run { _ in await onDelegate(event) }
-        }
+        CalendarFeature().forwarding(\.delegate, to: onDelegate)
     }
     ```
 
-    - Coordinator는 `Reduce` 안에서 직접 부르지 않고 위처럼 `.run` effect에서 부른다. 액션을 처리하는 중에 같은 Store로 액션을 다시 보내면 런타임 경고가 난다(TCA `Core.swift:85`, 1.25 마이그레이션 가이드).
+    - `forwarding`은 Coordinator를 `Reduce` 안에서 직접 부르지 않고 `.run` effect에서 부른다. 액션을 처리하는 중에 같은 Store로 액션을 다시 보내면 런타임 경고가 난다(TCA `Core.swift:85`, 1.25 마이그레이션 가이드).
   - **live 클로저의 실행 스레드:**
     - `.run` effect는 메인 스레드 밖에서 클라이언트를 부를 수 있다.
     - `viewContext`로 만든 Repository(단어장, 펫)를 쓰는 live 클로저가 메인 스레드에서 부르는지 확인한다. 아니면 클로저를 `@MainActor`로 만든다. 흐름 단계도 클라이언트를 더할 때 같은 기준을 따른다.
@@ -200,7 +196,7 @@ Status: approved
     - `LiveClientsTests`를 쓴다. 테스트 컨테이너(인메모리 Core Data, 가짜 네트워크)로 `withDependencies { container.installLiveClients(into: &$0) }`를 부른 뒤, 클라이언트마다 읽기 엔드포인트 하나를 호출한다. 빠진 클라이언트는 unimplemented 이슈로 실패한다.
   - **Preview:** 세 기능의 `#Preview`는 Store에 `withDependencies`로 보여 줄 값을 넣는다(spec 설계 "의존성"의 Preview).
   - 확인: `CalendarUITests`, `StudyStatsUITests`, `PhotoThemeOnboardingUITests`, `SettingUITests` 통과
-- [ ] 1-5. LaunchScreen
+- [x] 1-5. LaunchScreen
   - **지우기:**
     - `LaunchScreen.storyboard`와 `ko.lproj`·`ja.lproj`의 `LaunchScreen.strings`를 지운다.
     - `project.pbxproj`의 `INFOPLIST_KEY_UILaunchStoryboardName` 두 줄을 지운다.
@@ -518,6 +514,35 @@ Status: approved
 - UIKit 레이아웃 테스트 3개는 지운다. 위 표에 이유를 적었다.
 
 ## 계획 변경 기록 (Deviations)
+- **2026-12-15 1-5에서 계획과 달라진 것:**
+  - **`CFBundleLocalizations` 추가:** `LaunchScreen.strings`를 지우면 앱 번들에서 `ko.lproj`가 없어지고 `ja.lproj`만 남는다(한국어는 문자열 카탈로그의 원본 언어라 따로 만들어지지 않는다). 번들이 알리는 지원 언어를 전과 같게 두려고 `Info.plist`에 `CFBundleLocalizations`(ko, ja)를 넣었다. 표시 언어는 넣기 전과 후 모두 같았다: 한국어+일본어 → 한국어, 영어+일본어 → 일본어, 영어 → 한국어.
+  - **런치 화면 색이 바뀐다:** 전에는 시스템 배경색(라이트 `#FFFFFF`, 다크 `#000000`)이었고, 이제 `backgroundColor`(라이트 `#FCFAF4`, 다크 `#1A1712`)다. 첫 화면 배경과 같은 색이다.
+  - **README:** 기술 스택 표에서 IQKeyboardManager 배지를 지웠다.
+  - **확인 방법:** 런치 화면은 앱을 디버거 대기 상태(`simctl launch --wait-for-debugger`)로 멈춰 놓고 찍었다. 그냥 실행하면 알림 권한 창이 바로 덮는다. 키보드 화면 3개는 제거 전과 후를 같은 조작으로 찍어 픽셀 차이가 0인 것을 확인했다(iOS 27.2).
+- **2026-12-15 1-4에서 계획과 달라진 것:**
+  - **시각과 달력은 live 클로저가 읽는다:** `CalendarClient.fetch`·`StudyStatsClient.fetch`는 인자를 받지 않는다. Reducer는 받은 값을 `fetch`로 넘기기만 했고, 화면이 쓰는 시각·달력은 결과(`StudyCalendar`)에 들어 있어서다. live 클로저가 부를 때마다 `Date()`와 `Calendar.current`를 읽는다. `\.calendar` dependency는 쓰지 않는다. live 값이 자동으로 바뀌는 달력(`autoupdatingCurrent`)이라 시간대가 바뀐 것을 알아채는 비교(`old.timeZone != new.timeZone`)가 동작하지 않는다.
+  - **UI 테스트 대체 값:** 캘린더·학습 통계 대체 클라이언트는 자기 고정 시각·달력으로 결과를 만든다. `\.date`를 앱 전체에서 바꾸지 않는다.
+  - **`PhotoThemeClient.previewPixelSize`:** 클로저가 아니라 값(`Int`)이다. 실행 중에 바뀌지 않는다.
+  - **전달용 `Reduce`는 도우미 하나:** Store를 만드는 4곳에 같은 `Reduce`가 복사돼 있어 `Feature/Common/Reducer+Forwarding.swift`의 `forwarding(_:to:)`로 모았다. 2단계 화면도 이것을 쓰고, Coordinator가 없어지는 3단계에서 지운다.
+  - **`prepareDependencies`는 프로세스에서 한 번만 부른다:** 씬이 다시 연결되면 `SceneDelegate`가 컨테이너를 새로 만들지만 클라이언트는 첫 컨테이너의 것을 계속 쓴다(두 번 부르면 런타임 경고가 난다). 코드에 `shortcut:` 주석으로 남겼고, 컨테이너를 앱에서 한 번만 만드는 3-3에서 없앤다. 그 사이 씬이 다시 연결되면 첫 컨테이너와 새 컨테이너의 Core Data 스택이 함께 살아 있다. 1단계 클라이언트 3개는 통계를 읽거나 테마 이미지를 저장할 뿐이라 UIKit 화면과 `viewContext` 상태를 나누지 않는다. `viewContext`로 쓰는 클라이언트를 처음 더하는 2-1에서, 그 전에 컨테이너를 프로세스에서 한 번만 만들도록 먼저 고친다.
+  - **통계 읽기 context:** 캘린더·학습 통계 클라이언트는 앱이 시작할 때 읽기용 background context를 하나씩 만들어 계속 쓴다. 전에는 화면을 열 때마다 만들었다. 읽을 때마다 context를 비우므로 결과는 같다.
+  - **`LiveClientsTests`의 컨테이너:** 인메모리 Core Data·가짜 네트워크를 가진 테스트 컨테이너를 따로 만들지 않고, 기존 `AppDIContainerTests`처럼 `AppDIContainer`를 그대로 쓴다. 저장소를 열지 않으므로 조회 결과는 보지 않고 unimplemented 이슈가 없는지만 본다. 설치를 뺐을 때 클라이언트 3개 모두에서 실패하는 것을 확인했다. 실제 Repository와 Core Data 스택까지 내려가므로 `.tags(.integration)`을 붙여 Integration 플랜에서 돈다. 네트워크를 부르는 클라이언트를 더하는 단계는 네트워크를 부르지 않는 엔드포인트를 고르거나 그때 가짜를 넣는다.
+  - **`AppDIContainerTests`:** `make*Feature` 호출 4줄을 지웠다. 그 함수들이 없어졌고, 같은 배선은 `LiveClientsTests`가 본다.
+  - **Preview:** `#Preview` 안에서는 `@DependencyClient`가 만든 init이 보이지 않아(빌드 오류) 엔드포인트를 하나씩 넣는다(`$0.calendarClient.fetch = …`).
+  - **테스트 추가:** 사진 선택기가 첫 등장에서 한 번만 열리는 것을 `PhotoThemeFeatureTests.firstAppearanceOpensPickerOnce`로 확인한다.
+- **2026-12-15 1-3에서 계획과 달라진 것:**
+  - **`PrimaryFillButton` 비활성 색:** `configurationUpdateHandler`의 `gray30`·`gray45`가 아니라 시스템 색(`tertiarySystemFill`, `tertiaryLabel`)을 쓴다. UIKit filled 버튼은 비활성일 때 시스템이 색을 바꿔 그려서, 화면에 보이던 색은 시스템 색이었다(다크 배경 `#312E2C`). SwiftUI·UIKit 버튼을 나란히 띄워 라이트·다크의 배경색과 글자색이 같은 것을 확인했다.
+  - **`SpriteSheetView` 추가:** 시트에서 칸을 잘라 재생하는 부분을 `PetSpriteView`·`WeatherSpriteView`가 함께 쓴다. 칸은 틱마다가 아니라 `body`에서 한 번만 자른다.
+  - **스프라이트 타입 파일 분리:** `PetSpriteSheet`·`PetSpriteClip`·`WeatherSpriteSheet`를 UIKit 뷰 파일에서 떼어 각자 파일로 옮겼다. SwiftUI 뷰도 쓰는 타입이라 3-4에서 UIKit 뷰 파일만 지우면 된다.
+  - **높이:** `PrimaryFillButton`·`RoundedTextField`는 최소 높이 48을 가진다. 지금 쓰는 곳이 모두 48이다.
+  - **테두리 모디파이어:** `View+RoundedBorder.swift`의 `roundedBorder(_:width:radius:)`다.
+  - **테스트:** `FlowLayout`의 줄바꿈 계산을 `FlowLayoutTests` 2개로 확인한다.
+  - **확인 방법:** `#Preview` 스크린샷 대신, SwiftUI·UIKit 컴포넌트를 나란히 놓은 임시 화면을 시뮬레이터에 띄워 라이트·다크로 비교했다. 임시 화면은 커밋하지 않았다.
+- **2026-12-15 1-2에서 계획과 달라진 것:**
+  - **컬러셋 10개:** 다크 표면색은 컬러셋을 따로 만들지 않았다. `card`·`surface` 컬러셋의 다크 값으로 들어가고, 따로 읽는 코드가 없다.
+  - **`AppFont.Style`:** `scaled(_:relativeTo:)`는 `Font`가 아니라 굵기·크기를 가진 `AppFont.Style`을 받는다(`AppFont.scaled(.footnote, relativeTo: .footnote)`). `Font`에서는 글꼴 이름과 크기를 꺼낼 수 없어서다. 이름 없는 크기는 `scaled(_:size:relativeTo:)`를 쓴다.
+  - **`BookTopic.color`:** UIKit용은 `BookTopic+UIColor.swift`의 `uiColor`로 옮기고, SwiftUI용 `color`를 `BookTopic+Color.swift`에 새로 두었다. 학습 통계 도넛 차트가 쓴다. `PetCareStat`의 SwiftUI용 색은 쓰는 화면이 생기는 2-2에서 더한다.
+  - **`AppColor`가 컬러셋을 읽는 방법:** 이름 문자열 대신 Xcode가 만들어 주는 `ColorResource`를 쓴다. 컬러셋이 없으면 빌드가 실패한다.
 - **2026-12-14 0-2 결과로 바꾼 것** (근거는 `docs/swiftui-migration.md` "시험 결과"):
   - **(h) → 1-4:** Store마다 `withDependencies`로 live 값을 넣던 것을, 컨테이너를 만든 직후 `prepareDependencies`를 한 번 부르는 것으로 바꿨다. 앱을 호스트로 도는 테스트로 새지 않는 것을 확인했다. spec 설계 "의존성"의 "Store를 만들 때 넣는다"도 이 뜻으로 읽는다. spec 우려사항 5의 "Store를 만드는 곳에서 빠뜨리는 경우"는 없어진다.
   - **(g) → 1-5:** IQKeyboardManager 제거를 3-4에서 1-5로 당겼다.

@@ -10,9 +10,9 @@ struct CalendarWordDetailView: View {
                 .accessibilityIdentifier("calendar.detailCard")
                 .padding(AppSpacing.space20)
         }
-        .font(CalendarStyle.font(AppFont.body))
-        .foregroundStyle(Color(AppColor.textPrimary))
-        .background(Color(AppColor.background).ignoresSafeArea())
+        .font(AppFont.scaled(.body))
+        .foregroundStyle(AppColor.textPrimary)
+        .background(AppColor.background.ignoresSafeArea())
         .onAppear { CrashReporter.screenDidAppear("CalendarWordDetailView") }
     }
 }

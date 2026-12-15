@@ -2,6 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>ko</string>
+		<string>ja</string>
+	</array>
 	<key>UIAppFonts</key>
 	<array>
 		<string>PretendardJP-Regular.otf</string>
@@ -25,6 +30,11 @@
 				</dict>
 			</array>
 		</dict>
+	</dict>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>backgroundColor</string>
 	</dict>
 	<key>UIBackgroundModes</key>
 	<array>

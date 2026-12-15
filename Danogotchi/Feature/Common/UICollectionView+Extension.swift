@@ -6,8 +6,8 @@ extension UICollectionView {
             let label = UILabel()
             label.text = title
             label.textAlignment = .center
-            label.textColor = AppColor.textPrimary
-            label.font = AppFont.footnote
+            label.textColor = UIKitAppColor.textPrimary
+            label.font = UIKitAppFont.footnote
             label.numberOfLines = 0
             return label
         }()

@@ -49,7 +49,7 @@ final class VocabBookDetailViewController: BaseViewController {
             collectionViewLayout: createLayout()
         )
         view.showsVerticalScrollIndicator = false
-        view.backgroundColor = AppColor.background
+        view.backgroundColor = UIKitAppColor.background
         return view
     }()
 
@@ -62,8 +62,8 @@ final class VocabBookDetailViewController: BaseViewController {
         )
         config.image = UIImage(systemName: "plus")
 
-        config.baseForegroundColor = AppColor.onInverse
-        config.baseBackgroundColor = AppColor.inverse
+        config.baseForegroundColor = UIKitAppColor.onInverse
+        config.baseBackgroundColor = UIKitAppColor.inverse
         config.cornerStyle = .capsule
         config.contentInsets = .zero
         button.configuration = config
@@ -76,7 +76,7 @@ final class VocabBookDetailViewController: BaseViewController {
     )
     private let loadingIndicator: UIActivityIndicatorView = {
         let view = UIActivityIndicatorView(style: .large)
-        view.color = AppColor.textPrimary
+        view.color = UIKitAppColor.textPrimary
         view.hidesWhenStopped = true
         return view
     }()

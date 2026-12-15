@@ -32,15 +32,17 @@ struct StudyStatsFeature {
         case wordsTapped
         case closeButtonTapped
         case disappeared
+        case delegate(Delegate)
+
+        enum Delegate: Equatable {
+            case close
+            case navigate(StudyStatsDestination)
+        }
     }
 
     private enum CancelID { case load }
 
-    let fetch: @Sendable (Date) async throws -> StudyStats
-    let reportError: @Sendable (Error) -> Void
-    let onClose: @MainActor @Sendable () -> Void
-    var onNavigate: @MainActor @Sendable (StudyStatsDestination) -> Void = { _ in }
-    var now: @Sendable () -> Date = Date.init
+    @Dependency(\.studyStatsClient) var client
     @Dependency(\.uuid) var uuid
 
     var body: some ReducerOf<Self> {
@@ -72,31 +74,32 @@ struct StudyStatsFeature {
                 return .none
             case .wordsTapped:
                 guard let stats = state.stats, state.loadStatus == .idle else { return .none }
-                return .run { _ in await onNavigate(.words(stats.words)) }
+                return .send(.delegate(.navigate(.words(stats.words))))
             case .closeButtonTapped:
                 if state.isLoading { state.loadStatus = .idle }
-                return .concatenate(.cancel(id: CancelID.load), .run { _ in await onClose() })
+                return .concatenate(.cancel(id: CancelID.load), .send(.delegate(.close)))
             case .disappeared:
                 if state.isLoading { state.loadStatus = .idle }
                 return .cancel(id: CancelID.load)
+            case .delegate:
+                return .none
             }
         }
     }
 
     private func load(_ state: inout State) -> Effect<Action> {
         let id = uuid()
-        let date = now()
         state.loadStatus = .loading(id)
-        return .run { send in
+        return .run { [client] send in
             do {
-                let stats = try await fetch(date)
+                let stats = try await client.fetch()
                 try Task.checkCancellation()
                 await send(.loaded(id, stats))
             } catch is CancellationError {
                 return
             } catch {
                 guard !Task.isCancelled else { return }
-                reportError(error)
+                client.reportError(error)
                 await send(.loadFailed(id))
             }
         }

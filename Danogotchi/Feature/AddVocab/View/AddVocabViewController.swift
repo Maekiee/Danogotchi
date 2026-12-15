@@ -25,10 +25,10 @@ final class AddVocabViewController: BaseViewController {
 
     // MARK: - UI 프로퍼티
 
-    private let wordTextField = RoundedTextField(placeholder: String(localized: "단어"))
-    private let meaningTextField = RoundedTextField(placeholder: String(localized: "뜻"))
+    private let wordTextField = UIKitRoundedTextField(placeholder: String(localized: "단어"))
+    private let meaningTextField = UIKitRoundedTextField(placeholder: String(localized: "뜻"))
     private let partOfSpeechSegmentedControl = AddVocabViewController.makePartOfSpeechSegmentedControl()
-    private lazy var saveButton = PrimaryFillButton(
+    private lazy var saveButton = UIKitPrimaryFillButton(
         title: viewModel.isEditing ? String(localized: "수정") : String(localized: "저장")
     )
 
@@ -77,7 +77,7 @@ final class AddVocabViewController: BaseViewController {
     }
 
     override func configView() {
-        view.backgroundColor = AppColor.background
+        view.backgroundColor = UIKitAppColor.background
         navigationItem.title = viewModel.isEditing ? "Edit a word" : "Add a word"
         wordTextField.accessibilityIdentifier = "addVocab.word"
         meaningTextField.accessibilityIdentifier = "addVocab.meaning"
@@ -98,18 +98,18 @@ extension AddVocabViewController {
     private static func makePartOfSpeechSegmentedControl() -> UISegmentedControl {
         let control = UISegmentedControl(items: PartOfSpeech.allCases.map(\.title))
         control.selectedSegmentIndex = 0
-        control.backgroundColor = AppColor.card
-        control.selectedSegmentTintColor = AppColor.inverse
+        control.backgroundColor = UIKitAppColor.card
+        control.selectedSegmentTintColor = UIKitAppColor.inverse
         control.layer.cornerRadius = AppRadius.radius20
         control.layer.borderWidth = AppBorder.thin
-        control.layer.borderColor = AppColor.gray30.cgColor
+        control.layer.borderColor = UIKitAppColor.gray30.cgColor
         control.clipsToBounds = true
         control.setTitleTextAttributes(
-            [.font: AppFont.label, .foregroundColor: AppColor.textPrimary],
+            [.font: UIKitAppFont.label, .foregroundColor: UIKitAppColor.textPrimary],
             for: .normal
         )
         control.setTitleTextAttributes(
-            [.font: AppFont.label, .foregroundColor: AppColor.onInverse],
+            [.font: UIKitAppFont.label, .foregroundColor: UIKitAppColor.onInverse],
             for: .selected
         )
 

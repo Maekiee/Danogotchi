@@ -59,26 +59,26 @@ final class ExploreVocabViewController: BaseViewController {
         return view
     }()
 
-    private let settingTabButton: CircularIconButton = {
-        let button = CircularIconButton(systemName: "gearshape")
+    private let settingTabButton: UIKitCircularIconButton = {
+        let button = UIKitCircularIconButton(systemName: "gearshape")
         button.accessibilityIdentifier = "explore.setting"
         return button
     }()
 
-    private let calendarButton: CircularIconButton = {
-        let button = CircularIconButton(systemName: "calendar")
+    private let calendarButton: UIKitCircularIconButton = {
+        let button = UIKitCircularIconButton(systemName: "calendar")
         button.accessibilityIdentifier = "explore.studyStats"
         return button
     }()
 
-    private let openPetButton: CircularIconButton = {
-        let button = CircularIconButton(assetNamed: "pet-icon")
+    private let openPetButton: UIKitCircularIconButton = {
+        let button = UIKitCircularIconButton(assetNamed: "pet-icon")
         button.accessibilityIdentifier = "explore.pet"
         return button
     }()
 
-    private let showLibraryVCButton: CircularIconButton = {
-        let button = CircularIconButton(systemName: "square.grid.2x2")
+    private let showLibraryVCButton: UIKitCircularIconButton = {
+        let button = UIKitCircularIconButton(systemName: "square.grid.2x2")
         button.accessibilityIdentifier = "explore.library"
         return button
     }()
@@ -89,8 +89,8 @@ final class ExploreVocabViewController: BaseViewController {
         let symbolConfig = UIImage.SymbolConfiguration(pointSize: 18, weight: .medium, scale: .default)
         config.image = UIImage(systemName: "graduationcap", withConfiguration: symbolConfig)
         config.imagePadding = AppSpacing.space4
-        config.baseForegroundColor = AppColor.white
-        config.background.backgroundColor = AppColor.black.withAlphaComponent(
+        config.baseForegroundColor = UIKitAppColor.white
+        config.background.backgroundColor = UIKitAppColor.black.withAlphaComponent(
             0.25
         )
         config.background.cornerRadius = AppSpacing.space24
@@ -107,7 +107,7 @@ final class ExploreVocabViewController: BaseViewController {
         button.configuration?.titleTextAttributesTransformer =
             UIConfigurationTextAttributesTransformer { incoming in
                 var outgoing = incoming
-                outgoing.font = AppFont.label
+                outgoing.font = UIKitAppFont.label
                 return outgoing
             }
         button.accessibilityIdentifier = "explore.startLearning"

@@ -56,15 +56,16 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
     /// 학습 통계
     func didTapCalendarButton() {
         let nav = UINavigationController()
-        let feature = container.makeCalendarFeature(
-            onClose: { [weak nav] in nav?.presentingViewController?.dismiss(animated: true) },
-            onNavigate: { [weak self, weak nav] destination in
-                guard let nav else { return }
-                self?.showStudyStats(destination, in: nav)
+        let onDelegate: @MainActor @Sendable (CalendarFeature.Action.Delegate) -> Void = { [weak self, weak nav] event in
+            guard let nav else { return }
+            switch event {
+            case .close: nav.presentingViewController?.dismiss(animated: true)
+            case let .navigate(destination): self?.showStudyStats(destination, in: nav)
             }
-        )
-        
-        let store = Store(initialState: CalendarFeature.State()) { feature }
+        }
+        let store = Store(initialState: CalendarFeature.State()) {
+            CalendarFeature().forwarding(\.delegate, to: onDelegate)
+        }
         let vc = UIHostingController(rootView: CalendarView(store: store))
         
         nav.setViewControllers([vc], animated: false)
@@ -76,14 +77,16 @@ extension MainCoordinator: ExploreVocabViewControllerDelegate {
         guard nav.transitionCoordinator == nil, nav.presentedViewController == nil else { return }
         switch destination {
         case .stats:
-            let feature = container.makeStudyStatsFeature(
-                onClose: { [weak nav] in nav?.presentingViewController?.dismiss(animated: true) },
-                onNavigate: { [weak self, weak nav] destination in
-                    guard let nav else { return }
-                    self?.showStudyStats(destination, in: nav)
+            let onDelegate: @MainActor @Sendable (StudyStatsFeature.Action.Delegate) -> Void = { [weak self, weak nav] event in
+                guard let nav else { return }
+                switch event {
+                case .close: nav.presentingViewController?.dismiss(animated: true)
+                case let .navigate(destination): self?.showStudyStats(destination, in: nav)
                 }
-            )
-            let store = Store(initialState: StudyStatsFeature.State()) { feature }
+            }
+            let store = Store(initialState: StudyStatsFeature.State()) {
+                StudyStatsFeature().forwarding(\.delegate, to: onDelegate)
+            }
             nav.pushViewController(UIHostingController(rootView: StudyStatsView(store: store)), animated: true)
         case let .words(words):
             let view = StudyStatsWordListView(

@@ -33,8 +33,8 @@ final class SearchThemeViewController: BaseViewController {
     private let titleText: UILabel = {
         let label = UILabel()
         label.text = String(localized: "배경 테마를 골라주세요")
-        label.font = AppFont.font(.semibold, size: 28)
-        label.textColor = AppColor.textPrimary
+        label.font = UIKitAppFont.font(.semibold, size: 28)
+        label.textColor = UIKitAppColor.textPrimary
         label.numberOfLines = 0
         return label
     }()
@@ -42,13 +42,13 @@ final class SearchThemeViewController: BaseViewController {
     private let myPhotoButton: UIButton = {
         let button = UIButton(type: .system)
         button.setImage(UIImage(systemName: "photo.on.rectangle"), for: .normal)
-        button.tintColor = AppColor.textPrimary
+        button.tintColor = UIKitAppColor.textPrimary
         button.accessibilityLabel = String(localized: "내 사진으로 지정")
         button.accessibilityIdentifier = "searchTheme.myPhoto"
         return button
     }()
 
-    private let textField = RoundedTextField(placeholder: String(localized: "이미지를 검색해주세요"))
+    private let textField = UIKitRoundedTextField(placeholder: String(localized: "이미지를 검색해주세요"))
     private lazy var collectionView: UICollectionView = {
         waterfallLayout.delegate = self
         let view = UICollectionView(
@@ -56,18 +56,18 @@ final class SearchThemeViewController: BaseViewController {
             collectionViewLayout: waterfallLayout
         )
         view.showsVerticalScrollIndicator = false
-        view.backgroundColor = AppColor.background
+        view.backgroundColor = UIKitAppColor.background
         return view
     }()
 
-    private lazy var  submitButton: PrimaryFillButton = {
+    private lazy var  submitButton: UIKitPrimaryFillButton = {
         let button = entryMode == .onboarding ? String(localized: "시작하기") : String(localized: "수정하기")
-        return PrimaryFillButton(title: button)
+        return UIKitPrimaryFillButton(title: button)
     }()
 
     private let savingIndicator: UIActivityIndicatorView = {
         let view = UIActivityIndicatorView(style: .large)
-        view.color = AppColor.textPrimary
+        view.color = UIKitAppColor.textPrimary
         view.hidesWhenStopped = true
         return view
     }()

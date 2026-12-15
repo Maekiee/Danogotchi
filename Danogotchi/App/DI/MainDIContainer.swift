@@ -1,3 +1,4 @@
+import ComposableArchitecture
 import Foundation
 import OSLog
 
@@ -67,53 +68,30 @@ final class MainDIContainer {
         )
     }
 
-    // MARK: - StudyStats
+    // MARK: - 캘린더·학습 통계
 
-    func makeStudyStatsFeature(
-        onClose: @escaping @MainActor @Sendable () -> Void,
-        onNavigate: @escaping @MainActor @Sendable (StudyStatsDestination) -> Void
-    ) -> StudyStatsFeature {
-        #if DEBUG
-            if let feature = UITestingSupport.makeStudyStatsFeatureIfRequested(onClose: onClose, onNavigate: onNavigate) {
-                return feature
-            }
-        #endif
-        let useCase: FetchStudyStatsUseCase = DefaultFetchStudyStatsUseCase(repository: makeStatsHistoryRepository())
-        return StudyStatsFeature(
-            fetch: { now in try await useCase.execute(now: now) },
-            reportError: { [reportError = dependencies.reportError] error in
-                AppLogger.database.error("학습 통계 조회 실패: \(String(describing: error), privacy: .public)")
-                reportError(error)
-            },
-            onClose: onClose,
-            onNavigate: onNavigate
-        )
-    }
-    
-    // MARK: 캘린더
-
-    func makeCalendarFeature(
-        onClose: @escaping @MainActor @Sendable () -> Void,
-        onNavigate: @escaping @MainActor @Sendable (StudyStatsDestination) -> Void
-    ) -> CalendarFeature {
-        #if DEBUG
-            if let feature = UITestingSupport.makeCalendarFeatureIfRequested(onClose: onClose, onNavigate: onNavigate) {
-                return feature
-            }
-        #endif
-        let useCase: FetchCalendarUseCase = DefaultFetchCalendarUseCase(repository: makeStatsHistoryRepository())
-        return CalendarFeature(
-            fetch: { now, calendar in try await useCase.execute(now: now, calendar: calendar) },
-            reportError: { [reportError = dependencies.reportError] error in
+    /// 이 흐름의 클라이언트 live 값 설치
+    func installLiveClients(into values: inout DependencyValues) {
+        let reportError = dependencies.reportError
+        let calendarUseCase: FetchCalendarUseCase = DefaultFetchCalendarUseCase(repository: makeStatsHistoryRepository())
+        values.calendarClient = CalendarClient(
+            fetch: { try await calendarUseCase.execute(now: Date(), calendar: .current) },
+            reportError: { error in
                 AppLogger.database.error("캘린더 조회 실패: \(String(describing: error), privacy: .public)")
                 reportError(error)
-            },
-            onClose: onClose,
-            onNavigate: onNavigate
+            }
+        )
+        let statsUseCase: FetchStudyStatsUseCase = DefaultFetchStudyStatsUseCase(repository: makeStatsHistoryRepository())
+        values.studyStatsClient = StudyStatsClient(
+            fetch: { try await statsUseCase.execute(now: Date()) },
+            reportError: { error in
+                AppLogger.database.error("학습 통계 조회 실패: \(String(describing: error), privacy: .public)")
+                reportError(error)
+            }
         )
     }
 
-    /// 캘린더·학습 통계 공용 기록 저장소, 화면마다 전용 읽기 context 사용
+    /// 캘린더·학습 통계 공용 기록 저장소, 클라이언트마다 전용 읽기 context 사용
     private func makeStatsHistoryRepository() -> LearningHistoryRepository {
         DefaultLearningHistoryRepository(
             context: dependencies.coreDataStack.viewContext,

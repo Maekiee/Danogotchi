@@ -2,10 +2,10 @@ import SnapKit
 import UIKit
 
 final class EggCollectionViewCell: UICollectionViewCell {
-    private let spriteView = PetSpriteView()
+    private let spriteView = UIKitPetSpriteView()
     private let titleLabel: UILabel = {
         let label = UILabel()
-        label.font = AppFont.label
+        label.font = UIKitAppFont.label
         label.textAlignment = .center
         label.numberOfLines = 0
         return label
@@ -59,14 +59,14 @@ final class EggCollectionViewCell: UICollectionViewCell {
             accessibilityTraits = item.isSelected ? [.staticText, .selected] : .staticText
         } else {
             titleLabel.text = String(localized: "준비중")
-            titleLabel.textColor = AppColor.gray60
+            titleLabel.textColor = UIKitAppColor.gray60
             accessibilityLabel = String(localized: "준비중인 알")
             accessibilityTraits = [.staticText, .notEnabled]
         }
 
         contentView.alpha = item.isComingSoon ? 0.4 : 1.0
         contentView.layer.borderColor = item.isSelected
-            ? AppColor.textPrimary.cgColor
-            : AppColor.gray30.cgColor
+            ? UIKitAppColor.textPrimary.cgColor
+            : UIKitAppColor.gray30.cgColor
     }
 }

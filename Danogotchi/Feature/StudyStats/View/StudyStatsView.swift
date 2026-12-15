@@ -13,8 +13,8 @@ struct StudyStatsView: View {
                     VStack(alignment: .trailing, spacing: AppSpacing.space8) {
                         Button { store.send(.wordsTapped) } label: {
                             Text("더보기 >")
-                                .font(StudyStatsStyle.font(AppFont.label, relativeTo: .subheadline))
-                                .foregroundStyle(Color(AppColor.textSecondary))
+                                .font(AppFont.scaled(.label, relativeTo: .subheadline))
+                                .foregroundStyle(AppColor.textSecondary)
                                 .contentShape(Rectangle().inset(by: -14))
                         }
                         .buttonStyle(.plain)
@@ -38,7 +38,7 @@ struct StudyStatsView: View {
                         ProgressView("학습 기록을 불러오고 있어요.").padding()
                         ForEach(0..<3) { _ in
                             RoundedRectangle(cornerRadius: AppRadius.radius16)
-                                .fill(Color(AppColor.gray45).opacity(0.12)).frame(height: 150)
+                                .fill(AppColor.gray45.opacity(0.12)).frame(height: 150)
                                 .accessibilityHidden(true)
                         }
                     }.frame(maxWidth: .infinity)
@@ -50,14 +50,14 @@ struct StudyStatsView: View {
                             subtitle: String(localized: "잠시 후 다시 시도해 주세요. 저장된 학습 기록은 그대로 남아 있어요.")
                         )
                         Button("다시 시도") { store.send(.refresh) }
-                            .buttonStyle(.borderedProminent).tint(Color(AppColor.primary))
+                            .buttonStyle(.borderedProminent).tint(AppColor.primary)
                             .frame(minHeight: 44)
                     }
                 case .idle, .loading:
                     if let stats = store.stats {
                         if stats.totalAnswers == 0 {
                             StudyStatsCard {
-                                Image(systemName: "book.closed").font(.largeTitle).foregroundStyle(Color(AppColor.primary))
+                                Image(systemName: "book.closed").font(.largeTitle).foregroundStyle(AppColor.primary)
                                 StudyStatsHeading(
                                     title: String(localized: "첫 학습을 기다리고 있어요"),
                                     subtitle: String(localized: "퀴즈에서 답변을 저장하면 학습량과 정답률을 확인할 수 있어요.")
@@ -80,9 +80,9 @@ struct StudyStatsView: View {
             }
             .padding(AppSpacing.space20)
         }
-        .background(Color(AppColor.background).ignoresSafeArea())
-        .foregroundStyle(Color(AppColor.textPrimary))
-        .font(StudyStatsStyle.font(AppFont.body))
+        .background(AppColor.background.ignoresSafeArea())
+        .foregroundStyle(AppColor.textPrimary)
+        .font(AppFont.scaled(.body))
         .navigationTitle("학습 통계")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -110,8 +110,8 @@ struct StudyStatsView: View {
 
     private func summary(_ title: LocalizedStringKey, value: String) -> some View {
         VStack(alignment: .leading, spacing: AppSpacing.space8) {
-            Text(title).font(StudyStatsStyle.font(AppFont.label, relativeTo: .subheadline))
-            Text(value).font(StudyStatsStyle.font(AppFont.display, relativeTo: .largeTitle)).monospacedDigit()
+            Text(title).font(AppFont.scaled(.label, relativeTo: .subheadline))
+            Text(value).font(AppFont.scaled(.display, relativeTo: .largeTitle)).monospacedDigit()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -121,7 +121,7 @@ struct StudyStatsView: View {
     private func chartSection(_ title: LocalizedStringKey, @ViewBuilder chart: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: AppSpacing.space8) {
             Text(title)
-                .font(StudyStatsStyle.font(AppFont.bodyEmphasis))
+                .font(AppFont.scaled(.bodyEmphasis))
                 .accessibilityAddTraits(.isHeader)
             StudyStatsCard(content: chart)
         }

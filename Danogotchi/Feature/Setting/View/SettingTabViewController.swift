@@ -36,15 +36,15 @@ final class SettingTabViewController: BaseViewController {
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.text = String(localized: "설정")
-        label.font = AppFont.display
-        label.textColor = AppColor.textPrimary
+        label.font = UIKitAppFont.display
+        label.textColor = UIKitAppColor.textPrimary
         return label
     }()
 
     private lazy var collectionView: UICollectionView = {
         let view = UICollectionView(frame: view.bounds, collectionViewLayout: createLayout())
         view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        view.backgroundColor = AppColor.groupedBackground
+        view.backgroundColor = UIKitAppColor.groupedBackground
         view.alwaysBounceVertical = false
         view.bounces = true
         return view
@@ -95,7 +95,7 @@ final class SettingTabViewController: BaseViewController {
     }
     
     override func configView() {
-        view.backgroundColor = AppColor.groupedBackground
+        view.backgroundColor = UIKitAppColor.groupedBackground
 
         navigationItem.rightBarButtonItem = UIBarButtonItem(
             image: UIImage(systemName: "xmark"), style: .plain, target: nil, action: nil
@@ -108,7 +108,7 @@ final class SettingTabViewController: BaseViewController {
     private func createLayout() -> UICollectionViewLayout {
         var configuration = UICollectionLayoutListConfiguration(appearance: .insetGrouped)
         configuration.headerMode = .supplementary
-        configuration.backgroundColor = AppColor.groupedBackground
+        configuration.backgroundColor = UIKitAppColor.groupedBackground
         
         let layout = UICollectionViewCompositionalLayout.list(using: configuration)
         
@@ -131,14 +131,14 @@ extension SettingTabViewController {
             contentConfiguration.text = "\(setting.icon)   \(setting.title)"
             
             var backgroundConfig = UIBackgroundConfiguration.listGroupedCell()
-            backgroundConfig.backgroundColor = AppColor.card
+            backgroundConfig.backgroundColor = UIKitAppColor.card
             
             contentConfiguration.secondaryText = nil
 
             switch setting.action {
             case .appVersion:
                 contentConfiguration.secondaryText = currentAppVersion
-                contentConfiguration.secondaryTextProperties.color = AppColor.textSecondary
+                contentConfiguration.secondaryTextProperties.color = UIKitAppColor.textSecondary
                 cell.accessories = []
             case .studyReminder:
                 cell.accessories = [

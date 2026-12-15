@@ -14,7 +14,6 @@ final class PhotoThemeFeatureTests {
 
         #expect(fixture.save.datas.isEmpty)
         #expect(!fixture.store.state.canConfirm)
-        #expect(fixture.savedCount.value == 0)
     }
 
     @Test func validImageEnablesConfirmAndShowsPreview() async throws {
@@ -66,7 +65,6 @@ final class PhotoThemeFeatureTests {
         // 저장 중에는 크롭이 바뀌지 않는다 — 상태 변화가 없어야 통과한다
         await fixture.store.send(.cropChanged(CGRect(x: 0, y: 0, width: 1, height: 1), image))
         #expect(!fixture.store.state.canConfirm)
-        #expect(fixture.savedCount.value == 0)
         await fixture.store.skipInFlightEffects()
     }
 
@@ -110,8 +108,8 @@ final class PhotoThemeFeatureTests {
         fixture.save.complete(.success(()))
 
         await fixture.store.receive(\.saveResponse) { $0.isSaving = false }
+        await fixture.store.receive(\.delegate.themeSaved)
         await fixture.store.finish()
-        #expect(fixture.savedCount.value == 1)
         #expect(fixture.reportedErrors.value.isEmpty, "성공은 보고하지 않는다")
     }
 
@@ -128,7 +126,6 @@ final class PhotoThemeFeatureTests {
             $0.isSaving = false
             $0.alertMessage = "잠시후 다시 시도해주세요"
         }
-        #expect(fixture.savedCount.value == 0)
         #expect(fixture.reportedErrors.value.count == 1, "저장 실패는 한 번 보고한다")
         #expect(fixture.store.state.canConfirm, "실패해도 선택이 남아 같은 사진으로 다시 시도할 수 있다")
 
@@ -140,8 +137,8 @@ final class PhotoThemeFeatureTests {
         fixture.save.complete(.success(()))
 
         await fixture.store.receive(\.saveResponse) { $0.isSaving = false }
+        await fixture.store.receive(\.delegate.themeSaved)
         await fixture.store.finish()
-        #expect(fixture.savedCount.value == 1)
     }
 
     @Test func unsupportedFormatShowsFormatSpecificMessageAndBlocksConfirm() async {
@@ -170,14 +167,7 @@ final class PhotoThemeFeatureTests {
     }
 
     @Test func cropNotifiesOnlyWhenConfirmAvailabilityChanges() throws {
-        let store = Store(initialState: PhotoThemeFeature.State()) {
-            PhotoThemeFeature(
-                savePhotoThemeUseCase: ControlledSavePhotoThemeUseCase(),
-                reportError: { _ in },
-                previewPixelSize: 2556,
-                onThemeSaved: {}
-            )
-        }
+        let store = Store(initialState: PhotoThemeFeature.State()) { PhotoThemeFeature() }
         let (data, image) = try solidImage(color: .blue)
         store.send(.imageLoaded(data: data, image: image))
 
@@ -205,30 +195,40 @@ final class PhotoThemeFeatureTests {
         #expect(store.canConfirm)
     }
 
-    @Test func closeButtonTappedCallsOnClose() async {
+    @Test func closeButtonTappedSendsClose() async {
         let fixture = Fixture()
 
         await fixture.store.send(.closeButtonTapped)
 
-        #expect(fixture.closedCount.value == 1)
+        await fixture.store.receive(\.delegate.close)
+    }
+
+    @Test func firstAppearanceOpensPickerOnce() async {
+        let fixture = Fixture()
+
+        await fixture.store.send(.appeared) {
+            $0.hasAppeared = true
+            $0.isPickerPresented = true
+        }
+        await fixture.store.send(\.binding.isPickerPresented, false) { $0.isPickerPresented = false }
+        // 선택기를 닫은 뒤 다시 나타나도 열지 않는다
+        await fixture.store.send(.appeared)
     }
 
     @MainActor
     private final class Fixture {
         let save = ControlledSavePhotoThemeUseCase()
-        let savedCount = LockIsolated(0)
-        let closedCount = LockIsolated(0)
         let reportedErrors = LockIsolated<[Error]>([])
         let store: TestStoreOf<PhotoThemeFeature>
 
         init(initialState: PhotoThemeFeature.State = PhotoThemeFeature.State()) {
-            store = TestStore(initialState: initialState) { [save, savedCount, closedCount, reportedErrors] in
-                PhotoThemeFeature(
-                    savePhotoThemeUseCase: save,
+            store = TestStore(initialState: initialState) {
+                PhotoThemeFeature()
+            } withDependencies: { [save, reportedErrors] in
+                $0.photoThemeClient = PhotoThemeClient(
+                    save: { imageData, crop in try await save.execute(imageData: imageData, crop: crop) },
                     reportError: { error in reportedErrors.withValue { $0.append(error) } },
-                    previewPixelSize: 2556,
-                    onThemeSaved: { savedCount.withValue { $0 += 1 } },
-                    onClose: { closedCount.withValue { $0 += 1 } }
+                    previewPixelSize: 2556
                 )
             }
         }

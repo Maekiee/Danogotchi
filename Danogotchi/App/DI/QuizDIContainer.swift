@@ -1,3 +1,4 @@
+import ComposableArchitecture
 import Foundation
 
 /// 퀴즈 화면 조립, 재시작마다 바뀌는 quizData는 팩토리 인자로 전달
@@ -9,6 +10,9 @@ final class QuizDIContainer {
     init(dependencies: AppDependencies) {
         self.dependencies = dependencies
     }
+
+    /// 이 흐름의 클라이언트 live 값 설치
+    func installLiveClients(into _: inout DependencyValues) {}
 
     func makeQuizViewModel(quizData: QuizData) -> QuizViewModel {
         var earnExperienceUseCase: EarnExperienceUseCase = DefaultEarnExperienceUseCase(

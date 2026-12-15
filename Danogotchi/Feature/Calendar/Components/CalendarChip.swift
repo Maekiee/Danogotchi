@@ -11,11 +11,11 @@ struct CalendarChip: View {
             Image(systemName: systemImage)
             Text(text).monospacedDigit()
         }
-        .font(CalendarStyle.font(AppFont.label, relativeTo: .subheadline))
-        .foregroundStyle(Color(AppColor.grass))
+        .font(AppFont.scaled(.label, relativeTo: .subheadline))
+        .foregroundStyle(AppColor.grass)
         .padding(.horizontal, AppSpacing.space12)
         .frame(minHeight: 32)
-        .background(Color(AppColor.grass).opacity(0.12), in: Capsule())
+        .background(AppColor.grass.opacity(0.12), in: Capsule())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
     }

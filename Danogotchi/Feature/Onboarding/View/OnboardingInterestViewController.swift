@@ -29,8 +29,8 @@ final class OnboardingInterestViewController: BaseViewController {
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.text = String(localized: "관심 있는 주제를 골라주세요")
-        label.font = AppFont.font(.semibold, size: 28)
-        label.textColor = AppColor.textPrimary
+        label.font = UIKitAppFont.font(.semibold, size: 28)
+        label.textColor = UIKitAppColor.textPrimary
         label.numberOfLines = 0
         return label
     }()
@@ -38,8 +38,8 @@ final class OnboardingInterestViewController: BaseViewController {
     private let descriptionLabel: UILabel = {
         let label = UILabel()
         label.text = String(localized: "선택한 주제로 학습을 시작해요. 나중에 언제든 바꿀 수 있어요.")
-        label.font = AppFont.footnote
-        label.textColor = AppColor.textSecondary
+        label.font = UIKitAppFont.footnote
+        label.textColor = UIKitAppColor.textSecondary
         label.numberOfLines = 0
         return label
     }()
@@ -51,14 +51,14 @@ final class OnboardingInterestViewController: BaseViewController {
         )
         view.alwaysBounceVertical = false
         view.showsVerticalScrollIndicator = false
-        view.backgroundColor = AppColor.background
+        view.backgroundColor = UIKitAppColor.background
         return view
     }()
 
-    private let nextButton = PrimaryFillButton(title: String(localized: "다음"))
+    private let nextButton = UIKitPrimaryFillButton(title: String(localized: "다음"))
     private let loadingIndicator: UIActivityIndicatorView = {
         let view = UIActivityIndicatorView(style: .large)
-        view.color = AppColor.textPrimary
+        view.color = UIKitAppColor.textPrimary
         view.hidesWhenStopped = true
         return view
     }()

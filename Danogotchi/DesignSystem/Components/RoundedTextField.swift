@@ -1,37 +1,38 @@
-import UIKit
+import SwiftUI
 
-final class RoundedTextField: UITextField {
-    init(placeholder: String) {
-        super.init(frame: .zero)
+/// 둥근 테두리 입력칸. 자동 대문자·자동 수정을 끈다
+struct RoundedTextField: View {
+    let placeholder: String
+    @Binding var text: String
 
-        borderStyle = .none
-        backgroundColor = AppColor.card
-        layer.cornerRadius = AppRadius.radius20
-        layer.borderWidth = AppBorder.thin
-        layer.borderColor = AppColor.gray30.cgColor
-        clipsToBounds = true
-        font = AppFont.title2
+    @FocusState private var isFocused: Bool
 
-        textColor = AppColor.textPrimary
-        attributedPlaceholder = NSAttributedString(
-            string: placeholder,
-            attributes: [
-                .font: AppFont.title2,
-                .foregroundColor: AppColor.gray45
-            ]
-        )
-        autocapitalizationType = .none
-        autocorrectionType = .no
-
-        let paddingFrame = CGRect(x: 0, y: 0, width: AppSpacing.space20, height: 0)
-        leftView = UIView(frame: paddingFrame)
-        leftViewMode = .always
-        rightView = UIView(frame: paddingFrame)
-        rightViewMode = .always
-    }
-
-    @available(*, unavailable)
-    required init?(coder _: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+    var body: some View {
+        TextField("", text: $text, prompt: Text(placeholder).foregroundStyle(AppColor.gray45))
+            .font(AppFont.title2)
+            .foregroundStyle(AppColor.textPrimary)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .focused($isFocused)
+            .padding(.horizontal, AppSpacing.space20)
+            .frame(minHeight: 48)
+            .background(AppColor.card, in: RoundedRectangle(cornerRadius: AppRadius.radius20))
+            .roundedBorder(AppColor.gray30, width: AppBorder.thin, radius: AppRadius.radius20)
+            // 안쪽 여백을 눌러도 입력을 시작한다
+            .contentShape(Rectangle())
+            .onTapGesture { isFocused = true }
     }
 }
+
+#if DEBUG
+    #Preview("RoundedTextField") {
+        @Previewable @State var empty = ""
+        @Previewable @State var filled = "apple"
+        VStack(spacing: AppSpacing.space16) {
+            RoundedTextField(placeholder: "단어", text: $empty)
+            RoundedTextField(placeholder: "단어", text: $filled)
+        }
+        .padding(AppSpacing.space20)
+        .background(AppColor.background)
+    }
+#endif

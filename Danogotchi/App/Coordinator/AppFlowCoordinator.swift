@@ -42,7 +42,7 @@ extension AppFlowCoordinator {
             AppLogger.database.error("앱 시작 데이터 준비 실패: \(String(describing: error), privacy: .public)")
             container.reportError(error)
             let retryViewController = UIViewController()
-            retryViewController.view.backgroundColor = AppColor.background
+            retryViewController.view.backgroundColor = UIKitAppColor.background
             window.rootViewController = retryViewController
             window.makeKeyAndVisible()
             DispatchQueue.main.async { [weak self, weak retryViewController] in

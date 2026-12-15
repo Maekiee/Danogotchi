@@ -29,7 +29,7 @@ final class QuizViewController: BaseViewController {
     private let closeButton: UIButton = {
         let button = UIButton(type: .system)
         button.setImage(UIImage(systemName: "xmark"), for: .normal)
-        button.tintColor = AppColor.textPrimary
+        button.tintColor = UIKitAppColor.textPrimary
         button.accessibilityIdentifier = "quiz.close"
         return button
     }()
@@ -37,8 +37,8 @@ final class QuizViewController: BaseViewController {
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.text = String(localized: "단어 학습")
-        label.textColor = AppColor.textPrimary
-        label.font = AppFont.font(.bold, size: 17)
+        label.textColor = UIKitAppColor.textPrimary
+        label.font = UIKitAppFont.font(.bold, size: 17)
         label.textAlignment = .center
         label.accessibilityIdentifier = "quiz.progressTitle"
         return label
@@ -46,16 +46,16 @@ final class QuizViewController: BaseViewController {
 
     private let currentQuestionLabel: UILabel = {
         let label = UILabel()
-        label.textColor = AppColor.textPrimary
-        label.font = AppFont.label
+        label.textColor = UIKitAppColor.textPrimary
+        label.font = UIKitAppFont.label
         return label
     }()
 
-    private let progressView = CustomProgressView()
+    private let progressView = UIKitCustomProgressView()
     private let totalQuestionLabel: UILabel = {
         let label = UILabel()
-        label.textColor = AppColor.textPrimary
-        label.font = AppFont.label
+        label.textColor = UIKitAppColor.textPrimary
+        label.font = UIKitAppFont.label
         return label
     }()
 
@@ -133,7 +133,7 @@ final class QuizViewController: BaseViewController {
     }
     
     override func configView() {
-        view.backgroundColor = AppColor.background
+        view.backgroundColor = UIKitAppColor.background
     }
 }
 
@@ -202,7 +202,7 @@ extension QuizViewController {
         output.questionWord
             .drive(with: self) { owner, text in
                 owner.quizQuestionCard.text = text
-                owner.quizQuestionCard.cardBackgroundColor = AppColor.pastel(for: text)
+                owner.quizQuestionCard.cardBackgroundColor = UIKitAppColor.pastel(for: text)
             }.disposed(by: disposeBag)
 
         output.choices

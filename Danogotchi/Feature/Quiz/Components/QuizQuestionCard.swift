@@ -6,7 +6,7 @@ final class QuisQuestionCard: UIView {
 
     private let containerView: UIView = {
         let view = UIView()
-        view.backgroundColor = AppColor.appWhite
+        view.backgroundColor = UIKitAppColor.appWhite
         view.layer.cornerRadius = 30
         view.layer.borderWidth = AppBorder.regular
         view.layer.borderColor = UIColor.black.cgColor
@@ -15,7 +15,7 @@ final class QuisQuestionCard: UIView {
     
     private let circleView: UIView = {
         let view = UIView()
-        view.backgroundColor = AppColor.background
+        view.backgroundColor = UIKitAppColor.background
         view.layer.cornerRadius = AppRadius.radius12
         view.layer.borderWidth = AppBorder.regular
         view.layer.borderColor = UIColor.black.cgColor
@@ -25,8 +25,8 @@ final class QuisQuestionCard: UIView {
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.text = "Random Access"
-        label.font = AppFont.title1
-        label.textColor = AppColor.black
+        label.font = UIKitAppFont.title1
+        label.textColor = UIKitAppColor.black
         label.textAlignment = .center
         label.accessibilityIdentifier = "quiz.question"
         return label

@@ -5,8 +5,8 @@ class CustomHeaderView: UICollectionReusableView {
     
     private let label: UILabel = {
         let label = UILabel()
-        label.font = AppFont.font(.medium, size: 17)
-        label.textColor = AppColor.textPrimary
+        label.font = UIKitAppFont.font(.medium, size: 17)
+        label.textColor = UIKitAppColor.textPrimary
         return label
     }()
     

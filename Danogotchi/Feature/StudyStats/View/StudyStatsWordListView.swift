@@ -25,15 +25,15 @@ struct StudyStatsWordListView: View {
         .overlay {
             if let part, sortedWords.isEmpty {
                 Text("아직 학습한 \(StudyStatsStyle.partTitle(part.rawValue))가 없습니다")
-                    .font(StudyStatsStyle.font(AppFont.title3, relativeTo: .title3))
+                    .font(AppFont.scaled(.title3, relativeTo: .title3))
                     .multilineTextAlignment(.center)
                     .padding(AppSpacing.space20)
                     .allowsHitTesting(false)
             }
         }
-        .font(StudyStatsStyle.font(AppFont.body))
-        .foregroundStyle(Color(AppColor.textPrimary))
-        .background(Color(AppColor.background).ignoresSafeArea())
+        .font(AppFont.scaled(.body))
+        .foregroundStyle(AppColor.textPrimary)
+        .background(AppColor.background.ignoresSafeArea())
         .navigationTitle("학습한 단어")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { CrashReporter.screenDidAppear("StudyStatsWordListView") }
@@ -63,12 +63,12 @@ struct StudyStatsWordListView: View {
                 Image(systemName: "arrow.up.arrow.down").accessibilityHidden(true)
                 Text([title(order), part.map(title)].compactMap(\.self).joined(separator: " · "))
             }
-            .font(StudyStatsStyle.font(AppFont.label, relativeTo: .subheadline))
-            .foregroundStyle(Color(AppColor.textPrimary))
+            .font(AppFont.scaled(.label, relativeTo: .subheadline))
+            .foregroundStyle(AppColor.textPrimary)
             .padding(.horizontal, AppSpacing.space16)
             .frame(minHeight: 44)
-            .background(Color(AppColor.card), in: Capsule())
-            .overlay(Capsule().strokeBorder(Color(AppColor.textPrimary).opacity(0.15), lineWidth: AppBorder.thin))
+            .background(AppColor.card, in: Capsule())
+            .overlay(Capsule().strokeBorder(AppColor.textPrimary.opacity(0.15), lineWidth: AppBorder.thin))
         }
         .accessibilityIdentifier("studyStats.sort")
     }
