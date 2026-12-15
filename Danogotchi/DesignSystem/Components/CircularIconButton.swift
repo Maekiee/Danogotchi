@@ -43,7 +43,7 @@ struct CircularIconButton: View {
             Image(systemName: name)
                 .font(.system(size: 20, weight: .medium))
         case let .asset(name):
-            Image(name)
+            Image(decorative: name)
                 .renderingMode(.template)
                 .resizable()
                 .scaledToFit()

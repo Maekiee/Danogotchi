@@ -53,8 +53,10 @@ struct StudyStatsFlowFeature {
 
             case let .calendar(.delegate(.navigate(destination))),
                  let .path(.element(_, .stats(.delegate(.navigate(destination))))):
+                let wasCalendarOnTop = state.path.isEmpty
                 show(destination, in: &state)
-                return .none
+                // 캘린더가 가려지면 읽던 것을 멈춘다. 닫히는 화면은 TCA가 effect를 취소하므로 View는 알리지 않는다
+                return wasCalendarOnTop && !state.path.isEmpty ? .send(.calendar(.disappeared)) : .none
 
             case let .wordTapped(word):
                 show(.word(word, isDaily: false), in: &state)

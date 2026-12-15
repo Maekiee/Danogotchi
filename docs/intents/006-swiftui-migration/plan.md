@@ -337,8 +337,8 @@ Status: approved
   - **지우기:** `PetViewController`, `PetViewModel`, `CareStatRowView`, `HeartBarView`(SwiftUI로 다시 만듦)
   - **테스트:** `PetViewModelTests` 14 → `PetFeatureTests`
   - 확인: `PetUITests` 통과, 펫 화면 CPU 사용량을 Instruments 또는 Xcode 게이지로 전후 비교
-- [ ] 3-2. 단어 둘러보기와 메인
-  - 브랜치 `refactor/swiftui-main`
+- [x] 3-2. 단어 둘러보기와 메인
+  - 브랜치 `refactor/swiftui-app`
   - **새로 만들기:** `ExploreVocabFeature`와 `ExploreVocabClient`, `MainFeature`(`@Presents` destination: library, setting, calendar, quiz, pet), `MainView`
   - **단어 카드:**
     - 0-2 (a) 방식으로 무한 페이징한다: 3벌 `LazyVStack` + `scrollTargetBehavior(.paging)` + `scrollPosition(id:)`.
@@ -514,6 +514,19 @@ Status: approved
 - UIKit 레이아웃 테스트 3개는 지운다. 위 표에 이유를 적었다.
 
 ## 계획 변경 기록 (Deviations)
+- **2026-12-15 3-2에서 계획과 달라진 것:**
+  - **iOS 17 경로는 확인하지 못했다:** iOS 17 런타임과 기기를 구하지 못했다(설치된 런타임은 26.5, 27.2). 가운데 벌로 옮기는 때를 0.35초 뒤로 잡는 iOS 17 경로는 코드만 있고 실행해 보지 않았다. 사용자에게 알린다.
+  - **카드 페이저는 따로 둔 컴포넌트다:** `WordCardPager`(`Feature/ExploreVocab/Components/`)가 카드 id 배열과 카드 만드는 클로저를 받는다. 단어 구성이 바뀌면(id 배열이 달라지면) 가운데 벌의 첫 카드로 돌아간다. 한 장이면 넘기지 않는다.
+  - **메뉴 버튼:** `ExploreVocabFeature`는 `menuButtonTapped(Menu)`를 받아 `delegate(.menuTapped)`로 넘기고, `MainFeature`가 destination을 연다. 이미 연 것이 있으면 다시 열지 않는다.
+  - **닫은 뒤 새로고침:** destination을 닫을 때(각 흐름의 `delegate(.close)`, 퀴즈의 `delegate(.finished)`) `explore.refresh`를 보낸다. 화면 기록은 `fullScreenCover(onDismiss:)`가 남긴다.
+  - **카드 섞기:** 단어 구성이 같으면 지금 순서를 지키고, 달라졌을 때만 `withRandomNumberGenerator`로 섞는다(전과 같은 규칙).
+  - **접근성 트리에서 달라진 것:** 위·아래 이웃 카드의 버튼과 글자가 화면 밖 좌표로 트리에 있다. 전에 컬렉션 뷰가 내던 "수평 스크롤 막대" 요소 2개는 없다. 펫 버튼의 이미지는 꾸밈 이미지로 두어 라벨이 전처럼 비어 있다. 학습하기 버튼의 학사모 이미지는 `accessibilityHidden`을 붙였지만 자동화 트리에는 따로 보인다.
+  - **가려진 동안 단어 카드를 접근성 트리에서 뺀다:** `fullScreenCover`는 UIKit `present`와 달리 아래 화면을 트리에 남긴다. 그대로 두면 나의 단어장 상세에서 "이 단어가 없다"를 보는 UI 테스트(`test_saveToggleReflectsInMyBook`)가 아래 카드의 글자를 찾아 실패한다. destination이 있는 동안 카드 페이저에만 `accessibilityHidden`을 건다. 화면 전체에 걸면 다크로 바꾸고 닫은 직후 XCUITest의 설정 버튼 탭이 먹지 않았다(`test_appearanceSegmentFitsInRowAndKeepsSelection`가 3번 모두 실패, 좌표로 누르는 AXe 탭은 정상). 원인은 밝히지 못했고, 버튼은 숨기지 않는 것으로 피했다. 화면 객체와 UI 테스트는 고치지 않았다.
+  - **퀴즈 화면 진입 기록:** 학습 완료에서 새 퀴즈로 돌아올 때의 `QuizViewController` 기록을 `fullScreenCover(onDismiss:)` 대신 퀴즈 세션 id가 바뀔 때 남긴다. `QuizFlowFeature.State.isFinished`는 지웠다. 흐름이 `MainFeature`의 destination이 된 뒤로는 끝낼 때 상태가 바로 없어져 View가 `isFinished`를 읽지 못했고, 닫을 때 기록이 한 번 더 남았다.
+  - **카드 넘김 확인:** 시뮬레이터(iPhone 17 / iOS 27.2)에서 단어 20개로 빠르게 쓸어 위로 45번, 아래로 25번 넘겼다. 매번 한 장씩 넘어가고 20장을 지나면 첫 카드로 이어지며(양방향), 멈춘 뒤 보이는 카드의 위치는 같다. 1초에 350pt를 끄는 느린 드래그는 22번 중 3번 제자리로 돌아왔다(화면 절반을 넘지 않는 드래그). 전 화면에서 같은 드래그가 어땠는지는 비교하지 못했다. 단어가 한 장일 때는 실행해 보지 못했다.
+  - **카드 모양:** `Material`로 바꾼 카드는 전의 블러보다 조금 더 불투명하다(spec에서 받아들인 차이). 버튼과 카드의 위치·크기는 같다.
+  - **닫히는 화면이 보내던 `disappeared`:** 캘린더·학습 통계 View가 `onDisappear`에서 `disappeared`를 보내면, 흐름이 `MainFeature`의 destination이 된 뒤로는 상태가 없어진 다음에 액션이 와서 TCA가 런타임 경고를 냈다(2단계에서도 학습 통계에서 뒤로 갈 때 같은 경고가 났다). View는 더 보내지 않는다. 닫히거나 스택에서 빠지는 화면의 effect는 TCA가 취소한다. 캘린더가 학습 통계에 가려질 때는 `StudyStatsFlowFeature`가 `calendar.disappeared`를 보내 전처럼 읽던 것을 멈춘다. `StudyStatsFeature`의 `disappeared`는 지웠다(단어 목록으로 가릴 수 있는 것은 읽기가 끝난 뒤뿐이다).
+  - **테스트:** `ExploreVocabViewModelTests` 10개를 `ExploreVocabFeatureTests`로 옮기고 테마 이미지 전달과 메뉴 전달 2개를 더했다(12개). `MainFeatureTests` 2개를 새로 만들었다. `AppFlowCoordinatorTests`는 메인 흐름의 창 루트가 `UIHostingController<MainView>`인지 본다. `AppDIContainerTests`에서 `makeExploreVocabViewModel` 줄을 지우고 `LiveClientsTests`에 `exploreVocabClient`를 더했다.
 - **2026-12-15 3-1에서 계획과 달라진 것:**
   - **브랜치:** 3단계 전체를 `refactor/swiftui-app` 하나로 한다(2단계 브랜치 위).
   - **날씨 유스케이스는 요청마다 새로 만든다:** `PetClient.live`가 유스케이스 대신 만드는 클로저를 받는다. 전에는 화면을 열 때마다 `DeviceLocationProvider`를 새로 만들었는데, 클라이언트는 앱에 하나라 그대로 나눠 쓰면 위치 요청이 끝나기 전에 화면을 다시 열 때 "요청 진행 중" 오류가 난다.

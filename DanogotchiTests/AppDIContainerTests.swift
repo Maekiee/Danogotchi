@@ -16,7 +16,6 @@ final class AppDIContainerTests {
         let onboarding = app.makeOnboardingDIContainer()
         _ = onboarding.makeOnboardingProgressUseCase()
 
-        let main = app.makeMainDIContainer()
-        _ = main.makeExploreVocabViewModel()
+        _ = app.makeMainDIContainer()
     }
 }

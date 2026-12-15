@@ -65,17 +65,17 @@ extension AppFlowCoordinator {
     }
     
     private func startMainFlow() {
-        let nav = UINavigationController()
-        nav.isNavigationBarHidden = true
-        let mainCoordinator = MainCoordinator(
-            container: container.makeMainDIContainer(),
-            navigationController: nav
-        )
-        addChild(mainCoordinator)
-        mainCoordinator.start()
-        window.rootViewController = nav
+        let main = container.makeMainDIContainer()
+        let store = Store(initialState: MainFeature.State()) {
+            MainFeature()
+        }
+        window.rootViewController = UIHostingController(rootView: MainView(
+            store: store,
+            screenAspectRatio: main.makeSettingDIContainer().screenAspectRatio,
+            backgroundMaxPixelSize: main.backgroundMaxPixelSize
+        ))
     }
-    
+
     private func startOnBoardingFlow() {
         let onboarding = container.makeOnboardingDIContainer()
         let onDelegate: @MainActor @Sendable (OnboardingFlowFeature.Action.Delegate) -> Void = { [weak self] _ in

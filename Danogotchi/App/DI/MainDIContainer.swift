@@ -25,24 +25,6 @@ final class MainDIContainer {
         QuizDIContainer(dependencies: dependencies)
     }
 
-    // MARK: - Explore
-
-    func makeExploreVocabViewModel() -> ExploreVocabViewModel {
-        ExploreVocabViewModel(
-            fetchVocabsUseCase: dependencies.makeFetchVocabsUseCase(),
-            startQuizUseCase: dependencies.makeStartQuizUseCase(),
-            toggleSaveVocabUseCase: dependencies.makeToggleSaveVocabUseCase(),
-            observeThemeUseCase: DefaultObserveThemeUseCase(
-                themeImageRepository: dependencies.makeThemeImageRepository(),
-                onRestoreFailed: { error in
-                    AppLogger.network.error("테마 이미지 복구 실패: \(String(describing: error), privacy: .public)")
-                }
-            ),
-            speechSynthesizer: dependencies.speechSynthesizer,
-            reportError: dependencies.reportError
-        )
-    }
-
     // MARK: - Pet
 
     private func makeFetchCurrentWeatherUseCase() -> FetchCurrentWeatherUseCase {
@@ -60,6 +42,19 @@ final class MainDIContainer {
     /// 이 흐름의 클라이언트 live 값 설치
     func installLiveClients(into values: inout DependencyValues) {
         let reportError = dependencies.reportError
+        values.exploreVocabClient = .live(
+            fetchVocabsUseCase: dependencies.makeFetchVocabsUseCase(),
+            startQuizUseCase: dependencies.makeStartQuizUseCase(),
+            toggleSaveVocabUseCase: dependencies.makeToggleSaveVocabUseCase(),
+            observeThemeUseCase: DefaultObserveThemeUseCase(
+                themeImageRepository: dependencies.makeThemeImageRepository(),
+                onRestoreFailed: { error in
+                    AppLogger.network.error("테마 이미지 복구 실패: \(String(describing: error), privacy: .public)")
+                }
+            ),
+            speechSynthesizer: dependencies.speechSynthesizer,
+            reportError: reportError
+        )
         let petRepository = dependencies.petRepository
         let analytics = dependencies.analytics
         values.petClient = .live(

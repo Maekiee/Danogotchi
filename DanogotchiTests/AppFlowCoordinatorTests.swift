@@ -1,6 +1,6 @@
 @testable import Danogotchi
+import SwiftUI
 import Testing
-import UIKit
 
 /// start()의 성공 경로는 디스크 스토어·알림 센터에 묶여 있어, 온보딩 완료 전환과 준비 실패 경로만 검증한다
 @MainActor
@@ -34,10 +34,7 @@ final class AppFlowCoordinatorTests {
         // 온보딩 흐름이 끝났다고 알릴 때 부르는 전환
         coordinator.switchToMainScene()
 
-        let navigation = window.rootViewController as? UINavigationController
-        #expect(navigation?.viewControllers.first is ExploreVocabViewController)
-        #expect(navigation?.isNavigationBarHidden == true)
-        #expect(coordinator.childCoordinators.filter { $0 is MainCoordinator }.count == 1)
+        #expect(window.rootViewController is UIHostingController<MainView>)
     }
 }
 
