@@ -187,8 +187,7 @@ final class SearchThemeFeatureTests {
         #expect(fixture.state.selectedThemeURL == nil)
         await fixture.store.send(.submitButtonTapped)
         await fixture.settle()
-        let rawURLs = fixture.save.rawURLs
-        #expect(rawURLs.isEmpty)
+        #expect(fixture.save.rawURLs.isEmpty)
         #expect(!fixture.state.isSaving)
     }
 
@@ -199,8 +198,7 @@ final class SearchThemeFeatureTests {
         await fixture.store.send(.submitButtonTapped)
         await fixture.store.send(.submitButtonTapped)
 
-        let rawURLs = fixture.save.rawURLs
-        #expect(rawURLs == [image.themeImageUrl])
+        #expect(fixture.save.rawURLs == [image.themeImageUrl])
         #expect(fixture.state.isSaving)
         #expect(fixture.state.alert == nil)
 
@@ -223,8 +221,7 @@ final class SearchThemeFeatureTests {
 
         await fixture.store.send(.alert(.dismiss))
         await fixture.submitAndWaitForStart()
-        let rawURLs = fixture.save.rawURLs
-        #expect(rawURLs == [image.themeImageUrl, image.themeImageUrl])
+        #expect(fixture.save.rawURLs == [image.themeImageUrl, image.themeImageUrl])
         #expect(fixture.state.isSaving)
         fixture.save.complete(.success(()))
         await fixture.store.receive(\.delegate.themeSaved)
@@ -248,7 +245,7 @@ final class SearchThemeFeatureTests {
             )
         }
         let started = TestExpectation(description: "save started")
-        save.setOnStart { started.fulfill() }
+        save.onStart = { started.fulfill() }
         store?.send(.submitButtonTapped)
         await fulfillment(of: [started], timeout: 2)
 
@@ -317,7 +314,7 @@ private final class Fixture {
     /// 저장은 effect 안에서 시작되므로 시작될 때까지 기다린다
     func submitAndWaitForStart() async {
         let started = TestExpectation(description: "save started")
-        save.setOnStart { started.fulfill() }
+        save.onStart = { started.fulfill() }
         await store.send(.submitButtonTapped)
         await fulfillment(of: [started], timeout: 2)
     }
@@ -372,11 +369,7 @@ private actor ControlledSearchRepository: SearchThemeRepository {
 private final class ControlledSaveThemeUseCase: SaveThemeUseCase {
     private(set) var rawURLs: [String] = []
     private var pending: CheckedContinuation<Void, Error>?
-    private var onStart: (@Sendable () -> Void)?
-
-    func setOnStart(_ handler: @escaping @Sendable () -> Void) {
-        onStart = handler
-    }
+    var onStart: (@Sendable () -> Void)?
 
     func execute(rawUrl: String) async throws {
         rawURLs.append(rawUrl)
