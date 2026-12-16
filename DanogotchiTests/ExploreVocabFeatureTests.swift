@@ -218,7 +218,7 @@ private final class RecordingSpeechSynthesizer: SpeechSynthesizing {
     private let broadcaster = AsyncBroadcaster<String?>()
 
     var speakingText: AsyncStream<String?> {
-        broadcaster.stream(current: { self.current })
+        broadcaster.stream(current: { [current] in current })
     }
 
     func speak(_ text: String) {

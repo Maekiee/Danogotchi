@@ -4,41 +4,29 @@ import Testing
 
 /// XCTestExpectation 대신 쓰는 기다림 — 테스트 본문 밖에서 오는 콜백을 시간 제한 안에서 기다린다
 final class TestExpectation: Sendable {
-    private struct State {
-        var count = 0
-        var expectedFulfillmentCount = 1
-        var isInverted = false
-        var assertForOverFulfill = true
-    }
-
     let description: String
-    private let state = LockIsolated(State())
+    let expectedFulfillmentCount: Int
+    let isInverted: Bool
+    let assertForOverFulfill: Bool
+    private let count = LockIsolated(0)
 
-    init(description: String) {
+    init(
+        description: String,
+        expectedFulfillmentCount: Int = 1,
+        isInverted: Bool = false,
+        assertForOverFulfill: Bool = true
+    ) {
         self.description = description
-    }
-
-    /// 아래 세 값은 기다리기 전에만 바꾼다
-    var expectedFulfillmentCount: Int {
-        get { state.expectedFulfillmentCount }
-        set { state.withValue { $0.expectedFulfillmentCount = newValue } }
-    }
-
-    var isInverted: Bool {
-        get { state.isInverted }
-        set { state.withValue { $0.isInverted = newValue } }
-    }
-
-    var assertForOverFulfill: Bool {
-        get { state.assertForOverFulfill }
-        set { state.withValue { $0.assertForOverFulfill = newValue } }
+        self.expectedFulfillmentCount = expectedFulfillmentCount
+        self.isInverted = isInverted
+        self.assertForOverFulfill = assertForOverFulfill
     }
 
     func fulfill() {
-        state.withValue { $0.count += 1 }
+        count.withValue { $0 += 1 }
     }
 
-    var fulfillmentCount: Int { state.count }
+    var fulfillmentCount: Int { count.value }
 
     var isMet: Bool {
         fulfillmentCount >= expectedFulfillmentCount

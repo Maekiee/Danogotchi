@@ -1,6 +1,5 @@
 import CoreLocation
 
-@MainActor
 final class DeviceLocationProvider: NSObject, LocationProviding {
     private var manager: CLLocationManager?
     private var continuation: CheckedContinuation<Coordinate, Error>?

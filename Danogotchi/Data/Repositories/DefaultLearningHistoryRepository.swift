@@ -10,7 +10,7 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
     }
 
     func addHistory(_ answer: QuizAnswer) throws {
-        try context.performAndWait { [context] in
+        try context.performAndWait {
             let previousPolicy = context.mergePolicy
             context.mergePolicy = NSMergePolicy.error
             defer { context.mergePolicy = previousPolicy }
@@ -76,13 +76,13 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
     }
 
     func fetchAllHistory() throws -> [LearningHistory] {
-        try context.performAndWait { [context] in
+        try context.performAndWait {
             try context.fetch(Self.historyRequest()).map { try $0.toDomain() }
         }
     }
 
     func fetchHistory(vocabId: UUID) throws -> [LearningHistory] {
-        try context.performAndWait { [context] in
+        try context.performAndWait {
             let request = Self.historyRequest()
             request.predicate = NSPredicate(format: "vocabId == %@", vocabId as CVarArg)
             return try context.fetch(request).map { try $0.toDomain() }

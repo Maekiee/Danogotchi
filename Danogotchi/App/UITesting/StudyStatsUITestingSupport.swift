@@ -18,7 +18,6 @@
         }
 
         /// 저장소 변경 없이 캘린더·학습 통계 흐름을 루트로 띄울 때의 Store, 요청이 없으면 nil
-        @MainActor
         static let studyStatsStore: StoreOf<StudyStatsFlowFeature>? = studyStatsScenario == nil ? nil : Store(
             initialState: StudyStatsFlowFeature.State()
         ) {

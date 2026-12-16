@@ -191,8 +191,7 @@ final class ThemeImagePersistenceTests {
     }
 
     @Test func observingStoredImageReadsLocalBytesWithoutDownloading() async throws {
-        let request = TestExpectation(description: "stored image must not trigger a download")
-        request.isInverted = true
+        let request = TestExpectation(description: "stored image must not trigger a download", isInverted: true)
         let fixture = try Fixture(responses: [], requestReceived: request)
         defer { fixture.cleanup() }
         let loaded = TestExpectation(description: "initial local file")
@@ -212,8 +211,7 @@ final class ThemeImagePersistenceTests {
     }
 
     @Test func missingFileWithoutSavedURLDoesNotAttemptRecovery() async throws {
-        let request = TestExpectation(description: "no saved URL must not trigger a download")
-        request.isInverted = true
+        let request = TestExpectation(description: "no saved URL must not trigger a download", isInverted: true)
         let fixture = try Fixture(responses: [], requestReceived: request)
         defer { fixture.cleanup() }
         try FileManager.default.removeItem(at: fixture.previousFile)
@@ -263,8 +261,7 @@ final class ThemeImagePersistenceTests {
     }
 
     @Test func failedRecoveryPreservesSelectionAndObservationAcceptsLaterSave() async throws {
-        let attempts = TestExpectation(description: "HEIC and WebP recovery attempts")
-        attempts.expectedFulfillmentCount = 2
+        let attempts = TestExpectation(description: "HEIC and WebP recovery attempts", expectedFulfillmentCount: 2)
         let data = imageData(color: .blue)
         let fixture = try Fixture(responses: [.failure(URLError(.notConnectedToInternet)),
                                               .failure(URLError(.notConnectedToInternet)), .success(data)],
@@ -437,8 +434,7 @@ final class ThemeImagePersistenceTests {
     }
 
     @Test func localThemeIsNotRecoveredAfterFileLoss() async throws {
-        let request = TestExpectation(description: "local theme must not trigger a download")
-        request.isInverted = true
+        let request = TestExpectation(description: "local theme must not trigger a download", isInverted: true)
         let fixture = try Fixture(responses: [], requestReceived: request)
         defer { fixture.cleanup() }
         try await fixture.repository.replace(imageData: imageData(color: .blue), crop: fullCrop())

@@ -13,21 +13,18 @@ struct TestExpectationTests {
     }
 
     @Test func unfulfilledInvertedPasses() async {
-        let expectation = TestExpectation(description: "must not happen")
-        expectation.isInverted = true
+        let expectation = TestExpectation(description: "must not happen", isInverted: true)
         await fulfillment(of: [expectation], timeout: 0.05)
     }
 
     @Test func fulfilledInvertedRecordsIssue() async {
-        let expectation = TestExpectation(description: "must not happen")
-        expectation.isInverted = true
+        let expectation = TestExpectation(description: "must not happen", isInverted: true)
         expectation.fulfill()
         await withKnownIssue { await fulfillment(of: [expectation], timeout: 0.05) }
     }
 
     @Test func fewerThanExpectedCountRecordsIssue() async {
-        let expectation = TestExpectation(description: "twice")
-        expectation.expectedFulfillmentCount = 2
+        let expectation = TestExpectation(description: "twice", expectedFulfillmentCount: 2)
         expectation.fulfill()
         await withKnownIssue { await fulfillment(of: [expectation], timeout: 0.05) }
     }
@@ -38,8 +35,7 @@ struct TestExpectationTests {
         strict.fulfill()
         await withKnownIssue { await fulfillment(of: [strict], timeout: 0.05) }
 
-        let lenient = TestExpectation(description: "at least once")
-        lenient.assertForOverFulfill = false
+        let lenient = TestExpectation(description: "at least once", assertForOverFulfill: false)
         lenient.fulfill()
         lenient.fulfill()
         await fulfillment(of: [lenient], timeout: 0.05)

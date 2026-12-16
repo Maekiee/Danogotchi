@@ -1,7 +1,7 @@
 import Foundation
 
 protocol FetchStudyStatsUseCase: Sendable {
-    @concurrent func execute(now: Date) async throws -> StudyStats
+    func execute(now: Date) async throws -> StudyStats
 }
 
 final class DefaultFetchStudyStatsUseCase: FetchStudyStatsUseCase {

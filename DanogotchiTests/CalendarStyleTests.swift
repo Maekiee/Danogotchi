@@ -3,6 +3,7 @@ import Foundation
 import SwiftUI
 import Testing
 
+@MainActor
 final class CalendarStyleTests {
     @Test func percentValueRoundsAndIsZeroWithoutAnswers() {
         #expect(CalendarStyle.percentValue(0, 0) == 0)

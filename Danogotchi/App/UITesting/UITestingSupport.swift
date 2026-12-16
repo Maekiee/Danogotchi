@@ -191,14 +191,14 @@
     }
 
     private struct FixedWeatherUseCase: FetchCurrentWeatherUseCase {
-        @MainActor func getWeather() async throws -> CurrentWeather {
+        func getWeather() async throws -> CurrentWeather {
             CurrentWeather(cityName: "Seoul", temperature: 20, feelsLike: 20, humidity: 80,
                            weatherType: .rain, description: "rain", iconCode: "10d")
         }
     }
 
     private struct UnavailableWeatherUseCase: FetchCurrentWeatherUseCase {
-        @MainActor func getWeather() async throws -> CurrentWeather {
+        func getWeather() async throws -> CurrentWeather {
             throw URLError(.notConnectedToInternet)
         }
     }

@@ -15,7 +15,7 @@ final class SystemSpeechSynthesizer: NSObject, SpeechSynthesizing {
     }
 
     var speakingText: AsyncStream<String?> {
-        broadcaster.stream(current: { self.currentText })
+        broadcaster.stream(current: { [currentText] in currentText })
     }
 
     func speak(_ text: String) {

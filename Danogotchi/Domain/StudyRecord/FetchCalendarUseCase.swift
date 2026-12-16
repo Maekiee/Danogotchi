@@ -1,7 +1,7 @@
 import Foundation
 
 protocol FetchCalendarUseCase: Sendable {
-    @concurrent func execute(now: Date, calendar: Calendar) async throws -> StudyCalendar
+    func execute(now: Date, calendar: Calendar) async throws -> StudyCalendar
 }
 
 final class DefaultFetchCalendarUseCase: FetchCalendarUseCase {
