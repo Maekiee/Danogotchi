@@ -1,3 +1,4 @@
+import ComposableArchitecture
 @testable import Danogotchi
 import Foundation
 import Testing
@@ -20,28 +21,21 @@ func makeStubbedApiClient(
 
 /// host별 핸들러로 응답을 꾸민다 — ApiClientTests·RemoteImageLoaderTests·리포지토리 통합 테스트가 함께 쓴다
 final class StubURLProtocol: URLProtocol, @unchecked Sendable {
-    typealias Handler = (URLRequest) throws -> (Int, Data)
-    private static let lock = NSLock()
-    private static var handlers: [String: Handler] = [:]
+    typealias Handler = @Sendable (URLRequest) throws -> (Int, Data)
+    private static let handlers = LockIsolated<[String: Handler]>([:])
 
     static func register(host: String, handler: @escaping Handler) {
-        lock.lock()
-        defer { lock.unlock() }
-        handlers[host] = handler
+        handlers.withValue { $0[host] = handler }
     }
 
     static func remove(host: String) {
-        lock.lock()
-        defer { lock.unlock() }
-        handlers.removeValue(forKey: host)
+        handlers.withValue { $0[host] = nil }
     }
 
     override static func canInit(with _: URLRequest) -> Bool { true }
     override static func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
-        Self.lock.lock()
-        let handler = request.url?.host.flatMap { Self.handlers[$0] }
-        Self.lock.unlock()
+        let handler = request.url?.host.flatMap { Self.handlers.value[$0] }
         do {
             // 테스트 밖(URL 로딩 스레드)에서 도는 코드라 #require 대신 오류로 실패를 넘긴다
             guard let url = request.url, let handler else { throw URLError(.unsupportedURL) }

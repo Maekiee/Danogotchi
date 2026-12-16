@@ -1,3 +1,4 @@
+import os
 import SwiftUI
 
 /// 캘린더 공통 스타일 (퍼센트·날짜·농도 색·품사 이름)
@@ -6,19 +7,21 @@ enum CalendarStyle {
         denominator > 0 ? Int((Double(numerator) / Double(denominator) * 100).rounded()) : 0
     }
 
-    private static let formatters = NSCache<NSString, DateFormatter>()
+    private static let formatters = OSAllocatedUnfairLock<[String: DateFormatter]>(initialState: [:])
 
     /// 로케일 순서를 따르는 날짜 형식 (예: MMMdE → 10월 7일 (화))
     static func formatter(_ template: String, calendar: Calendar) -> DateFormatter {
-        let key = "\(template)|\(calendar.identifier)|\(calendar.timeZone.identifier)" as NSString
-        if let cached = formatters.object(forKey: key) { return cached }
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "ko")
-        formatter.calendar = calendar
-        formatter.timeZone = calendar.timeZone
-        formatter.setLocalizedDateFormatFromTemplate(template)
-        formatters.setObject(formatter, forKey: key)
-        return formatter
+        let key = "\(template)|\(calendar.identifier)|\(calendar.timeZone.identifier)"
+        return formatters.withLock { formatters in
+            if let cached = formatters[key] { return cached }
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "ko")
+            formatter.calendar = calendar
+            formatter.timeZone = calendar.timeZone
+            formatter.setLocalizedDateFormatFromTemplate(template)
+            formatters[key] = formatter
+            return formatter
+        }
     }
 
     /// 달력의 첫 요일부터 한 글자 요일 7개, 로케일이 7개를 주지 않으면 빈 배열

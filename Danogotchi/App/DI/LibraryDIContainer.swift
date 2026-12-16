@@ -2,6 +2,7 @@ import ComposableArchitecture
 import Foundation
 
 /// 단어장 흐름의 클라이언트 조립
+@MainActor
 final class LibraryDIContainer {
     private let dependencies: AppDependencies
 

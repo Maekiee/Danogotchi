@@ -3,6 +3,7 @@ import CoreGraphics
 import Foundation
 import Testing
 
+@MainActor
 final class SavePhotoThemeUseCaseTests {
     @Test func executePassesImageDataAndCropToRepository() async throws {
         let repository = RecordingThemeImageRepository()

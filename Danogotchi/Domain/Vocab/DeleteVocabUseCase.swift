@@ -1,6 +1,7 @@
 import Foundation
 
-protocol DeleteVocabUseCase {
+@MainActor
+protocol DeleteVocabUseCase: Sendable {
     func execute(vocab: Vocab) throws
 }
 

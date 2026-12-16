@@ -8,7 +8,7 @@ final class DefaultUserSettingsRepository: UserSettingsRepository {
         static let appearanceMode = "appearanceMode"
     }
 
-    private let defaults: UserDefaults
+    private nonisolated(unsafe) let defaults: UserDefaults
     private let themeImageFileNameBroadcaster = AsyncBroadcaster<String?>()
 
     init(defaults: UserDefaults = .standard) {

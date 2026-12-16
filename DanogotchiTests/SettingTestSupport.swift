@@ -3,6 +3,7 @@ import ComposableArchitecture
 import Foundation
 
 /// 값을 바꿔 가며 쓰는 유스케이스로 만든 설정 클라이언트
+@MainActor
 final class SettingTestEnvironment {
     let reminder: ControlledReminderUseCase
     let appearance: ControlledAppearanceModeUseCase
@@ -32,30 +33,32 @@ struct TestAppEnvProvider: AppEnvProvider {
 }
 
 final class ControlledReminderUseCase: StudyReminderUseCase {
-    var isEnabled: Bool
+    private let enabled: LockIsolated<Bool>
+    nonisolated var isEnabled: Bool { enabled.value }
     var failsSetEnabled = false
     private(set) var setCalls: [Bool] = []
 
-    init(isEnabled: Bool) { self.isEnabled = isEnabled }
+    init(isEnabled: Bool) { enabled = LockIsolated(isEnabled) }
 
     func setEnabled(_ isEnabled: Bool) throws {
         setCalls.append(isEnabled)
         if failsSetEnabled { throw CocoaError(.fileWriteOutOfSpace) }
-        self.isEnabled = isEnabled
+        enabled.setValue(isEnabled)
     }
 
     func refresh() throws {}
 }
 
 final class ControlledAppearanceModeUseCase: AppearanceModeUseCase {
-    private(set) var current: AppearanceMode
+    private let saved: LockIsolated<AppearanceMode>
+    nonisolated var current: AppearanceMode { saved.value }
     private(set) var setCalls: [AppearanceMode] = []
 
-    init(current: AppearanceMode) { self.current = current }
+    init(current: AppearanceMode) { saved = LockIsolated(current) }
 
     func set(_ mode: AppearanceMode) {
         setCalls.append(mode)
-        current = mode
+        saved.setValue(mode)
     }
 
     func applySaved() {}

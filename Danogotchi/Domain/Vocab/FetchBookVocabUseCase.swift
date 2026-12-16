@@ -1,9 +1,10 @@
 import Foundation
 
-protocol FetchVocabsUseCase {
+@MainActor
+protocol FetchVocabsUseCase: Sendable {
     var activeBookChanged: AsyncStream<Void> { get }
     /// 단어 조회, CoreData → loaded → 서버 순
-    @MainActor func execute(key: VocabBookKey, loaded: [Vocab]) async throws -> [VocabDisplayInfo]
+    func execute(key: VocabBookKey, loaded: [Vocab]) async throws -> [VocabDisplayInfo]
     /// 학습중 단어장의 전체 단어, 없으면 빈 배열
     func executeActive() throws -> [VocabDisplayInfo]
 }
@@ -27,7 +28,6 @@ final class DefaultFetchVocabsUseCase: FetchVocabsUseCase {
         vocabBookRepository.activeBookChanged
     }
     
-    @MainActor
     func execute(key: VocabBookKey, loaded: [Vocab]) async throws -> [VocabDisplayInfo] {
         let vocabs: [Vocab]
         if let book = try vocabBookRepository.readBookSummary(key: key) {

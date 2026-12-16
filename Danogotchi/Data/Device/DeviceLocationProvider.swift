@@ -5,11 +5,6 @@ final class DeviceLocationProvider: NSObject, LocationProviding {
     private var manager: CLLocationManager?
     private var continuation: CheckedContinuation<Coordinate, Error>?
     
-    /// 조립부의 nonisolated 유지를 위한 nonisolated 생성자
-    override nonisolated init() {
-        super.init()
-    }
-    
     func currentCoordinate() async throws -> Coordinate {
         guard continuation == nil else { throw LocationError.requestInProgress }
         
@@ -49,7 +44,8 @@ final class DeviceLocationProvider: NSObject, LocationProviding {
     }
 }
 
-extension DeviceLocationProvider: @preconcurrency CLLocationManagerDelegate {
+/// CLLocationManager는 만든 스레드(메인)에서 콜백을 부름
+extension DeviceLocationProvider: CLLocationManagerDelegate {
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         guard continuation != nil else { return }
         requestLocationIfAuthorized(manager)

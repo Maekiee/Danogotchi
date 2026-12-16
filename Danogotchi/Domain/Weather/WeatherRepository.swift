@@ -1,5 +1,5 @@
 import Foundation
 
-protocol WeatherRepository {
+protocol WeatherRepository: Sendable {
     func fetchCurrentWeather(lat: Double, lon: Double) async throws -> CurrentWeather
 }

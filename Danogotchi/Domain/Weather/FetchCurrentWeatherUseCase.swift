@@ -1,7 +1,8 @@
 import Foundation
 
-protocol FetchCurrentWeatherUseCase {
-    @MainActor func getWeather() async throws -> CurrentWeather
+@MainActor
+protocol FetchCurrentWeatherUseCase: Sendable {
+    func getWeather() async throws -> CurrentWeather
 }
 
 final class DefaultFetchCurrentWeatherUseCase: FetchCurrentWeatherUseCase {
@@ -16,7 +17,6 @@ final class DefaultFetchCurrentWeatherUseCase: FetchCurrentWeatherUseCase {
         self.weatherRepository = weatherRepository
     }
     
-    @MainActor
     func getWeather() async throws -> CurrentWeather {
         let coordinate = try await locationProvider.currentCoordinate()
         return try await weatherRepository.fetchCurrentWeather(

@@ -1,9 +1,10 @@
 import Foundation
 
-protocol FetchVocabBooksUseCase {
-    var activeBookChanged: AsyncStream<Void> { get }
+@MainActor
+protocol FetchVocabBooksUseCase: Sendable {
+    nonisolated var activeBookChanged: AsyncStream<Void> { get }
     /// 서버 단어장 목록 조회, 실패 시 오류 전달
-    func fetchRemoteBooks() async throws -> [RemoteVocabBook]
+    nonisolated func fetchRemoteBooks() async throws -> [RemoteVocabBook]
     /// 단어장 카드 목록, 나의 단어장 → 서버 목록 → 서버에 없는 받은 단어장 순
     func execute(remoteBooks: [RemoteVocabBook]) throws -> [VocabBookCardInfo]
 }
@@ -20,11 +21,11 @@ final class DefaultFetchVocabBooksUseCase: FetchVocabBooksUseCase {
         self.remoteVocabBookRepository = remoteVocabBookRepository
     }
 
-    var activeBookChanged: AsyncStream<Void> {
+    nonisolated var activeBookChanged: AsyncStream<Void> {
         vocabBookRepository.activeBookChanged
     }
 
-    func fetchRemoteBooks() async throws -> [RemoteVocabBook] {
+    nonisolated func fetchRemoteBooks() async throws -> [RemoteVocabBook] {
         try await remoteVocabBookRepository.fetchBooks()
     }
 

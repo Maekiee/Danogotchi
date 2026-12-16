@@ -1,5 +1,6 @@
 import Foundation
 
-protocol LocationProviding {
-    @MainActor func currentCoordinate() async throws -> Coordinate
+@MainActor
+protocol LocationProviding: Sendable {
+    func currentCoordinate() async throws -> Coordinate
 }

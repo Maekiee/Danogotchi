@@ -27,7 +27,7 @@ extension PetClient {
         adjustPetLevelUseCase: AdjustPetLevelUseCase,
         revivePetUseCase: RevivePetUseCase,
         // 요청마다 새로 만든다 — 위치 요청이 끝나기 전에 화면을 다시 열어도 앞 요청과 겹치지 않는다
-        makeFetchCurrentWeatherUseCase: @escaping @Sendable () -> FetchCurrentWeatherUseCase,
+        makeFetchCurrentWeatherUseCase: @escaping @MainActor @Sendable () -> FetchCurrentWeatherUseCase,
         reportError: @escaping @Sendable (Error) -> Void
     ) -> Self {
         Self(

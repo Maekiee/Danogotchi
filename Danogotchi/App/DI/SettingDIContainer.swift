@@ -1,6 +1,7 @@
 import ComposableArchitecture
 import Foundation
 
+@MainActor
 final class SettingDIContainer {
     private let dependencies: AppDependencies
 

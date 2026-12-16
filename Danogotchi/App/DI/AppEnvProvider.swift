@@ -1,6 +1,6 @@
 import UIKit
 
-protocol AppEnvProvider {
+protocol AppEnvProvider: Sendable {
     var appVersion: String { get }
     var appVersionDisplay: String { get }
     var deviceModel: String { get }
@@ -15,7 +15,7 @@ struct DefaultAppEnvProvider: AppEnvProvider {
     let systemVersion: String
     let installationID: String
 
-    init(installationID: String) {
+    @MainActor init(installationID: String) {
         let rawVersion = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "N/A"
         appVersion = rawVersion
         appVersionDisplay = rawVersion == "N/A" ? "N/A" : "v \(rawVersion)"

@@ -1,27 +1,44 @@
+import ComposableArchitecture
 import Foundation
 import Testing
 
 /// XCTestExpectation 대신 쓰는 기다림 — 테스트 본문 밖에서 오는 콜백을 시간 제한 안에서 기다린다
-final class TestExpectation: @unchecked Sendable {
+final class TestExpectation: Sendable {
+    private struct State {
+        var count = 0
+        var expectedFulfillmentCount = 1
+        var isInverted = false
+        var assertForOverFulfill = true
+    }
+
     let description: String
-    /// 아래 세 값은 기다리기 전에만 바꾼다
-    var expectedFulfillmentCount = 1
-    var isInverted = false
-    var assertForOverFulfill = true
-    private let lock = NSLock()
-    private var count = 0
+    private let state = LockIsolated(State())
 
     init(description: String) {
         self.description = description
     }
 
-    func fulfill() {
-        lock.withLock { count += 1 }
+    /// 아래 세 값은 기다리기 전에만 바꾼다
+    var expectedFulfillmentCount: Int {
+        get { state.expectedFulfillmentCount }
+        set { state.withValue { $0.expectedFulfillmentCount = newValue } }
     }
 
-    var fulfillmentCount: Int {
-        lock.withLock { count }
+    var isInverted: Bool {
+        get { state.isInverted }
+        set { state.withValue { $0.isInverted = newValue } }
     }
+
+    var assertForOverFulfill: Bool {
+        get { state.assertForOverFulfill }
+        set { state.withValue { $0.assertForOverFulfill = newValue } }
+    }
+
+    func fulfill() {
+        state.withValue { $0.count += 1 }
+    }
+
+    var fulfillmentCount: Int { state.count }
 
     var isMet: Bool {
         fulfillmentCount >= expectedFulfillmentCount

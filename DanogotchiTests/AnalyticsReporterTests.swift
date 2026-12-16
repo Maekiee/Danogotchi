@@ -2,6 +2,7 @@
 import Foundation
 import Testing
 
+@MainActor
 final class AnalyticsReporterTests {
     @Test func isTestRunWhenUnitTestHostEnvironmentExists() {
         #expect(AnalyticsReporter.isTestRun(

@@ -1,6 +1,7 @@
 import Foundation
 import OSLog
 
+@MainActor
 final class DefaultThemeImageRepository {
     /// 내려받을 이미지 포맷, 선언 순서대로 시도
     private enum Format: String, CaseIterable {
@@ -58,7 +59,7 @@ extension DefaultThemeImageRepository: ThemeImageRepository {
     }
 
     func replace(imageData: Data, crop: PhotoThemeCrop) async throws {
-        try performReplace(imageData: imageData, crop: crop)
+        try await performReplace(imageData: imageData, crop: crop)
         CrashReporter.log("theme: save_photo")
     }
 }
@@ -78,12 +79,8 @@ private extension DefaultThemeImageRepository {
     }
 
     /// 사진 저장 후 rawUrl 삭제, 순서 변경 금지
-    func performReplace(imageData: Data, crop: PhotoThemeCrop) throws {
-        let (data, fileExtension) = try ThemeImageRenderer.render(
-            data: imageData,
-            crop: crop,
-            targetPixelSize: targetPixelSize
-        )
+    func performReplace(imageData: Data, crop: PhotoThemeCrop) async throws {
+        let (data, fileExtension) = try await Self.render(imageData, crop: crop, targetPixelSize: targetPixelSize)
 
         let fileName = UUID().uuidString + "." + fileExtension
         try storage.save(data, fileName: fileName)
@@ -109,7 +106,7 @@ private extension DefaultThemeImageRepository {
             do {
                 let data = try await apiClient.data(from: url)
 
-                guard let fileExtension = ImageDecoder.validate(data) else {
+                guard let fileExtension = await Self.validate(data) else {
                     throw NetworkError.transport(URLError(.cannotDecodeContentData))
                 }
                 return (data, fileExtension)
@@ -122,6 +119,20 @@ private extension DefaultThemeImageRepository {
         }
 
         throw lastError
+    }
+
+    /// 이미지 합성은 무거워 메인 밖에서 실행
+    @concurrent private static func render(
+        _ data: Data,
+        crop: PhotoThemeCrop,
+        targetPixelSize: CGSize
+    ) async throws -> (data: Data, fileExtension: String) {
+        try ThemeImageRenderer.render(data: data, crop: crop, targetPixelSize: targetPixelSize)
+    }
+
+    /// 이미지 디코딩 확인은 무거워 메인 밖에서 실행
+    @concurrent private static func validate(_ data: Data) async -> String? {
+        ImageDecoder.validate(data)
     }
 
     /// 화면 크기로 센터 크롭된 이미지 URL 생성

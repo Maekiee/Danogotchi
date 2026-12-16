@@ -1,6 +1,7 @@
 import CoreData
 import Foundation
 
+@MainActor
 final class DefaultVocabBookRepository {
     private let context: NSManagedObjectContext
     private let activeBookChangedBroadcaster = AsyncBroadcaster<Void>()
@@ -19,7 +20,7 @@ final class DefaultVocabBookRepository {
 }
 
 extension DefaultVocabBookRepository: VocabBookRepository {
-    var activeBookChanged: AsyncStream<Void> {
+    nonisolated var activeBookChanged: AsyncStream<Void> {
         activeBookChangedBroadcaster.stream()
     }
 

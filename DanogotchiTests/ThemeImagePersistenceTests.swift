@@ -3,7 +3,7 @@ import ImageIO
 import Testing
 import UIKit
 
-private final class TemporaryImageFileManager: FileManager, @unchecked Sendable {
+private final class TemporaryImageFileManager: FileManager {
     let root: URL
     var failsDirectoryLookup = false
     init(root: URL) { self.root = root; super.init() }
@@ -23,7 +23,7 @@ private actor ImageApiStub: ApiClient {
         self.requestReceived = requestReceived
     }
 
-    nonisolated func request<T: Decodable>(_: Endpoint, responseType _: T.Type) async throws -> T {
+    nonisolated func request<T: Decodable & Sendable>(_: Endpoint, responseType _: T.Type) async throws -> T {
         throw URLError(.unsupportedURL)
     }
 
@@ -50,10 +50,11 @@ final class ThemeImagePersistenceTests {
         let fixture = try Fixture(responses: [.success(data)])
         defer { fixture.cleanup() }
         let readable = TestExpectation(description: "new file is readable before the previous file is removed")
-        fixture.userInfo.willPublishFileName = { [weak fixture] _ in
-            guard let fixture, let file = fixture.repository.storedImageFileURL() else { return }
+        fixture.userInfo.willPublishFileName = { [previousFile = fixture.previousFile] fileName in
+            guard let fileName else { return }
+            let file = previousFile.deletingLastPathComponent().appendingPathComponent(fileName)
             #expect((try? Data(contentsOf: file)) == data)
-            #expect(FileManager.default.fileExists(atPath: fixture.previousFile.path))
+            #expect(FileManager.default.fileExists(atPath: previousFile.path))
             readable.fulfill()
         }
         let published = TestExpectation(description: "new file is published")
@@ -311,10 +312,11 @@ final class ThemeImagePersistenceTests {
         let fixture = try Fixture(responses: [])
         defer { fixture.cleanup() }
         let readable = TestExpectation(description: "new file is readable before the previous file is removed")
-        fixture.userInfo.willPublishFileName = { [weak fixture] _ in
-            guard let fixture, let file = fixture.repository.storedImageFileURL() else { return }
+        fixture.userInfo.willPublishFileName = { [previousFile = fixture.previousFile] fileName in
+            guard let fileName else { return }
+            let file = previousFile.deletingLastPathComponent().appendingPathComponent(fileName)
             #expect(ImageDecoder.decode(fileURL: file, maxPixelSize: 80) != nil)
-            #expect(FileManager.default.fileExists(atPath: fixture.previousFile.path))
+            #expect(FileManager.default.fileExists(atPath: previousFile.path))
             readable.fulfill()
         }
         let published = TestExpectation(description: "new file is published")

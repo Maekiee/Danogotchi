@@ -1,7 +1,7 @@
 import Foundation
 
-protocol FetchStudyStatsUseCase {
-    func execute(now: Date) async throws -> StudyStats
+protocol FetchStudyStatsUseCase: Sendable {
+    @concurrent func execute(now: Date) async throws -> StudyStats
 }
 
 final class DefaultFetchStudyStatsUseCase: FetchStudyStatsUseCase {
@@ -11,7 +11,7 @@ final class DefaultFetchStudyStatsUseCase: FetchStudyStatsUseCase {
         self.repository = repository
     }
 
-    func execute(now: Date) async throws -> StudyStats {
+    @concurrent func execute(now: Date) async throws -> StudyStats {
         let records = try await repository.fetchStatsRecords()
         try Task.checkCancellation()
         return StudyStats(records: records, now: now)

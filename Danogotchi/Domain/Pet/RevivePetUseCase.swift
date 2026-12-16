@@ -1,6 +1,7 @@
 import Foundation
 
-protocol RevivePetUseCase {
+@MainActor
+protocol RevivePetUseCase: Sendable {
     /// 사망 상태에서만 HP·돌봄 수치 복구, 펫이 없으면 nil
     func execute() throws -> PetActionResult?
 }

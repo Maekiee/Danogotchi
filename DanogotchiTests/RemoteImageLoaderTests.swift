@@ -1,29 +1,23 @@
+import ComposableArchitecture
 @testable import Danogotchi
 import Testing
 import UIKit
 
 @Suite(.tags(.integration))
 final class RemoteImageLoaderTests {
-    private final class CallCounter: @unchecked Sendable {
-        private let lock = NSLock()
-        private var value = 0
-        var count: Int { lock.withLock { value } }
-        func increment() { lock.withLock { value += 1 } }
-    }
-
     private struct Fixture {
         let loader: RemoteImageLoader
         let url: URL
-        let calls: CallCounter
+        let calls: LockIsolated<Int>
         let cleanup: () -> Void
     }
 
     private func makeFixture(status: Int, body: Data) throws -> Fixture {
         let host = UUID().uuidString.lowercased() + ".example.test"
         let url = try #require(URL(string: "https://\(host)/image.png"))
-        let calls = CallCounter()
+        let calls = LockIsolated(0)
         StubURLProtocol.register(host: host) { _ in
-            calls.increment()
+            calls.withValue { $0 += 1 }
             return (status, body)
         }
         let configuration = URLSessionConfiguration.ephemeral
@@ -56,7 +50,7 @@ final class RemoteImageLoaderTests {
 
         let second = await fixture.loader.load(url: fixture.url)
         #expect(second === first)
-        #expect(fixture.calls.count == 1)
+        #expect(fixture.calls.value == 1)
     }
 
     @Test func httpFailureReturnsNilAndIsNotCached() async throws {
@@ -68,7 +62,7 @@ final class RemoteImageLoaderTests {
         #expect(image == nil)
         #expect(fixture.loader.cachedImage(for: fixture.url) == nil)
         _ = await fixture.loader.load(url: fixture.url)
-        #expect(fixture.calls.count == 2)
+        #expect(fixture.calls.value == 2)
     }
 
     @Test func nonImageBodyReturnsNil() async throws {

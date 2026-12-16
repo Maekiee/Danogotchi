@@ -201,7 +201,7 @@ final class StudyStatsMigrationTests {
             let container = try open(url)
             defer { try? close(container) }
             let context = container.viewContext
-            context.mergePolicy = NSErrorMergePolicy
+            context.mergePolicy = NSMergePolicy.error
             let word = try DefaultVocabRepository(context: context).createVocab(vocab: "apple", meaning: "사과")
             let repository = DefaultLearningHistoryRepository(context: context)
             let answer = makeQuizAnswer(word)

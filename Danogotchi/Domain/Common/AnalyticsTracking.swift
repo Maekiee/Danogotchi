@@ -1,7 +1,8 @@
 import Foundation
 
 /// 사용 지표 이벤트 전송, UseCase는 성공한 뒤에만 호출
-protocol AnalyticsTracking {
+@MainActor
+protocol AnalyticsTracking: Sendable {
     func track(_ event: AnalyticsEvent)
 }
 

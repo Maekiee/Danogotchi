@@ -87,10 +87,12 @@ private extension PhotoThemeView {
     }
 
     var bottomBar: some View {
-        VStack(spacing: AppSpacing.space12) {
+        // PhotosPicker의 라벨 클로저는 메인 격리가 아니라 store를 미리 읽음
+        let pickerTitle = store.previewImage == nil ? String(localized: "사진첩에서 사진 고르기") : String(localized: "다른 사진 고르기")
+        return VStack(spacing: AppSpacing.space12) {
             PhotosPicker(selection: $store.pickedItem, matching: .images) {
-                capsuleLabel(
-                    store.previewImage == nil ? String(localized: "사진첩에서 사진 고르기") : String(localized: "다른 사진 고르기"),
+                CapsuleLabel(
+                    title: pickerTitle,
                     foreground: AppColor.white,
                     background: AppColor.black.opacity(0.55)
                 )
@@ -100,8 +102,8 @@ private extension PhotoThemeView {
             Button {
                 store.send(.confirmTapped)
             } label: {
-                capsuleLabel(
-                    String(localized: "이미지 테마로 지정"),
+                CapsuleLabel(
+                    title: String(localized: "이미지 테마로 지정"),
                     foreground: store.canConfirm ? AppColor.white : AppColor.gray45,
                     background: store.canConfirm ? AppColor.black : AppColor.gray30
                 )
@@ -112,8 +114,14 @@ private extension PhotoThemeView {
         .padding(.horizontal, AppSpacing.space20)
         .padding(.bottom, AppSpacing.space20)
     }
+}
 
-    func capsuleLabel(_ title: String, foreground: Color, background: Color) -> some View {
+private struct CapsuleLabel: View {
+    let title: String
+    let foreground: Color
+    let background: Color
+
+    var body: some View {
         Text(title)
             .font(AppFont.title3)
             .frame(maxWidth: .infinity, minHeight: 48)

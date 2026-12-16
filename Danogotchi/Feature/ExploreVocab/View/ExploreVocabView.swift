@@ -121,11 +121,12 @@ struct ExploreVocabView: View {
             themeImage = nil
             return
         }
-        let maxPixelSize = backgroundMaxPixelSize
-        let image = await Task.detached(priority: .userInitiated) {
-            ImageDecoder.decode(fileURL: fileURL, maxPixelSize: maxPixelSize)
-        }.value
+        let image = await Self.decode(fileURL: fileURL, maxPixelSize: backgroundMaxPixelSize)
         guard !Task.isCancelled, let image else { return }
         themeImage = image
+    }
+
+    @concurrent private static func decode(fileURL: URL, maxPixelSize: Int) async -> UIImage? {
+        ImageDecoder.decode(fileURL: fileURL, maxPixelSize: maxPixelSize)
     }
 }

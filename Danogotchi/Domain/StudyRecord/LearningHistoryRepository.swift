@@ -1,6 +1,6 @@
 import Foundation
 
-protocol LearningHistoryRepository {
+protocol LearningHistoryRepository: Sendable {
     func addHistory(_ answer: QuizAnswer) throws
     func fetchAllHistory() throws -> [LearningHistory]
     func fetchHistory(vocabId: UUID) throws -> [LearningHistory]

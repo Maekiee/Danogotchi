@@ -1,7 +1,8 @@
 import Foundation
 
-protocol AppearanceModeUseCase {
-    var current: AppearanceMode { get }
+@MainActor
+protocol AppearanceModeUseCase: Sendable {
+    nonisolated var current: AppearanceMode { get }
     /// 화면 모드 저장 후 앱 전체에 적용
     func set(_ mode: AppearanceMode)
     /// 앱 시작 시 저장된 화면 모드 적용
@@ -19,7 +20,7 @@ final class DefaultAppearanceModeUseCase: AppearanceModeUseCase {
         self.analytics = analytics
     }
 
-    var current: AppearanceMode {
+    nonisolated var current: AppearanceMode {
         userSettings.appearanceMode
     }
 
