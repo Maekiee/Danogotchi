@@ -1,6 +1,7 @@
 import Foundation
 
-/// 같은 값을 모든 구독자에게 전달
+// 같은 값을 모든 구독자에게 전달
+// swiftlint:disable:next concurrency_escape_hatch - NSLock으로 보호, 잠금 안에서 현재 값을 읽어야 함
 final class AsyncBroadcaster<Element: Sendable>: @unchecked Sendable {
     private let lock = NSLock()
     private var continuations: [UUID: AsyncStream<Element>.Continuation] = [:]

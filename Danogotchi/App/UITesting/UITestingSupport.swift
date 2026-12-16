@@ -168,6 +168,7 @@
         }
     }
 
+    // swiftlint:disable:next concurrency_escape_hatch - URLProtocol 상속에 필요, 바뀌는 상태 없음
     private final class StubImageURLProtocol: URLProtocol, @unchecked Sendable {
         static let host = "uitest.local"
 

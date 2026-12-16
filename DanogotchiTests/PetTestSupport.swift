@@ -85,6 +85,7 @@ func stateAfterCare(_ state: PetState, _ stat: PetCareStat, _ now: Date) -> PetS
     }
 }
 
+// swiftlint:disable:next concurrency_escape_hatch - NSManagedObjectContext 상속에 필요, 메인에서만 씀
 final class FailingSaveContext: NSManagedObjectContext, @unchecked Sendable {
     var failsSave = false
 

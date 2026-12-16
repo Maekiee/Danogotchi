@@ -19,7 +19,8 @@ func makeStubbedApiClient(
     })
 }
 
-/// host별 핸들러로 응답을 꾸민다 — ApiClientTests·RemoteImageLoaderTests·리포지토리 통합 테스트가 함께 쓴다
+// host별 핸들러로 응답을 꾸민다 — ApiClientTests·RemoteImageLoaderTests·리포지토리 통합 테스트가 함께 쓴다
+// swiftlint:disable:next concurrency_escape_hatch - URLProtocol 상속에 필요, 핸들러는 LockIsolated로 보호
 final class StubURLProtocol: URLProtocol, @unchecked Sendable {
     typealias Handler = @Sendable (URLRequest) throws -> (Int, Data)
     private static let handlers = LockIsolated<[String: Handler]>([:])
