@@ -109,21 +109,22 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
     func fetchStatsRecords() async throws -> StudyStatsRecords {
         try await readLatest { context in
             try Task.checkCancellation()
+            // 기록과 회차를 같은 시점으로 읽기
+            try context.setQueryGenerationFrom(.current)
             let histories = try context.fetch(Self.historyRequest()).map { try $0.toDomain() }
             let sessions = try context.fetch(QuizSessionEntity.fetchRequest()).map { try $0.toDomain() }
             return StudyStatsRecords(histories: histories, sessions: sessions)
         }
     }
 
-    /// 직전 저장까지 보이도록 최신 시점으로 옮긴 뒤 읽기
+    /// 읽을 때마다 context를 비워 다음 조회가 직전 저장까지 보게 함
     private func readLatest<Value: Sendable>(
         _ read: @escaping @Sendable (NSManagedObjectContext) throws -> Value
     ) async throws -> Value {
         let context = readContext
         return try await context.perform {
-            // 읽은 시점을 계속 붙잡으면 SQLite WAL이 비워지지 않음
+            // 고정한 시점을 계속 붙잡으면 SQLite WAL이 비워지지 않음
             defer { context.reset() }
-            try context.setQueryGenerationFrom(.current)
             return try read(context)
         }
     }
