@@ -9,14 +9,19 @@ struct ScreenSizeReader<Content: View>: View {
     @Environment(\.displayScale) private var displayScale
 
     var body: some View {
-        content().background {
-            Color.clear
+        ZStack {
+            AppColor.background
                 .onGeometryChange(for: CGSize.self) { [displayScale] proxy in
                     CGSize(width: proxy.size.width * displayScale, height: proxy.size.height * displayScale)
                 } action: { pixels in
+                    guard pixels.width > 0, pixels.height > 0 else { return }
                     screenSize.pixels = pixels
                 }
                 .ignoresSafeArea()
+            // 크기 기록이 화면의 첫 task보다 먼저라는 보장이 없어, 0인 동안에는 시작 화면과 같은 배경색만 보인다
+            if screenSize.pixels != .zero {
+                content()
+            }
         }
     }
 }
