@@ -14,7 +14,7 @@ struct PetSpriteView: View {
     private var sprite: SpriteSheetView? {
         guard let manifest = PetSpriteSheet.manifest,
               let info = manifest.clip(clip),
-              let sheet = UIImage(named: sheetName)?.cgImage else {
+              let sheet = SpriteSheetLoader.sheet(named: sheetName) else {
             AppLogger.ui.error(
                 "스프라이트 로드 실패 — sheet: \(sheetName, privacy: .public), clip: \(clip.rawValue, privacy: .public)"
             )

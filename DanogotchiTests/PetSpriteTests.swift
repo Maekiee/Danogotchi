@@ -1,6 +1,6 @@
+import CoreGraphics
 @testable import Danogotchi
 import Testing
-import UIKit
 
 /// 매니페스트(`pet.json`)와 시트 에셋이 어긋나면 화면에 빈 칸이 조용히 렌더된다.
 /// 그 불일치를 테스트에서 잡는 게 이 파일의 목적이다.
@@ -26,7 +26,7 @@ final class PetSpriteTests {
 
             for level in 0...Pet.maxLevel {
                 let name = PetType.sprout.sheetName(level: level)
-                let sheet = try #require(UIImage(named: name)?.cgImage, "\(name) 로드 실패")
+                let sheet = try #require(SpriteSheetLoader.sheet(named: name), "\(name) 로드 실패")
 
                 let rects = manifest.unitRects(
                     of: clipInfo,
@@ -43,7 +43,7 @@ final class PetSpriteTests {
         let manifest = try loadManifest()
         let clipInfo = try #require(manifest.clip(.idle))
         // 격자 크기는 아트가 쥔다 — 실제 시트에서 읽어야 시트가 바뀔 때 이 테스트까지 깨지지 않는다
-        let sheet = try #require(UIImage(named: PetType.sprout.sheetName(level: 0))?.cgImage)
+        let sheet = try #require(SpriteSheetLoader.sheet(named: PetType.sprout.sheetName(level: 0)))
         let rects = manifest.unitRects(
             of: clipInfo,
             sheetPixelSize: CGSize(width: sheet.width, height: sheet.height)
@@ -80,7 +80,7 @@ final class PetSpriteTests {
         let rest = try #require(idle.restFrames, "idle에 쉬는 구간이 없다")
         let cycle = try #require(idle.cycleSeconds, "idle에 목표 주기가 없다")
 
-        let sheet = try #require(UIImage(named: PetType.sprout.sheetName(level: 0))?.cgImage)
+        let sheet = try #require(SpriteSheetLoader.sheet(named: PetType.sprout.sheetName(level: 0)))
         let frames = manifest.unitRects(
             of: idle,
             sheetPixelSize: CGSize(width: sheet.width, height: sheet.height)
@@ -106,7 +106,7 @@ final class PetSpriteTests {
     @Test("쉬는 구간이 없는 클립은 전 프레임을 그대로 돌린다") func clipWithoutIdleSegmentPlaysAllFrames() throws {
         let manifest = try loadManifest()
         let sleep = try #require(manifest.clip(.sleep))
-        let sheet = try #require(UIImage(named: PetType.sprout.sheetName(level: 0))?.cgImage)
+        let sheet = try #require(SpriteSheetLoader.sheet(named: PetType.sprout.sheetName(level: 0)))
         let frames = manifest.unitRects(
             of: sleep,
             sheetPixelSize: CGSize(width: sheet.width, height: sheet.height)
