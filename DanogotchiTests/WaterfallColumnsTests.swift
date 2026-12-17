@@ -17,15 +17,11 @@ struct WaterfallColumnsTests {
     @MainActor
     @Test func endSignalsOnArrivalAndOncePerPullPastEnd() async throws {
         var signals = 0
-        let photos = (0..<20).map {
-            PhotoEntity(
-                id: "\($0)", width: 100, height: 100,
-                urls: ImageURLEntity(raw: "", small: "", full: "", regular: "", thumb: "")
-            )
+        let list = WaterfallColumns(items: (0..<20).map(Row.init), aspectRatio: { _ in 1 }) {
+            signals += 1
+        } cell: { _ in
+            Color.clear
         }
-        let list = WaterfallColumns(
-            items: photos.map(ThemeImageViewData.init(from:)), aspectRatio: \.aspectRatio
-        ) { signals += 1 } cell: { _ in Color.clear }
         let host = UIHostingController(rootView: list)
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
@@ -49,6 +45,10 @@ struct WaterfallColumnsTests {
         #expect(try await move(to: end + 80) == 2)
         #expect(try await move(to: end) == 2, "당긴 만큼 돌아올 때는 알리지 않는다")
         #expect(try await move(to: end + 60) == 3)
+    }
+
+    private struct Row: Identifiable {
+        let id: Int
     }
 
     private func settle() async throws {

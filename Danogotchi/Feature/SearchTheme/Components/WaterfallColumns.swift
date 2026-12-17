@@ -49,7 +49,7 @@ struct WaterfallColumns<Item: Identifiable, Cell: View>: View {
                 if reach != endReach { endReach = reach }
             }
             .onChange(of: endReach) { old, new in
-                if new.rawValue > old.rawValue { onEndReached() }
+                if new > old { onEndReached() }
             }
         }
     }
@@ -67,8 +67,8 @@ struct WaterfallColumns<Item: Identifiable, Cell: View>: View {
     }
 }
 
-/// 목록 끝에 다가간 정도, 값이 클수록 더 내려간 상태
-private enum EndReach: Int {
+/// 목록 끝에 다가간 정도, 뒤에 적을수록 더 내려간 상태
+private enum EndReach: Comparable {
     case away, near, pulledPast
 }
 
