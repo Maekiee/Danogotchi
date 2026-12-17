@@ -17,11 +17,9 @@ struct WaterfallColumnsTests {
     @MainActor
     @Test func endSignalsOnArrivalAndOncePerPullPastEnd() async throws {
         var signals = 0
-        let list = WaterfallColumns(items: (0..<20).map(Row.init), aspectRatio: { _ in 1 }) {
-            signals += 1
-        } cell: { _ in
-            Color.clear
-        }
+        let list = WaterfallColumns(
+            items: (0..<20).map(Row.init), aspectRatio: { _ in 1 }, onEndReached: { signals += 1 }, cell: { _ in Color.clear }
+        )
         let host = UIHostingController(rootView: list)
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
