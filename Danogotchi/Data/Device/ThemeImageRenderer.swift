@@ -1,5 +1,6 @@
+import CoreGraphics
+import Foundation
 import ImageIO
-import UIKit
 import UniformTypeIdentifiers
 
 /// 선택 영역을 화면 규격 이미지로 합성, targetPixelSize와 같은 종횡비 필수
@@ -43,21 +44,22 @@ enum ThemeImageRenderer {
         let outputScale = min(1, min(selectedSize.width / targetPixelSize.width, selectedSize.height / targetPixelSize.height))
         let outputSize = CGSize(width: max(1, floor(targetPixelSize.width * outputScale)),
                                 height: max(1, floor(targetPixelSize.height * outputScale)))
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        format.opaque = true
-        format.preferredRange = .standard
-        let rendered = UIGraphicsImageRenderer(size: outputSize, format: format).image { context in
-            UIColor.black.setFill()
-            context.fill(CGRect(origin: .zero, size: outputSize))
-            UIImage(cgImage: thumbnail).draw(in: CGRect(
-                x: -cropRect.minX * outputSize.width / cropRect.width,
-                y: -cropRect.minY * outputSize.height / cropRect.height,
-                width: outputSize.width / cropRect.width,
-                height: outputSize.height / cropRect.height
-            ))
+        guard let colorSpace = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(data: nil, width: Int(outputSize.width), height: Int(outputSize.height),
+                                      bitsPerComponent: 8, bytesPerRow: 0, space: colorSpace,
+                                      bitmapInfo: CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.noneSkipFirst.rawValue) else {
+            throw PhotoThemeError.encodingFailed
         }
-        guard let image = rendered.cgImage else { throw PhotoThemeError.encodingFailed }
+        context.setFillColor(CGColor(gray: 0, alpha: 1))
+        context.fill(CGRect(origin: .zero, size: outputSize))
+        // CGContext 원점은 왼쪽 아래, 자르기 영역의 아래쪽 끝을 기준으로 배치
+        context.draw(thumbnail, in: CGRect(
+            x: -cropRect.minX * outputSize.width / cropRect.width,
+            y: (cropRect.maxY - 1) * outputSize.height / cropRect.height,
+            width: outputSize.width / cropRect.width,
+            height: outputSize.height / cropRect.height
+        ))
+        guard let image = context.makeImage() else { throw PhotoThemeError.encodingFailed }
 
         for (type, fileExtension) in formats {
             let output = NSMutableData()
