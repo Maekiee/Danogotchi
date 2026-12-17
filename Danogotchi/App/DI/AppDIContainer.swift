@@ -9,10 +9,10 @@ final class AppDIContainer {
     private let databasePreparer: DatabasePreparing
 
     var reportError: @Sendable (Error) -> Void { dependencies.reportError }
+    var screenSize: ScreenSize { dependencies.screenSize }
 
     /// databasePreparer·reportError는 시작 실패 경로 테스트용
     init(
-        screenPixelSize: CGSize,
         databasePreparer: DatabasePreparing? = nil,
         reportError: @escaping @Sendable (Error) -> Void = { CrashReporter.record($0) }
     ) {
@@ -30,7 +30,7 @@ final class AppDIContainer {
             }
         )
         dependencies = AppDependencies(
-            screenPixelSize: screenPixelSize,
+            screenSize: ScreenSize(),
             coreDataStack: coreDataStack,
             apiClient: DefaultApiClient(),
             speechSynthesizer: SystemSpeechSynthesizer(),

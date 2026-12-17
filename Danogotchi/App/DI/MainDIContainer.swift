@@ -10,7 +10,7 @@ final class MainDIContainer {
         self.dependencies = dependencies
     }
 
-    var backgroundMaxPixelSize: Int { Int(dependencies.screenPixelSize.height) }
+    var backgroundMaxPixelSize: Int { Int(dependencies.screenSize.pixels.height) }
 
     // MARK: - 자식 기능 컨테이너
 

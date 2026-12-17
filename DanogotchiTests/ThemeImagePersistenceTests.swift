@@ -3,6 +3,8 @@ import ImageIO
 import Testing
 import UIKit
 
+private let screenPixelSize = CGSize(width: 1179, height: 2556)
+
 private final class TemporaryImageFileManager: FileManager {
     let root: URL
     var failsDirectoryLookup = false
@@ -136,7 +138,7 @@ final class ThemeImagePersistenceTests {
         #expect(urls.count == 1)
         let url = try #require(urls.first)
         let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
-        let size = UIScreen.main.nativeBounds.size
+        let size = screenPixelSize
         let expected = ["w": String(Int(size.width)), "h": String(Int(size.height)),
                         "fit": "crop", "crop": "center", "fm": "heic", "q": "85", "ixid": "test"]
         for (name, value) in expected {
@@ -151,7 +153,7 @@ final class ThemeImagePersistenceTests {
         try await fixture.repository.replace(rawUrl: legacyURL)
         let urls = await fixture.api.urls
         #expect(urls.count == 2)
-        let size = UIScreen.main.nativeBounds.size
+        let size = screenPixelSize
         for (url, format) in zip(urls, ["heic", "webp"]) {
             let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
             let expected = ["w": String(Int(size.width)), "h": String(Int(size.height)),
@@ -356,14 +358,14 @@ final class ThemeImagePersistenceTests {
         #expect(ImageDecoder.validate(stored) == file.pathExtension)
         let source = try #require(CGImageSourceCreateWithData(stored as CFData, nil))
         let image = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
-        let screen = UIScreen.main.nativeBounds.size
+        let screen = screenPixelSize
         let scale = min(1, min(320 / screen.width, 160 / screen.height))
         #expect(abs(Double(image.width) - Double(floor(screen.width * scale))) <= 1)
         #expect(abs(Double(image.height) - Double(floor(screen.height * scale))) <= 1)
     }
 
     @Test func localPhotoStoresReducedPixelsAndBytes() async throws {
-        let screen = UIScreen.main.nativeBounds.size
+        let screen = screenPixelSize
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = true
@@ -509,7 +511,7 @@ final class ThemeImagePersistenceTests {
                 apiClient: api,
                 storage: storage,
                 userSettings: userInfo,
-                targetPixelSize: UIScreen.main.nativeBounds.size
+                targetPixelSize: { screenPixelSize }
             )
         }
 

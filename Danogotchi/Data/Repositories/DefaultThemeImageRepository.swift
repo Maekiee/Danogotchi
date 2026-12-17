@@ -14,13 +14,14 @@ final class DefaultThemeImageRepository {
     private let apiClient: ApiClient
     private let storage: ImageFileStorage
     private let userSettings: UserSettingsRepository
-    private let targetPixelSize: CGSize
+    /// 화면보다 먼저 만들어지므로 저장할 때 읽는다
+    private let targetPixelSize: () -> CGSize
 
     init(
         apiClient: ApiClient,
         storage: ImageFileStorage,
         userSettings: UserSettingsRepository,
-        targetPixelSize: CGSize
+        targetPixelSize: @escaping () -> CGSize
     ) {
         self.apiClient = apiClient
         self.storage = storage
@@ -80,7 +81,7 @@ private extension DefaultThemeImageRepository {
 
     /// 사진 저장 후 rawUrl 삭제, 순서 변경 금지
     func performReplace(imageData: Data, crop: PhotoThemeCrop) async throws {
-        let (data, fileExtension) = try await Self.render(imageData, crop: crop, targetPixelSize: targetPixelSize)
+        let (data, fileExtension) = try await Self.render(imageData, crop: crop, targetPixelSize: targetPixelSize())
 
         let fileName = UUID().uuidString + "." + fileExtension
         try storage.save(data, fileName: fileName)
@@ -138,9 +139,10 @@ private extension DefaultThemeImageRepository {
     /// 화면 크기로 센터 크롭된 이미지 URL 생성
     private func makeImageURL(rawUrl: String, format: Format) -> URL? {
         guard var components = URLComponents(string: rawUrl) else { return nil }
+        let size = targetPixelSize()
         let transformationItems = [
-            URLQueryItem(name: "w", value: String(Int(targetPixelSize.width))),
-            URLQueryItem(name: "h", value: String(Int(targetPixelSize.height))),
+            URLQueryItem(name: "w", value: String(Int(size.width))),
+            URLQueryItem(name: "h", value: String(Int(size.height))),
             URLQueryItem(name: "fit", value: "crop"),
             URLQueryItem(name: "crop", value: "center"),
             URLQueryItem(name: "fm", value: format.rawValue),

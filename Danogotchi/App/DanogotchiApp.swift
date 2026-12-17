@@ -12,14 +12,18 @@ struct DanogotchiApp: App {
                     if let store = UITestingSupport.studyStatsStore {
                         StudyStatsFlowView(store: store)
                     } else {
-                        appView
+                        rootView
                     }
                 #else
-                    appView
+                    rootView
                 #endif
             }
             .modifier(SceneLifecycleLogger())
         }
+    }
+
+    private var rootView: some View {
+        ScreenSizeReader(screenSize: appDelegate.container.screenSize) { appView }
     }
 
     private var appView: some View {

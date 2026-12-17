@@ -6,9 +6,20 @@ import Testing
 @MainActor
 final class AppDIContainerTests {
     @Test func everyFeatureContainerBuildsItsScreens() {
-        let app = AppDIContainer(screenPixelSize: CGSize(width: 1179, height: 2556))
+        let app = AppDIContainer()
 
         _ = app.makeAppearanceModeUseCase()
         _ = app.makeMainDIContainer()
+    }
+
+    @Test func screenSizeSetAfterBuildingIsRead() {
+        let app = AppDIContainer()
+        let main = app.makeMainDIContainer()
+        let size = CGSize(width: 1179, height: 2556)
+
+        app.screenSize.pixels = size
+
+        #expect(main.backgroundMaxPixelSize == 2556)
+        #expect(main.makeSettingDIContainer().screenAspectRatio == size.width / size.height)
     }
 }
