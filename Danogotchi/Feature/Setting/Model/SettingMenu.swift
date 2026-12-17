@@ -53,7 +53,6 @@ struct SettingMenu: Hashable {
         case appVersion
     }
     
-    private let id = UUID()
     let icon: String
     let title: String
     let category: Category
