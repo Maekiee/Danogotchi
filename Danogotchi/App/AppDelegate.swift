@@ -9,7 +9,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     private(set) lazy var container = AppDIContainer(screenPixelSize: UIScreen.main.nativeBounds.size)
     /// 클라이언트를 넣은 뒤, 루트 화면이 처음 읽을 때 만든다
     private(set) lazy var store = Store(initialState: AppFeature.State()) { AppFeature() }
-    private var sceneObservers: [NSObjectProtocol] = []
 
     func application(
         _ application: UIApplication,
@@ -50,7 +49,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         }
 
         prepareAppDependencies()
-        logSceneLifecycle()
         return true
     }
 
@@ -75,20 +73,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         #endif
         // 창이 보이기 전에 정해 두면 첫 그리기부터 저장한 모드다
         container.makeAppearanceModeUseCase().applySaved()
-    }
-
-    /// 크래시 리포트에 남기는 씬 상태 기록
-    private func logSceneLifecycle() {
-        let events = [
-            (UIScene.didActivateNotification, "scene: active"),
-            (UIScene.willEnterForegroundNotification, "scene: foreground"),
-            (UIScene.didEnterBackgroundNotification, "scene: background")
-        ]
-        sceneObservers = events.map { name, message in
-            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
-                CrashReporter.log(message)
-            }
-        }
     }
 }
 

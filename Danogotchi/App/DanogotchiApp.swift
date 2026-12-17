@@ -26,5 +26,6 @@ struct DanogotchiApp: App {
             screenAspectRatio: main.makeSettingDIContainer().screenAspectRatio,
             backgroundMaxPixelSize: main.backgroundMaxPixelSize
         )
+        .modifier(SceneLifecycleLogger())
     }
 }
