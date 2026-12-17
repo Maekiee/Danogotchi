@@ -169,7 +169,6 @@ custom_rules:
   uikit_in_presentation:
     included: '/Danogotchi/(Feature|DesignSystem)/'
     excluded:
-      - '/Danogotchi/DesignSystem/Tokens/AppearanceMode\+Style\.swift'
       - '/Danogotchi/Feature/Setting/Components/(MailComposeView|SafariView)\.swift'
       - '/Danogotchi/Feature/PhotoTheme/View/PhotoCropView\.swift'
     regex: '^import\s+UIKit\b'

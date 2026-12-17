@@ -7,15 +7,18 @@ struct DanogotchiApp: App {
 
     var body: some Scene {
         WindowGroup {
-            #if DEBUG
-                if let store = UITestingSupport.studyStatsStore {
-                    StudyStatsFlowView(store: store)
-                } else {
+            Group {
+                #if DEBUG
+                    if let store = UITestingSupport.studyStatsStore {
+                        StudyStatsFlowView(store: store)
+                    } else {
+                        appView
+                    }
+                #else
                     appView
-                }
-            #else
-                appView
-            #endif
+                #endif
+            }
+            .modifier(SceneLifecycleLogger())
         }
     }
 
