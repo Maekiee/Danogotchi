@@ -11,11 +11,13 @@ final class SearchThemeFeatureTests {
 
     @Test func initialLoadRunsOnceAndMapsResults() async {
         let fixture = Fixture(requestCount: 1)
-        await fixture.store.send(.appeared)
+        await fixture.store.send(.appeared) {
+            $0.query = "library"
+            $0.isLoading = true
+        }
         await fixture.store.send(.appeared)
         await fulfillment(of: [fixture.requests[0]], timeout: 2)
-        await fixture.search.complete(0, with: .success(photos(["library"], total: 1)))
-        await fixture.store.waitUntil { $0.images.map(\.id) == ["library"] }
+        await fixture.receive(0, ["library"], total: 1)
 
         let calls = await fixture.search.calls
         #expect(calls.count == 1)
@@ -30,23 +32,27 @@ final class SearchThemeFeatureTests {
         let fixture = Fixture(requestCount: 3)
         await fixture.submit("empty")
         await fulfillment(of: [fixture.requests[0]], timeout: 2)
-        await fixture.search.complete(0, with: .success(photos([], total: 0)))
-        await fixture.store.waitUntil { $0.isEmptyResult }
+        await fixture.receive(0, [], total: 0)
+        #expect(fixture.state.isEmptyResult)
 
         await fixture.submit("failure")
         await fulfillment(of: [fixture.requests[1]], timeout: 2)
         await fixture.search.complete(1, with: .failure(URLError(.notConnectedToInternet)))
-        await fixture.store.waitUntil { $0.alert != nil }
+        await fixture.store.receive(\.searchResponse) {
+            $0.isLoading = false
+            $0.submittedText = nil
+            $0.alert = self.failure
+        }
         #expect(!fixture.state.isEmptyResult)
         #expect(fixture.state.images.isEmpty)
-        #expect(fixture.state.alert == failure)
         #expect(fixture.reportCount.value == 1, "네트워크 실패는 한 번 보고한다")
 
-        await fixture.store.send(.alert(.dismiss))
+        await fixture.store.send(.alert(.dismiss)) {
+            $0.alert = nil
+        }
         await fixture.submit("recovered")
         await fulfillment(of: [fixture.requests[2]], timeout: 2)
-        await fixture.search.complete(2, with: .success(photos(["recovered"], total: 1)))
-        await fixture.store.waitUntil { $0.images.map(\.id) == ["recovered"] }
+        await fixture.receive(2, ["recovered"], total: 1)
     }
 
     @Test func failedSearchCanBeSubmittedAgainWithSameQuery() async {
@@ -54,49 +60,71 @@ final class SearchThemeFeatureTests {
         await fixture.submit("cat")
         await fulfillment(of: [fixture.requests[0]], timeout: 2)
         await fixture.search.complete(0, with: .failure(URLError(.notConnectedToInternet)))
-        await fixture.store.waitUntil { $0.alert != nil }
-        await fixture.store.send(.alert(.dismiss))
+        await fixture.store.receive(\.searchResponse) {
+            $0.isLoading = false
+            $0.submittedText = nil
+            $0.alert = self.failure
+        }
+        await fixture.store.send(.alert(.dismiss)) {
+            $0.alert = nil
+        }
 
         await fixture.store.send(.appeared) // 다시 나타나도 입력한 검색어 대신 "library"를 찾지 않는다
-        await fixture.store.send(.searchSubmitted)
+        await fixture.store.send(.searchSubmitted) {
+            $0.submittedText = "cat"
+            $0.isLoading = true
+        }
         await fixture.store.send(.searchSubmitted) // 검색 중에는 중복 요청하지 않는다
         await fulfillment(of: [fixture.requests[1]], timeout: 2)
-        await fixture.search.complete(1, with: .success(photos(["cat"], total: 1)))
-        await fixture.store.waitUntil { $0.images.map(\.id) == ["cat"] }
+        await fixture.receive(1, ["cat"], total: 1)
 
         await fixture.store.send(.searchSubmitted) // 성공한 검색어는 다시 찾지 않는다
-        await fixture.settle()
         let queries = await fixture.search.calls.map(\.query)
         #expect(queries == ["cat", "cat"])
     }
 
     @Test func failedInitialLoadRunsAgainWhenScreenReappears() async {
         let fixture = Fixture(requestCount: 2)
-        await fixture.store.send(.appeared)
+        await fixture.store.send(.appeared) {
+            $0.query = "library"
+            $0.isLoading = true
+        }
         await fulfillment(of: [fixture.requests[0]], timeout: 2)
         await fixture.search.complete(0, with: .failure(URLError(.notConnectedToInternet)))
-        await fixture.store.waitUntil { $0.alert != nil }
-        await fixture.store.send(.alert(.dismiss))
+        await fixture.store.receive(\.searchResponse) {
+            $0.isLoading = false
+            $0.query = nil
+            $0.alert = self.failure
+        }
+        await fixture.store.send(.alert(.dismiss)) {
+            $0.alert = nil
+        }
 
-        await fixture.store.send(.appeared)
+        await fixture.store.send(.appeared) {
+            $0.query = "library"
+            $0.isLoading = true
+        }
         await fulfillment(of: [fixture.requests[1]], timeout: 2)
-        await fixture.search.complete(1, with: .success(photos(["library"], total: 1)))
-        await fixture.store.waitUntil { $0.images.map(\.id) == ["library"] }
+        await fixture.receive(1, ["library"], total: 1)
         let queries = await fixture.search.calls.map(\.query)
         #expect(queries == ["library", "library"])
     }
 
     @Test func latestSearchWinsOverLateInitialResponseAndCancelledError() async {
         let fixture = Fixture(requestCount: 3)
-        await fixture.store.send(.appeared)
+        await fixture.store.send(.appeared) {
+            $0.query = "library"
+            $0.isLoading = true
+        }
         await fulfillment(of: [fixture.requests[0]], timeout: 2)
         await fixture.submit("old")
         await fulfillment(of: [fixture.requests[1]], timeout: 2)
         await fixture.submit("latest")
-        await fixture.submit("latest") // 같은 검색어의 중복 요청 방지
+        // 같은 검색어의 중복 요청 방지
+        await fixture.store.send(.binding(.set(\.searchText, "latest")))
+        await fixture.store.send(.searchSubmitted)
         await fulfillment(of: [fixture.requests[2]], timeout: 2)
-        await fixture.search.complete(2, with: .success(photos(["latest"], total: 1)))
-        await fixture.store.waitUntil { $0.images.map(\.id) == ["latest"] }
+        await fixture.receive(2, ["latest"], total: 1)
 
         // 취소된 요청은 늦게 끝나도 화면을 바꾸지 않는다
         await fixture.search.complete(0, with: .success(photos(["library"], total: 1)))
@@ -114,26 +142,35 @@ final class SearchThemeFeatureTests {
         let fixture = Fixture(requestCount: 4)
         await fixture.submit("book")
         await fulfillment(of: [fixture.requests[0]], timeout: 2)
-        await fixture.search.complete(0, with: .success(photos(["1"], total: 3)))
-        await fixture.store.waitUntil { $0.images.map(\.id) == ["1"] }
+        await fixture.receive(0, ["1"], total: 3)
 
-        await fixture.store.send(.endReached)
+        await fixture.store.send(.endReached) {
+            $0.isLoading = true
+        }
         await fixture.store.send(.endReached)
         await fulfillment(of: [fixture.requests[1]], timeout: 2)
         await fixture.search.complete(1, with: .failure(URLError(.timedOut)))
-        await fixture.store.waitUntil { $0.alert != nil }
+        await fixture.store.receive(\.searchResponse) {
+            $0.isLoading = false
+            $0.alert = self.failure
+        }
         #expect(fixture.state.images.map(\.id) == ["1"])
 
-        await fixture.store.send(.alert(.dismiss))
-        await fixture.store.send(.endReached)
+        await fixture.store.send(.alert(.dismiss)) {
+            $0.alert = nil
+        }
+        await fixture.store.send(.endReached) {
+            $0.isLoading = true
+        }
         await fulfillment(of: [fixture.requests[2]], timeout: 2)
-        await fixture.search.complete(2, with: .success(photos(["2"], total: 3)))
-        await fixture.store.waitUntil { $0.images.map(\.id) == ["1", "2"] }
+        await fixture.receive(2, ["2"], total: 3)
 
-        await fixture.store.send(.endReached)
+        await fixture.store.send(.endReached) {
+            $0.isLoading = true
+        }
         await fulfillment(of: [fixture.requests[3]], timeout: 2)
-        await fixture.search.complete(3, with: .success(photos(["3"], total: 3)))
-        await fixture.store.waitUntil { $0.images.map(\.id) == ["1", "2", "3"] }
+        await fixture.receive(3, ["3"], total: 3)
+        #expect(fixture.state.images.map(\.id) == ["1", "2", "3"])
         await fixture.store.send(.endReached) // 전체 개수 도달 후에는 요청하지 않는다
         let pages = await fixture.search.calls.map(\.page)
         #expect(pages == [1, 2, 2, 3])
@@ -143,13 +180,13 @@ final class SearchThemeFeatureTests {
         let fixture = Fixture(requestCount: 2)
         await fixture.submit("book")
         await fulfillment(of: [fixture.requests[0]], timeout: 2)
-        await fixture.search.complete(0, with: .success(photos(["1", "2"], total: 5)))
-        await fixture.store.waitUntil { $0.images.count == 2 }
+        await fixture.receive(0, ["1", "2"], total: 5)
 
-        await fixture.store.send(.endReached)
+        await fixture.store.send(.endReached) {
+            $0.isLoading = true
+        }
         await fulfillment(of: [fixture.requests[1]], timeout: 2)
-        await fixture.search.complete(1, with: .success(photos(["2", "3", "3"], total: 5)))
-        await fixture.store.waitUntil { !$0.isLoading }
+        await fixture.receive(1, ["2", "3", "3"], total: 5, added: ["3"])
         #expect(fixture.state.images.map(\.id) == ["1", "2", "3"])
     }
 
@@ -157,15 +194,17 @@ final class SearchThemeFeatureTests {
         let fixture = Fixture(requestCount: 4)
         await fixture.submit("old")
         await fulfillment(of: [fixture.requests[0]], timeout: 2)
-        await fixture.search.complete(0, with: .success(photos(["old"], total: 2)))
-        await fixture.store.waitUntil { $0.images.map(\.id) == ["old"] }
-        await fixture.store.send(.endReached)
+        await fixture.receive(0, ["old"], total: 2)
+        await fixture.store.send(.endReached) {
+            $0.isLoading = true
+        }
         await fulfillment(of: [fixture.requests[1]], timeout: 2)
         await fixture.submit("new")
         await fulfillment(of: [fixture.requests[2]], timeout: 2)
-        await fixture.search.complete(2, with: .success(photos(["new"], total: 2)))
-        await fixture.store.waitUntil { $0.images.map(\.id) == ["new"] }
-        await fixture.store.send(.endReached)
+        await fixture.receive(2, ["new"], total: 2)
+        await fixture.store.send(.endReached) {
+            $0.isLoading = true
+        }
         await fulfillment(of: [fixture.requests[3]], timeout: 2)
 
         // 취소된 이전 쪽은 늦게 와도 목록에 붙지 않는다
@@ -173,8 +212,8 @@ final class SearchThemeFeatureTests {
         await fixture.settle()
         #expect(fixture.state.images.map(\.id) == ["new"])
         await fixture.store.send(.endReached) // 취소된 요청이 읽는 중 표시를 내렸다면 중복 호출된다
-        await fixture.search.complete(3, with: .success(photos(["new page"], total: 2)))
-        await fixture.store.waitUntil { $0.images.map(\.id) == ["new", "new page"] }
+        await fixture.receive(3, ["new page"], total: 2)
+        #expect(fixture.state.images.map(\.id) == ["new", "new page"])
         let calls = await fixture.search.calls
         #expect(calls.map(\.query) == ["old", "old", "new", "new"])
         #expect(calls.map(\.page) == [1, 2, 1, 2])
@@ -217,20 +256,23 @@ final class SearchThemeFeatureTests {
         await fixture.store.send(.submitButtonTapped)
         #expect(fixture.state.selectedThemeURL == nil)
 
-        await fixture.store.send(.imageTapped(image))
-        #expect(fixture.state.selectedThemeURL == image.themeImageUrl)
+        await fixture.store.send(.imageTapped(image)) {
+            $0.selectedThemeURL = self.image.themeImageUrl
+        }
         // 같은 사진을 다시 누르면 선택이 풀린다
-        await fixture.store.send(.imageTapped(image))
-        #expect(fixture.state.selectedThemeURL == nil)
+        await fixture.store.send(.imageTapped(image)) {
+            $0.selectedThemeURL = nil
+        }
         await fixture.store.send(.submitButtonTapped)
-        await fixture.settle()
         #expect(fixture.save.rawURLs.isEmpty)
         #expect(!fixture.state.isSaving)
     }
 
     @Test func pendingSaveBlocksDuplicateSubmitsAndFinishesOnlyAfterSuccess() async {
         let fixture = Fixture()
-        await fixture.store.send(.imageTapped(image))
+        await fixture.store.send(.imageTapped(image)) {
+            $0.selectedThemeURL = self.image.themeImageUrl
+        }
         await fixture.submitAndWaitForStart()
         await fixture.store.send(.submitButtonTapped)
         await fixture.store.send(.submitButtonTapped)
@@ -240,29 +282,39 @@ final class SearchThemeFeatureTests {
         #expect(fixture.state.alert == nil)
 
         fixture.save.complete(.success(()))
+        await fixture.store.receive(\.saveResponse) {
+            $0.isSaving = false
+        }
         await fixture.store.receive(\.delegate.themeSaved)
-        #expect(!fixture.state.isSaving)
         #expect(fixture.state.alert == nil)
     }
 
     @Test func failureClearsLoadingWithoutFinishingAndSameSelectionCanRetry() async {
         let fixture = Fixture()
-        await fixture.store.send(.imageTapped(image))
+        await fixture.store.send(.imageTapped(image)) {
+            $0.selectedThemeURL = self.image.themeImageUrl
+        }
         await fixture.submitAndWaitForStart()
         fixture.save.complete(.failure(CocoaError(.fileWriteOutOfSpace)))
-        await fixture.store.waitUntil { !$0.isSaving }
+        await fixture.store.receive(\.saveResponse) {
+            $0.isSaving = false
+            $0.alert = self.failure
+        }
 
-        #expect(fixture.state.alert == failure)
         #expect(fixture.reportCount.value == 1, "저장 실패는 한 번 보고한다")
         #expect(fixture.state.selectedThemeURL == image.themeImageUrl)
 
-        await fixture.store.send(.alert(.dismiss))
+        await fixture.store.send(.alert(.dismiss)) {
+            $0.alert = nil
+        }
         await fixture.submitAndWaitForStart()
         #expect(fixture.save.rawURLs == [image.themeImageUrl, image.themeImageUrl])
         #expect(fixture.state.isSaving)
         fixture.save.complete(.success(()))
+        await fixture.store.receive(\.saveResponse) {
+            $0.isSaving = false
+        }
         await fixture.store.receive(\.delegate.themeSaved)
-        #expect(!fixture.state.isSaving)
         #expect(fixture.state.alert == nil)
         #expect(fixture.reportCount.value == 1)
     }
@@ -304,14 +356,14 @@ final class SearchThemeFeatureTests {
     private var image: ThemeImageViewData {
         ThemeImageViewData(from: photos(["photo"], total: 1).results[0])
     }
+}
 
-    private func photos(_ ids: [String], total: Int) -> SearchPhotoEntity {
-        SearchPhotoEntity(total: total, totalPages: total, results: ids.map {
-            PhotoEntity(id: $0, width: 100, height: 200, urls: ImageURLEntity(
-                raw: "https://example.com/\($0)", small: "small", full: "full", regular: "regular", thumb: "thumb"
-            ))
-        })
-    }
+private func photos(_ ids: [String], total: Int) -> SearchPhotoEntity {
+    SearchPhotoEntity(total: total, totalPages: total, results: ids.map {
+        PhotoEntity(id: $0, width: 100, height: 200, urls: ImageURLEntity(
+            raw: "https://example.com/\($0)", small: "small", full: "full", regular: "regular", thumb: "thumb"
+        ))
+    })
 }
 
 @MainActor
@@ -339,27 +391,49 @@ private final class Fixture {
         } withDependencies: {
             $0.searchThemeClient = client
         }
-        store.exhaustivity = .off
     }
 
     /// 검색어를 넣고 키보드의 완료를 누른다
     func submit(_ query: String) async {
-        await store.send(.binding(.set(\.searchText, query)))
-        await store.send(.searchSubmitted)
+        await store.send(.binding(.set(\.searchText, query))) {
+            $0.searchText = query
+        }
+        await store.send(.searchSubmitted) {
+            $0.submittedText = query
+            $0.query = query
+            $0.isLoading = true
+            $0.nextPage = 1
+            $0.totalCount = 0
+            $0.images = []
+            $0.isEmptyResult = false
+        }
+    }
+
+    /// 조회를 성공시키고 응답을 받는다. added는 목록에 새로 붙는 사진, 없으면 응답 전체
+    func receive(_ index: Int, _ ids: [String], total: Int, added: [String]? = nil) async {
+        await search.complete(index, with: .success(photos(ids, total: total)))
+        await store.receive(\.searchResponse) {
+            $0.isLoading = false
+            $0.totalCount = total
+            $0.nextPage += 1
+            $0.images += photos(added ?? ids, total: total).results.map(ThemeImageViewData.init(from:))
+            $0.isEmptyResult = $0.images.isEmpty
+        }
     }
 
     /// 저장은 effect 안에서 시작되므로 시작될 때까지 기다린다
     func submitAndWaitForStart() async {
         let started = TestExpectation(description: "save started")
         save.onStart = { started.fulfill() }
-        await store.send(.submitButtonTapped)
+        await store.send(.submitButtonTapped) {
+            $0.isSaving = true
+        }
         await fulfillment(of: [started], timeout: 2)
     }
 
-    /// 늦게 온 응답이 처리될 시간을 주고 받은 액션을 반영한다
+    /// 늦게 온 응답이 처리될 시간을 준다 — 처리된 액션이 있으면 Store가 실패로 알린다
     func settle() async {
         try? await Task.sleep(nanoseconds: 100_000_000)
-        await store.skipReceivedActions(strict: false)
     }
 }
 

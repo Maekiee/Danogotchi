@@ -9,57 +9,75 @@ final class SettingFlowFeatureTests {
         let store = makeStore { $0.settingClient.canSendMail = { true } }
 
         await store.send(.setting(.menuTapped(.searchTheme)))
-        await store.receive(\.setting.delegate.menuTapped)
-        #expect(Array(store.state.path) == [.searchTheme(SearchThemeFeature.State(mode: .settings))])
+        await store.receive(\.setting.delegate.menuTapped) {
+            $0.path[id: 0] = .searchTheme(SearchThemeFeature.State(mode: .settings))
+        }
         #expect(store.state.mailBody == nil)
 
         await store.send(.setting(.menuTapped(.inquiry)))
-        await store.receive(\.inquiryResponse)
+        await store.receive(\.setting.delegate.menuTapped)
+        await store.receive(\.inquiryResponse) {
+            $0.mailBody = SettingTestEnvironment().client.mailBody()
+        }
         let body = try #require(store.state.mailBody)
         #expect(body.contains("v 1.2.3"))
         #expect(body.contains("iPhone"))
         #expect(body.contains("26.0"))
         #expect(body.contains("TEST-INSTALL-ID"), "문의 ID로 Crashlytics 콘솔에서 찾을 수 있어야 한다")
-        #expect(store.state.alert == nil)
     }
 
     @Test func inquiryWithoutMailAccountShowsGuidance() async {
         let store = makeStore { $0.settingClient.canSendMail = { false } }
         await store.send(.setting(.menuTapped(.inquiry)))
-        await store.receive(\.inquiryResponse)
+        await store.receive(\.setting.delegate.menuTapped)
+        await store.receive(\.inquiryResponse) {
+            $0.alert = .notice(
+                title: TextState("메일 전송 실패"),
+                TextState("기기에 메일 계정이 설정되어 있지 않습니다. 아이폰 '설정' 앱에서 메일 계정을 추가해주세요.")
+            )
+        }
         #expect(store.state.mailBody == nil)
-        #expect(store.state.alert == .notice(
-            title: TextState("메일 전송 실패"),
-            TextState("기기에 메일 계정이 설정되어 있지 않습니다. 아이폰 '설정' 앱에서 메일 계정을 추가해주세요.")
-        ))
     }
 
     @Test func sentMailAlertsAfterComposerIsDismissed() async {
         let store = makeStore()
-        await store.send(.inquiryResponse(mailBody: "본문"))
+        await store.send(.inquiryResponse(mailBody: "본문")) {
+            $0.mailBody = "본문"
+        }
 
-        await store.send(.mailFinished(.success(true)))
-        #expect(store.state.mailBody == nil)
+        await store.send(.mailFinished(.success(true))) {
+            $0.mailBody = nil
+            $0.isMailSent = true
+        }
         #expect(store.state.alert == nil)
 
-        await store.send(.mailDismissed)
-        #expect(store.state.alert == .notice(title: TextState("메일 전송 성공"), TextState("메일이 성공적으로 전송 되었습니다.")))
+        await store.send(.mailDismissed) {
+            $0.isMailSent = false
+            $0.alert = .notice(title: TextState("메일 전송 성공"), TextState("메일이 성공적으로 전송 되었습니다."))
+        }
     }
 
     @Test func cancelledOrFailedMailDoesNotAlertAndFailureIsReported() async {
         let environment = SettingTestEnvironment()
         let store = makeStore(environment)
 
-        await store.send(.inquiryResponse(mailBody: "본문"))
-        await store.send(.mailFinished(.success(false)))
+        await store.send(.inquiryResponse(mailBody: "본문")) {
+            $0.mailBody = "본문"
+        }
+        await store.send(.mailFinished(.success(false))) {
+            $0.mailBody = nil
+        }
         await store.send(.mailDismissed)
         #expect(store.state.alert == nil)
         #expect(environment.reportCount.value == 0)
 
-        await store.send(.inquiryResponse(mailBody: "본문"))
-        await store.send(.mailFinished(.failure(CocoaError(.fileWriteUnknown))))
+        await store.send(.inquiryResponse(mailBody: "본문")) {
+            $0.mailBody = "본문"
+        }
+        await store.send(.mailFinished(.failure(CocoaError(.fileWriteUnknown)))) {
+            $0.mailBody = nil
+        }
         await store.send(.mailDismissed)
-        #expect(store.state.mailBody == nil)
         #expect(store.state.alert == nil)
         #expect(environment.reportCount.value == 1)
     }
@@ -79,43 +97,53 @@ final class SettingFlowFeatureTests {
         #expect(opened.value.map(\.absoluteString) == ["itms-apps://itunes.apple.com/app/6753820016"])
 
         await store.send(.setting(.menuTapped(.privacyPolicy)))
-        await store.receive(\.setting.delegate.menuTapped)
-        #expect(store.state.isPrivacyPolicyPresented)
+        await store.receive(\.setting.delegate.menuTapped) {
+            $0.isPrivacyPolicyPresented = true
+        }
     }
 
     @Test func savedSearchThemePopsBackToSetting() async throws {
         let store = makeStore()
         let themeID = try await pushThemeSearch(store)
-        await store.send(.path(.element(id: themeID, action: .searchTheme(.delegate(.themeSaved)))))
+        await store.send(.path(.element(id: themeID, action: .searchTheme(.delegate(.themeSaved))))) {
+            $0.path.pop(from: themeID)
+        }
         #expect(store.state.path.isEmpty)
     }
 
     @Test func settingMyPhotoPushesPhotoThemeScreen() async throws {
         let store = makeStore()
         let themeID = try await pushThemeSearch(store)
-        await store.send(.path(.element(id: themeID, action: .searchTheme(.delegate(.myPhotoTapped)))))
-        #expect(store.state.path.last == .photoTheme(PhotoThemeFeature.State()))
+        await store.send(.path(.element(id: themeID, action: .searchTheme(.delegate(.myPhotoTapped))))) {
+            $0.path.append(.photoTheme(PhotoThemeFeature.State()))
+        }
         #expect(store.state.path.count == 2)
     }
 
     @Test func savedPhotoThemePopsToRoot() async throws {
         let store = makeStore()
         let themeID = try await pushThemeSearch(store)
-        await store.send(.path(.element(id: themeID, action: .searchTheme(.delegate(.myPhotoTapped)))))
+        await store.send(.path(.element(id: themeID, action: .searchTheme(.delegate(.myPhotoTapped))))) {
+            $0.path.append(.photoTheme(PhotoThemeFeature.State()))
+        }
         let photoID = try #require(store.state.path.ids.last)
 
-        await store.send(.path(.element(id: photoID, action: .photoTheme(.delegate(.themeSaved)))))
-        #expect(store.state.path.isEmpty)
+        await store.send(.path(.element(id: photoID, action: .photoTheme(.delegate(.themeSaved))))) {
+            $0.path.removeAll()
+        }
     }
 
     @Test func closeIsHandedToPresenter() async {
         let store = makeStore()
         await store.send(.setting(.closeButtonTapped))
+        await store.receive(\.setting.delegate.close)
         await store.receive(\.delegate.close)
     }
 
     private func pushThemeSearch(_ store: TestStoreOf<SettingFlowFeature>) async throws -> StackElementID {
-        await store.send(.setting(.delegate(.menuTapped(.searchTheme))))
+        await store.send(.setting(.delegate(.menuTapped(.searchTheme)))) {
+            $0.path.append(.searchTheme(SearchThemeFeature.State(mode: .settings)))
+        }
         return try #require(store.state.path.ids.last)
     }
 
@@ -123,13 +151,11 @@ final class SettingFlowFeatureTests {
         _ environment: SettingTestEnvironment = SettingTestEnvironment(),
         dependencies: (inout DependencyValues) -> Void = { _ in }
     ) -> TestStoreOf<SettingFlowFeature> {
-        let store = TestStore(initialState: SettingFlowFeature.State()) {
+        TestStore(initialState: SettingFlowFeature.State()) {
             SettingFlowFeature()
         } withDependencies: {
             $0.settingClient = environment.client
             dependencies(&$0)
         }
-        store.exhaustivity = .off
-        return store
     }
 }
