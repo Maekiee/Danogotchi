@@ -11,7 +11,7 @@ passphrase() { printf 'launch-check:%s' "$APP_SECRETS" | "$openssl" dgst -sha256
 cipher=(enc -aes-256-cbc -pbkdf2 -iter 100000 -md sha256)
 
 case $1 in
-  seal) tar czf - -C "$(dirname "$2")" "$(basename "$2")" | "$openssl" "${cipher[@]}" -salt -pass file:<(passphrase) -out "$3" ;;
+  seal) tar czf - -C "$(dirname "$2")" "$(basename "$2")" | "$openssl" "${cipher[@]}" -pass file:<(passphrase) -out "$3" ;;
   open) mkdir -p "$3" && "$openssl" "${cipher[@]}" -d -pass file:<(passphrase) -in "$2" | tar xzf - -C "$3" ;;
   *) echo "::error::알 수 없는 명령: $1"; exit 1 ;;
 esac
