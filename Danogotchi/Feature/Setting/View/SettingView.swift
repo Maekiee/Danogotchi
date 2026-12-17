@@ -16,7 +16,7 @@ struct SettingView: View {
                     }
                 } header: {
                     Text(category.description)
-                        .font(AppFont.font(.medium, size: 17))
+                        .font(AppFont.scaled(.medium, size: 17, relativeTo: .headline))
                         .foregroundStyle(AppColor.textPrimary)
                         .textCase(nil)
                         .listRowInsets(EdgeInsets(
