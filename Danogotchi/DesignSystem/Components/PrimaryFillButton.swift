@@ -18,10 +18,10 @@ private struct PrimaryFillButtonStyle: ButtonStyle {
         configuration.label
             .font(AppFont.title3)
             // 비활성 색은 UIKit filled 버튼이 실제로 그리던 시스템 색
-            .foregroundStyle(isEnabled ? AppColor.onInverse : Color(uiColor: .tertiaryLabel))
+            .foregroundStyle(isEnabled ? AnyShapeStyle(AppColor.onInverse) : AnyShapeStyle(Color.primary.tertiary))
             .frame(maxWidth: .infinity, minHeight: 48)
             .background(
-                isEnabled ? AppColor.inverse : Color(uiColor: .tertiarySystemFill),
+                isEnabled ? AnyShapeStyle(AppColor.inverse) : AnyShapeStyle(.fill.tertiary),
                 in: RoundedRectangle(cornerRadius: AppRadius.radius20)
             )
             .opacity(configuration.isPressed ? 0.8 : 1)

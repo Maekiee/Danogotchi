@@ -87,7 +87,8 @@ struct SettingView: View {
                     Spacer()
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color(.tertiaryLabel))
+                        // `.tertiary`만 쓰면 버튼 틴트를 따라간다
+                        .foregroundStyle(Color.primary.tertiary)
                         // UIKit 목록의 화살표 자리와 맞춘다
                         .padding(.trailing, AppSpacing.space2)
                 }
