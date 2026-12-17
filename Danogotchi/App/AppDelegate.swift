@@ -8,12 +8,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     /// UI 테스트 초기화 뒤에 만들어야 해서 didFinishLaunching에서 처음 읽는다
     private(set) lazy var container = AppDIContainer()
     /// 클라이언트를 넣은 뒤, 루트 화면이 처음 읽을 때 만든다
-    private(set) lazy var store = Store(initialState: AppFeature.State()) {
-        // shortcut: previewPixelSize가 화면보다 먼저 정해지는 저장값이라 액션마다 덮어씀, 클로저로 바꾸면 제거
-        AppFeature().transformDependency(\.photoThemeClient.previewPixelSize) { [container] in
-            $0 = Int(container.screenSize.pixels.height)
-        }
-    }
+    private(set) lazy var store = Store(initialState: AppFeature.State()) { AppFeature() }
 
     func application(
         _ application: UIApplication,

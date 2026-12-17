@@ -48,6 +48,9 @@ final class LiveClientsTests {
             _ = try? pet.fetchInfo()
             _ = try? await exploreVocab.fetchActive()
             _ = try? appClient.start()
+            // 화면 크기는 클라이언트를 넣은 뒤에 정해진다
+            app.screenSize.pixels = CGSize(width: 1179, height: 2556)
+            #expect(photoTheme.previewPixelSize() == 2556)
         }
     }
 }

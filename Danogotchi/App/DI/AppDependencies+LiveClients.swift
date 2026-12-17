@@ -21,7 +21,8 @@ extension AppDependencies {
         )
         return PhotoThemeClient(
             save: { imageData, crop in try await useCase.execute(imageData: imageData, crop: crop) },
-            reportError: reportError
+            reportError: reportError,
+            previewPixelSize: { [screenSize] in Int(screenSize.pixels.height) }
         )
     }
 }
