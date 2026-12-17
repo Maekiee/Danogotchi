@@ -124,7 +124,7 @@ final class PhotoThemeFeatureTests {
 
         await fixture.store.receive(\.saveResponse) {
             $0.isSaving = false
-            $0.alertMessage = "잠시후 다시 시도해주세요"
+            $0.alert = .notice(TextState("잠시후 다시 시도해주세요"))
         }
         #expect(fixture.reportedErrors.value.count == 1, "저장 실패는 한 번 보고한다")
         #expect(fixture.store.state.canConfirm, "실패해도 선택이 남아 같은 사진으로 다시 시도할 수 있다")
@@ -145,7 +145,7 @@ final class PhotoThemeFeatureTests {
         let fixture = Fixture()
 
         await fixture.store.send(.imageLoaded(data: Data("invalid".utf8), image: nil)) {
-            $0.alertMessage = "지원하지 않는 이미지 형식이에요. 다른 사진을 선택해주세요"
+            $0.alert = .notice(TextState("지원하지 않는 이미지 형식이에요. 다른 사진을 선택해주세요"))
         }
         #expect(!fixture.store.state.canConfirm)
         #expect(fixture.reportedErrors.value.isEmpty, "사용자가 고른 사진의 포맷 문제는 입력값이라 보고하지 않는다")
@@ -161,7 +161,7 @@ final class PhotoThemeFeatureTests {
 
         await fixture.store.send(.imageLoadFailed(PhotoThemeError.transferFailed)) {
             $0.isLoading = false
-            $0.alertMessage = "잠시후 다시 시도해주세요"
+            $0.alert = .notice(TextState("잠시후 다시 시도해주세요"))
         }
         #expect(fixture.reportedErrors.value.count == 1)
     }
@@ -235,7 +235,7 @@ final class PhotoThemeFeatureTests {
 
         /// 실제 화면에서는 이펙트가 백그라운드에서 디코딩한 뒤 imageLoaded를 보낸다
         @discardableResult
-        func selectValidImage() async throws -> UIImage {
+        func selectValidImage() async throws -> CGImage {
             let (data, image) = try solidImage(color: .blue)
             await store.send(.imageLoaded(data: data, image: image)) {
                 $0.imageData = data

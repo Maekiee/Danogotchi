@@ -37,10 +37,10 @@ final class ControlledSavePhotoThemeUseCase: SavePhotoThemeUseCase {
 }
 
 /// 단색 8×8 PNG — 사진첩에서 받은 바이트와 디코딩된 미리보기 한 쌍
-func solidImage(color: UIColor, sourceLocation: SourceLocation = #_sourceLocation) throws -> (data: Data, image: UIImage) {
+func solidImage(color: UIColor, sourceLocation: SourceLocation = #_sourceLocation) throws -> (data: Data, image: CGImage) {
     let data = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).pngData { context in
         color.setFill()
         context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
     }
-    return try (data, #require(UIImage(data: data), sourceLocation: sourceLocation))
+    return try (data, #require(UIImage(data: data)?.cgImage, sourceLocation: sourceLocation))
 }

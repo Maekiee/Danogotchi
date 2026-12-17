@@ -6,18 +6,18 @@ struct ThemeImageCell: View {
     let isSelected: Bool
     let loader: RemoteImageLoader
 
-    @State private var loaded: UIImage?
+    @State private var loaded: CGImage?
 
     /// 메모리에 있으면 바로 그려 다시 나타날 때 깜빡이지 않는다
-    private var image: UIImage? {
+    private var image: CGImage? {
         loaded ?? URL(string: item.thumbnailUrl).flatMap(loader.cachedImage)
     }
 
     var body: some View {
-        Color(uiColor: .systemGray5)
+        AppColor.imagePlaceholder
             .overlay {
                 if let image {
-                    Image(uiImage: image)
+                    Image(decorative: image, scale: 1)
                         .resizable()
                         .scaledToFill()
                 }
@@ -45,7 +45,9 @@ struct ThemeImageCell: View {
             .contentShape(Rectangle())
             .task(id: item.thumbnailUrl) {
                 guard let url = URL(string: item.thumbnailUrl) else { return }
-                loaded = if let cached = loader.cachedImage(for: url) { cached } else { await loader.load(url: url) }
+                let image = await loader.load(url: url)
+                guard !Task.isCancelled else { return }
+                loaded = image
             }
     }
 }

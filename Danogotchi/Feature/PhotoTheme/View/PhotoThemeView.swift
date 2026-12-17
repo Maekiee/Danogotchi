@@ -41,11 +41,7 @@ struct PhotoThemeView: View {
             selection: $store.pickedItem,
             matching: .images
         )
-        .alert("알림", isPresented: isAlertPresented) {
-            Button("확인", role: .cancel) {}
-        } message: {
-            Text(store.alertMessage ?? "")
-        }
+        .alert($store.scope(state: \.alert, action: \.alert))
         .navigationTitle("내 사진으로 지정")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
@@ -68,13 +64,6 @@ struct PhotoThemeView: View {
 }
 
 private extension PhotoThemeView {
-    var isAlertPresented: Binding<Bool> {
-        Binding(
-            get: { store.alertMessage != nil },
-            set: { if !$0 { store.alertMessage = nil } }
-        )
-    }
-
     var emptyState: some View {
         VStack(spacing: AppSpacing.space12) {
             Image(systemName: "photo.on.rectangle")

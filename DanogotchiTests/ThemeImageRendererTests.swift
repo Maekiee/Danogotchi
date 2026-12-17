@@ -27,7 +27,7 @@ final class ThemeImageRendererTests {
     }
 
     @Test func renderedImageAppliesOrientationWithoutRotatingTwice() throws {
-        let image = try #require(ImageDecoder.decode(fileURL: themeFixtureURL("heic"), maxPixelSize: 320)?.cgImage)
+        let image = try #require(ImageDecoder.decode(fileURL: themeFixtureURL("heic"), maxPixelSize: 320))
         let data = NSMutableData()
         let destination = try #require(CGImageDestinationCreateWithData(data, "public.jpeg" as CFString, 1, nil))
         CGImageDestinationAddImage(destination, image, [kCGImagePropertyOrientation: 6] as CFDictionary)
@@ -37,7 +37,7 @@ final class ThemeImageRendererTests {
         let stored = try storedImage(result.data)
         #expect(stored.width == 40)
         #expect(stored.height == 80)
-        let displayed = try #require(ImageDecoder.decode(data: result.data, maxPixelSize: 80)?.cgImage)
+        let displayed = try #require(ImageDecoder.decode(data: result.data, maxPixelSize: 80))
         #expect(displayed.width == 40)
         #expect(displayed.height == 80)
         try assertPatternPixels(stored)
@@ -74,7 +74,7 @@ final class ThemeImageRendererTests {
     }
 
     @Test func selectedCropUsesOrientedCoordinatesForAllEXIFOrientations() throws {
-        let image = try #require(ImageDecoder.decode(fileURL: themeFixtureURL("heic"), maxPixelSize: 320)?.cgImage)
+        let image = try #require(ImageDecoder.decode(fileURL: themeFixtureURL("heic"), maxPixelSize: 320))
         let expectedColors = [[true, false, false], [false, true, false], [true, true, false], [false, false, true],
                               [true, false, false], [false, false, true], [true, true, false], [false, true, false]]
         for orientation in 1...8 {

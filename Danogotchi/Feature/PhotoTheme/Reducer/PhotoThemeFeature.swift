@@ -5,15 +5,15 @@ import SwiftUI
 
 @Reducer
 struct PhotoThemeFeature {
-    private static let retryMessage = String(localized: "잠시후 다시 시도해주세요")
-    private static let unsupportedMessage = String(localized: "지원하지 않는 이미지 형식이에요. 다른 사진을 선택해주세요")
+    private static let retryMessage = TextState("잠시후 다시 시도해주세요")
+    private static let unsupportedMessage = TextState("지원하지 않는 이미지 형식이에요. 다른 사진을 선택해주세요")
 
     @ObservableState
     struct State: Equatable {
         var pickedItem: PhotosPickerItem?
         var isPickerPresented = false
-        var alertMessage: String?
-        var previewImage: UIImage?
+        @Presents var alert: AlertState<Never>?
+        var previewImage: CGImage?
         var imageData: Data?
         var isLoading = false
         var isSaving = false
@@ -28,12 +28,13 @@ struct PhotoThemeFeature {
     enum Action: BindableAction {
         case binding(BindingAction<State>)
         case appeared
-        case imageLoaded(data: Data, image: UIImage?)
+        case imageLoaded(data: Data, image: CGImage?)
         case imageLoadFailed(Error)
-        case cropChanged(CGRect, UIImage)
+        case cropChanged(CGRect, CGImage)
         case confirmTapped
         case saveResponse(Result<Void, Error>)
         case closeButtonTapped
+        case alert(PresentationAction<Never>)
         case delegate(Delegate)
 
         @CasePathable
@@ -85,7 +86,7 @@ struct PhotoThemeFeature {
                     state.imageData = nil
                     state.previewImage = nil
                     AppLogger.ui.error("사진첩 테마 처리 실패: \(String(describing: PhotoThemeError.unsupportedFormat), privacy: .public)")
-                    state.alertMessage = Self.unsupportedMessage
+                    state.alert = .notice(Self.unsupportedMessage)
                     return .none
                 }
 
@@ -127,19 +128,20 @@ struct PhotoThemeFeature {
             case .closeButtonTapped:
                 return .send(.delegate(.close))
 
-            case .delegate:
+            case .alert, .delegate:
                 return .none
             }
         }
+        .ifLet(\.$alert, action: \.alert)
     }
 
     private func fail(_ state: inout State, with error: Error) {
         AppLogger.ui.error("사진첩 테마 처리 실패: \(String(describing: error), privacy: .public)")
         client.reportError(error)
-        state.alertMessage = Self.message(for: error)
+        state.alert = .notice(Self.message(for: error))
     }
 
-    private static func message(for error: Error) -> String {
+    private static func message(for error: Error) -> TextState {
         if case PhotoThemeError.unsupportedFormat = error { return unsupportedMessage }
         return retryMessage
     }

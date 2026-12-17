@@ -169,7 +169,7 @@ final class PhotoCropScrollViewTests {
         return view
     }
 
-    private func fixtureImage() throws -> UIImage {
+    private func fixtureImage() throws -> CGImage {
         try #require(ImageDecoder.decode(fileURL: themeFixtureURL("heic"), maxPixelSize: 320))
     }
 

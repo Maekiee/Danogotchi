@@ -7,7 +7,7 @@ struct ExploreVocabView: View {
     /// 전체 화면으로 띄운 흐름에 가려져 있는지
     let isCovered: Bool
 
-    @State private var themeImage: UIImage?
+    @State private var themeImage: CGImage?
 
     var body: some View {
         ZStack {
@@ -32,7 +32,7 @@ struct ExploreVocabView: View {
         AppColor.background
             .overlay {
                 if let themeImage {
-                    Image(uiImage: themeImage)
+                    Image(decorative: themeImage, scale: 1)
                         .resizable()
                         .scaledToFill()
                         .id(themeImage)
@@ -126,7 +126,7 @@ struct ExploreVocabView: View {
         themeImage = image
     }
 
-    @concurrent private static func decode(fileURL: URL, maxPixelSize: Int) async -> UIImage? {
+    @concurrent private static func decode(fileURL: URL, maxPixelSize: Int) async -> CGImage? {
         ImageDecoder.decode(fileURL: fileURL, maxPixelSize: maxPixelSize)
     }
 }
