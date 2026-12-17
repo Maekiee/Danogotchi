@@ -60,6 +60,19 @@ final class ThemeImageRendererTests {
         #expect(pixel[3] == 255)
     }
 
+    @Test func renderedImageConvertsDisplayP3ToSRGB() throws {
+        let space = try #require(CGColorSpace(name: CGColorSpace.displayP3))
+        let context = try #require(CGContext(data: nil, width: 160, height: 80, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                                             bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+        try context.setFillColor(#require(CGColor(colorSpace: space, components: [0.5, 1, 0.5, 1])))
+        context.fill(CGRect(x: 0, y: 0, width: 160, height: 80))
+        let data = try jpegData(#require(context.makeImage()), orientation: 1)
+
+        let image = try storedImage(render(data, crop: fullCrop, target: CGSize(width: 80, height: 40)).data)
+        #expect(image.colorSpace?.name == CGColorSpace.sRGB)
+        try assertPixel(image, x: 0.5, y: 0.5, rgb: [54, 255, 109])
+    }
+
     @Test func renderedImageRejectsInvalidInput() {
         if let error = #expect(
             throws: (any Error).self,
