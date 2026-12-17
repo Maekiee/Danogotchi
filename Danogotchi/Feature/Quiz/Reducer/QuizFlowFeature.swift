@@ -11,6 +11,8 @@ struct QuizFlowFeature {
         @Presents var stopAlert: AlertState<Action.StopAlert>?
         /// 학습 완료 화면 위에 뜬다
         @Presents var startFailureAlert: AlertState<Never>?
+        /// 다음 퀴즈 단어를 고르는 중, 먼저 누른 것을 따르도록 학습 완료의 다른 버튼을 받지 않는다
+        var isStartingQuiz = false
 
         init(quizData: QuizData) {
             quiz = QuizFeature.State(quizData: quizData)
@@ -49,6 +51,9 @@ struct QuizFlowFeature {
                 state.complete = CompleteQuizFeature.State(result: result)
                 return .none
 
+            case .complete(.presented(.delegate)) where state.isStartingQuiz:
+                return .none
+
             case .quiz(.delegate(.aborted)), .stopAlert(.presented(.confirmTapped)),
                  .complete(.presented(.delegate(.finish))):
                 return .send(.delegate(.finished))
@@ -59,19 +64,23 @@ struct QuizFlowFeature {
                 return .none
 
             case .complete(.presented(.delegate(.nextQuiz))):
+                state.isStartingQuiz = true
                 return .run { [client] send in
                     await send(.nextQuizResponse(Result { try await client.startQuiz() }))
                 }
 
             case let .nextQuizResponse(.success(.success(quizData))):
+                state.isStartingQuiz = false
                 restart(&state, with: quizData)
                 return .none
 
             case .nextQuizResponse(.success):
+                state.isStartingQuiz = false
                 // 단어가 없거나 모자라면 흐름을 닫는다
                 return .send(.delegate(.finished))
 
             case let .nextQuizResponse(.failure(error)):
+                state.isStartingQuiz = false
                 client.reportError(error)
                 state.startFailureAlert = .notice(TextState("학습을 시작하지 못했어요. 다시 시도해주세요."))
                 return .none

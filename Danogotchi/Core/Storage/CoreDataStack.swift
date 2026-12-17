@@ -22,10 +22,6 @@ final class CoreDataStack {
         container.viewContext.mergePolicy = NSMergePolicy.mergeByPropertyObjectTrump
     }
 
-    func newBackgroundContext() -> NSManagedObjectContext {
-        container.newBackgroundContext()
-    }
-
     func prepareStore() throws {
         guard !isPrepared else { return }
         if container.persistentStoreCoordinator.persistentStores.isEmpty {

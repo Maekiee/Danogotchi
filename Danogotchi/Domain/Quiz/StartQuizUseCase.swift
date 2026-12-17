@@ -3,7 +3,7 @@ import Foundation
 @MainActor
 protocol StartQuizUseCase: Sendable {
     /// 학습중 단어장 단어를 합쳐 출제 세트를 선정
-    func execute() throws -> StartQuizResult
+    func execute() async throws -> StartQuizResult
 }
 
 final class DefaultStartQuizUseCase: StartQuizUseCase {
@@ -23,7 +23,7 @@ final class DefaultStartQuizUseCase: StartQuizUseCase {
         self.analytics = analytics
     }
 
-    func execute() throws -> StartQuizResult {
+    func execute() async throws -> StartQuizResult {
         let allWords = try vocabBookRepository.readActiveBooks().learningVocabs
         guard !allWords.isEmpty else { return .noWords }
 
@@ -35,7 +35,7 @@ final class DefaultStartQuizUseCase: StartQuizUseCase {
         if allWords.count <= Self.maxQuizWordCount {
             words = allWords.shuffled()
         } else {
-            let stats = try learningHistoryRepository.fetchAllHistory().statsByVocab()
+            let stats = try await learningHistoryRepository.fetchStatsByVocab()
             var generator = SystemRandomNumberGenerator()
             words = allWords.selectQuizVocabs(
                 stats: stats,

@@ -27,7 +27,7 @@ final class QuizDIContainer {
             record: { try earnExperienceUseCase.record($0) },
             commit: { try earnExperienceUseCase.commit(earned: $0, correct: $1, total: $2) },
             refreshReminder: { try studyReminderUseCase.refresh() },
-            startQuiz: { try startQuizUseCase.execute() },
+            startQuiz: { try await startQuizUseCase.execute() },
             reportError: dependencies.reportError
         )
     }

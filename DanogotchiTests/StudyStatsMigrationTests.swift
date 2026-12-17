@@ -7,8 +7,8 @@ import Testing
 final class StudyStatsMigrationTests {
     private let backfillVersionKey = "com.maekie.Danogotchi.studyReportBackfillVersion"
 
-    @Test func sqliteMigrationBackfillsSnapshotsAndKeepsLegacyIndicesNil() throws {
-        try withStoreURL { url in
+    @Test func sqliteMigrationBackfillsSnapshotsAndKeepsLegacyIndicesNil() async throws {
+        try await withStoreURL { url in
             let oldModel = try legacyModel()
             let original = try open(url, model: oldModel)
             let wordID = UUID()
@@ -30,7 +30,7 @@ final class StudyStatsMigrationTests {
             let migrated = try open(url)
             try StudyStatsMigration.backfillIfNeeded(context: migrated.viewContext)
             let repository = DefaultLearningHistoryRepository(context: migrated.viewContext)
-            let rows = try repository.fetchAllHistory()
+            let rows = try await repository.fetchAllHistory()
             let row = try #require(rows.first)
             #expect(rows.count == 1)
             #expect(row.id == historyID)
@@ -49,7 +49,7 @@ final class StudyStatsMigrationTests {
             try DefaultVocabRepository(context: migrated.viewContext)
                 .updateVocab(id: copyID, word: "changed", meaning: "새 뜻", partOfSpeech: .verb)
             try StudyStatsMigration.backfill(context: migrated.viewContext)
-            #expect(try (repository.fetchAllHistory()) == rows)
+            #expect(try await (repository.fetchAllHistory()) == rows)
             try DefaultVocabRepository(context: migrated.viewContext).deleteVocab(id: copyID)
             try close(migrated)
 
@@ -59,12 +59,12 @@ final class StudyStatsMigrationTests {
             reopened.viewContext.retainsRegisteredObjects = true
             try StudyStatsMigration.backfillIfNeeded(context: reopened.viewContext)
             #expect(reopened.viewContext.registeredObjects.isEmpty)
-            #expect(try (DefaultLearningHistoryRepository(context: reopened.viewContext).fetchAllHistory()) == rows)
+            #expect(try await (DefaultLearningHistoryRepository(context: reopened.viewContext).fetchAllHistory()) == rows)
         }
     }
 
-    @Test func emptyStorePersistsBackfillCompletion() throws {
-        try withStoreURL { url in
+    @Test func emptyStorePersistsBackfillCompletion() async throws {
+        try await withStoreURL { url in
             let container = try open(url)
             #expect(!container.viewContext.hasChanges)
             try StudyStatsMigration.backfillIfNeeded(context: container.viewContext)
@@ -76,8 +76,8 @@ final class StudyStatsMigrationTests {
         }
     }
 
-    @Test func failedBackfillDoesNotMarkCompleteAndCanRetry() throws {
-        try withStoreURL { url in
+    @Test func failedBackfillDoesNotMarkCompleteAndCanRetry() async throws {
+        try await withStoreURL { url in
             let container = try open(url)
             defer { try? close(container) }
             let context = FailingSaveContext(concurrencyType: .mainQueueConcurrencyType)
@@ -99,8 +99,8 @@ final class StudyStatsMigrationTests {
         }
     }
 
-    @Test func failedCompletionSaveRestoresMetadataAndCanRetry() throws {
-        try withStoreURL { url in
+    @Test func failedCompletionSaveRestoresMetadataAndCanRetry() async throws {
+        try await withStoreURL { url in
             let container = try open(url)
             let coordinator = container.persistentStoreCoordinator
             let store = try #require(coordinator.persistentStores.first)
@@ -132,8 +132,8 @@ final class StudyStatsMigrationTests {
         }
     }
 
-    @Test func backfilledStoreWithoutCompletionKeepsSnapshotsAfterReopen() throws {
-        try withStoreURL { url in
+    @Test func backfilledStoreWithoutCompletionKeepsSnapshotsAfterReopen() async throws {
+        try await withStoreURL { url in
             let container = try open(url)
             let history = try insertUnbackfilledHistory(in: container.viewContext)
             try StudyStatsMigration.backfill(context: container.viewContext)
@@ -147,13 +147,13 @@ final class StudyStatsMigrationTests {
             let reopened = try open(url)
             defer { try? close(reopened) }
             try StudyStatsMigration.backfillIfNeeded(context: reopened.viewContext)
-            #expect(try (DefaultLearningHistoryRepository(context: reopened.viewContext).fetchAllHistory()) == [original])
+            #expect(try await (DefaultLearningHistoryRepository(context: reopened.viewContext).fetchAllHistory()) == [original])
             #expect(try (backfillVersion(in: reopened.viewContext)) == 1)
         }
     }
 
-    @Test func duplicateLegacyIDsStopBeforeSQLiteMigrationWithoutDeletingRows() throws {
-        try withStoreURL { url in
+    @Test func duplicateLegacyIDsStopBeforeSQLiteMigrationWithoutDeletingRows() async throws {
+        try await withStoreURL { url in
             let sourceModel = try legacyModel()
             let old = try open(url, model: sourceModel)
             let word = insertWord(in: old.viewContext, id: UUID(), topic: "life")
@@ -196,8 +196,8 @@ final class StudyStatsMigrationTests {
         #expect(try (context.fetch(LearningHistoryEntity.fetchRequest()).first?.vocabId) == nil)
     }
 
-    @Test func sqliteConstraintsRejectDuplicateAnswerAndSessionAndAllowRetryAfterRollback() throws {
-        try withStoreURL { url in
+    @Test func sqliteConstraintsRejectDuplicateAnswerAndSessionAndAllowRetryAfterRollback() async throws {
+        try await withStoreURL { url in
             let container = try open(url)
             defer { try? close(container) }
             let context = container.viewContext
@@ -212,7 +212,7 @@ final class StudyStatsMigrationTests {
             duplicateAnswer.isCorrect = false
             #expect(throws: Error.self) { try context.saveOrRollback() }
             #expect(!context.hasChanges)
-            #expect(try (repository.fetchAllHistory()) == [answer.history])
+            #expect(try await (repository.fetchAllHistory()) == [answer.history])
 
             let duplicateSession = QuizSessionEntity(context: context)
             duplicateSession.id = answer.session.id
@@ -222,7 +222,7 @@ final class StudyStatsMigrationTests {
             #expect(!context.hasChanges)
             try repository.addHistory(answer)
             #expect(try (context.count(for: QuizSessionEntity.fetchRequest())) == 1)
-            #expect(try (repository.fetchAllHistory()) == [answer.history])
+            #expect(try await (repository.fetchAllHistory()) == [answer.history])
         }
     }
 
@@ -234,7 +234,7 @@ final class StudyStatsMigrationTests {
         defer { try? close(container) }
         let context = container.viewContext
         let word = try DefaultVocabRepository(context: context).createVocab(vocab: "apple", meaning: "사과")
-        let repository = DefaultLearningHistoryRepository(context: context, statsContext: container.newBackgroundContext())
+        let repository = DefaultLearningHistoryRepository(context: context)
         try repository.addHistory(makeQuizAnswer(word))
         let first = try await repository.fetchStatsRecords()
         #expect(first.histories.count == 1)
@@ -301,10 +301,10 @@ final class StudyStatsMigrationTests {
         }
     }
 
-    private func withStoreURL(_ body: (URL) throws -> Void) throws {
+    private func withStoreURL(_ body: (URL) async throws -> Void) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        try body(directory.appendingPathComponent("report.sqlite"))
+        try await body(directory.appendingPathComponent("report.sqlite"))
     }
 }

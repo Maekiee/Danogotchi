@@ -70,7 +70,7 @@ final class MainDIContainer {
                 reportError(error)
             }
         )
-        let calendarUseCase: FetchCalendarUseCase = DefaultFetchCalendarUseCase(repository: makeStatsHistoryRepository())
+        let calendarUseCase: FetchCalendarUseCase = DefaultFetchCalendarUseCase(repository: dependencies.makeLearningHistoryRepository())
         values.calendarClient = CalendarClient(
             fetch: { try await calendarUseCase.execute(now: Date(), calendar: .current) },
             reportError: { error in
@@ -78,21 +78,15 @@ final class MainDIContainer {
                 reportError(error)
             }
         )
-        let statsUseCase: FetchStudyStatsUseCase = DefaultFetchStudyStatsUseCase(repository: makeStatsHistoryRepository())
+        let statsUseCase: FetchStudyStatsUseCase = DefaultFetchStudyStatsUseCase(
+            repository: dependencies.makeLearningHistoryRepository()
+        )
         values.studyStatsClient = StudyStatsClient(
             fetch: { try await statsUseCase.execute(now: Date()) },
             reportError: { error in
                 AppLogger.database.error("학습 통계 조회 실패: \(String(describing: error), privacy: .public)")
                 reportError(error)
             }
-        )
-    }
-
-    /// 캘린더·학습 통계 공용 기록 저장소, 클라이언트마다 전용 읽기 context 사용
-    private func makeStatsHistoryRepository() -> LearningHistoryRepository {
-        DefaultLearningHistoryRepository(
-            context: dependencies.coreDataStack.viewContext,
-            statsContext: dependencies.coreDataStack.newBackgroundContext()
         )
     }
 }

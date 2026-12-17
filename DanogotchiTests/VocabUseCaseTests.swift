@@ -4,7 +4,7 @@ import Testing
 
 @MainActor
 final class VocabUseCaseTests {
-    @Test("executeActive는 학습중 추천단어장에 이력과 저장상태를 합친다") func executeActiveMergesHistoryAndSavedStateIntoActiveRecommendedBooks() throws {
+    @Test("executeActive는 학습중 추천단어장에 이력과 저장상태를 합친다") func executeActiveMergesHistoryAndSavedStateIntoActiveRecommendedBooks() async throws {
         let sut = makeSUT()
         let myBook = try sut.books.createBook(title: "나의 단어장", bookType: .myBook, level: nil)
         let travelBook = try sut.books.createBook(title: "여행", bookType: .travel, level: .a1)
@@ -29,7 +29,7 @@ final class VocabUseCaseTests {
         try sut.histories.addHistory(makeQuizAnswer(savedWord, isCorrect: false))
         try sut.books.setActive(id: travelBook.id, isActive: true)
 
-        let items = try sut.useCase.executeActive()
+        let items = try await sut.useCase.executeActive()
         let itemsById = Dictionary(uniqueKeysWithValues: items.map { ($0.word.id, $0) })
         let savedItem = try #require(itemsById[savedWord.id])
         let unsavedItem = try #require(itemsById[unsavedWord.id])
@@ -42,11 +42,12 @@ final class VocabUseCaseTests {
         #expect(!unsavedItem.isSaved)
     }
 
-    @Test("executeActive는 학습중 단어장이 없으면 빈 배열을 반환한다") func executeActiveReturnsEmptyWithoutActiveBooks() throws {
-        #expect(try makeSUT().useCase.executeActive().isEmpty)
+    @Test("executeActive는 학습중 단어장이 없으면 빈 배열을 반환한다") func executeActiveReturnsEmptyWithoutActiveBooks() async throws {
+        #expect(try await makeSUT().useCase.executeActive().isEmpty)
     }
 
-    @Test("executeActive는 학습중 단어장을 합치고 원본이 있는 저장 복사본은 뺀다") func executeActiveMergesActiveBooksAndDropsSavedCopiesWithOriginal() throws {
+    @Test("executeActive는 학습중 단어장을 합치고 원본이 있는 저장 복사본은 뺀다") func executeActiveMergesActiveBooksAndDropsSavedCopiesWithOriginal(
+    ) async throws {
         let sut = makeSUT()
         let myBook = try sut.books.createBook(title: "나의 단어장", bookType: .myBook, level: nil)
         let travel = try sut.books.createBook(title: "여행", bookType: .travel, level: .a1)
@@ -58,7 +59,7 @@ final class VocabUseCaseTests {
         try sut.books.setActive(id: travel.id, isActive: true)
         try sut.books.setActive(id: myBook.id, isActive: true)
 
-        let items = try sut.useCase.executeActive()
+        let items = try await sut.useCase.executeActive()
 
         #expect(Set(items.map(\.word.id)) == [airport.id, own.id])
         #expect(!items.contains { $0.word.id == copy.id })
@@ -67,7 +68,7 @@ final class VocabUseCaseTests {
 
         // 원본 단어장을 끄면 복사본이 나의 단어장 단어로 보인다
         try sut.books.setActive(id: travel.id, isActive: false)
-        #expect(try (Set(sut.useCase.executeActive().map(\.word.id))) == [copy.id, own.id])
+        #expect(try await (Set(sut.useCase.executeActive().map(\.word.id))) == [copy.id, own.id])
     }
 
     @Test("isActiveBook은 학습중 단어장일때만 true다") func isActiveBookIsTrueOnlyForActiveBook() throws {

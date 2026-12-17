@@ -88,7 +88,7 @@ extension PersistenceFailureTests {
         #expect(try (repository.readVocab(id: word.id)) == nil)
     }
 
-    @Test func failedHistoryRecordCanRetryWithoutChangingRewardOrDuplicatingHistory() throws {
+    @Test func failedHistoryRecordCanRetryWithoutChangingRewardOrDuplicatingHistory() async throws {
         let context = makeFailingSaveContext()
         let words = DefaultVocabRepository(context: context)
         let word = try words.createVocab(vocab: "apple", meaning: "사과")
@@ -100,7 +100,7 @@ extension PersistenceFailureTests {
         context.failsSave = true
         #expect(throws: Error.self) { try useCase.record(answer) }
         #expect(!context.hasChanges)
-        #expect(try history.fetchAllHistory().isEmpty)
+        #expect(try await history.fetchAllHistory().isEmpty)
         context.failsSave = false
         #expect(try (useCase.record(answer)) == 20)
         #expect(try (history.fetchHistory(vocabId: word.id).count) == 1)
