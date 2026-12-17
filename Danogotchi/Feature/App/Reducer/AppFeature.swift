@@ -6,7 +6,7 @@ import SwiftUI
 @Reducer
 struct AppFeature {
     /// 스플래시 같은 단계를 더할 자리
-    @Reducer(state: .equatable)
+    @Reducer
     enum Phase {
         case preparing
         case failed
@@ -89,6 +89,8 @@ struct AppFeature {
         }
     }
 }
+
+extension AppFeature.Phase.State: Equatable {}
 
 private extension AlertState where Action == AppFeature.Action.Alert {
     static var startFailed: Self {

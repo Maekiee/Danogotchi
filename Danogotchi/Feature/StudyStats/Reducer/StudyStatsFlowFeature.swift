@@ -4,7 +4,7 @@ import Foundation
 /// 캘린더 → 학습 통계 → 학습한 단어, 단어 상세 시트
 @Reducer
 struct StudyStatsFlowFeature {
-    @Reducer(state: .equatable)
+    @Reducer
     enum Path {
         case stats(StudyStatsFeature)
         @ReducerCaseIgnored
@@ -84,3 +84,5 @@ struct StudyStatsFlowFeature {
         }
     }
 }
+
+extension StudyStatsFlowFeature.Path.State: Equatable {}

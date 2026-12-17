@@ -9,7 +9,7 @@ struct SettingFlowFeature {
         string: "https://nebulous-coffee-e6d.notion.site/27ef47543db2800eb0d0d6e910c09cfc?source=copy_link"
     )
 
-    @Reducer(state: .equatable)
+    @Reducer
     enum Path {
         case searchTheme(SearchThemeFeature)
         case photoTheme(PhotoThemeFeature)
@@ -124,3 +124,5 @@ struct SettingFlowFeature {
         }
     }
 }
+
+extension SettingFlowFeature.Path.State: Equatable {}
