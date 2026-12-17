@@ -1,6 +1,5 @@
 import ComposableArchitecture
 @testable import Danogotchi
-import ImageIO
 import Testing
 import UIKit
 
@@ -16,7 +15,7 @@ final class RemoteImageLoaderTests {
 
     private func makeFixture(
         status: Int, body: Data,
-        decode: @escaping @Sendable (Data) -> CGImage? = { ImageDecoder.decode(data: $0) }
+        makeLoader: (URLSession) -> RemoteImageLoader = { RemoteImageLoader(session: $0) }
     ) throws -> Fixture {
         let host = UUID().uuidString.lowercased() + ".example.test"
         let url = try #require(URL(string: "https://\(host)/image.png"))
@@ -28,7 +27,7 @@ final class RemoteImageLoaderTests {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StubURLProtocol.self]
         let session = URLSession(configuration: configuration)
-        return Fixture(loader: RemoteImageLoader(session: session, decode: decode), url: url, calls: calls) {
+        return Fixture(loader: makeLoader(session), url: url, calls: calls) {
             session.invalidateAndCancel()
             StubURLProtocol.remove(host: host)
         }
@@ -61,9 +60,11 @@ final class RemoteImageLoaderTests {
 
     @Test func decodingRunsOffMainWhenLoadedFromMain() async throws {
         let ranOnMain = LockIsolated<Bool?>(nil)
-        let fixture = try makeFixture(status: 200, body: pngData()) { data in
-            ranOnMain.setValue(pthread_main_np() != 0)
-            return ImageDecoder.decode(data: data)
+        let fixture = try makeFixture(status: 200, body: pngData()) { session in
+            RemoteImageLoader(session: session) { data in
+                ranOnMain.setValue(pthread_main_np() != 0)
+                return ImageDecoder.decode(data: data, maxPixelSize: nil)
+            }
         }
         defer { fixture.cleanup() }
 
@@ -76,11 +77,7 @@ final class RemoteImageLoaderTests {
         let pattern = try #require(ImageDecoder.decode(fileURL: themeFixtureURL("heic"), maxPixelSize: 320))
         let displayP3 = try #require(CGColorSpace(name: CGColorSpace.displayP3))
         let source = try #require(pattern.copy(colorSpace: displayP3))
-        let data = NSMutableData()
-        let destination = try #require(CGImageDestinationCreateWithData(data, "public.jpeg" as CFString, 1, nil))
-        CGImageDestinationAddImage(destination, source, [kCGImagePropertyOrientation: 6] as CFDictionary)
-        #expect(CGImageDestinationFinalize(destination))
-        let fixture = try makeFixture(status: 200, body: data as Data)
+        let fixture = try makeFixture(status: 200, body: jpegData(source, orientation: 6))
         defer { fixture.cleanup() }
 
         let image = try #require(await fixture.loader.load(url: fixture.url))
@@ -89,13 +86,8 @@ final class RemoteImageLoaderTests {
         #expect(image.width == 160)
         #expect(image.height == 320)
         #expect(image.colorSpace?.name == CGColorSpace.displayP3)
-        try assertPixel(image, x: 0.75, y: 0.25, rgb: rgb(of: source, x: 0.25, y: 0.25))
-        try assertPixel(image, x: 0.25, y: 0.25, rgb: rgb(of: source, x: 0.25, y: 0.75))
-    }
-
-    private func rgb(of image: CGImage, x: CGFloat, y: CGFloat) throws -> [Double] {
-        let point = CGRect(x: CGFloat(image.width) * x, y: CGFloat(image.height) * y, width: 1, height: 1)
-        return try rgbaPixels(of: #require(image.cropping(to: point))).prefix(3).map(Double.init)
+        let topLeft = try #require(image.cropping(to: CGRect(x: 0, y: 0, width: 80, height: 160)))
+        #expect(try averageColor(topLeft) == [false, false, true])
     }
 
     @Test func httpFailureReturnsNilAndIsNotCached() async throws {

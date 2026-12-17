@@ -4,11 +4,12 @@ import Foundation
 final class RemoteImageLoader {
     private let cache = NSCache<NSURL, CGImage>()
     private let session: URLSession
-    private let decode: @Sendable (Data) -> CGImage?
+    /// 메인 스레드 밖에서 디코드
+    private let decode: @concurrent @Sendable (Data) async -> CGImage?
 
     init(
         session: URLSession = .shared,
-        decode: @escaping @Sendable (Data) -> CGImage? = { ImageDecoder.decode(data: $0) }
+        decode: @escaping @concurrent @Sendable (Data) async -> CGImage? = { ImageDecoder.decode(data: $0, maxPixelSize: nil) }
     ) {
         self.session = session
         self.decode = decode
@@ -25,14 +26,9 @@ final class RemoteImageLoader {
         guard let (data, response) = try? await session.data(from: url),
               let http = response as? HTTPURLResponse,
               (200..<300).contains(http.statusCode),
-              let image = await Self.decode(data, using: decode) else { return nil }
+              let image = await decode(data) else { return nil }
 
         cache.setObject(image, forKey: url as NSURL)
         return image
-    }
-
-    /// 메인 스레드 밖에서 디코드
-    @concurrent private static func decode(_ data: Data, using decode: @Sendable (Data) -> CGImage?) async -> CGImage? {
-        decode(data)
     }
 }

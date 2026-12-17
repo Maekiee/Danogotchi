@@ -10,7 +10,7 @@ enum ImageDecoder {
     }
 
     /// 메모리의 이미지 바이트를 바로 다운샘플, maxPixelSize가 nil이면 원본 크기
-    static func decode(data: Data, maxPixelSize: Int? = nil) -> CGImage? {
+    static func decode(data: Data, maxPixelSize: Int?) -> CGImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
         return makeThumbnail(from: source, maxPixelSize: maxPixelSize)
     }

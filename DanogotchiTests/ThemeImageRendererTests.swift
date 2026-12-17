@@ -1,5 +1,4 @@
 @testable import Danogotchi
-import ImageIO
 import Testing
 import UIKit
 
@@ -28,12 +27,9 @@ final class ThemeImageRendererTests {
 
     @Test func renderedImageAppliesOrientationWithoutRotatingTwice() throws {
         let image = try #require(ImageDecoder.decode(fileURL: themeFixtureURL("heic"), maxPixelSize: 320))
-        let data = NSMutableData()
-        let destination = try #require(CGImageDestinationCreateWithData(data, "public.jpeg" as CFString, 1, nil))
-        CGImageDestinationAddImage(destination, image, [kCGImagePropertyOrientation: 6] as CFDictionary)
-        #expect(CGImageDestinationFinalize(destination))
+        let data = try jpegData(image, orientation: 6)
 
-        let result = try render(data as Data, crop: fullCrop, target: CGSize(width: 40, height: 80))
+        let result = try render(data, crop: fullCrop, target: CGSize(width: 40, height: 80))
         let stored = try storedImage(result.data)
         #expect(stored.width == 40)
         #expect(stored.height == 80)
@@ -78,14 +74,11 @@ final class ThemeImageRendererTests {
         let expectedColors = [[true, false, false], [false, true, false], [true, true, false], [false, false, true],
                               [true, false, false], [false, false, true], [true, true, false], [false, true, false]]
         for orientation in 1...8 {
-            let data = NSMutableData()
-            let destination = try #require(CGImageDestinationCreateWithData(data, "public.jpeg" as CFString, 1, nil))
-            CGImageDestinationAddImage(destination, image, [kCGImagePropertyOrientation: orientation] as CFDictionary)
-            #expect(CGImageDestinationFinalize(destination))
+            let data = try jpegData(image, orientation: orientation)
             let target = orientation >= 5 ? CGSize(width: 40, height: 80) : CGSize(width: 80, height: 40)
             for crop in [CGRect(x: 0, y: 0, width: 0.5, height: 0.5),
                          CGRect(x: -0.5, y: -0.5, width: 1, height: 1)] {
-                let result = try render(data as Data, crop: crop, target: target)
+                let result = try render(data, crop: crop, target: target)
                 let stored = try storedImage(result.data)
                 #expect(stored.width == Int(target.width), "orientation: \(orientation)")
                 #expect(stored.height == Int(target.height), "orientation: \(orientation)")
