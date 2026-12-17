@@ -48,8 +48,7 @@ final class ExploreVocabFeatureTests {
 
     @Test func noLearningBookEmptiesScreenWithoutAlert() async {
         let store = environment.makeStore()
-        let words = makeDisplayInfos(2)
-        await load(words, in: store)
+        await load(makeDisplayInfos(2), in: store)
 
         // 학습중을 모두 끄면 카드가 빈다
         await load([], in: store)
@@ -72,8 +71,7 @@ final class ExploreVocabFeatureTests {
 
     @Test func saveToggleUpdatesOnlyThatWordAndKeepsOrder() async {
         let store = environment.makeStore()
-        let words = makeDisplayInfos(3)
-        await load(words, in: store)
+        await load(makeDisplayInfos(3), in: store)
         let target = store.state.items[1]
 
         environment.toggle.result = .success(true)
@@ -87,8 +85,7 @@ final class ExploreVocabFeatureTests {
 
     @Test func saveToggleFailureKeepsListAndAlerts() async {
         let store = environment.makeStore()
-        let words = makeDisplayInfos(3)
-        await load(words, in: store)
+        await load(makeDisplayInfos(3), in: store)
 
         environment.toggle.result = .failure(CocoaError(.fileWriteOutOfSpace))
         await store.send(.saveButtonTapped(store.state.items[1]))
