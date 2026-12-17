@@ -14,9 +14,9 @@ struct SearchThemeFeature {
         var isSaving = false
         @Presents var alert: AlertState<Never>?
 
-        /// 지금 목록의 검색어, 첫 조회 전에는 nil
+        /// 지금 목록의 검색어, 첫 조회 전과 처음 자동 검색이 실패한 뒤에는 nil
         var query: String?
-        /// 마지막으로 제출한 입력, 같은 입력을 이어서 제출하면 다시 찾지 않는다
+        /// 마지막으로 제출한 입력, 같은 입력을 이어서 제출하면 다시 찾지 않는다. 실패하면 nil
         var submittedText: String?
         var nextPage = 1
         var totalCount = 0
@@ -79,6 +79,11 @@ struct SearchThemeFeature {
             case let .searchResponse(page, .failure(error)):
                 state.isLoading = false
                 state.isEmptyResult = false
+                if page == 1 {
+                    // 요청할 때 적은 기록을 지워 같은 검색을 다시 받는다
+                    if state.submittedText == nil { state.query = nil }
+                    state.submittedText = nil
+                }
                 AppLogger.network.error("테마 조회 실패(page=\(page)): \(String(describing: error), privacy: .public)")
                 return fail(&state, error)
 
