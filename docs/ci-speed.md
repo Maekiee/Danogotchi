@@ -68,3 +68,4 @@ xcode-27, Xcode 27.2. 단위 테스트를 Swift Testing으로 옮기고 테스�
 | 2026-12-11 | #42 | develop PR에서 시뮬레이터 부팅을 빌드와 동시에 돌리고 테스트 전에 기다림 | 측정 중 |
 | 2026-12-12 | #46 | Swift Testing 마이그레이션, 테스트 플랜을 태그로 거름 | 위 "Swift Testing" 기준값 |
 | 2026-12-12 | #48 | develop PR의 UI 단계를 UI 전체에서 Smoke 플랜(5개)으로 줄임, UI 전체는 main PR CI에서만 | 측정 중 |
+| 2026-12-17 | #TBD | develop PR에 `launch` job 추가: `test`가 만든 앱을 암호화해 넘기고 macos-26의 iOS 26.5에서 실행되는지 확인. xcode-27에 iOS 26 런타임이 없고, 매번 받으면 약 8.5GB | 측정 중 |
