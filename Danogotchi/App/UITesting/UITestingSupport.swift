@@ -2,7 +2,8 @@
     import ComposableArchitecture
     import CoreData
     import Foundation
-    import UIKit
+    import ImageIO
+    import UniformTypeIdentifiers
 
     /// UI 테스트 전용, 실행 인자로 첫 설치 상태 생성
     @MainActor
@@ -111,11 +112,18 @@
         }
 
         fileprivate nonisolated static func solidImagePNG() -> Data? {
-            let size = CGSize(width: 10, height: 20)
-            return UIGraphicsImageRenderer(size: size).image { context in
-                UIColor(red: 0.2, green: 0.45, blue: 0.75, alpha: 1).setFill()
-                context.fill(CGRect(origin: .zero, size: size))
-            }.pngData()
+            let (width, height) = (30, 60)
+            guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+                  let context = CGContext(data: nil, width: width, height: height,
+                                          bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+            context.setFillColor(red: 0.2, green: 0.45, blue: 0.75, alpha: 1)
+            context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+            let data = NSMutableData()
+            guard let image = context.makeImage(),
+                  let destination = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil) else { return nil }
+            CGImageDestinationAddImage(destination, image, nil)
+            return CGImageDestinationFinalize(destination) ? data as Data : nil
         }
 
         /// 주제별 고정 UUID 단어 20개
