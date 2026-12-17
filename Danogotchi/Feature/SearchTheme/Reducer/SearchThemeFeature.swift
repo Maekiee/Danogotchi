@@ -84,7 +84,9 @@ struct SearchThemeFeature {
                     if state.submittedText == nil { state.query = nil }
                     state.submittedText = nil
                 }
-                AppLogger.network.error("테마 조회 실패(page=\(page)): \(String(describing: error), privacy: .public)")
+                // 에러에 든 실패 URL에는 검색어가 있어 허용된 정보만 남긴다
+                let info = String(describing: CrashReporter.sanitized(error))
+                AppLogger.network.error("테마 조회 실패(page=\(page)): \(info, privacy: .public)")
                 return fail(&state, error)
 
             case let .imageTapped(image):
