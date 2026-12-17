@@ -7,6 +7,7 @@ let businessA1 = VocabBookKey(topic: .business, level: .a1)
 let lifeA1 = VocabBookKey(topic: .life, level: .a1)
 
 /// 원격 단어장 대역 — 결과를 바꿀 수 있고 단어 조회 호출을 기록한다
+@MainActor
 final class ControlledRemoteVocabBookRepository: RemoteVocabBookRepository {
     var books: Result<[RemoteVocabBook], Error> = .success([])
     var vocabs: [VocabBookKey: [Vocab]] = [:]
@@ -16,7 +17,7 @@ final class ControlledRemoteVocabBookRepository: RemoteVocabBookRepository {
     private(set) var fetchBooksCount = 0
     private(set) var fetchedKeys: [VocabBookKey] = []
 
-    /// 앱 타깃의 비격리 async는 백그라운드에서 돈다 — 기록과 CoreData 훅이 테스트와 같은 메인에서 돌게 한다
+    /// 요구사항이 nonisolated라 메서드에도 적는다 — 기록과 CoreData 훅이 테스트와 같은 메인에서 돌게 한다
     @MainActor
     func fetchBooks() async throws -> [RemoteVocabBook] {
         fetchBooksCount += 1

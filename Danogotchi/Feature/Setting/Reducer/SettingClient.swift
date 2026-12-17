@@ -38,6 +38,10 @@ extension SettingClient {
             mailBody: {
                 String(localized: """
                 궁금하신 점이나 불편 사항을 편하게 남겨주세요.
+                
+                
+                
+                
                 -------------------
                 앱 버전: \(appEnv.appVersionDisplay)
                 기기: \(appEnv.deviceModel)

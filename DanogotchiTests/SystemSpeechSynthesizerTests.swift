@@ -4,6 +4,7 @@ import Foundation
 import Testing
 
 /// 음성 서비스는 CI 시뮬레이터에서 응답하지 않을 수 있으므로 소리 없이 상태만 확인하고 종료 전이는 delegate를 직접 호출한다
+@MainActor
 final class SystemSpeechSynthesizerTests {
     @Test func speakingTextStartsNilThenFollowsSpeakAndFinish() async {
         let synthesizer = SystemSpeechSynthesizer(playsAudio: false)

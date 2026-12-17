@@ -15,7 +15,7 @@ func hoursAgo(_ hours: Double) -> Date {
 }
 
 /// 컨테이너마다 모델을 다시 로드하면 같은 엔티티를 여러 NSEntityDescription이 주장한다는 경고가 난다.
-let testModel = NSPersistentContainer(name: "Model").managedObjectModel
+@MainActor let testModel = NSPersistentContainer(name: "Model").managedObjectModel
 
 /// 테스트마다 빈 스토어를 만든다. `CoreDataStack` 싱글턴은 건드리지 않는다.
 @MainActor
@@ -85,6 +85,7 @@ func stateAfterCare(_ state: PetState, _ stat: PetCareStat, _ now: Date) -> PetS
     }
 }
 
+// swiftlint:disable:next concurrency_escape_hatch - NSManagedObjectContext 상속에 필요, 메인에서만 씀
 final class FailingSaveContext: NSManagedObjectContext, @unchecked Sendable {
     var failsSave = false
 

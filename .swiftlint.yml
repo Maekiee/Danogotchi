@@ -90,6 +90,8 @@ force_cast: error
 force_try: error
 force_unwrapping: error
 implicitly_unwrapped_optional: error
+blanket_disable_command:          # 파일 전체 끄기 차단
+  severity: error
 
 # 기준 조정
 line_length:
@@ -105,9 +107,21 @@ colon:
   flexible_right_spacing: true   # 토큰 값 정렬 허용
 trailing_whitespace:
   ignores_empty_lines: true      # Xcode가 남기는 빈 줄 들여쓰기 허용
+modifier_order:                   # nonisolated를 접근 제어 뒤에 두는 SwiftFormat 순서에 맞춤
+  preferred_modifier_order: [override, acl, setterACL, isolation, dynamic, mutators, lazy, final, required, convenience, typeMethods, owned]
 
-# 레이어 의존 방향 — 위반 시 빌드 실패
+# 레이어 의존 방향·동시성 탈출구 — 위반 시 빌드 실패
 custom_rules:
+  concurrency_escape_hatch:
+    regex: '@unchecked\b|\bnonisolated\s*\(\s*unsafe\s*\)|@preconcurrency\b|\bassumeIsolated\b|\.detached\b|\bwithLockUnchecked\b|\buncheckedState\b|\bUncheckedSendable\b|@diagnose\b'
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "동시성 검사를 끄지 않는다 — 격리·Sendable·@concurrent로 고치고, 꼭 필요하면 swiftlint:disable:next에 이유를 적는다"
+    severity: error
+  lint_suppression_reason:
+    regex: 'swiftlint:disable(?!:next\s+(?!all\b)\w+\s+-\s+\S)'
+    excluded_match_kinds: [string]
+    message: "린트 끄기는 '// swiftlint:disable:next <규칙> - <이유>' 형식만 쓴다"
+    severity: error
   domain_framework_import:
     included: '/Danogotchi/Domain/'
     regex: '^import\s+(?!Foundation\b|CoreGraphics\b)\w+'

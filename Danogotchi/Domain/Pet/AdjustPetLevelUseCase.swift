@@ -1,6 +1,7 @@
 import Foundation
 
-protocol AdjustPetLevelUseCase {
+@MainActor
+protocol AdjustPetLevelUseCase: Sendable {
     /// 요구 경험치와 무관하게 레벨 변경, 펫이 없으면 nil
     func execute(delta: Int) throws -> PetActionResult?
 }

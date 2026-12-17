@@ -1,6 +1,7 @@
 import Foundation
 
-protocol CreatePetUseCase {
+@MainActor
+protocol CreatePetUseCase: Sendable {
     /// 온보딩 펫 생성, 이미 있으면 기존 펫 반환
     func execute(type: PetType, name: String) throws -> Pet?
 }

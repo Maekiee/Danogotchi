@@ -2,6 +2,7 @@
 import Foundation
 import Testing
 
+@MainActor
 final class AppearanceModeUseCaseTests {
     private final class RecordingAppearanceApplier: AppearanceApplying {
         private(set) var applied: [AppearanceMode] = []

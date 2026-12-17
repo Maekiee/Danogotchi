@@ -12,7 +12,7 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
     func addHistory(_ answer: QuizAnswer) throws {
         try context.performAndWait {
             let previousPolicy = context.mergePolicy
-            context.mergePolicy = NSErrorMergePolicy
+            context.mergePolicy = NSMergePolicy.error
             defer { context.mergePolicy = previousPolicy }
             do {
                 let value = answer.history

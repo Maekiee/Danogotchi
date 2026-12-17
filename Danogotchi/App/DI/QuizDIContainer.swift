@@ -2,6 +2,7 @@ import ComposableArchitecture
 import Foundation
 
 /// 학습 흐름의 클라이언트 조립
+@MainActor
 final class QuizDIContainer {
     private let dependencies: AppDependencies
 

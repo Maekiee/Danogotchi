@@ -1,6 +1,7 @@
 import ComposableArchitecture
 import Foundation
 
+@MainActor
 final class OnboardingDIContainer {
     private let dependencies: AppDependencies
 

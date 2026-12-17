@@ -3,6 +3,7 @@ import Foundation
 import OSLog
 
 /// Composition Root, 앱 스코프 인스턴스와 기능별 컨테이너 생성
+@MainActor
 final class AppDIContainer {
     private let dependencies: AppDependencies
     private let databasePreparer: DatabasePreparing

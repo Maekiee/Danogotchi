@@ -187,8 +187,7 @@ final class SearchThemeFeatureTests {
         #expect(fixture.state.selectedThemeURL == nil)
         await fixture.store.send(.submitButtonTapped)
         await fixture.settle()
-        let rawURLs = await fixture.save.rawURLs
-        #expect(rawURLs.isEmpty)
+        #expect(fixture.save.rawURLs.isEmpty)
         #expect(!fixture.state.isSaving)
     }
 
@@ -199,12 +198,11 @@ final class SearchThemeFeatureTests {
         await fixture.store.send(.submitButtonTapped)
         await fixture.store.send(.submitButtonTapped)
 
-        let rawURLs = await fixture.save.rawURLs
-        #expect(rawURLs == [image.themeImageUrl])
+        #expect(fixture.save.rawURLs == [image.themeImageUrl])
         #expect(fixture.state.isSaving)
         #expect(fixture.state.alert == nil)
 
-        await fixture.save.complete(.success(()))
+        fixture.save.complete(.success(()))
         await fixture.store.receive(\.delegate.themeSaved)
         #expect(!fixture.state.isSaving)
         #expect(fixture.state.alert == nil)
@@ -214,7 +212,7 @@ final class SearchThemeFeatureTests {
         let fixture = Fixture()
         await fixture.store.send(.imageTapped(image))
         await fixture.submitAndWaitForStart()
-        await fixture.save.complete(.failure(CocoaError(.fileWriteOutOfSpace)))
+        fixture.save.complete(.failure(CocoaError(.fileWriteOutOfSpace)))
         await fixture.store.waitUntil { !$0.isSaving }
 
         #expect(fixture.state.alert == failure)
@@ -223,10 +221,9 @@ final class SearchThemeFeatureTests {
 
         await fixture.store.send(.alert(.dismiss))
         await fixture.submitAndWaitForStart()
-        let rawURLs = await fixture.save.rawURLs
-        #expect(rawURLs == [image.themeImageUrl, image.themeImageUrl])
+        #expect(fixture.save.rawURLs == [image.themeImageUrl, image.themeImageUrl])
         #expect(fixture.state.isSaving)
-        await fixture.save.complete(.success(()))
+        fixture.save.complete(.success(()))
         await fixture.store.receive(\.delegate.themeSaved)
         #expect(!fixture.state.isSaving)
         #expect(fixture.state.alert == nil)
@@ -248,13 +245,13 @@ final class SearchThemeFeatureTests {
             )
         }
         let started = TestExpectation(description: "save started")
-        await save.setOnStart { started.fulfill() }
+        save.onStart = { started.fulfill() }
         store?.send(.submitButtonTapped)
         await fulfillment(of: [started], timeout: 2)
 
         // 화면이 닫혀 Store가 해제된 뒤 저장이 실패로 끝난다
         store = nil
-        await save.complete(.failure(URLError(.cancelled)))
+        save.complete(.failure(URLError(.cancelled)))
         try? await Task.sleep(nanoseconds: 200_000_000)
         #expect(reportCount.value == 0)
     }
@@ -317,7 +314,7 @@ private final class Fixture {
     /// 저장은 effect 안에서 시작되므로 시작될 때까지 기다린다
     func submitAndWaitForStart() async {
         let started = TestExpectation(description: "save started")
-        await save.setOnStart { started.fulfill() }
+        save.onStart = { started.fulfill() }
         await store.send(.submitButtonTapped)
         await fulfillment(of: [started], timeout: 2)
     }
@@ -369,14 +366,10 @@ private actor ControlledSearchRepository: SearchThemeRepository {
 }
 
 /// 저장 완료 시점을 테스트가 직접 정하도록 continuation을 붙잡아 둔다
-private actor ControlledSaveThemeUseCase: SaveThemeUseCase {
+private final class ControlledSaveThemeUseCase: SaveThemeUseCase {
     private(set) var rawURLs: [String] = []
     private var pending: CheckedContinuation<Void, Error>?
-    private var onStart: (@Sendable () -> Void)?
-
-    func setOnStart(_ handler: @escaping @Sendable () -> Void) {
-        onStart = handler
-    }
+    var onStart: (@Sendable () -> Void)?
 
     func execute(rawUrl: String) async throws {
         rawURLs.append(rawUrl)

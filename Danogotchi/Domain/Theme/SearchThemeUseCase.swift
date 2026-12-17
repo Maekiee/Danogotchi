@@ -1,6 +1,6 @@
 import Foundation
 
-protocol SearchThemeUseCase {
+protocol SearchThemeUseCase: Sendable {
     func execute(query: String, page: Int) async throws -> SearchPhotoEntity
 }
 

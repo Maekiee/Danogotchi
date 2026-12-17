@@ -5,6 +5,7 @@
     import UIKit
 
     /// UI 테스트 전용, 실행 인자로 첫 설치 상태 생성
+    @MainActor
     enum UITestingSupport {
         /// 첫 설치 상태로 초기화, AppDIContainer 생성 전 호출 필수
         static func resetIfRequested() {
@@ -109,7 +110,7 @@
             return FailingOnceEarnExperienceUseCase(wrapped: useCase)
         }
 
-        fileprivate static func solidImagePNG() -> Data? {
+        fileprivate nonisolated static func solidImagePNG() -> Data? {
             let size = CGSize(width: 10, height: 20)
             return UIGraphicsImageRenderer(size: size).image { context in
                 UIColor(red: 0.2, green: 0.45, blue: 0.75, alpha: 1).setFill()
@@ -118,7 +119,7 @@
         }
 
         /// 주제별 고정 UUID 단어 20개
-        static func vocabs(key: VocabBookKey) -> [Vocab] {
+        nonisolated static func vocabs(key: VocabBookKey) -> [Vocab] {
             let topicIndex = FixedRemoteVocabBookRepository.topics.firstIndex(of: key.topic) ?? 0
             return (1...20).compactMap { index in
                 UUID(uuidString: String(format: "00000000-0000-0000-%04ld-%012ld", topicIndex, index)).map {
@@ -167,6 +168,7 @@
         }
     }
 
+    // swiftlint:disable:next concurrency_escape_hatch - URLProtocol 상속에 필요, 바뀌는 상태 없음
     private final class StubImageURLProtocol: URLProtocol, @unchecked Sendable {
         static let host = "uitest.local"
 
@@ -189,14 +191,14 @@
     }
 
     private struct FixedWeatherUseCase: FetchCurrentWeatherUseCase {
-        @MainActor func getWeather() async throws -> CurrentWeather {
+        func getWeather() async throws -> CurrentWeather {
             CurrentWeather(cityName: "Seoul", temperature: 20, feelsLike: 20, humidity: 80,
                            weatherType: .rain, description: "rain", iconCode: "10d")
         }
     }
 
     private struct UnavailableWeatherUseCase: FetchCurrentWeatherUseCase {
-        @MainActor func getWeather() async throws -> CurrentWeather {
+        func getWeather() async throws -> CurrentWeather {
             throw URLError(.notConnectedToInternet)
         }
     }

@@ -1,6 +1,7 @@
 import Foundation
 
-protocol EarnExperienceUseCase {
+@MainActor
+protocol EarnExperienceUseCase: Sendable {
     func record(_ answer: QuizAnswer) throws -> Int
     func commit(earned: Int, correct: Int, total: Int) throws -> ExperienceGain
 }

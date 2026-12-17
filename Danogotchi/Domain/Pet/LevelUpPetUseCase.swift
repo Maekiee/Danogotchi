@@ -1,6 +1,7 @@
 import Foundation
 
-protocol LevelUpPetUseCase {
+@MainActor
+protocol LevelUpPetUseCase: Sendable {
     /// 정산 후 요구 경험치 충족 시 레벨업, 펫이 없으면 nil
     func execute() throws -> PetActionResult?
 }

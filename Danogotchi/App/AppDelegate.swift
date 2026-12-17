@@ -32,14 +32,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         let authOptions: UNAuthorizationOptions = [.alert, .badge, .sound]
         UNUserNotificationCenter.current().requestAuthorization(
             options: authOptions,
-            completionHandler: { _, _ in }
+            // 시스템이 메인 밖에서 부르므로 @Sendable이 없으면 실행 중 격리 검사에 걸림
+            completionHandler: { @Sendable _, _ in }
         )
         
         application.registerForRemoteNotifications()
         
         Messaging.messaging().delegate = self
         
-        Messaging.messaging().token { token, error in
+        Messaging.messaging().token { @Sendable token, error in
             if let error {
                 AppLogger.push.error("FCM 토큰 조회 실패: \(String(describing: error), privacy: .public)")
                 CrashReporter.record(error)
@@ -95,7 +96,7 @@ extension AppDelegate: UNUserNotificationCenterDelegate {}
 
 extension AppDelegate: MessagingDelegate {
     /// 디바이스 토큰 변경 수신
-    func messaging(_: Messaging, didReceiveRegistrationToken fcmToken: String?) {
+    nonisolated func messaging(_: Messaging, didReceiveRegistrationToken fcmToken: String?) {
         AppLogger.push.debug("FCM 등록 토큰 갱신 (수신: \(fcmToken != nil, privacy: .public))")
         
         let dataDict: [String: String] = ["token": fcmToken ?? ""]

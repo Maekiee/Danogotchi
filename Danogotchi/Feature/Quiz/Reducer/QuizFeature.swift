@@ -53,7 +53,7 @@ struct QuizFeature {
         fileprivate mutating func makeChoices() {
             @Dependency(\.withRandomNumberGenerator) var withRandomNumberGenerator
             guard let word else { return }
-            choices = withRandomNumberGenerator { generator in
+            choices = withRandomNumberGenerator { [quizData] generator in
                 var choices = quizData.allWord.filter { $0.id != word.id }
                     .shuffled(using: &generator).prefix(3).map(\.meaning)
                 choices.append(word.meaning)

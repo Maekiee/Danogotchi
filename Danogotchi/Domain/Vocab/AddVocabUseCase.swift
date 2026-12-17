@@ -1,6 +1,7 @@
 import Foundation
 
-protocol AddVocabUseCase {
+@MainActor
+protocol AddVocabUseCase: Sendable {
     func execute(word: String, meaning: String, partOfSpeech: PartOfSpeech) throws -> Vocab
 }
 

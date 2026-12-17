@@ -8,7 +8,8 @@ final class DefaultUserSettingsRepository: UserSettingsRepository {
         static let appearanceMode = "appearanceMode"
     }
 
-    private let defaults: UserDefaults
+    // swiftlint:disable:next concurrency_escape_hatch - UserDefaults는 스레드 안전하지만 SDK에 Sendable 표시가 없음
+    private nonisolated(unsafe) let defaults: UserDefaults
     private let themeImageFileNameBroadcaster = AsyncBroadcaster<String?>()
 
     init(defaults: UserDefaults = .standard) {

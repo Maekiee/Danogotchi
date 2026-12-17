@@ -31,7 +31,13 @@ enum CrashReporter {
         case petStage = "pet_stage"
     }
 
-    static var shouldRecord: (Error) -> Bool = { _ in true }
+    private static let recordRule = OSAllocatedUnfairLock<@Sendable (Error) -> Bool>(initialState: { _ in true })
+
+    /// 어느 스레드에서든 읽으므로 잠금으로 보호
+    static var shouldRecord: @Sendable (Error) -> Bool {
+        get { recordRule.withLock { $0 } }
+        set { recordRule.withLock { $0 = newValue } }
+    }
 
     /// 익명 설치 ID 설정, 기기 식별자·개인정보 사용 금지
     static func setUserID(_ id: String) {
@@ -43,7 +49,7 @@ enum CrashReporter {
     }
 
     /// 화면 breadcrumb와 current_screen 갱신, Amplitude 화면 조회 전송
-    static func screenDidAppear(_ name: String) {
+    @MainActor static func screenDidAppear(_ name: String) {
         log("screen: \(name)")
         #if DEBUG
             // SwiftUI 전환 전후 화면 진입 순서 비교용

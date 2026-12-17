@@ -1,6 +1,7 @@
 import Foundation
 
-protocol ToggleSaveVocabUseCase {
+@MainActor
+protocol ToggleSaveVocabUseCase: Sendable {
     /// 추천 단어 저장·해제 전환, 저장되면 true 반환
     func execute(vocab: Vocab) throws -> Bool
 }

@@ -1,8 +1,9 @@
 import Foundation
 
-protocol SetActiveBookUseCase {
+@MainActor
+protocol SetActiveBookUseCase: Sendable {
     /// 단어장 학습중 여부 변경, 받지 않은 단어장을 켜면 단어 저장
-    @MainActor func execute(key: VocabBookKey, isActive: Bool, loaded: [Vocab]) async throws
+    func execute(key: VocabBookKey, isActive: Bool, loaded: [Vocab]) async throws
 }
 
 final class DefaultSetActiveBookUseCase: SetActiveBookUseCase {
@@ -20,7 +21,6 @@ final class DefaultSetActiveBookUseCase: SetActiveBookUseCase {
         self.analytics = analytics
     }
 
-    @MainActor
     func execute(key: VocabBookKey, isActive: Bool, loaded: [Vocab]) async throws {
         if let book = try vocabBookRepository.readBookSummary(key: key) {
             try vocabBookRepository.setActive(id: book.id, isActive: isActive)

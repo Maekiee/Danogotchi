@@ -1,7 +1,7 @@
 import AVFoundation
 
-/// 앱에 하나만 두는 발음 재생기, 메인 스레드 전용이라 unchecked Sendable
-final class SystemSpeechSynthesizer: NSObject, SpeechSynthesizing, @unchecked Sendable {
+/// 앱에 하나만 두는 발음 재생기
+final class SystemSpeechSynthesizer: NSObject, SpeechSynthesizing {
     private let synthesizer = AVSpeechSynthesizer()
     private let broadcaster = AsyncBroadcaster<String?>()
     private let playsAudio: Bool
@@ -15,7 +15,7 @@ final class SystemSpeechSynthesizer: NSObject, SpeechSynthesizing, @unchecked Se
     }
 
     var speakingText: AsyncStream<String?> {
-        broadcaster.stream(current: { self.currentText })
+        broadcaster.stream(current: { [currentText] in currentText })
     }
 
     func speak(_ text: String) {
@@ -38,12 +38,13 @@ final class SystemSpeechSynthesizer: NSObject, SpeechSynthesizing, @unchecked Se
     }
 }
 
+/// 콜백 스레드가 문서에 정해져 있지 않아 메인으로 옮겨 처리
 extension SystemSpeechSynthesizer: AVSpeechSynthesizerDelegate {
-    func speechSynthesizer(_: AVSpeechSynthesizer, didFinish _: AVSpeechUtterance) {
-        update(nil)
+    nonisolated func speechSynthesizer(_: AVSpeechSynthesizer, didFinish _: AVSpeechUtterance) {
+        Task { @MainActor in update(nil) }
     }
 
-    func speechSynthesizer(_: AVSpeechSynthesizer, didCancel _: AVSpeechUtterance) {
-        update(nil)
+    nonisolated func speechSynthesizer(_: AVSpeechSynthesizer, didCancel _: AVSpeechUtterance) {
+        Task { @MainActor in update(nil) }
     }
 }

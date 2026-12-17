@@ -1,6 +1,7 @@
 import CoreData
 import OSLog
 
+@MainActor
 final class CoreDataStack {
     private let container: NSPersistentContainer
     private var isPrepared = false
@@ -18,7 +19,7 @@ final class CoreDataStack {
         self.willLoadStore = willLoadStore
         self.didLoadStore = didLoadStore
         container.viewContext.automaticallyMergesChangesFromParent = true
-        container.viewContext.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
+        container.viewContext.mergePolicy = NSMergePolicy.mergeByPropertyObjectTrump
     }
 
     func newBackgroundContext() -> NSManagedObjectContext {

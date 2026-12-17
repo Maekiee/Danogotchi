@@ -28,8 +28,7 @@ final class PersistenceFailureTests {
         try repository.setActive(id: first.id, isActive: true)
         // 실패 전에 구독을 등록해야 신호가 없었음을 확인할 수 있다
         let changes = repository.activeBookChanged
-        let unexpected = TestExpectation(description: "failed activation must not publish")
-        unexpected.isInverted = true
+        let unexpected = TestExpectation(description: "failed activation must not publish", isInverted: true)
         let observation = Task { for await _ in changes { unexpected.fulfill() } }
         context.failsSave = true
 

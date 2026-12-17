@@ -1,6 +1,7 @@
 import Foundation
 
-protocol IsActiveBookUseCase {
+@MainActor
+protocol IsActiveBookUseCase: Sendable {
     /// 단어장 학습중 여부, 받지 않은 단어장이면 false
     func execute(key: VocabBookKey) throws -> Bool
 }

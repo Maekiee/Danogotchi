@@ -1,6 +1,7 @@
 import Foundation
 
-protocol SaveThemeUseCase {
+@MainActor
+protocol SaveThemeUseCase: Sendable {
     /// 선택한 테마 이미지를 내려받아 저장
     func execute(rawUrl: String) async throws
 }

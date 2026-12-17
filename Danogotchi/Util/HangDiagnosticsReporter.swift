@@ -2,7 +2,7 @@ import Foundation
 import MetricKit
 
 /// MetricKit hang 진단을 Crashlytics non-fatal로 전송
-final class HangDiagnosticsReporter: NSObject, MXMetricManagerSubscriber {
+final class HangDiagnosticsReporter: NSObject, MXMetricManagerSubscriber, Sendable {
     static let shared = HangDiagnosticsReporter()
 
     override private init() {
