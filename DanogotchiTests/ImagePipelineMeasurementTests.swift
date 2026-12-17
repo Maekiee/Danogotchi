@@ -38,7 +38,7 @@ final class ImagePipelineMeasurementTests: XCTestCase {
     func test_after_cdnHEICDecodedWithImageDecoder() throws {
         let images = try fixtures(kind: "cdn", fileExtension: "heic")
         // 측정 전 확인: 앱이 쓰는 maxPixelSize 이하로 디코딩되는지
-        let first = try XCTUnwrap(ImageDecoder.decode(data: images[0], maxPixelSize: Self.maxPixelSize)?.cgImage)
+        let first = try XCTUnwrap(ImageDecoder.decode(data: images[0], maxPixelSize: Self.maxPixelSize))
         XCTAssertLessThanOrEqual(max(first.width, first.height), Self.maxPixelSize)
 
         measure(metrics: [XCTClockMetric(), XCTMemoryMetric()], options: measureOptions) {

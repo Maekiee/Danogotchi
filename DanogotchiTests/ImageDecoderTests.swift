@@ -1,7 +1,7 @@
 @testable import Danogotchi
+import Foundation
 import ImageIO
 import Testing
-import UIKit
 
 final class ImageDecoderTests {
     @Test func heicIsValidatedAndDownsampledToPixelLimit() throws {
@@ -13,7 +13,7 @@ final class ImageDecoderTests {
     }
 
     @Test func imageSmallerThanPixelLimitIsNotUpscaled() throws {
-        let image = try #require(ImageDecoder.decode(fileURL: themeFixtureURL("webp"), maxPixelSize: 640)?.cgImage)
+        let image = try #require(ImageDecoder.decode(fileURL: themeFixtureURL("webp"), maxPixelSize: 640))
         #expect(image.width == 320)
         #expect(image.height == 160)
         try assertPatternPixels(image)
@@ -25,7 +25,7 @@ final class ImageDecoderTests {
         let data = try Data(contentsOf: themeFixtureURL("heic"))
         try data.write(to: file)
         #expect(ImageDecoder.validate(data) == "heic")
-        let image = try #require(ImageDecoder.decode(fileURL: file, maxPixelSize: 80)?.cgImage)
+        let image = try #require(ImageDecoder.decode(fileURL: file, maxPixelSize: 80))
         #expect(image.width == 80)
         #expect(image.height == 40)
         try assertPatternPixels(image)
@@ -49,7 +49,7 @@ final class ImageDecoderTests {
     @Test func dataOverloadDownsamplesTheSameBytesWithoutAFile() throws {
         for fileExtension in ["heic", "webp"] {
             let data = try Data(contentsOf: themeFixtureURL(fileExtension))
-            let image = try #require(ImageDecoder.decode(data: data, maxPixelSize: 80)?.cgImage, "\(fileExtension)")
+            let image = try #require(ImageDecoder.decode(data: data, maxPixelSize: 80), "\(fileExtension)")
             #expect(image.width == 80, "\(fileExtension)")
             #expect(image.height == 40, "\(fileExtension)")
             try assertPatternPixels(image)
@@ -67,7 +67,7 @@ final class ImageDecoderTests {
         #expect(properties[kCGImagePropertyPixelWidth] as? Int == 320)
         #expect(properties[kCGImagePropertyPixelHeight] as? Int == 160)
 
-        let image = try #require(ImageDecoder.decode(fileURL: file, maxPixelSize: 80)?.cgImage)
+        let image = try #require(ImageDecoder.decode(fileURL: file, maxPixelSize: 80))
         #expect(image.width == 80)
         #expect(image.height == 40)
         try assertPatternPixels(image)

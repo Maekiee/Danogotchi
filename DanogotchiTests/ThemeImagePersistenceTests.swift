@@ -75,7 +75,7 @@ final class ThemeImagePersistenceTests {
         #expect(!FileManager.default.fileExists(atPath: fixture.previousFile.path))
         #expect(fixture.userInfo.currentThemeUrl == rawURL)
         let decoded = try #require(ImageDecoder.decode(fileURL: file, maxPixelSize: 4))
-        #expect(max(decoded.size.width, decoded.size.height) <= 4)
+        #expect(max(decoded.width, decoded.height) <= 4)
     }
 
     @Test func failedFirstFormatFallsBackAndPreservesOriginalQuery() async throws {

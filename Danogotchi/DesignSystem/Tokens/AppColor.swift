@@ -32,6 +32,7 @@ enum AppColor {
     static let outline = Color(ColorResource.outline)
     static let inverse = Color(ColorResource.inverse)
     static let onInverse = Color(ColorResource.onInverse)
+    static let imagePlaceholder = Color(ColorResource.imagePlaceholder)
     static let primary = ocean
     static let error = appRed
 
