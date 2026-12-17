@@ -5,6 +5,21 @@ struct CompleteQuizView: View {
     let store: StoreOf<CompleteQuizFeature>
 
     var body: some View {
+        // 글자가 커서 한 화면에 안 들어가면 스크롤한다
+        ViewThatFits(in: .vertical) {
+            content
+            ScrollView { content }
+                .scrollIndicators(.hidden)
+        }
+        .frame(maxWidth: .infinity)
+        .background(AppColor.background)
+        .onAppear {
+            CrashReporter.log("quiz: complete")
+            CrashReporter.screenDidAppear("CompleteQuizViewController")
+        }
+    }
+
+    private var content: some View {
         VStack(spacing: 0) {
             Text("학습 완료!")
                 .font(AppFont.display)
@@ -37,12 +52,6 @@ struct CompleteQuizView: View {
         }
         .padding(.horizontal, AppSpacing.space24)
         .padding(.bottom, AppSpacing.space24)
-        .frame(maxWidth: .infinity)
-        .background(AppColor.background)
-        .onAppear {
-            CrashReporter.log("quiz: complete")
-            CrashReporter.screenDidAppear("CompleteQuizViewController")
-        }
     }
 }
 

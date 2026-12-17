@@ -36,6 +36,7 @@ struct QuizResultCard: View {
                 .padding(.top, AppSpacing.space20)
                 .padding(.bottom, AppSpacing.space32)
         }
+        .centeredLinesAtAccessibilitySizes()
         .padding(.horizontal, AppSpacing.space24)
         .background(AppColor.surface, in: RoundedRectangle(cornerRadius: 30))
         .roundedBorder(AppColor.outline, width: AppBorder.regular, radius: 30)

@@ -20,6 +20,7 @@ struct CompleteActionButtonStyle: ButtonStyle {
             configuration.label
                 .font(AppFont.label)
                 .foregroundStyle(AppColor.textPrimary)
+                .centeredLinesAtAccessibilitySizes()
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -29,6 +30,8 @@ struct CompleteActionButtonStyle: ButtonStyle {
         label
             .font(AppFont.bodyEmphasis)
             .foregroundStyle(foreground)
+            .centeredLinesAtAccessibilitySizes()
+            .padding(AppSpacing.space8)
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(background, in: RoundedRectangle(cornerRadius: AppRadius.radius20))
             .roundedBorder(AppColor.outline, width: AppBorder.regular, radius: AppRadius.radius20)

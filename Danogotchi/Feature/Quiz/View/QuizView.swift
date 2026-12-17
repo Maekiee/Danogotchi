@@ -7,7 +7,7 @@ struct QuizView: View {
     var body: some View {
         VStack(spacing: 0) {
             Text(store.progressTitle)
-                .font(AppFont.font(.bold, size: 17))
+                .font(AppFont.scaled(.bold, size: 17, relativeTo: .headline))
                 .foregroundStyle(AppColor.textPrimary)
                 .accessibilityIdentifier("quiz.progressTitle")
                 .frame(maxWidth: .infinity)
@@ -22,24 +22,31 @@ struct QuizView: View {
                 .padding(.horizontal, AppSpacing.space24)
                 .padding(.top, AppSpacing.space16)
 
-            QuizQuestionCard(text: store.word?.word ?? "")
-                .frame(height: 160)
-                .padding(.horizontal, AppSpacing.space20)
-                .padding(.top, AppSpacing.space16)
+            ScrollView {
+                VStack(spacing: 0) {
+                    QuizQuestionCard(text: store.word?.word ?? "")
+                        .frame(minHeight: 160)
+                        .padding(.horizontal, AppSpacing.space20)
+                        .padding(.top, AppSpacing.space16)
 
-            VStack(spacing: AppSpacing.space12) {
-                ForEach(Array(store.choices.enumerated()), id: \.offset) { index, title in
-                    ChoiceButton(title: title, style: style(at: index)) {
-                        store.send(.choiceTapped(index))
+                    VStack(spacing: AppSpacing.space12) {
+                        ForEach(Array(store.choices.enumerated()), id: \.offset) { index, title in
+                            ChoiceButton(title: title, style: style(at: index)) {
+                                store.send(.choiceTapped(index))
+                            }
+                            .accessibilityIdentifier("quiz.choice.\(index)")
+                        }
                     }
-                    .accessibilityIdentifier("quiz.choice.\(index)")
+                    .disabled(!store.canAnswer)
+                    .padding(.horizontal, AppSpacing.space24)
+                    .padding(.top, 48)
+                    .padding(.bottom, AppSpacing.space24)
                 }
             }
-            .disabled(!store.canAnswer)
-            .padding(.horizontal, AppSpacing.space24)
-            .padding(.top, 48)
-
-            Spacer(minLength: AppSpacing.space24)
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicators(.hidden)
+            // 다음 문제는 맨 위에서 다시 보여 준다
+            .id(store.word?.id)
         }
         .background(AppColor.background)
         .onAppear {
@@ -56,6 +63,7 @@ struct QuizView: View {
             Image(systemName: "xmark")
                 .imageScale(.large)
                 .frame(width: 44, height: 44)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .tint(AppColor.textPrimary)
         .accessibilityIdentifier("quiz.close")

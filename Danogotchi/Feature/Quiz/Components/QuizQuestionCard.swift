@@ -4,11 +4,15 @@ import SwiftUI
 struct QuizQuestionCard: View {
     let text: String
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         Text(text)
             .font(AppFont.title1)
             .foregroundStyle(AppColor.black)
             .accessibilityIdentifier("quiz.question")
+            .centeredLinesAtAccessibilitySizes()
+            .padding(dynamicTypeSize.isAccessibilitySize ? AppSpacing.space16 : 0)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay(alignment: .topLeading) {
                 Circle()
