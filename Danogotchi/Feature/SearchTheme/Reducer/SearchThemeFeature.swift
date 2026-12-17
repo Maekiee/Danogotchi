@@ -61,9 +61,9 @@ struct SearchThemeFeature {
                 return search(&state, query: state.searchText, page: 1)
 
             case .endReached:
-                guard !state.isLoading, state.images.count < state.totalCount, let query = state.query else {
-                    return .none
-                }
+                // 실패 알림이 떠 있으면 요청하지 않아 실패가 저절로 되풀이되지 않는다
+                guard !state.isLoading, state.alert == nil,
+                      state.images.count < state.totalCount, let query = state.query else { return .none }
                 return search(&state, query: query, page: state.nextPage)
 
             case let .searchResponse(page, .success(entity)):
