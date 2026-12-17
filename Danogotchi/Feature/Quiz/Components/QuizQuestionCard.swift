@@ -11,8 +11,8 @@ struct QuizQuestionCard: View {
             .font(AppFont.title1)
             .foregroundStyle(AppColor.black)
             .accessibilityIdentifier("quiz.question")
-            .centeredLinesAtAccessibilitySizes()
-            .padding(dynamicTypeSize.isAccessibilitySize ? AppSpacing.space16 : 0)
+            .centeredLinesWhenEnlarged()
+            .padding(dynamicTypeSize > .large ? AppSpacing.space16 : 0)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay(alignment: .topLeading) {
                 Circle()

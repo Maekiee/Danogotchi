@@ -28,8 +28,8 @@ private struct ChoiceButtonStyle: ButtonStyle {
         configuration.label
             .font(AppFont.title2)
             .foregroundStyle(style == .idle ? AppColor.textPrimary : .white)
-            .centeredLinesAtAccessibilitySizes()
-            .padding(dynamicTypeSize.isAccessibilitySize ? AppSpacing.space8 : 0)
+            .centeredLinesWhenEnlarged()
+            .padding(dynamicTypeSize > .large ? AppSpacing.space8 : 0)
             .frame(maxWidth: .infinity, minHeight: 48)
             .background(background, in: RoundedRectangle(cornerRadius: AppRadius.radius20))
             .roundedBorder(AppColor.outline, width: AppBorder.regular, radius: AppRadius.radius20)

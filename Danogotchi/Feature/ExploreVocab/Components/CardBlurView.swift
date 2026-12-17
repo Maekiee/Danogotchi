@@ -31,12 +31,12 @@ struct CardBlurView: View {
                         stats
                     }
                 }
-                .frame(height: 142)
             }
         }
         .padding(.horizontal, 18)
         .padding(.top, 18)
         .padding(.bottom, 20)
+        .frame(height: dynamicTypeSize.isAccessibilitySize ? nil : 180)
         .frame(maxWidth: .infinity)
         // 사진 위 오버레이라 라이트·다크에서 같게 보이도록 라이트로 고정
         .background {

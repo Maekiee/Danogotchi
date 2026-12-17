@@ -73,7 +73,7 @@ struct PetView: View {
             Text(pet.name)
                 .font(AppFont.title1)
                 .foregroundStyle(AppColor.textPrimary)
-                .centeredLinesAtAccessibilitySizes()
+                .centeredLinesWhenEnlarged()
                 .accessibilityIdentifier("pet.name")
 
             condition(info)

@@ -12,7 +12,7 @@ struct ToastModifier: ViewModifier {
                     Text(message)
                         .font(AppFont.footnote)
                         .foregroundStyle(.white)
-                        .centeredLinesAtAccessibilitySizes()
+                        .centeredLinesWhenEnlarged()
                         .padding(.vertical, AppSpacing.space12)
                         .padding(.horizontal, AppSpacing.space16)
                         .background(.black.opacity(0.8), in: RoundedRectangle(cornerRadius: AppRadius.radius8))

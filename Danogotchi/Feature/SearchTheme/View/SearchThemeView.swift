@@ -99,7 +99,7 @@ struct SearchThemeView: View {
                 Text("검색 결과가 없습니다")
                     .font(AppFont.footnote)
                     .foregroundStyle(AppColor.textPrimary)
-                    .centeredLinesAtAccessibilitySizes()
+                    .centeredLinesWhenEnlarged()
                     .padding(.horizontal, AppSpacing.space20)
             }
             if store.isSaving {

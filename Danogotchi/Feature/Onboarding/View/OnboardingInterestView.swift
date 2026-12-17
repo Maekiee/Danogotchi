@@ -31,13 +31,12 @@ struct OnboardingInterestView: View {
                 .font(AppFont.footnote)
                 .foregroundStyle(AppColor.textSecondary)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, AppSpacing.space24)
     }
 
     private var topics: some View {
         ScrollView {
-            VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
                 // 접근성 글자 크기에서는 제목이 길어 주제와 함께 스크롤한다
                 if dynamicTypeSize.isAccessibilitySize { header }
                 FlowLayout(spacing: AppSpacing.space8, lineSpacing: AppSpacing.space12) {

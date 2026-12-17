@@ -79,7 +79,7 @@ private extension PhotoThemeView {
             Text("배경으로 쓸 사진을 골라주세요")
                 .font(AppFont.body)
                 .foregroundColor(AppColor.textSecondary)
-                .centeredLinesAtAccessibilitySizes()
+                .centeredLinesWhenEnlarged()
         }
         .padding(.horizontal, AppSpacing.space20)
     }
@@ -122,7 +122,7 @@ private struct CapsuleLabel: View {
     var body: some View {
         Text(title)
             .font(AppFont.title3)
-            .centeredLinesAtAccessibilitySizes()
+            .centeredLinesWhenEnlarged()
             .padding(AppSpacing.space8)
             .frame(maxWidth: .infinity, minHeight: 48)
             .foregroundColor(foreground)
