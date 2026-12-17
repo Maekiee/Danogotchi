@@ -131,7 +131,7 @@ private struct CapsuleLabel: View {
             } withDependencies: {
                 $0.photoThemeClient.save = { _, _ in }
                 $0.photoThemeClient.reportError = { _ in }
-                $0.photoThemeClient.previewPixelSize = 2556
+                $0.photoThemeClient.previewPixelSize = { 2556 }
             },
             targetAspectRatio: 1179 / 2556
         )

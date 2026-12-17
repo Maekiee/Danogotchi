@@ -10,7 +10,6 @@ final class AppFeatureTests {
         let errors = LockIsolated<[NSError]>([])
         let failure = DatabasePreparationError(stage: .seed, underlying: CocoaError(.fileWriteOutOfSpace))
         let container = AppDIContainer(
-            screenPixelSize: CGSize(width: 1179, height: 2556),
             databasePreparer: FailingDatabasePreparer(error: failure),
             reportError: { error in errors.withValue { $0.append(error as NSError) } }
         )

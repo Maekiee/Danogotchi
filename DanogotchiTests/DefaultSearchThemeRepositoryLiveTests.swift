@@ -22,7 +22,7 @@ final class DefaultSearchThemeRepositoryLiveTests {
             apiClient: apiClient,
             storage: ImageFileStorage(directoryName: "ThemeImage", fileManager: RootedFileManager(root: root)),
             userSettings: settings,
-            targetPixelSize: CGSize(width: 1179, height: 2556)
+            targetPixelSize: { CGSize(width: 1179, height: 2556) }
         )
         try await themeRepository.replace(rawUrl: photo.urls.raw)
 

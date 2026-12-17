@@ -63,12 +63,11 @@ struct PhotoThemeFeature {
                 guard let item = state.pickedItem else { return .none }
                 state.isLoading = true
 
-                let maxPixelSize = client.previewPixelSize
-                return .run { send in
+                return .run { [client] send in
                     guard let data = try await item.loadTransferable(type: Data.self) else {
                         throw PhotoThemeError.transferFailed
                     }
-                    let image = ImageDecoder.decode(data: data, maxPixelSize: maxPixelSize)
+                    let image = await ImageDecoder.decode(data: data, maxPixelSize: client.previewPixelSize())
                     await send(.imageLoaded(data: data, image: image))
                 } catch: { error, send in
                     await send(.imageLoadFailed(error))

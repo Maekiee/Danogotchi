@@ -3,7 +3,7 @@ import Foundation
 /// 앱 스코프 공유 인스턴스, 상태를 가진 리포지토리만 공유
 @MainActor
 struct AppDependencies {
-    let screenPixelSize: CGSize
+    let screenSize: ScreenSize
     let coreDataStack: CoreDataStack
     let apiClient: ApiClient
     let speechSynthesizer: SpeechSynthesizing
@@ -32,7 +32,7 @@ extension AppDependencies {
             apiClient: apiClient,
             storage: themeImageStorage,
             userSettings: userSettingsRepository,
-            targetPixelSize: screenPixelSize
+            targetPixelSize: { [screenSize] in screenSize.pixels }
         )
     }
 

@@ -7,7 +7,7 @@ import XCTest
 final class ImagePipelineMeasurementTests: XCTestCase {
     /// CDN 픽스처를 받은 화면 크기 — iPhone 17 Pro nativeBounds
     private static let screenPixelSize = CGSize(width: 1206, height: 2622)
-    /// 앱과 같은 규칙: MainDIContainer.backgroundMaxPixelSize = Int(screenPixelSize.height)
+    /// 앱과 같은 규칙: MainDIContainer.backgroundMaxPixelSize = 화면 픽셀 높이
     private static let maxPixelSize = Int(screenPixelSize.height)
     private static let imageCount = 5
 

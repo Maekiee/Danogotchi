@@ -6,7 +6,7 @@ import UIKit
 
 class AppDelegate: UIResponder, UIApplicationDelegate {
     /// UI 테스트 초기화 뒤에 만들어야 해서 didFinishLaunching에서 처음 읽는다
-    private(set) lazy var container = AppDIContainer(screenPixelSize: UIScreen.main.nativeBounds.size)
+    private(set) lazy var container = AppDIContainer()
     /// 클라이언트를 넣은 뒤, 루트 화면이 처음 읽을 때 만든다
     private(set) lazy var store = Store(initialState: AppFeature.State()) { AppFeature() }
 
