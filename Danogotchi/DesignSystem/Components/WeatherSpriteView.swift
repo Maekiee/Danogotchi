@@ -14,7 +14,7 @@ struct WeatherSpriteView: View {
     private var sprite: SpriteSheetView? {
         guard let manifest = WeatherSpriteSheet.manifest,
               let info = manifest.clip(type),
-              let sheet = UIImage(named: Self.sheetName)?.cgImage else {
+              let sheet = SpriteSheetLoader.sheet(named: Self.sheetName) else {
             AppLogger.ui.error("날씨 스프라이트 로드 실패 — clip: \(type.rawValue, privacy: .public)")
             return nil
         }
