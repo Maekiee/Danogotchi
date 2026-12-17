@@ -126,7 +126,6 @@ struct PetView: View {
     }
 
     /// 체력 하트와 기분
-    @ViewBuilder
     private func condition(_ info: PetDisplayInfo) -> some View {
         let pet = info.pet
         let hearts = HeartBarView(hearts: info.hearts)
@@ -137,22 +136,19 @@ struct PetView: View {
             .font(AppFont.headline)
             .foregroundStyle(AppColor.textSecondary)
             .accessibilityIdentifier("pet.mood")
-        let row = HStack(spacing: AppSpacing.space12) {
-            hearts
-            Spacer(minLength: 0)
-            mood
-        }
         // 기본보다 큰 글자에서 한 줄에 못 놓으면 하트 아래에 둔다
-        if dynamicTypeSize > .large {
-            ViewThatFits(in: .horizontal) {
-                row
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: AppSpacing.space12) {
+                hearts
+                Spacer(minLength: 0)
+                mood
+            }
+            if dynamicTypeSize > .large {
                 VStack(spacing: AppSpacing.space12) {
                     hearts
                     mood.multilineTextAlignment(.center)
                 }
             }
-        } else {
-            row
         }
     }
 

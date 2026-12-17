@@ -37,10 +37,7 @@ struct PhotoThemeView: View {
                 }
             }
         }
-        .overlay(alignment: .bottom) {
-            // 사진을 고른 뒤에는 버튼이 자를 사진을 많이 가리지 않게 한다
-            bottomBar.dynamicTypeSize(...(store.previewImage == nil ? .accessibility5 : .accessibility1))
-        }
+        .overlay(alignment: .bottom) { bottomBar }
         .onAppear {
             CrashReporter.screenDidAppear("PhotoThemeView")
             store.send(.appeared)
@@ -114,6 +111,8 @@ private extension PhotoThemeView {
         }
         .padding(.horizontal, AppSpacing.space20)
         .padding(.bottom, AppSpacing.space20)
+        // 사진을 고른 뒤에는 버튼이 자를 사진을 많이 가리지 않게 한다
+        .dynamicTypeSize(...(store.previewImage == nil ? .accessibility5 : .accessibility1))
     }
 }
 
