@@ -9,10 +9,10 @@ struct QuizFeature {
         enum Phase: Equatable {
             case acceptingAnswer
             /// 저장 중이거나 저장에 실패한 답
-            case answerFailed(PendingAnswer)
+            case unsavedAnswer(PendingAnswer)
             case answered
             /// 결과 저장 중이거나 저장에 실패함
-            case commitFailed
+            case unsavedResult
             case completed
             case ended
         }
@@ -106,7 +106,7 @@ struct QuizFeature {
                 ), in: &state)
 
             case let .recordResponse(.success(earned)):
-                guard case let .answerFailed(pending) = state.phase else { return .none }
+                guard case let .unsavedAnswer(pending) = state.phase else { return .none }
                 state.earnedExperience += earned
                 if pending.answer.history.isCorrect {
                     state.correctCount += 1
@@ -122,7 +122,7 @@ struct QuizFeature {
                 .cancellable(id: CancelID.advance, cancelInFlight: true)
 
             case let .recordResponse(.failure(error)):
-                guard case .answerFailed = state.phase else { return .none }
+                guard case .unsavedAnswer = state.phase else { return .none }
                 state.alert = .saveFailure(isRetryable: Self.isRetryable(error))
                 return .none
 
@@ -136,7 +136,7 @@ struct QuizFeature {
                 return .none
 
             case let .commitResponse(.success(experience)):
-                guard state.phase == .commitFailed else { return .none }
+                guard state.phase == .unsavedResult else { return .none }
                 state.phase = .completed
                 let result = QuizResult(correct: state.correctCount, total: state.quizData.words.count,
                                         incorrectWords: state.incorrectWords, experience: experience)
@@ -151,7 +151,7 @@ struct QuizFeature {
                 }
 
             case let .commitResponse(.failure(error)):
-                guard state.phase == .commitFailed else { return .none }
+                guard state.phase == .unsavedResult else { return .none }
                 state.alert = .saveFailure(isRetryable: Self.isRetryable(error))
                 return .none
 
@@ -160,8 +160,8 @@ struct QuizFeature {
 
             case .alert(.presented(.retryTapped)):
                 switch state.phase {
-                case let .answerFailed(pending): return save(pending, in: &state)
-                case .commitFailed: return commit(&state)
+                case let .unsavedAnswer(pending): return save(pending, in: &state)
+                case .unsavedResult: return commit(&state)
                 default: return .none
                 }
 
@@ -177,14 +177,14 @@ struct QuizFeature {
     }
 
     private func save(_ pending: State.PendingAnswer, in state: inout State) -> Effect<Action> {
-        state.phase = .answerFailed(pending)
+        state.phase = .unsavedAnswer(pending)
         return .run { [client] send in
             await send(.recordResponse(Result { try await client.record(pending.answer) }))
         }
     }
 
     private func commit(_ state: inout State) -> Effect<Action> {
-        state.phase = .commitFailed
+        state.phase = .unsavedResult
         return .run { [client, earned = state.earnedExperience, correct = state.correctCount,
                        total = state.quizData.words.count] send in
                 await send(.commitResponse(Result { try await client.commit(earned, correct, total) }))

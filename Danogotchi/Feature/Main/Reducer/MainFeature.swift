@@ -3,7 +3,7 @@ import ComposableArchitecture
 /// 메인: 단어 둘러보기와 거기서 전체 화면으로 여는 흐름들
 @Reducer
 struct MainFeature {
-    @Reducer(state: .equatable)
+    @Reducer
     enum Destination {
         case library(LibraryFlowFeature)
         case setting(SettingFlowFeature)
@@ -66,3 +66,5 @@ struct MainFeature {
         .ifLet(\.$destination, action: \.destination)
     }
 }
+
+extension MainFeature.Destination.State: Equatable {}
