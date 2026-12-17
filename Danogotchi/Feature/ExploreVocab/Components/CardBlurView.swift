@@ -15,12 +15,12 @@ struct CardBlurView: View {
 
     var body: some View {
         Group {
-            // 접근성 글자 크기에서는 겹치지 않게 위에서 아래로 쌓는다
             if dynamicTypeSize.isAccessibilitySize {
-                VStack(spacing: AppSpacing.space12) {
-                    controls
-                    words
-                    stats
+                // 긴 단어가 주어진 높이를 넘으면 글자를 줄인다
+                ViewThatFits(in: .vertical) {
+                    stacked
+                    stacked.dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                    stacked.dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 }
             } else {
                 ZStack {
@@ -45,6 +45,15 @@ struct CardBlurView: View {
                 .environment(\.colorScheme, .light)
         }
         .clipShape(RoundedRectangle(cornerRadius: AppRadius.radius20))
+    }
+
+    /// 접근성 글자 크기에서 겹치지 않게 위에서 아래로 쌓은 배치
+    private var stacked: some View {
+        VStack(spacing: AppSpacing.space12) {
+            controls
+            words
+            stats
+        }
     }
 
     private var words: some View {

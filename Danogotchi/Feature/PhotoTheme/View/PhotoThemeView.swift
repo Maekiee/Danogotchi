@@ -37,7 +37,10 @@ struct PhotoThemeView: View {
                 }
             }
         }
-        .overlay(alignment: .bottom) { bottomBar }
+        .overlay(alignment: .bottom) {
+            // 사진을 고른 뒤에는 버튼이 자를 사진을 많이 가리지 않게 한다
+            bottomBar.dynamicTypeSize(...(store.previewImage == nil ? .accessibility5 : .accessibility1))
+        }
         .onAppear {
             CrashReporter.screenDidAppear("PhotoThemeView")
             store.send(.appeared)

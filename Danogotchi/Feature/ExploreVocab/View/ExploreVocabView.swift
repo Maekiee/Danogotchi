@@ -115,6 +115,8 @@ struct ExploreVocabView: View {
             onSaveTap: { store.send(.saveButtonTapped(item)) }
         )
         .padding(.horizontal, AppSpacing.space16)
+        // 큰 글자에서 길어진 카드가 위아래 버튼 밑으로 들어가지 않게 한다
+        .padding(.vertical, 128)
     }
 
     /// 메인 스레드 밖에서 디코드한 뒤 교차 전환으로 바꾼다

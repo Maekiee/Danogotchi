@@ -2,6 +2,8 @@ import ComposableArchitecture
 import SwiftUI
 
 struct OnboardingPetNameView: View {
+    private static let fieldsID = "fields"
+
     @Bindable var store: StoreOf<OnboardingPetNameFeature>
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// 온보딩이 아직 보이는 단계인지
@@ -10,10 +12,14 @@ struct OnboardingPetNameView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if dynamicTypeSize.isAccessibilitySize {
-                ScrollView { fields }
-                    .scrollBounceBehavior(.basedOnSize)
-                    .scrollIndicators(.hidden)
-                    .padding(.bottom, AppSpacing.space20)
+                ScrollViewReader { proxy in
+                    ScrollView { fields.id(Self.fieldsID) }
+                        .scrollBounceBehavior(.basedOnSize)
+                        .scrollIndicators(.hidden)
+                        // 작은 기기에서 키보드에 밀린 오류 문구를 보여 준다
+                        .onChange(of: store.errorMessage) { proxy.scrollTo(Self.fieldsID, anchor: .bottom) }
+                }
+                .padding(.bottom, AppSpacing.space20)
             } else {
                 fields
                 Spacer(minLength: AppSpacing.space20)
