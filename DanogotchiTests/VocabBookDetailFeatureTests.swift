@@ -122,6 +122,28 @@ final class VocabBookDetailFeatureTests {
         #expect(fixture.remote.fetchedKeys.isEmpty, "읽어 둔 단어를 넘겨 서버를 다시 읽지 않는다")
     }
 
+    /// 단어 읽기가 끝나지 않아도 저장해야 바로 뒤로 가도 잃지 않는다
+    @Test(arguments: [true, false])
+    func startLearningOnDownloadedBookDoesNotWaitForWords(tapsFirst: Bool) async throws {
+        let fixture = try Fixture(key: travelA1, state: VocabBookDetailFeature.State(key: travelA1, isLoadingWords: true))
+        if tapsFirst { await fixture.store.send(.startLearningTapped) }
+        await fixture.store.send(.activeResponse(.success(false)))
+        if !tapsFirst { await fixture.store.send(.startLearningTapped) }
+        await fixture.store.waitUntil { !$0.isChangingActive }
+
+        #expect(fixture.state.isLoadingWords)
+        #expect(fixture.state.isActive)
+        #expect(fixture.state.pendingActive == nil)
+        #expect(try (fixture.books.readActiveBooks().map(\.id)) == [fixture.travel.id])
+    }
+
+    @Test func moreMenuDoesNotOpenWithOldWordWhileReloading() async throws {
+        let key = VocabBookKey(topic: .myBook, level: nil)
+        let fixture = try Fixture(key: key, state: VocabBookDetailFeature.State(key: key, isLoadingWords: true))
+        await fixture.store.send(.moreTapped(makeQuizWords(1)[0]))
+        #expect(fixture.state.menu == nil)
+    }
+
     @Test func serverReadFailureAlerts() async throws {
         let fixture = try Fixture(key: businessA1)
         fixture.remote.vocabsError = URLError(.notConnectedToInternet)

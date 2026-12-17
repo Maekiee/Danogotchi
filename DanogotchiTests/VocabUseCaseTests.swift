@@ -71,17 +71,17 @@ final class VocabUseCaseTests {
         #expect(try await (Set(sut.useCase.executeActive().map(\.word.id))) == [copy.id, own.id])
     }
 
-    @Test("isActiveBook은 학습중 단어장일때만 true다") func isActiveBookIsTrueOnlyForActiveBook() throws {
+    @Test("isActiveBook은 학습중이면 true 받지 않은 단어장이면 nil이다") func isActiveBookIsTrueForActiveAndNilForUndownloaded() throws {
         let sut = makeSUT()
         let travel = try sut.books.createBook(title: "여행", bookType: .travel, level: .a1)
         _ = try sut.books.createBook(title: "감정", bookType: .emotion, level: .a1)
         try sut.books.setActive(id: travel.id, isActive: true)
         let useCase = DefaultIsActiveBookUseCase(vocabBookRepository: sut.books)
 
-        #expect(try useCase.execute(key: travelA1))
-        #expect(try !(useCase.execute(key: VocabBookKey(topic: .emotion, level: .a1))))
-        #expect(try !(useCase.execute(key: lifeA1)))
-        #expect(try !(useCase.execute(key: VocabBookKey(topic: .travel, level: .a2))))
+        #expect(try useCase.execute(key: travelA1) == true)
+        #expect(try useCase.execute(key: VocabBookKey(topic: .emotion, level: .a1)) == false)
+        #expect(try useCase.execute(key: lifeA1) == nil)
+        #expect(try useCase.execute(key: VocabBookKey(topic: .travel, level: .a2)) == nil)
     }
 
     @Test("setActive는 단어장마다 독립적으로 켜고 끈다") func setActiveTogglesEachBookIndependently() throws {
