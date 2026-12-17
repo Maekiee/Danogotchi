@@ -7,6 +7,8 @@ struct PhotoThemeView: View {
     var store: StoreOf<PhotoThemeFeature>
     let targetAspectRatio: CGFloat
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
@@ -21,6 +23,11 @@ struct PhotoThemeView: View {
                 .ignoresSafeArea()
             } else {
                 emptyState
+                    .frame(maxHeight: .infinity)
+                    // 접근성 글자 크기에서는 안내가 아래 버튼과 겹치지 않게 버튼 자리를 비운다
+                    .safeAreaInset(edge: .bottom) {
+                        if dynamicTypeSize.isAccessibilitySize { bottomBar.hidden() }
+                    }
             }
 
             if store.isLoading || store.isSaving {
@@ -72,7 +79,9 @@ private extension PhotoThemeView {
             Text("배경으로 쓸 사진을 골라주세요")
                 .font(AppFont.body)
                 .foregroundColor(AppColor.textSecondary)
+                .centeredLinesAtAccessibilitySizes()
         }
+        .padding(.horizontal, AppSpacing.space20)
     }
 
     var bottomBar: some View {
@@ -113,6 +122,8 @@ private struct CapsuleLabel: View {
     var body: some View {
         Text(title)
             .font(AppFont.title3)
+            .centeredLinesAtAccessibilitySizes()
+            .padding(AppSpacing.space8)
             .frame(maxWidth: .infinity, minHeight: 48)
             .foregroundColor(foreground)
             .background(background)

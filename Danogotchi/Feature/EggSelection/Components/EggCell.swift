@@ -16,6 +16,9 @@ struct EggCell: View {
                 Text("준비중")
                     .font(AppFont.label)
                     .foregroundStyle(AppColor.gray60)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .padding(.horizontal, AppSpacing.space8)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
