@@ -12,8 +12,8 @@ enum AppColor {
     static let ocean = Color(ColorResource.ocean)
     static let grass = Color(ColorResource.grass)
 
-    static let white = Color(ColorResource.white)
-    static let black = Color(ColorResource.black)
+    static let white = Color(ColorResource.paletteWhite)
+    static let black = Color(ColorResource.paletteBlack)
     static let gray15 = Color(ColorResource.gray15)
     static let gray30 = Color(ColorResource.gray30)
     static let gray45 = Color(ColorResource.gray45)
