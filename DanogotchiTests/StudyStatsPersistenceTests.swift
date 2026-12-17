@@ -132,10 +132,8 @@ final class StudyStatsPersistenceTests {
         context.failsSave = true
         #expect(throws: Error.self) { try useCase.commit(earned: earned, correct: 1, total: 1) }
         #expect(analytics.events.isEmpty, "저장 실패면 퀴즈 완료를 기록하지 않는다")
-        // 집계는 회차를 쓰지 않으므로 저장소가 읽은 회차·답변으로 확인
-        let records = try await history.fetchStatsRecords()
-        #expect(records.sessions.count == 1)
-        #expect(records.histories.count == 1)
+        #expect(try (context.count(for: QuizSessionEntity.fetchRequest())) == 1)
+        #expect(try await (history.fetchAllHistory().count) == 1)
         context.failsSave = false
         _ = try useCase.commit(earned: earned, correct: 1, total: 1)
         #expect(try await (history.fetchAllHistory().count) == 1)
