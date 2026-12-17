@@ -8,6 +8,8 @@ struct VocabBookDetailFeature {
         let key: VocabBookKey
         var words: [VocabDisplayInfo] = []
         var isActive = false
+        /// 받은 단어장은 단어 읽기를 기다리지 않고 학습중을 바꾼다
+        var isDownloaded = false
         var isLoadingWords = false
         /// 학습중 켜기·끄기를 처리하는 중
         var isChangingActive = false
@@ -25,7 +27,7 @@ struct VocabBookDetailFeature {
     enum Action {
         case appeared
         case wordsResponse(Result<[VocabDisplayInfo], Error>)
-        case activeResponse(Result<Bool, Error>)
+        case activeResponse(Result<Bool?, Error>)
         case startLearningTapped
         case setActiveResponse(Result<Bool, Error>)
         case saveTapped(Vocab)
@@ -78,13 +80,12 @@ struct VocabBookDetailFeature {
                     client.reportError(error)
                     state.alert = .notice(TextState("단어를 불러오지 못했어요. 다시 시도해주세요."))
                 }
-                guard let isActive = state.pendingActive else { return .none }
-                state.pendingActive = nil
-                return setActive(isActive, state)
+                return applyPendingActive(&state)
 
             case let .activeResponse(.success(isActive)):
-                state.isActive = isActive
-                return .none
+                state.isActive = isActive ?? false
+                state.isDownloaded = isActive != nil
+                return state.isDownloaded ? applyPendingActive(&state) : .none
 
             case let .activeResponse(.failure(error)):
                 client.reportError(error)
@@ -95,7 +96,7 @@ struct VocabBookDetailFeature {
                 guard !state.isChangingActive else { return .none }
                 state.isChangingActive = true
                 // 읽는 중인 단어를 기다려 서버를 다시 읽지 않는다
-                guard !state.isLoadingWords else {
+                guard !state.isLoadingWords || state.isDownloaded else {
                     state.pendingActive = !state.isActive
                     return .none
                 }
@@ -124,6 +125,8 @@ struct VocabBookDetailFeature {
                 return .none
 
             case let .moreTapped(vocab):
+                // 다시 읽는 동안 보이는 옛 단어로 수정 폼을 열지 않는다
+                guard !state.isLoadingWords else { return .none }
                 state.menu = .wordMenu(for: vocab)
                 state.menuVocabID = vocab.id
                 return .none
@@ -157,6 +160,13 @@ struct VocabBookDetailFeature {
         }
         .ifLet(\.$alert, action: \.alert)
         .ifLet(\.$menu, action: \.menu)
+    }
+
+    /// 미뤄 둔 학습중 값이 있으면 적용
+    private func applyPendingActive(_ state: inout State) -> Effect<Action> {
+        guard let isActive = state.pendingActive else { return .none }
+        state.pendingActive = nil
+        return setActive(isActive, state)
     }
 
     private func setActive(_ isActive: Bool, _ state: State) -> Effect<Action> {

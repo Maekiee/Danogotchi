@@ -6,7 +6,8 @@ import Foundation
 struct VocabBookDetailClient {
     /// 받아 둔 단어(loaded)가 있으면 서버를 다시 읽지 않는다
     var fetchWords: @MainActor @Sendable (_ key: VocabBookKey, _ loaded: [Vocab]) async throws -> [VocabDisplayInfo]
-    var isActive: @MainActor @Sendable (_ key: VocabBookKey) throws -> Bool
+    /// 받지 않은 단어장이면 nil
+    var isActive: @MainActor @Sendable (_ key: VocabBookKey) throws -> Bool?
     var setActive: @MainActor @Sendable (_ key: VocabBookKey, _ isActive: Bool, _ loaded: [Vocab]) async throws -> Void
     /// 바꾼 뒤의 저장 여부를 돌려준다
     var toggleSave: @MainActor @Sendable (_ vocab: Vocab) throws -> Bool

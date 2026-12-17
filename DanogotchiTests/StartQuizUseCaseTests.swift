@@ -4,29 +4,29 @@ import Testing
 
 @MainActor
 final class StartQuizUseCaseTests {
-    @Test func startWithoutActiveBookHasNoWords() throws {
-        guard case .noWords = try startQuiz(wordCount: nil) else {
+    @Test func startWithoutActiveBookHasNoWords() async throws {
+        guard case .noWords = try await startQuiz(wordCount: nil) else {
             Issue.record("No active book")
             return
         }
     }
 
-    @Test func startWithEmptyActiveBookHasNoWords() throws {
-        guard case .noWords = try startQuiz(wordCount: 0) else {
+    @Test func startWithEmptyActiveBookHasNoWords() async throws {
+        guard case .noWords = try await startQuiz(wordCount: 0) else {
             Issue.record("Empty book")
             return
         }
     }
 
-    @Test func startWithThreeWordsIsNotEnough() throws {
-        guard case .notEnoughWords = try startQuiz(wordCount: 3) else {
+    @Test func startWithThreeWordsIsNotEnough() async throws {
+        guard case .notEnoughWords = try await startQuiz(wordCount: 3) else {
             Issue.record("Three words cannot start")
             return
         }
     }
 
-    @Test func startWithFourWordsBuildsQuizOfDistinctWords() throws {
-        guard case let .success(quiz) = try startQuiz(wordCount: 4) else {
+    @Test func startWithFourWordsBuildsQuizOfDistinctWords() async throws {
+        guard case let .success(quiz) = try await startQuiz(wordCount: 4) else {
             Issue.record("Four words must start")
             return
         }
@@ -34,20 +34,20 @@ final class StartQuizUseCaseTests {
         #expect(Set(quiz.words.map(\.id)).count == 4)
     }
 
-    @Test func successTracksQuizStartedWithWordCount() throws {
+    @Test func successTracksQuizStartedWithWordCount() async throws {
         let analytics = SpyAnalyticsTracker()
-        _ = try startQuiz(wordCount: 4, analytics: analytics)
+        _ = try await startQuiz(wordCount: 4, analytics: analytics)
         #expect(analytics.events == [.quizStarted(wordCount: 4)])
     }
 
-    @Test func notEnoughWordsDoesNotTrack() throws {
+    @Test func notEnoughWordsDoesNotTrack() async throws {
         let analytics = SpyAnalyticsTracker()
-        _ = try startQuiz(wordCount: 3, analytics: analytics)
+        _ = try await startQuiz(wordCount: 3, analytics: analytics)
         #expect(analytics.events.isEmpty)
     }
 
     /// wordCount가 nil이면 활성 단어장 없이 시작
-    private func startQuiz(wordCount: Int?, analytics: AnalyticsTracking = NoopAnalyticsTracker()) throws -> StartQuizResult {
+    private func startQuiz(wordCount: Int?, analytics: AnalyticsTracking = NoopAnalyticsTracker()) async throws -> StartQuizResult {
         let context = makeInMemoryContext()
         let books = DefaultVocabBookRepository(context: context)
         if let wordCount {
@@ -55,12 +55,12 @@ final class StartQuizUseCaseTests {
             try books.setActive(id: book.id, isActive: true)
             for word in makeQuizWords(wordCount) { _ = try books.addVocab(bookId: book.id, from: word) }
         }
-        return try DefaultStartQuizUseCase(vocabBookRepository: books,
-                                           learningHistoryRepository: DefaultLearningHistoryRepository(context: context),
-                                           analytics: analytics).execute()
+        return try await DefaultStartQuizUseCase(vocabBookRepository: books,
+                                                 learningHistoryRepository: DefaultLearningHistoryRepository(context: context),
+                                                 analytics: analytics).execute()
     }
 
-    @Test func startCombinesEveryLearningBookAndCountsWithoutSavedCopies() throws {
+    @Test func startCombinesEveryLearningBookAndCountsWithoutSavedCopies() async throws {
         let context = makeInMemoryContext()
         let books = DefaultVocabBookRepository(context: context)
         let travel = try books.createBook(title: "travel", bookType: .travel, level: .a1)
@@ -80,13 +80,13 @@ final class StartQuizUseCaseTests {
                                               analytics: NoopAnalyticsTracker())
 
         // 저장 복사본은 원본과 같은 단어라 세지 않는다 — 3개
-        guard case .notEnoughWords = try useCase.execute() else {
+        guard case .notEnoughWords = try await useCase.execute() else {
             Issue.record("Copies must not count")
             return
         }
 
         _ = try books.addVocab(bookId: myBook.id, word: "more", meaning: "더", bookType: .myBook, level: nil, partOfSpeech: .noun)
-        guard case let .success(quiz) = try useCase.execute() else {
+        guard case let .success(quiz) = try await useCase.execute() else {
             Issue.record("Four combined words must start")
             return
         }
@@ -94,7 +94,7 @@ final class StartQuizUseCaseTests {
         #expect(Set(quiz.words.map(\.id)).isSuperset(of: Set(travelWords.map(\.id) + [ownWord.id])))
     }
 
-    @Test func startCapsAtTwentyWithoutRepeatingWordsAndRetainsDistractorPool() throws {
+    @Test func startCapsAtTwentyWithoutRepeatingWordsAndRetainsDistractorPool() async throws {
         let context = makeInMemoryContext()
         let books = DefaultVocabBookRepository(context: context)
         let book = try books.createBook(title: "my", bookType: .myBook, level: nil)
@@ -103,7 +103,7 @@ final class StartQuizUseCaseTests {
         let useCase = DefaultStartQuizUseCase(vocabBookRepository: books,
                                               learningHistoryRepository: DefaultLearningHistoryRepository(context: context),
                                               analytics: NoopAnalyticsTracker())
-        guard case let .success(quiz) = try useCase.execute() else {
+        guard case let .success(quiz) = try await useCase.execute() else {
             Issue.record("Expected quiz")
             return
         }
@@ -114,7 +114,7 @@ final class StartQuizUseCaseTests {
     }
 
     /// 학습 이력이 선택에 쓰이는지: 21개 중 혼자 이력이 있는 단어는 어떤 후보에게도 져서 뽑히지 않는다
-    @Test func startAboveTwentyLeavesOutTheOnlyStudiedWord() throws {
+    @Test func startAboveTwentyLeavesOutTheOnlyStudiedWord() async throws {
         let context = makeInMemoryContext()
         let books = DefaultVocabBookRepository(context: context)
         let book = try books.createBook(title: "my", bookType: .myBook, level: nil)
@@ -131,7 +131,7 @@ final class StartQuizUseCaseTests {
 
         // 이력을 쓰지 않으면 매번 20/21 확률로 뽑히므로 여러 번 돌려 확인한다
         for _ in 0..<10 {
-            guard case let .success(quiz) = try useCase.execute() else {
+            guard case let .success(quiz) = try await useCase.execute() else {
                 Issue.record("Expected quiz")
                 return
             }

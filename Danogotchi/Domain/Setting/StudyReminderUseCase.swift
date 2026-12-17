@@ -35,14 +35,14 @@ final class DefaultStudyReminderUseCase: StudyReminderUseCase {
     }
 
     func setEnabled(_ isEnabled: Bool) throws {
-        let lastStudiedAt = isEnabled ? try learningHistoryRepository.fetchAllHistory().last?.createAt : nil
+        let lastStudiedAt = isEnabled ? try learningHistoryRepository.fetchLatestHistory()?.createAt : nil
         userSettings.isStudyReminderEnabled = isEnabled
         schedule(lastStudiedAt: lastStudiedAt)
         analytics.track(.studyReminderToggled(isEnabled: isEnabled))
     }
 
     func refresh() throws {
-        let lastStudiedAt = userSettings.isStudyReminderEnabled ? try learningHistoryRepository.fetchAllHistory().last?.createAt : nil
+        let lastStudiedAt = userSettings.isStudyReminderEnabled ? try learningHistoryRepository.fetchLatestHistory()?.createAt : nil
         schedule(lastStudiedAt: lastStudiedAt)
     }
 

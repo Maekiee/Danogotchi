@@ -5,7 +5,7 @@ import Testing
 @Suite(.tags(.integration))
 @MainActor
 final class StudyStatsPersistenceTests {
-    @Test func invalidQuestionIndexAndEmptySessionDoNotInsertRows() throws {
+    @Test func invalidQuestionIndexAndEmptySessionDoNotInsertRows() async throws {
         let context = makeInMemoryContext()
         let word = try DefaultVocabRepository(context: context).createVocab(vocab: "apple", meaning: "사과")
         let repository = DefaultLearningHistoryRepository(context: context)
@@ -19,11 +19,11 @@ final class StudyStatsPersistenceTests {
                 questionIndex: index
             )) }
         }
-        #expect(try repository.fetchAllHistory().isEmpty)
+        #expect(try await repository.fetchAllHistory().isEmpty)
         #expect(try (context.count(for: QuizSessionEntity.fetchRequest())) == 0)
     }
 
-    @Test func identicalRetryKeepsOneAnswerAndSameReward() throws {
+    @Test func identicalRetryKeepsOneAnswerAndSameReward() async throws {
         let context = makeInMemoryContext()
         let word = try DefaultVocabRepository(context: context).createVocab(vocab: "apple", meaning: "사과")
         let repository = DefaultLearningHistoryRepository(context: context)
@@ -35,11 +35,11 @@ final class StudyStatsPersistenceTests {
         let answer = makeQuizAnswer(word)
         #expect(try (useCase.record(answer)) == 20)
         #expect(try (useCase.record(answer)) == 20)
-        #expect(try (repository.fetchAllHistory()) == [answer.history])
+        #expect(try await (repository.fetchAllHistory()) == [answer.history])
         #expect(try (context.count(for: QuizSessionEntity.fetchRequest())) == 1)
     }
 
-    @Test func conflictingQuestionAnswerAndSessionDoNotOverwriteSavedData() throws {
+    @Test func conflictingQuestionAnswerAndSessionDoNotOverwriteSavedData() async throws {
         let context = makeInMemoryContext()
         let word = try DefaultVocabRepository(context: context).createVocab(vocab: "apple", meaning: "사과")
         let repository = DefaultLearningHistoryRepository(context: context)
@@ -52,13 +52,13 @@ final class StudyStatsPersistenceTests {
         for conflict in [sameQuestion, changedAnswer, makeQuizAnswer(word, createAt: answer.history.createAt, session: changedSession)] {
             #expect(throws: Error.self) { try repository.addHistory(conflict) }
             #expect(!context.hasChanges)
-            #expect(try (repository.fetchAllHistory()) == [answer.history])
+            #expect(try await (repository.fetchAllHistory()) == [answer.history])
         }
         try repository.addHistory(answer)
         #expect(try (context.count(for: QuizSessionEntity.fetchRequest())) == 1)
     }
 
-    @Test func failedFirstSaveRollsBackBothSessionAndAnswer() throws {
+    @Test func failedFirstSaveRollsBackBothSessionAndAnswer() async throws {
         let context = makeFailingSaveContext()
         let word = try DefaultVocabRepository(context: context).createVocab(vocab: "apple", meaning: "사과")
         let repository = DefaultLearningHistoryRepository(context: context)
@@ -66,13 +66,13 @@ final class StudyStatsPersistenceTests {
         context.failsSave = true
         #expect(throws: Error.self) { try repository.addHistory(answer) }
         #expect(try (context.count(for: QuizSessionEntity.fetchRequest())) == 0)
-        #expect(try repository.fetchAllHistory().isEmpty)
+        #expect(try await repository.fetchAllHistory().isEmpty)
         context.failsSave = false
         try repository.addHistory(answer)
-        #expect(try (repository.fetchAllHistory()) == [answer.history])
+        #expect(try await (repository.fetchAllHistory()) == [answer.history])
     }
 
-    @Test func bookDeletionAndUnsavePreserveSnapshotAndOriginalTopic() throws {
+    @Test func bookDeletionAndUnsavePreserveSnapshotAndOriginalTopic() async throws {
         let context = makeInMemoryContext()
         let books = DefaultVocabBookRepository(context: context)
         let originalBook = try books.createBook(title: "Travel", bookType: .travel, level: nil)
@@ -88,12 +88,12 @@ final class StudyStatsPersistenceTests {
         try histories.addHistory(copyAnswer)
         try books.deleteBook(id: originalBook.id)
         try DefaultVocabRepository(context: context).deleteVocab(id: copy.id)
-        #expect(try (histories.fetchAllHistory().count) == 2)
+        #expect(try await (histories.fetchAllHistory().count) == 2)
         #expect(try (histories.fetchHistory(vocabId: copy.id)) == [copyAnswer.history])
         #expect(try (histories.fetchHistory(vocabId: original.id)) == [originalAnswer.history])
     }
 
-    @Test func sessionDeletionKeepsAnswersAndAnswerDeletionKeepsSession() throws {
+    @Test func sessionDeletionKeepsAnswersAndAnswerDeletionKeepsSession() async throws {
         let context = makeInMemoryContext()
         let word = try DefaultVocabRepository(context: context).createVocab(vocab: "apple", meaning: "사과")
         let repository = DefaultLearningHistoryRepository(context: context)
@@ -104,7 +104,7 @@ final class StudyStatsPersistenceTests {
         try repository.addHistory(second)
         try context.delete(#require(context.fetch(QuizSessionEntity.fetchRequest()).first))
         try context.saveOrRollback()
-        let rows = try repository.fetchAllHistory()
+        let rows = try await repository.fetchAllHistory()
         #expect(rows.count == 2)
         #expect(rows.allSatisfy { $0.sessionId == nil })
         #expect(Set(rows.compactMap(\.questionIndex)) == [0, 1])
@@ -117,7 +117,7 @@ final class StudyStatsPersistenceTests {
         try context.delete(#require(context.fetch(request).first))
         try context.saveOrRollback()
         #expect(try (context.count(for: QuizSessionEntity.fetchRequest())) == 1)
-        #expect(try (repository.fetchAllHistory().count) == 2)
+        #expect(try await (repository.fetchAllHistory().count) == 2)
     }
 
     @Test func commitFailureDoesNotRemoveCompletedSession() async throws {
@@ -138,6 +138,6 @@ final class StudyStatsPersistenceTests {
         #expect(records.histories.count == 1)
         context.failsSave = false
         _ = try useCase.commit(earned: earned, correct: 1, total: 1)
-        #expect(try (history.fetchAllHistory().count) == 1)
+        #expect(try await (history.fetchAllHistory().count) == 1)
     }
 }

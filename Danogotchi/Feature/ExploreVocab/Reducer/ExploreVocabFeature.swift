@@ -18,6 +18,8 @@ struct ExploreVocabFeature {
         var items: [VocabDisplayInfo] = []
         var themeImageFileURL: URL?
         var speakingText: String?
+        /// 출제할 단어를 고르는 중, 먼저 누른 것을 따르도록 다른 버튼을 받지 않는다
+        var isStartingQuiz = false
         @Presents var alert: AlertState<Never>?
     }
 
@@ -110,27 +112,29 @@ struct ExploreVocabFeature {
                 return .run { [client] _ in await client.speak(text) }
 
             case .startLearningButtonTapped:
+                guard !state.isStartingQuiz else { return .none }
+                state.isStartingQuiz = true
                 return .run { [client] send in
                     await send(.startQuizResponse(Result { try await client.startQuiz() }))
                 }
 
-            case let .startQuizResponse(.success(.success(quizData))):
-                return .send(.delegate(.quizStarted(quizData)))
-
-            case .startQuizResponse(.success(.noWords)):
-                state.alert = .notice(TextState("학습할 단어가 없습니다."))
-                return .none
-
-            case .startQuizResponse(.success(.notEnoughWords)):
-                state.alert = .notice(TextState("최소 4개 이상의 단어가 필요합니다."))
-                return .none
-
-            case let .startQuizResponse(.failure(error)):
-                client.reportError(error)
-                state.alert = .notice(TextState("학습을 시작하지 못했어요. 다시 시도해주세요."))
+            case let .startQuizResponse(result):
+                state.isStartingQuiz = false
+                switch result {
+                case let .success(.success(quizData)):
+                    return .send(.delegate(.quizStarted(quizData)))
+                case .success(.noWords):
+                    state.alert = .notice(TextState("학습할 단어가 없습니다."))
+                case .success(.notEnoughWords):
+                    state.alert = .notice(TextState("최소 4개 이상의 단어가 필요합니다."))
+                case let .failure(error):
+                    client.reportError(error)
+                    state.alert = .notice(TextState("학습을 시작하지 못했어요. 다시 시도해주세요."))
+                }
                 return .none
 
             case let .menuButtonTapped(menu):
+                guard !state.isStartingQuiz else { return .none }
                 return .send(.delegate(.menuTapped(menu)))
 
             case .alert, .delegate:

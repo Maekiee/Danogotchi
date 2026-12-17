@@ -2,11 +2,13 @@ import CoreData
 
 final class DefaultLearningHistoryRepository: LearningHistoryRepository {
     private let context: NSManagedObjectContext
-    private let statsContext: NSManagedObjectContext
+    /// 전체 기록 조회 전용 백그라운드 context
+    private let readContext: NSManagedObjectContext
 
-    init(context: NSManagedObjectContext, statsContext: NSManagedObjectContext? = nil) {
+    init(context: NSManagedObjectContext) {
         self.context = context
-        self.statsContext = statsContext ?? context
+        readContext = NSManagedObjectContext(concurrencyType: .privateQueueConcurrencyType)
+        readContext.persistentStoreCoordinator = context.persistentStoreCoordinator
     }
 
     func addHistory(_ answer: QuizAnswer) throws {
@@ -75,9 +77,18 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
         }
     }
 
-    func fetchAllHistory() throws -> [LearningHistory] {
-        try context.performAndWait {
+    func fetchAllHistory() async throws -> [LearningHistory] {
+        try await readLatest { context in
             try context.fetch(Self.historyRequest()).map { try $0.toDomain() }
+        }
+    }
+
+    func fetchLatestHistory() throws -> LearningHistory? {
+        try context.performAndWait {
+            let request = LearningHistoryEntity.fetchRequest()
+            request.sortDescriptors = [NSSortDescriptor(key: "createAt", ascending: false)]
+            request.fetchLimit = 1
+            return try context.fetch(request).first?.toDomain()
         }
     }
 
@@ -96,16 +107,24 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
     }
 
     func fetchStatsRecords() async throws -> StudyStatsRecords {
-        let context = statsContext
-        return try await context.perform {
+        try await readLatest { context in
             try Task.checkCancellation()
-            if context.concurrencyType == .privateQueueConcurrencyType {
-                context.reset()
-                try context.setQueryGenerationFrom(.current)
-            }
             let histories = try context.fetch(Self.historyRequest()).map { try $0.toDomain() }
             let sessions = try context.fetch(QuizSessionEntity.fetchRequest()).map { try $0.toDomain() }
             return StudyStatsRecords(histories: histories, sessions: sessions)
+        }
+    }
+
+    /// 직전 저장까지 보이도록 최신 시점으로 옮긴 뒤 읽기
+    private func readLatest<Value: Sendable>(
+        _ read: @escaping @Sendable (NSManagedObjectContext) throws -> Value
+    ) async throws -> Value {
+        let context = readContext
+        return try await context.perform {
+            // 읽은 시점을 계속 붙잡으면 SQLite WAL이 비워지지 않음
+            defer { context.reset() }
+            try context.setQueryGenerationFrom(.current)
+            return try read(context)
         }
     }
 

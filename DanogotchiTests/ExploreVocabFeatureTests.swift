@@ -125,6 +125,26 @@ final class ExploreVocabFeatureTests {
         #expect(environment.reportCount.value == 1, "단어 부족은 실패가 아니다 — 읽기 실패만 보고한다")
     }
 
+    @Test func tapsWhileStartingQuizAreIgnored() async {
+        let store = environment.makeStore()
+        let words = makeQuizWords(4)
+        environment.start.result = .success(.success(QuizData(words: words, allWord: words)))
+        let (held, release) = AsyncStream<Void>.makeStream()
+        environment.start.held = held
+        await store.send(.startLearningButtonTapped)
+        await store.send(.startLearningButtonTapped)
+        await store.send(.menuButtonTapped(.library))
+        release.finish()
+        await store.receive(\.startQuizResponse)
+        await store.receive(\.delegate.quizStarted)
+        await store.finish()
+        #expect(environment.start.executions == 1)
+
+        // 시작이 끝나면 다시 받는다
+        await store.send(.menuButtonTapped(.library))
+        await store.receive(\.delegate.menuTapped)
+    }
+
     @Test func sameWordSetKeepsShuffledOrderAndChangedSetReshuffles() async {
         let store = environment.makeStore()
         let words = makeDisplayInfos(6)
@@ -259,7 +279,7 @@ private final class ControlledFetchVocabsUseCase: FetchVocabsUseCase {
 
     func execute(key _: VocabBookKey, loaded _: [Vocab]) async throws -> [VocabDisplayInfo] { try content.get() }
 
-    func executeActive() throws -> [VocabDisplayInfo] {
+    func executeActive() async throws -> [VocabDisplayInfo] {
         executions += 1
         return try content.get()
     }
@@ -269,7 +289,15 @@ private final class ControlledFetchVocabsUseCase: FetchVocabsUseCase {
 
 private final class ControlledStartQuizUseCase: StartQuizUseCase {
     var result: Result<StartQuizResult, Error> = .success(.noWords)
-    func execute() throws -> StartQuizResult { try result.get() }
+    private(set) var executions = 0
+    /// 넣어 두면 끝날 때까지 응답을 미룬다
+    var held: AsyncStream<Void>?
+
+    func execute() async throws -> StartQuizResult {
+        executions += 1
+        if let held { for await _ in held {} }
+        return try result.get()
+    }
 }
 
 private final class ControlledToggleSaveVocabUseCase: ToggleSaveVocabUseCase {

@@ -76,6 +76,27 @@ final class QuizFlowFeatureTests {
         await store.receive(\.delegate.finished)
     }
 
+    @Test func tapsWhileStartingNextQuizAreIgnored() async {
+        let next = Array(words.reversed())
+        let starts = LockIsolated(0)
+        let (held, release) = AsyncStream<Void>.makeStream()
+        let store = makeStore(startQuiz: {
+            starts.withValue { $0 += 1 }
+            for await _ in held {}
+            return .success(QuizData(words: next, allWord: next))
+        })
+        await store.send(.quiz(.delegate(.completed(makeResult(incorrect: [words[0]])))))
+        await store.send(.complete(.presented(.delegate(.nextQuiz))))
+        await store.send(.complete(.presented(.delegate(.nextQuiz))))
+        await store.send(.complete(.presented(.delegate(.retryIncorrect([words[0]])))))
+        release.finish()
+        await store.receive(\.nextQuizResponse.success)
+        await store.finish()
+        #expect(starts.value == 1)
+        #expect(store.state.quiz.quizData.words == next)
+        #expect(!store.state.isStartingQuiz)
+    }
+
     @Test func nextQuizFailureShowsAlertOverResultAndReports() async {
         let reportCount = LockIsolated(0)
         let store = makeStore(startQuiz: { throw CocoaError(.fileReadUnknown) },
@@ -90,7 +111,7 @@ final class QuizFlowFeatureTests {
     }
 
     private func makeStore(
-        startQuiz: @escaping @MainActor @Sendable () throws -> StartQuizResult = { .noWords },
+        startQuiz: @escaping @MainActor @Sendable () async throws -> StartQuizResult = { .noWords },
         reportError: @escaping @Sendable (Error) -> Void = { _ in }
     ) -> TestStoreOf<QuizFlowFeature> {
         let uuid = UUIDGenerator.incrementing

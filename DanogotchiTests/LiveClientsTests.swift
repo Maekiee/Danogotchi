@@ -35,7 +35,7 @@ final class LiveClientsTests {
             // 저장소를 열지 않아 조회 자체는 실패할 수 있다 — 연결 여부만 본다
             _ = try? await calendar.fetch()
             _ = try? await studyStats.fetch()
-            _ = try? quiz.startQuiz()
+            _ = try? await quiz.startQuiz()
             _ = try? library.fetchBooks([])
             _ = try? bookDetail.isActive(travelA1)
             _ = try? addVocab.update(UUID(), "", "", .noun)
@@ -44,7 +44,7 @@ final class LiveClientsTests {
             _ = try? onboarding.isComplete()
             _ = setting.isReminderEnabled()
             _ = try? pet.fetchInfo()
-            _ = try? exploreVocab.fetchActive()
+            _ = try? await exploreVocab.fetchActive()
             _ = try? appClient.start()
             #expect(photoTheme.previewPixelSize == 2556)
         }

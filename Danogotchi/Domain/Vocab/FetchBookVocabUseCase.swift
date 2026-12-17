@@ -6,7 +6,7 @@ protocol FetchVocabsUseCase: Sendable {
     /// 단어 조회, CoreData → loaded → 서버 순
     func execute(key: VocabBookKey, loaded: [Vocab]) async throws -> [VocabDisplayInfo]
     /// 학습중 단어장의 전체 단어, 없으면 빈 배열
-    func executeActive() throws -> [VocabDisplayInfo]
+    func executeActive() async throws -> [VocabDisplayInfo]
 }
 
 final class DefaultFetchVocabsUseCase: FetchVocabsUseCase {
@@ -29,6 +29,8 @@ final class DefaultFetchVocabsUseCase: FetchVocabsUseCase {
     }
     
     func execute(key: VocabBookKey, loaded: [Vocab]) async throws -> [VocabDisplayInfo] {
+        // 기다리는 동안 바뀐 단어·저장 상태를 놓치지 않도록 기록부터 조회
+        let stats = try await learningHistoryRepository.fetchStatsByVocab()
         let vocabs: [Vocab]
         if let book = try vocabBookRepository.readBookSummary(key: key) {
             let local = try vocabBookRepository.fetchVocabs(inBookId: book.id)
@@ -38,11 +40,12 @@ final class DefaultFetchVocabsUseCase: FetchVocabsUseCase {
         } else {
             vocabs = try await remoteVocabBookRepository.fetchVocabs(key: key)
         }
-        return try joinWithHistory(vocabs, savedSourceIDs: key.topic == .myBook ? [] : savedSourceIDs())
+        return try join(vocabs, stats: stats, savedSourceIDs: key.topic == .myBook ? [] : savedSourceIDs())
     }
 
-    func executeActive() throws -> [VocabDisplayInfo] {
-        try joinWithHistory(vocabBookRepository.readActiveBooks().learningVocabs, savedSourceIDs: savedSourceIDs())
+    func executeActive() async throws -> [VocabDisplayInfo] {
+        let stats = try await learningHistoryRepository.fetchStatsByVocab()
+        return try join(vocabBookRepository.readActiveBooks().learningVocabs, stats: stats, savedSourceIDs: savedSourceIDs())
     }
 
     /// 나의 단어장에 복사된 단어들의 원본 id 집합
@@ -52,9 +55,8 @@ final class DefaultFetchVocabsUseCase: FetchVocabsUseCase {
     }
 
     /// 단어에 학습 기록·저장 여부 결합
-    private func joinWithHistory(_ vocabs: [Vocab], savedSourceIDs: Set<UUID>) throws -> [VocabDisplayInfo] {
-        let stats = try learningHistoryRepository.fetchAllHistory().statsByVocab()
-        return vocabs.map { vocab in
+    private func join(_ vocabs: [Vocab], stats: [UUID: LearningStats], savedSourceIDs: Set<UUID>) -> [VocabDisplayInfo] {
+        vocabs.map { vocab in
             VocabDisplayInfo(
                 word: vocab,
                 stats: stats[vocab.id],

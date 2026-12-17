@@ -2,8 +2,8 @@ import Foundation
 
 @MainActor
 protocol IsActiveBookUseCase: Sendable {
-    /// 단어장 학습중 여부, 받지 않은 단어장이면 false
-    func execute(key: VocabBookKey) throws -> Bool
+    /// 단어장 학습중 여부, 받지 않은 단어장이면 nil
+    func execute(key: VocabBookKey) throws -> Bool?
 }
 
 final class DefaultIsActiveBookUseCase: IsActiveBookUseCase {
@@ -13,7 +13,7 @@ final class DefaultIsActiveBookUseCase: IsActiveBookUseCase {
         self.vocabBookRepository = vocabBookRepository
     }
 
-    func execute(key: VocabBookKey) throws -> Bool {
-        try vocabBookRepository.readBookSummary(key: key)?.isActive ?? false
+    func execute(key: VocabBookKey) throws -> Bool? {
+        try vocabBookRepository.readBookSummary(key: key)?.isActive
     }
 }
