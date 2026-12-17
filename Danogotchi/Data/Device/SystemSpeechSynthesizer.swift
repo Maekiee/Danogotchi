@@ -5,7 +5,6 @@ final class SystemSpeechSynthesizer: NSObject, SpeechSynthesizing {
     private let synthesizer = AVSpeechSynthesizer()
     private let broadcaster = AsyncBroadcaster<String?>()
     private let playsAudio: Bool
-    private var currentText: String?
     /// 마지막으로 재생한 발화, 해제된 객체의 식별자가 다시 쓰이지 않게 끝날 때까지 붙잡음
     private(set) var currentUtterance: AVSpeechUtterance?
 
@@ -17,13 +16,13 @@ final class SystemSpeechSynthesizer: NSObject, SpeechSynthesizing {
     }
 
     var speakingText: AsyncStream<String?> {
-        broadcaster.stream(current: { [currentText] in currentText })
+        broadcaster.stream(current: { [text = currentUtterance?.speechString] in text })
     }
 
     func speak(_ text: String) {
         let utterance = AVSpeechUtterance(string: text)
         currentUtterance = utterance
-        update(text)
+        broadcaster.send(text)
         guard playsAudio else { return }
         utterance.pitchMultiplier = 1.0
         utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
@@ -39,12 +38,7 @@ final class SystemSpeechSynthesizer: NSObject, SpeechSynthesizing {
     private func finish(_ id: ObjectIdentifier) {
         guard currentUtterance.map(ObjectIdentifier.init) == id else { return }
         currentUtterance = nil
-        update(nil)
-    }
-
-    private func update(_ text: String?) {
-        currentText = text
-        broadcaster.send(text)
+        broadcaster.send(nil)
     }
 }
 
