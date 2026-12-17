@@ -10,77 +10,33 @@ struct CardBlurView: View {
     var showsSaveButton: Bool = true
     var onSpeakerTap: (() -> Void)?
     var onSaveTap: (() -> Void)?
-    
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        ZStack {
-            VStack(spacing: 6) {
-                Text(title)
-                    .font(AppFont.display)
-                    .lineLimit(2)
-
-                Text(subtitle)
-                    .font(AppFont.font(.medium, size: 18))
-            }
-            .foregroundStyle(.white)
-            .multilineTextAlignment(.center)
-
-            VStack(spacing: 0) {
-                HStack {
-                    if showsSaveButton {
-                        Button {
-                            onSaveTap?()
-                        } label: {
-                            Image(systemName: isSaved ? "bookmark.fill" : "bookmark")
-                                .font(.title3)
-                                .foregroundStyle(.white)
-                        }
-                        .accessibilityIdentifier("explore.save")
-                        .accessibilityLabel("\(title) 저장")
-                        .accessibilityValue(isSaved ? "저장됨" : "저장 안 됨")
-                    }
-
-                    Spacer()
-
-                    Button {
-                        onSpeakerTap?()
-                    } label: {
-                        Image(systemName: "speaker.wave.2")
-                            .font(.title3)
-                            .foregroundStyle(isSpeaking ? AppColor.black : .white)
-                            .background(
-                                Circle()
-                                    .fill(.white)
-                                    .frame(width: 36, height: 36)
-                                    .opacity(isSpeaking ? 1 : 0)
-                            )
-                    }
-                    .accessibilityIdentifier("explore.speak")
-                    .accessibilityLabel("\(title) 발음")
-                    .accessibilityValue(isSpeaking ? "발음 중" : "대기")
+        Group {
+            // 접근성 글자 크기에서는 겹치지 않게 위에서 아래로 쌓는다
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(spacing: AppSpacing.space12) {
+                    controls
+                    words
+                    stats
                 }
-
-                Spacer()
-
-                HStack(alignment: .bottom) {
-                    Text("\(learningCount)번 학습")
-                        .font(AppFont.footnote)
-
-                    Spacer(minLength: AppSpacing.space8)
-
-                    HStack(alignment: .firstTextBaseline, spacing: 0) {
-                        Text("\(Int(progress * 100))")
-                            .font(AppFont.largeDisplay)
-                        Text("%")
-                            .font(AppFont.font(.bold, size: 14))
+            } else {
+                ZStack {
+                    words
+                    VStack(spacing: 0) {
+                        controls
+                        Spacer()
+                        stats
                     }
                 }
-                .foregroundStyle(.white)
+                .frame(height: 142)
             }
         }
         .padding(.horizontal, 18)
         .padding(.top, 18)
         .padding(.bottom, 20)
-        .frame(height: 180)
         .frame(maxWidth: .infinity)
         // 사진 위 오버레이라 라이트·다크에서 같게 보이도록 라이트로 고정
         .background {
@@ -89,6 +45,74 @@ struct CardBlurView: View {
                 .environment(\.colorScheme, .light)
         }
         .clipShape(RoundedRectangle(cornerRadius: AppRadius.radius20))
+    }
+
+    private var words: some View {
+        VStack(spacing: 6) {
+            Text(title)
+                .font(AppFont.display)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+
+            Text(subtitle)
+                .font(AppFont.scaled(.medium, size: 18, relativeTo: .headline))
+        }
+        .foregroundStyle(.white)
+        .multilineTextAlignment(.center)
+    }
+
+    private var controls: some View {
+        HStack {
+            if showsSaveButton {
+                Button {
+                    onSaveTap?()
+                } label: {
+                    Image(systemName: isSaved ? "bookmark.fill" : "bookmark")
+                        .font(.title3)
+                        .foregroundStyle(.white)
+                }
+                .accessibilityIdentifier("explore.save")
+                .accessibilityLabel("\(title) 저장")
+                .accessibilityValue(isSaved ? "저장됨" : "저장 안 됨")
+            }
+
+            Spacer()
+
+            Button {
+                onSpeakerTap?()
+            } label: {
+                Image(systemName: "speaker.wave.2")
+                    .font(.title3)
+                    .foregroundStyle(isSpeaking ? AppColor.black : .white)
+                    .background(
+                        Circle()
+                            .fill(.white)
+                            .frame(width: 36, height: 36)
+                            .opacity(isSpeaking ? 1 : 0)
+                    )
+            }
+            .accessibilityIdentifier("explore.speak")
+            .accessibilityLabel("\(title) 발음")
+            .accessibilityValue(isSpeaking ? "발음 중" : "대기")
+        }
+        // 아이콘이 발음 중 표시 원보다 커지지 않게 한다
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
+    private var stats: some View {
+        HStack(alignment: .bottom) {
+            Text("\(learningCount)번 학습")
+                .font(AppFont.footnote)
+
+            Spacer(minLength: AppSpacing.space8)
+
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                Text("\(Int(progress * 100))")
+                    .font(AppFont.largeDisplay)
+                Text("%")
+                    .font(AppFont.scaled(.bold, size: 14, relativeTo: .footnote))
+            }
+        }
+        .foregroundStyle(.white)
     }
 }
 

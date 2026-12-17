@@ -14,7 +14,7 @@ struct VocabTopicCard: View {
                 Spacer()
                 arrowButton
             }
-            Spacer(minLength: 0)
+            Spacer(minLength: AppSpacing.space8)
             HStack(spacing: AppSpacing.space8) {
                 Text(verbatim: book.key.topic.title)
                     .font(AppFont.largeDisplay)
@@ -28,7 +28,7 @@ struct VocabTopicCard: View {
             }
         }
         .padding(AppSpacing.space16)
-        .frame(height: 144)
+        .frame(minHeight: 144)
         .background(book.key.topic.color, in: RoundedRectangle(cornerRadius: AppRadius.radius20))
     }
 

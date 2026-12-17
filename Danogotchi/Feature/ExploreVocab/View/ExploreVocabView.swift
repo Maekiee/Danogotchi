@@ -77,11 +77,13 @@ struct ExploreVocabView: View {
                     .accessibilityHidden(true)
                 Text("학습하기")
                     .font(AppFont.label)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             .foregroundStyle(AppColor.white)
             .padding(.leading, AppSpacing.space12)
             .padding(.trailing, AppSpacing.space16)
-            .frame(height: AppSpacing.space24 * 2)
+            .frame(minHeight: AppSpacing.space24 * 2)
             .background(AppColor.black.opacity(0.25), in: Capsule())
             .background {
                 Capsule()
