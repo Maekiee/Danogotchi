@@ -9,9 +9,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     private(set) lazy var container = AppDIContainer()
     /// 클라이언트를 넣은 뒤, 루트 화면이 처음 읽을 때 만든다
     private(set) lazy var store = Store(initialState: AppFeature.State()) {
-        // 클라이언트는 화면보다 먼저 만들어지므로 화면 크기는 액션을 처리할 때 넣는다
+        // shortcut: previewPixelSize가 화면보다 먼저 정해지는 저장값이라 액션마다 덮어씀, 클로저로 바꾸면 제거
         AppFeature().transformDependency(\.photoThemeClient.previewPixelSize) { [container] in
-            $0 = container.makeMainDIContainer().backgroundMaxPixelSize
+            $0 = Int(container.screenSize.pixels.height)
         }
     }
 
