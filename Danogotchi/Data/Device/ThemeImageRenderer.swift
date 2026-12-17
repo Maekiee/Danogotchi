@@ -50,7 +50,7 @@ enum ThemeImageRenderer {
                                       bitmapInfo: CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.noneSkipFirst.rawValue) else {
             throw PhotoThemeError.encodingFailed
         }
-        context.setFillColor(CGColor(gray: 0, alpha: 1))
+        context.setFillColor(gray: 0, alpha: 1)
         context.fill(CGRect(origin: .zero, size: outputSize))
         // CGContext 원점은 왼쪽 아래, 자르기 영역의 아래쪽 끝을 기준으로 배치
         context.draw(thumbnail, in: CGRect(
