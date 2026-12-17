@@ -49,6 +49,43 @@ final class SearchThemeFeatureTests {
         await fixture.store.waitUntil { $0.images.map(\.id) == ["recovered"] }
     }
 
+    @Test func failedSearchCanBeSubmittedAgainWithSameQuery() async {
+        let fixture = Fixture(requestCount: 2)
+        await fixture.submit("cat")
+        await fulfillment(of: [fixture.requests[0]], timeout: 2)
+        await fixture.search.complete(0, with: .failure(URLError(.notConnectedToInternet)))
+        await fixture.store.waitUntil { $0.alert != nil }
+        await fixture.store.send(.alert(.dismiss))
+
+        await fixture.store.send(.appeared) // 다시 나타나도 입력한 검색어 대신 "library"를 찾지 않는다
+        await fixture.store.send(.searchSubmitted)
+        await fixture.store.send(.searchSubmitted) // 검색 중에는 중복 요청하지 않는다
+        await fulfillment(of: [fixture.requests[1]], timeout: 2)
+        await fixture.search.complete(1, with: .success(photos(["cat"], total: 1)))
+        await fixture.store.waitUntil { $0.images.map(\.id) == ["cat"] }
+
+        await fixture.store.send(.searchSubmitted) // 성공한 검색어는 다시 찾지 않는다
+        await fixture.settle()
+        let queries = await fixture.search.calls.map(\.query)
+        #expect(queries == ["cat", "cat"])
+    }
+
+    @Test func failedInitialLoadRunsAgainWhenScreenReappears() async {
+        let fixture = Fixture(requestCount: 2)
+        await fixture.store.send(.appeared)
+        await fulfillment(of: [fixture.requests[0]], timeout: 2)
+        await fixture.search.complete(0, with: .failure(URLError(.notConnectedToInternet)))
+        await fixture.store.waitUntil { $0.alert != nil }
+        await fixture.store.send(.alert(.dismiss))
+
+        await fixture.store.send(.appeared)
+        await fulfillment(of: [fixture.requests[1]], timeout: 2)
+        await fixture.search.complete(1, with: .success(photos(["library"], total: 1)))
+        await fixture.store.waitUntil { $0.images.map(\.id) == ["library"] }
+        let queries = await fixture.search.calls.map(\.query)
+        #expect(queries == ["library", "library"])
+    }
+
     @Test func latestSearchWinsOverLateInitialResponseAndCancelledError() async {
         let fixture = Fixture(requestCount: 3)
         await fixture.store.send(.appeared)
