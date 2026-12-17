@@ -1,14 +1,6 @@
-import UIKit
+import Foundation
 
 extension AppearanceMode {
-    var userInterfaceStyle: UIUserInterfaceStyle {
-        switch self {
-        case .system: .unspecified
-        case .light: .light
-        case .dark: .dark
-        }
-    }
-
     var symbolName: String {
         switch self {
         case .system: "circle.lefthalf.filled"

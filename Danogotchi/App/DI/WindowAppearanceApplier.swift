@@ -24,3 +24,13 @@ final class WindowAppearanceApplier: NSObject, AppearanceApplying {
         (notification.object as? UIWindow)?.overrideUserInterfaceStyle = style
     }
 }
+
+private extension AppearanceMode {
+    var userInterfaceStyle: UIUserInterfaceStyle {
+        switch self {
+        case .system: .unspecified
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+}
