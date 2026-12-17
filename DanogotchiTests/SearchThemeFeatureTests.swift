@@ -79,7 +79,6 @@ final class SearchThemeFeatureTests {
         await fixture.receive(1, ["cat"], total: 1)
 
         await fixture.store.send(.searchSubmitted) // 성공한 검색어는 다시 찾지 않는다
-        await fixture.settle()
         let queries = await fixture.search.calls.map(\.query)
         #expect(queries == ["cat", "cat"])
     }
@@ -164,13 +163,13 @@ final class SearchThemeFeatureTests {
             $0.isLoading = true
         }
         await fulfillment(of: [fixture.requests[2]], timeout: 2)
-        await fixture.receive(2, page: 2, ["2"], total: 3)
+        await fixture.receive(2, ["2"], total: 3)
 
         await fixture.store.send(.endReached) {
             $0.isLoading = true
         }
         await fulfillment(of: [fixture.requests[3]], timeout: 2)
-        await fixture.receive(3, page: 3, ["3"], total: 3)
+        await fixture.receive(3, ["3"], total: 3)
         #expect(fixture.state.images.map(\.id) == ["1", "2", "3"])
         await fixture.store.send(.endReached) // 전체 개수 도달 후에는 요청하지 않는다
         let pages = await fixture.search.calls.map(\.page)
@@ -187,7 +186,7 @@ final class SearchThemeFeatureTests {
             $0.isLoading = true
         }
         await fulfillment(of: [fixture.requests[1]], timeout: 2)
-        await fixture.receive(1, page: 2, ["2", "3", "3"], total: 5, added: ["3"])
+        await fixture.receive(1, ["2", "3", "3"], total: 5, added: ["3"])
         #expect(fixture.state.images.map(\.id) == ["1", "2", "3"])
     }
 
@@ -213,7 +212,7 @@ final class SearchThemeFeatureTests {
         await fixture.settle()
         #expect(fixture.state.images.map(\.id) == ["new"])
         await fixture.store.send(.endReached) // 취소된 요청이 읽는 중 표시를 내렸다면 중복 호출된다
-        await fixture.receive(3, page: 2, ["new page"], total: 2)
+        await fixture.receive(3, ["new page"], total: 2)
         #expect(fixture.state.images.map(\.id) == ["new", "new page"])
         let calls = await fixture.search.calls
         #expect(calls.map(\.query) == ["old", "old", "new", "new"])
@@ -265,7 +264,6 @@ final class SearchThemeFeatureTests {
             $0.selectedThemeURL = nil
         }
         await fixture.store.send(.submitButtonTapped)
-        await fixture.settle()
         #expect(fixture.save.rawURLs.isEmpty)
         #expect(!fixture.state.isSaving)
     }
@@ -412,12 +410,12 @@ private final class Fixture {
     }
 
     /// 조회를 성공시키고 응답을 받는다. added는 목록에 새로 붙는 사진, 없으면 응답 전체
-    func receive(_ index: Int, page: Int = 1, _ ids: [String], total: Int, added: [String]? = nil) async {
+    func receive(_ index: Int, _ ids: [String], total: Int, added: [String]? = nil) async {
         await search.complete(index, with: .success(photos(ids, total: total)))
         await store.receive(\.searchResponse) {
             $0.isLoading = false
             $0.totalCount = total
-            $0.nextPage = page + 1
+            $0.nextPage += 1
             $0.images += photos(added ?? ids, total: total).results.map(ThemeImageViewData.init(from:))
             $0.isEmptyResult = $0.images.isEmpty
         }

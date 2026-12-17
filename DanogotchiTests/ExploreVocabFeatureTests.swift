@@ -40,12 +40,7 @@ final class ExploreVocabFeatureTests {
     @Test func refreshLoadsLearningWords() async {
         let store = environment.makeStore()
         let words = makeDisplayInfos(3)
-        environment.fetch.content = .success(words)
-
-        await store.send(.refresh)
-        await store.receive(\.itemsResponse) {
-            $0.items = shuffled(words)
-        }
+        await load(words, in: store)
 
         #expect(Set(store.state.items) == Set(words))
         #expect(store.state.alert == nil)
@@ -54,29 +49,17 @@ final class ExploreVocabFeatureTests {
     @Test func noLearningBookEmptiesScreenWithoutAlert() async {
         let store = environment.makeStore()
         let words = makeDisplayInfos(2)
-        environment.fetch.content = .success(words)
-        await store.send(.refresh)
-        await store.receive(\.itemsResponse) {
-            $0.items = shuffled(words)
-        }
+        await load(words, in: store)
 
         // 학습중을 모두 끄면 카드가 빈다
-        environment.fetch.content = .success([])
-        await store.send(.refresh)
-        await store.receive(\.itemsResponse) {
-            $0.items = []
-        }
+        await load([], in: store)
         #expect(store.state.alert == nil)
     }
 
     @Test func readFailureKeepsScreenAndAlerts() async {
         let store = environment.makeStore()
         let words = makeDisplayInfos(2)
-        environment.fetch.content = .success(words)
-        await store.send(.refresh)
-        await store.receive(\.itemsResponse) {
-            $0.items = shuffled(words)
-        }
+        await load(words, in: store)
 
         environment.fetch.content = .failure(CocoaError(.fileReadUnknown))
         await store.send(.refresh)
@@ -90,11 +73,7 @@ final class ExploreVocabFeatureTests {
     @Test func saveToggleUpdatesOnlyThatWordAndKeepsOrder() async {
         let store = environment.makeStore()
         let words = makeDisplayInfos(3)
-        environment.fetch.content = .success(words)
-        await store.send(.refresh)
-        await store.receive(\.itemsResponse) {
-            $0.items = shuffled(words)
-        }
+        await load(words, in: store)
         let target = store.state.items[1]
 
         environment.toggle.result = .success(true)
@@ -109,11 +88,7 @@ final class ExploreVocabFeatureTests {
     @Test func saveToggleFailureKeepsListAndAlerts() async {
         let store = environment.makeStore()
         let words = makeDisplayInfos(3)
-        environment.fetch.content = .success(words)
-        await store.send(.refresh)
-        await store.receive(\.itemsResponse) {
-            $0.items = shuffled(words)
-        }
+        await load(words, in: store)
 
         environment.toggle.result = .failure(CocoaError(.fileWriteOutOfSpace))
         await store.send(.saveButtonTapped(store.state.items[1]))
@@ -182,11 +157,7 @@ final class ExploreVocabFeatureTests {
     @Test func sameWordSetKeepsShuffledOrderAndChangedSetReshuffles() async {
         let store = environment.makeStore()
         let words = makeDisplayInfos(6)
-        environment.fetch.content = .success(words)
-        await store.send(.refresh)
-        await store.receive(\.itemsResponse) {
-            $0.items = shuffled(words)
-        }
+        await load(words, in: store)
         let firstOrder = store.state.items.map(\.word.id)
         #expect(Set(firstOrder) == Set(words.map(\.word.id)))
 
@@ -197,11 +168,7 @@ final class ExploreVocabFeatureTests {
         #expect(store.state.items.map(\.word.id) == firstOrder)
 
         let changed = words + makeDisplayInfos(1)
-        environment.fetch.content = .success(changed)
-        await store.send(.refresh)
-        await store.receive(\.itemsResponse) {
-            $0.items = shuffled(changed)
-        }
+        await load(changed, in: store)
         #expect(Set(store.state.items.map(\.word.id)) == Set(changed.map(\.word.id)))
         #expect(store.state.items.count == 7)
     }
@@ -227,12 +194,14 @@ final class ExploreVocabFeatureTests {
 
     @Test func themeStreamDrivesState() async {
         let store = environment.makeStore()
-        // 배경 테마와 발음 상태 구독이 함께 시작돼 첫 값이 오는 순서가 정해져 있지 않다
-        store.exhaustivity = .off
+        // 발음 상태 구독은 막아 배경 테마 값만 받는다
+        store.dependencies.exploreVocabClient.speakingTexts = { .finished }
         let url = URL(fileURLWithPath: "/tmp/theme.heic")
         environment.themeURLs = [url]
         let task = await store.send(.task)
-        await store.waitUntil { $0.themeImageFileURL == url }
+        await store.receive(\.themeChanged) {
+            $0.themeImageFileURL = url
+        }
         await task.cancel()
     }
 
@@ -240,6 +209,14 @@ final class ExploreVocabFeatureTests {
         let store = environment.makeStore()
         await store.send(.menuButtonTapped(.pet))
         await store.receive(\.delegate.menuTapped)
+    }
+
+    private func load(_ words: [VocabDisplayInfo], in store: TestStoreOf<ExploreVocabFeature>) async {
+        environment.fetch.content = .success(words)
+        await store.send(.refresh)
+        await store.receive(\.itemsResponse) {
+            $0.items = shuffled(words)
+        }
     }
 
     private func makeDisplayInfos(_ count: Int) -> [VocabDisplayInfo] {
