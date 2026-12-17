@@ -69,20 +69,18 @@ struct QuizFlowFeature {
                     await send(.nextQuizResponse(Result { try await client.startQuiz() }))
                 }
 
-            case let .nextQuizResponse(.success(.success(quizData))):
+            case let .nextQuizResponse(result):
                 state.isStartingQuiz = false
-                restart(&state, with: quizData)
-                return .none
-
-            case .nextQuizResponse(.success):
-                state.isStartingQuiz = false
-                // 단어가 없거나 모자라면 흐름을 닫는다
-                return .send(.delegate(.finished))
-
-            case let .nextQuizResponse(.failure(error)):
-                state.isStartingQuiz = false
-                client.reportError(error)
-                state.startFailureAlert = .notice(TextState("학습을 시작하지 못했어요. 다시 시도해주세요."))
+                switch result {
+                case let .success(.success(quizData)):
+                    restart(&state, with: quizData)
+                case .success:
+                    // 단어가 없거나 모자라면 흐름을 닫는다
+                    return .send(.delegate(.finished))
+                case let .failure(error):
+                    client.reportError(error)
+                    state.startFailureAlert = .notice(TextState("학습을 시작하지 못했어요. 다시 시도해주세요."))
+                }
                 return .none
 
             case let .complete(.presented(.delegate(.retryIncorrect(words)))):

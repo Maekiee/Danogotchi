@@ -118,24 +118,19 @@ struct ExploreVocabFeature {
                     await send(.startQuizResponse(Result { try await client.startQuiz() }))
                 }
 
-            case let .startQuizResponse(.success(.success(quizData))):
+            case let .startQuizResponse(result):
                 state.isStartingQuiz = false
-                return .send(.delegate(.quizStarted(quizData)))
-
-            case .startQuizResponse(.success(.noWords)):
-                state.isStartingQuiz = false
-                state.alert = .notice(TextState("학습할 단어가 없습니다."))
-                return .none
-
-            case .startQuizResponse(.success(.notEnoughWords)):
-                state.isStartingQuiz = false
-                state.alert = .notice(TextState("최소 4개 이상의 단어가 필요합니다."))
-                return .none
-
-            case let .startQuizResponse(.failure(error)):
-                state.isStartingQuiz = false
-                client.reportError(error)
-                state.alert = .notice(TextState("학습을 시작하지 못했어요. 다시 시도해주세요."))
+                switch result {
+                case let .success(.success(quizData)):
+                    return .send(.delegate(.quizStarted(quizData)))
+                case .success(.noWords):
+                    state.alert = .notice(TextState("학습할 단어가 없습니다."))
+                case .success(.notEnoughWords):
+                    state.alert = .notice(TextState("최소 4개 이상의 단어가 필요합니다."))
+                case let .failure(error):
+                    client.reportError(error)
+                    state.alert = .notice(TextState("학습을 시작하지 못했어요. 다시 시도해주세요."))
+                }
                 return .none
 
             case let .menuButtonTapped(menu):

@@ -121,7 +121,8 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
     ) async throws -> Value {
         let context = readContext
         return try await context.perform {
-            context.reset()
+            // 읽은 시점을 계속 붙잡으면 SQLite WAL이 비워지지 않음
+            defer { context.reset() }
             try context.setQueryGenerationFrom(.current)
             return try read(context)
         }

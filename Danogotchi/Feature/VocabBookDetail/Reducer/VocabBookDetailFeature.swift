@@ -80,16 +80,12 @@ struct VocabBookDetailFeature {
                     client.reportError(error)
                     state.alert = .notice(TextState("단어를 불러오지 못했어요. 다시 시도해주세요."))
                 }
-                guard let isActive = state.pendingActive else { return .none }
-                state.pendingActive = nil
-                return setActive(isActive, state)
+                return applyPendingActive(&state)
 
             case let .activeResponse(.success(isActive)):
                 state.isActive = isActive ?? false
                 state.isDownloaded = isActive != nil
-                guard state.isDownloaded, let pendingActive = state.pendingActive else { return .none }
-                state.pendingActive = nil
-                return setActive(pendingActive, state)
+                return state.isDownloaded ? applyPendingActive(&state) : .none
 
             case let .activeResponse(.failure(error)):
                 client.reportError(error)
@@ -164,6 +160,13 @@ struct VocabBookDetailFeature {
         }
         .ifLet(\.$alert, action: \.alert)
         .ifLet(\.$menu, action: \.menu)
+    }
+
+    /// 미뤄 둔 학습중 값이 있으면 적용
+    private func applyPendingActive(_ state: inout State) -> Effect<Action> {
+        guard let isActive = state.pendingActive else { return .none }
+        state.pendingActive = nil
+        return setActive(isActive, state)
     }
 
     private func setActive(_ isActive: Bool, _ state: State) -> Effect<Action> {
