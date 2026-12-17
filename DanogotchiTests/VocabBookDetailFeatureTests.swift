@@ -17,14 +17,16 @@ final class VocabBookDetailFeatureTests {
         #expect(fixture.state.isActive == false)
 
         try fixture.books.setActive(id: fixture.travel.id, isActive: true)
-        await fixture.store.send(.appeared)
-        await fixture.store.waitUntil { $0.isActive }
+        await fixture.appear()
+        #expect(fixture.state.isActive)
         #expect(fixture.state.alert == nil)
         #expect(fixture.remote.fetchedKeys.isEmpty)
     }
 
     @Test func startLearningActivatesBookInPlace() async throws {
         let fixture = try Fixture(key: travelA1)
+        // 화면 진입의 두 응답과 학습중 켜기가 겹쳐 순서가 정해져 있지 않으므로 끝 상태만 확인한다
+        fixture.store.exhaustivity = .off
         await fixture.store.send(.appeared)
         await fixture.store.send(.startLearningTapped)
         #expect(fixture.state.isChangingActive || fixture.state.isActive)
@@ -40,11 +42,15 @@ final class VocabBookDetailFeatureTests {
         try fixture.books.setActive(id: fixture.myBook.id, isActive: true)
         try fixture.books.setActive(id: fixture.travel.id, isActive: true)
         await fixture.appear()
-        await fixture.store.waitUntil { $0.isActive }
+        #expect(fixture.state.isActive)
 
-        await fixture.store.send(.startLearningTapped)
-        await fixture.store.waitUntil { !$0.isChangingActive }
-        #expect(fixture.state.isActive == false)
+        await fixture.store.send(.startLearningTapped) {
+            $0.isChangingActive = true
+        }
+        await fixture.store.receive(\.setActiveResponse.success) {
+            $0.isChangingActive = false
+            $0.isActive = false
+        }
         // 다른 학습중 단어장은 그대로, 끈 단어장의 단어는 남는다
         #expect(try (fixture.books.readActiveBooks().map(\.id)) == [fixture.myBook.id])
         #expect(try (fixture.books.fetchVocabs(inBookId: fixture.travel.id).count) == 2)
@@ -55,11 +61,15 @@ final class VocabBookDetailFeatureTests {
         let fixture = try Fixture(key: travelA1)
         await fixture.appear()
         fixture.context.failsSave = true
-        await fixture.store.send(.startLearningTapped)
-        await fixture.store.waitUntil { !$0.isChangingActive }
+        await fixture.store.send(.startLearningTapped) {
+            $0.isChangingActive = true
+        }
+        await fixture.store.receive(\.setActiveResponse.failure) {
+            $0.isChangingActive = false
+            $0.alert = self.activeChangeFailure
+        }
 
         #expect(fixture.state.isActive == false)
-        #expect(fixture.state.alert == activeChangeFailure)
         #expect(try fixture.books.readActiveBooks().isEmpty)
     }
 
@@ -67,10 +77,7 @@ final class VocabBookDetailFeatureTests {
         let fixture = try Fixture(key: businessA1)
         let serverWords = makeServerVocabs(businessA1, words: ["meeting", "invoice"])
         fixture.remote.vocabs[businessA1] = serverWords
-        await fixture.store.send(.appeared) {
-            $0.isLoadingWords = true
-        }
-        await fixture.store.waitUntil { !$0.words.isEmpty }
+        await fixture.appear()
         #expect(fixture.state.isLoadingWords == false)
         #expect(fixture.state.words.map(\.word.id) == serverWords.map(\.id))
         #expect(fixture.state.isActive == false)
@@ -80,9 +87,13 @@ final class VocabBookDetailFeatureTests {
         await fixture.appear()
         #expect(fixture.state.words.map(\.word.id) == serverWords.map(\.id))
 
-        await fixture.store.send(.startLearningTapped)
-        await fixture.store.waitUntil { !$0.isChangingActive }
-        #expect(fixture.state.isActive)
+        await fixture.store.send(.startLearningTapped) {
+            $0.isChangingActive = true
+        }
+        await fixture.store.receive(\.setActiveResponse.success) {
+            $0.isChangingActive = false
+            $0.isActive = true
+        }
         let book = try #require(try fixture.books.readBookSummary(key: businessA1))
         #expect(try (fixture.books.fetchVocabs(inBookId: book.id).map(\.id)) == serverWords.map(\.id))
         #expect(fixture.remote.fetchedKeys == [businessA1])
@@ -94,6 +105,8 @@ final class VocabBookDetailFeatureTests {
         let serverWords = makeServerVocabs(businessA1, words: ["meeting", "invoice"])
         fixture.remote.vocabs[businessA1] = serverWords
 
+        // 화면 진입의 두 응답과 학습중 켜기가 겹쳐 순서가 정해져 있지 않으므로 끝 상태만 확인한다
+        fixture.store.exhaustivity = .off
         await fixture.store.send(.appeared)
         await fixture.store.send(.startLearningTapped)
         await fixture.store.waitUntil { !$0.isChangingActive && !$0.isLoadingWords }
@@ -114,9 +127,16 @@ final class VocabBookDetailFeatureTests {
         }
         #expect(fixture.remote.fetchedKeys.isEmpty)
 
-        await fixture.store.send(.wordsResponse(.success(serverWords.map { VocabDisplayInfo(word: $0, stats: nil) })))
-        await fixture.store.waitUntil { !$0.isChangingActive }
-        #expect(fixture.state.isActive)
+        let words = serverWords.map { VocabDisplayInfo(word: $0, stats: nil) }
+        await fixture.store.send(.wordsResponse(.success(words))) {
+            $0.isLoadingWords = false
+            $0.words = words
+            $0.pendingActive = nil
+        }
+        await fixture.store.receive(\.setActiveResponse.success) {
+            $0.isChangingActive = false
+            $0.isActive = true
+        }
         let book = try #require(try fixture.books.readBookSummary(key: businessA1))
         #expect(try (fixture.books.fetchVocabs(inBookId: book.id).map(\.id)) == serverWords.map(\.id))
         #expect(fixture.remote.fetchedKeys.isEmpty, "읽어 둔 단어를 넘겨 서버를 다시 읽지 않는다")
@@ -126,14 +146,27 @@ final class VocabBookDetailFeatureTests {
     @Test(arguments: [true, false])
     func startLearningOnDownloadedBookDoesNotWaitForWords(tapsFirst: Bool) async throws {
         let fixture = try Fixture(key: travelA1, state: VocabBookDetailFeature.State(key: travelA1, isLoadingWords: true))
-        if tapsFirst { await fixture.store.send(.startLearningTapped) }
-        await fixture.store.send(.activeResponse(.success(false)))
-        if !tapsFirst { await fixture.store.send(.startLearningTapped) }
-        await fixture.store.waitUntil { !$0.isChangingActive }
+        if tapsFirst {
+            await fixture.store.send(.startLearningTapped) {
+                $0.isChangingActive = true
+                $0.pendingActive = true
+            }
+        }
+        await fixture.store.send(.activeResponse(.success(false))) {
+            $0.isDownloaded = true
+            $0.pendingActive = nil
+        }
+        if !tapsFirst {
+            await fixture.store.send(.startLearningTapped) {
+                $0.isChangingActive = true
+            }
+        }
+        await fixture.store.receive(\.setActiveResponse.success) {
+            $0.isChangingActive = false
+            $0.isActive = true
+        }
 
         #expect(fixture.state.isLoadingWords)
-        #expect(fixture.state.isActive)
-        #expect(fixture.state.pendingActive == nil)
         #expect(try (fixture.books.readActiveBooks().map(\.id)) == [fixture.travel.id])
     }
 
@@ -147,8 +180,7 @@ final class VocabBookDetailFeatureTests {
     @Test func serverReadFailureAlerts() async throws {
         let fixture = try Fixture(key: businessA1)
         fixture.remote.vocabsError = URLError(.notConnectedToInternet)
-        await fixture.store.send(.appeared)
-        await fixture.store.waitUntil { $0.alert != nil }
+        await fixture.appear()
 
         #expect(fixture.state.words.isEmpty)
         #expect(fixture.state.alert == .notice(TextState("단어를 불러오지 못했어요. 다시 시도해주세요.")))
@@ -161,11 +193,15 @@ final class VocabBookDetailFeatureTests {
         let airport = fixture.state.words[0].word
 
         await fixture.store.send(.saveTapped(airport))
-        await fixture.store.waitUntil { $0.words.map(\.isSaved) == [true, false] }
+        await fixture.store.receive(\.saveResponse) {
+            $0.words[0].isSaved = true
+        }
         #expect(try (fixture.books.findVocab(inBookId: fixture.myBook.id, sourceWordId: airport.id)) != nil)
 
         await fixture.store.send(.saveTapped(airport))
-        await fixture.store.waitUntil { $0.words.map(\.isSaved) == [false, false] }
+        await fixture.store.receive(\.saveResponse) {
+            $0.words[0].isSaved = false
+        }
         #expect(try (fixture.books.findVocab(inBookId: fixture.myBook.id, sourceWordId: airport.id)) == nil)
         #expect(fixture.state.alert == nil)
     }
@@ -175,10 +211,11 @@ final class VocabBookDetailFeatureTests {
         await fixture.appear()
         fixture.context.failsSave = true
         await fixture.store.send(.saveTapped(fixture.state.words[0].word))
-        await fixture.store.waitUntil { $0.alert != nil }
+        await fixture.store.receive(\.saveResponse) {
+            $0.alert = .notice(TextState("저장하지 못했어요. 다시 시도해주세요."))
+        }
 
         #expect(fixture.state.words.map(\.isSaved) == [false, false])
-        #expect(fixture.state.alert == .notice(TextState("저장하지 못했어요. 다시 시도해주세요.")))
         #expect(fixture.reportCount.value == 0, "저장 실패는 saveOrRollback이 기록한다")
     }
 
@@ -190,17 +227,31 @@ final class VocabBookDetailFeatureTests {
         await fixture.appear()
 
         fixture.context.failsSave = true
-        await fixture.store.send(.moreTapped(word))
-        await fixture.store.send(.menu(.presented(.deleteTapped(word))))
-        await fixture.store.waitUntil { $0.alert != nil }
+        await fixture.store.send(.moreTapped(word)) {
+            $0.menu = .wordMenu(for: word)
+            $0.menuVocabID = word.id
+        }
+        await fixture.store.send(.menu(.presented(.deleteTapped(word)))) {
+            $0.menu = nil
+        }
+        await fixture.store.receive(\.deleteResponse) {
+            $0.alert = .notice(TextState("삭제하지 못했어요. 다시 시도해주세요."))
+        }
         #expect(fixture.state.words.map(\.word.id) == [word.id])
-        #expect(fixture.state.alert == .notice(TextState("삭제하지 못했어요. 다시 시도해주세요.")))
 
         fixture.context.failsSave = false
-        await fixture.store.send(.alert(.dismiss))
-        await fixture.store.send(.moreTapped(word))
-        await fixture.store.send(.menu(.presented(.deleteTapped(word))))
-        await fixture.store.waitUntil { $0.words.isEmpty }
+        await fixture.store.send(.alert(.dismiss)) {
+            $0.alert = nil
+        }
+        await fixture.store.send(.moreTapped(word)) {
+            $0.menu = .wordMenu(for: word)
+        }
+        await fixture.store.send(.menu(.presented(.deleteTapped(word)))) {
+            $0.menu = nil
+        }
+        await fixture.store.receive(\.deleteResponse) {
+            $0.words = []
+        }
     }
 
     @Test func menuOffersEditOnlyForWordsWrittenByUser() async throws {
@@ -210,25 +261,30 @@ final class VocabBookDetailFeatureTests {
         let saved = Vocab(id: UUID(), word: "airport", meaning: "공항", bookType: .myBook, level: nil,
                           partOfSpeech: .noun, sourceWordId: UUID(), createAt: testBase)
 
-        await fixture.store.send(.moreTapped(own))
-        #expect(fixture.state.menuVocabID == own.id)
-        #expect(fixture.state.menu == ConfirmationDialogState(titleVisibility: .visible) {
-            TextState(verbatim: "apple")
-        } actions: {
-            ButtonState(action: .editTapped(own)) { TextState("수정하기") }
-            ButtonState(role: .destructive, action: .deleteTapped(own)) { TextState("지우기") }
-            ButtonState(role: .cancel) { TextState("취소") }
-        })
-        await fixture.store.send(.menu(.presented(.editTapped(own))))
+        await fixture.store.send(.moreTapped(own)) {
+            $0.menuVocabID = own.id
+            $0.menu = ConfirmationDialogState(titleVisibility: .visible) {
+                TextState(verbatim: "apple")
+            } actions: {
+                ButtonState(action: .editTapped(own)) { TextState("수정하기") }
+                ButtonState(role: .destructive, action: .deleteTapped(own)) { TextState("지우기") }
+                ButtonState(role: .cancel) { TextState("취소") }
+            }
+        }
+        await fixture.store.send(.menu(.presented(.editTapped(own)))) {
+            $0.menu = nil
+        }
         await fixture.store.receive(\.delegate.editTapped, own)
 
-        await fixture.store.send(.moreTapped(saved))
-        #expect(fixture.state.menu == ConfirmationDialogState(titleVisibility: .visible) {
-            TextState(verbatim: "airport")
-        } actions: {
-            ButtonState(role: .destructive, action: .deleteTapped(saved)) { TextState("지우기") }
-            ButtonState(role: .cancel) { TextState("취소") }
-        })
+        await fixture.store.send(.moreTapped(saved)) {
+            $0.menuVocabID = saved.id
+            $0.menu = ConfirmationDialogState(titleVisibility: .visible) {
+                TextState(verbatim: "airport")
+            } actions: {
+                ButtonState(role: .destructive, action: .deleteTapped(saved)) { TextState("지우기") }
+                ButtonState(role: .cancel) { TextState("취소") }
+            }
+        }
     }
 }
 
@@ -273,12 +329,16 @@ private final class Fixture {
         } withDependencies: {
             $0.vocabBookDetailClient = client
         }
-        store.exhaustivity = .off
     }
 
-    /// 화면이 나타나고 단어 읽기가 끝나기를 기다린다
+    /// 화면이 나타나고 단어와 학습중 읽기가 모두 끝나기를 기다린다
     func appear() async {
-        await store.send(.appeared)
-        await store.waitUntil { !$0.isLoadingWords }
+        // 두 응답이 오는 순서가 정해져 있지 않으므로 이 구간만 끈다
+        await store.withExhaustivity(.off) {
+            await store.send(.appeared) {
+                $0.isLoadingWords = true
+            }.finish()
+            await store.skipReceivedActions(strict: false)
+        }
     }
 }

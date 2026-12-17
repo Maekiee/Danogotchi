@@ -20,12 +20,18 @@ final class ExploreVocabFeatureTests {
     @Test func speakingTextStreamDrivesState() async {
         let store = environment.makeStore()
         let task = await store.send(.task)
+        // 구독하면 지금 상태(발음 중 아님)를 먼저 받는다
+        await store.receive(\.speakingTextChanged)
 
         await store.send(.speakButtonTapped("apple"))
-        await store.waitUntil { $0.speakingText == "apple" }
+        await store.receive(\.speakingTextChanged) {
+            $0.speakingText = "apple"
+        }
 
         environment.synthesizer.stop()
-        await store.waitUntil { $0.speakingText == nil }
+        await store.receive(\.speakingTextChanged) {
+            $0.speakingText = nil
+        }
         await task.cancel()
     }
 
@@ -37,7 +43,9 @@ final class ExploreVocabFeatureTests {
         environment.fetch.content = .success(words)
 
         await store.send(.refresh)
-        await store.receive(\.itemsResponse)
+        await store.receive(\.itemsResponse) {
+            $0.items = shuffled(words)
+        }
 
         #expect(Set(store.state.items) == Set(words))
         #expect(store.state.alert == nil)
@@ -45,15 +53,19 @@ final class ExploreVocabFeatureTests {
 
     @Test func noLearningBookEmptiesScreenWithoutAlert() async {
         let store = environment.makeStore()
-        environment.fetch.content = .success(makeDisplayInfos(2))
+        let words = makeDisplayInfos(2)
+        environment.fetch.content = .success(words)
         await store.send(.refresh)
-        await store.receive(\.itemsResponse)
+        await store.receive(\.itemsResponse) {
+            $0.items = shuffled(words)
+        }
 
         // 학습중을 모두 끄면 카드가 빈다
         environment.fetch.content = .success([])
         await store.send(.refresh)
-        await store.receive(\.itemsResponse)
-        #expect(store.state.items.isEmpty)
+        await store.receive(\.itemsResponse) {
+            $0.items = []
+        }
         #expect(store.state.alert == nil)
     }
 
@@ -62,43 +74,53 @@ final class ExploreVocabFeatureTests {
         let words = makeDisplayInfos(2)
         environment.fetch.content = .success(words)
         await store.send(.refresh)
-        await store.receive(\.itemsResponse)
+        await store.receive(\.itemsResponse) {
+            $0.items = shuffled(words)
+        }
 
         environment.fetch.content = .failure(CocoaError(.fileReadUnknown))
         await store.send(.refresh)
-        await store.receive(\.itemsResponse)
+        await store.receive(\.itemsResponse) {
+            $0.alert = .notice(TextState("단어를 불러오지 못했어요. 다시 시도해주세요."))
+        }
         #expect(Set(store.state.items) == Set(words))
-        #expect(store.state.alert == .notice(TextState("단어를 불러오지 못했어요. 다시 시도해주세요.")))
         #expect(environment.reportCount.value == 1, "읽기 실패는 한 번 보고한다")
     }
 
     @Test func saveToggleUpdatesOnlyThatWordAndKeepsOrder() async {
         let store = environment.makeStore()
-        environment.fetch.content = .success(makeDisplayInfos(3))
+        let words = makeDisplayInfos(3)
+        environment.fetch.content = .success(words)
         await store.send(.refresh)
-        await store.receive(\.itemsResponse)
-        let order = store.state.items.map(\.word.id)
+        await store.receive(\.itemsResponse) {
+            $0.items = shuffled(words)
+        }
         let target = store.state.items[1]
 
         environment.toggle.result = .success(true)
         await store.send(.saveButtonTapped(target))
-        await store.receive(\.saveResponse)
+        await store.receive(\.saveResponse) {
+            $0.items[1].isSaved = true
+        }
         #expect(store.state.items.map(\.isSaved) == [false, true, false])
-        #expect(store.state.items.map(\.word.id) == order)
         #expect(environment.toggle.toggled == [target.word.id])
     }
 
     @Test func saveToggleFailureKeepsListAndAlerts() async {
         let store = environment.makeStore()
-        environment.fetch.content = .success(makeDisplayInfos(3))
+        let words = makeDisplayInfos(3)
+        environment.fetch.content = .success(words)
         await store.send(.refresh)
-        await store.receive(\.itemsResponse)
+        await store.receive(\.itemsResponse) {
+            $0.items = shuffled(words)
+        }
 
         environment.toggle.result = .failure(CocoaError(.fileWriteOutOfSpace))
         await store.send(.saveButtonTapped(store.state.items[1]))
-        await store.receive(\.saveResponse)
+        await store.receive(\.saveResponse) {
+            $0.alert = .notice(TextState("저장하지 못했어요. 다시 시도해주세요."))
+        }
         #expect(store.state.items.map(\.isSaved) == [false, false, false])
-        #expect(store.state.alert == .notice(TextState("저장하지 못했어요. 다시 시도해주세요.")))
         #expect(environment.reportCount.value == 0, "저장 실패는 saveOrRollback이 기록한다")
     }
 
@@ -106,8 +128,12 @@ final class ExploreVocabFeatureTests {
         let store = environment.makeStore()
         let words = makeQuizWords(4)
         environment.start.result = .success(.success(QuizData(words: words, allWord: words)))
-        await store.send(.startLearningButtonTapped)
-        await store.receive(\.startQuizResponse)
+        await store.send(.startLearningButtonTapped) {
+            $0.isStartingQuiz = true
+        }
+        await store.receive(\.startQuizResponse) {
+            $0.isStartingQuiz = false
+        }
         await store.receive(\.delegate.quizStarted)
         #expect(store.state.alert == nil)
 
@@ -118,9 +144,13 @@ final class ExploreVocabFeatureTests {
         ]
         for (result, message) in failures {
             environment.start.result = result
-            await store.send(.startLearningButtonTapped)
-            await store.receive(\.startQuizResponse)
-            #expect(store.state.alert == .notice(message))
+            await store.send(.startLearningButtonTapped) {
+                $0.isStartingQuiz = true
+            }
+            await store.receive(\.startQuizResponse) {
+                $0.isStartingQuiz = false
+                $0.alert = .notice(message)
+            }
         }
         #expect(environment.reportCount.value == 1, "단어 부족은 실패가 아니다 — 읽기 실패만 보고한다")
     }
@@ -131,11 +161,15 @@ final class ExploreVocabFeatureTests {
         environment.start.result = .success(.success(QuizData(words: words, allWord: words)))
         let (held, release) = AsyncStream<Void>.makeStream()
         environment.start.held = held
-        await store.send(.startLearningButtonTapped)
+        await store.send(.startLearningButtonTapped) {
+            $0.isStartingQuiz = true
+        }
         await store.send(.startLearningButtonTapped)
         await store.send(.menuButtonTapped(.library))
         release.finish()
-        await store.receive(\.startQuizResponse)
+        await store.receive(\.startQuizResponse) {
+            $0.isStartingQuiz = false
+        }
         await store.receive(\.delegate.quizStarted)
         await store.finish()
         #expect(environment.start.executions == 1)
@@ -150,7 +184,9 @@ final class ExploreVocabFeatureTests {
         let words = makeDisplayInfos(6)
         environment.fetch.content = .success(words)
         await store.send(.refresh)
-        await store.receive(\.itemsResponse)
+        await store.receive(\.itemsResponse) {
+            $0.items = shuffled(words)
+        }
         let firstOrder = store.state.items.map(\.word.id)
         #expect(Set(firstOrder) == Set(words.map(\.word.id)))
 
@@ -163,26 +199,36 @@ final class ExploreVocabFeatureTests {
         let changed = words + makeDisplayInfos(1)
         environment.fetch.content = .success(changed)
         await store.send(.refresh)
-        await store.receive(\.itemsResponse)
+        await store.receive(\.itemsResponse) {
+            $0.items = shuffled(changed)
+        }
         #expect(Set(store.state.items.map(\.word.id)) == Set(changed.map(\.word.id)))
         #expect(store.state.items.count == 7)
     }
 
     @Test func activeBookChangeReloads() async {
         let store = environment.makeStore()
-        environment.fetch.content = .success(makeDisplayInfos(2))
+        let words = makeDisplayInfos(2)
+        environment.fetch.content = .success(words)
         let task = await store.send(.task)
+        // 발음 상태 구독이 지금 상태(발음 중 아님)를 바로 보낸다
+        await store.receive(\.speakingTextChanged)
         await waitUntil { self.environment.fetch.isObserved }
 
         environment.fetch.notifyActiveBookChanged()
 
-        await store.waitUntil { !$0.items.isEmpty }
+        await store.receive(\.refresh)
+        await store.receive(\.itemsResponse) {
+            $0.items = shuffled(words)
+        }
         #expect(environment.fetch.executions == 1)
         await task.cancel()
     }
 
     @Test func themeStreamDrivesState() async {
         let store = environment.makeStore()
+        // 배경 테마와 발음 상태 구독이 함께 시작돼 첫 값이 오는 순서가 정해져 있지 않다
+        store.exhaustivity = .off
         let url = URL(fileURLWithPath: "/tmp/theme.heic")
         environment.themeURLs = [url]
         let task = await store.send(.task)
@@ -199,6 +245,12 @@ final class ExploreVocabFeatureTests {
     private func makeDisplayInfos(_ count: Int) -> [VocabDisplayInfo] {
         makeQuizWords(count).map { VocabDisplayInfo(word: $0, learningCount: 0, accuracy: 0) }
     }
+}
+
+/// 새 단어 구성을 받았을 때 화면이 보이는 순서
+private func shuffled(_ items: [VocabDisplayInfo]) -> [VocabDisplayInfo] {
+    var generator = FixedRandomNumberGenerator()
+    return items.shuffled(using: &generator)
 }
 
 /// 값을 바꿔 가며 쓰는 유스케이스로 만든 단어 둘러보기 클라이언트
@@ -221,14 +273,12 @@ private final class ExploreVocabTestEnvironment {
             speechSynthesizer: synthesizer,
             reportError: { [reportCount] _ in reportCount.withValue { $0 += 1 } }
         )
-        let store = TestStore(initialState: ExploreVocabFeature.State()) {
+        return TestStore(initialState: ExploreVocabFeature.State()) {
             ExploreVocabFeature()
         } withDependencies: {
             $0.exploreVocabClient = client
-            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SystemRandomNumberGenerator())
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(FixedRandomNumberGenerator())
         }
-        store.exhaustivity = .off
-        return store
     }
 }
 

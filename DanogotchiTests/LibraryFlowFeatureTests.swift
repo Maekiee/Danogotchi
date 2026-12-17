@@ -17,38 +17,49 @@ final class LibraryFlowFeatureTests {
 
     @Test func openingBookPushesDetail() async {
         let store = makeStore()
-        await store.send(.library(.delegate(.openBook(travelA1))))
-        #expect(Array(store.state.path) == [.bookDetail(VocabBookDetailFeature.State(key: travelA1))])
+        await store.send(.library(.delegate(.openBook(travelA1)))) {
+            $0.path.append(.bookDetail(VocabBookDetailFeature.State(key: travelA1)))
+        }
     }
 
     @Test func addAndEditPushWordForm() async throws {
         let store = makeStore()
-        await store.send(.library(.delegate(.openBook(myBookKey))))
+        await store.send(.library(.delegate(.openBook(myBookKey)))) {
+            $0.path.append(.bookDetail(VocabBookDetailFeature.State(key: self.myBookKey)))
+        }
         let detailID = try #require(store.state.path.ids.last)
 
-        await store.send(.path(.element(id: detailID, action: .bookDetail(.delegate(.addTapped)))))
-        #expect(store.state.path.last == .addVocab(AddVocabFeature.State()))
+        await store.send(.path(.element(id: detailID, action: .bookDetail(.delegate(.addTapped))))) {
+            $0.path.append(.addVocab(AddVocabFeature.State()))
+        }
 
-        try await store.send(.path(.popFrom(id: #require(store.state.path.ids.last))))
-        await store.send(.path(.element(id: detailID, action: .bookDetail(.delegate(.editTapped(word))))))
-        #expect(store.state.path.last == .addVocab(AddVocabFeature.State(editing: word)))
+        let formID = try #require(store.state.path.ids.last)
+        await store.send(.path(.popFrom(id: formID))) {
+            $0.path.pop(from: formID)
+        }
+        await store.send(.path(.element(id: detailID, action: .bookDetail(.delegate(.editTapped(word)))))) {
+            $0.path.append(.addVocab(AddVocabFeature.State(editing: self.word)))
+        }
     }
 
     @Test func finishedEditPopsToDetailAndShowsToast() async throws {
         let store = makeStore()
-        await store.send(.library(.delegate(.openBook(myBookKey))))
+        await store.send(.library(.delegate(.openBook(myBookKey)))) {
+            $0.path.append(.bookDetail(VocabBookDetailFeature.State(key: self.myBookKey)))
+        }
         let detailID = try #require(store.state.path.ids.last)
-        await store.send(.path(.element(id: detailID, action: .bookDetail(.delegate(.editTapped(word))))))
+        await store.send(.path(.element(id: detailID, action: .bookDetail(.delegate(.editTapped(word)))))) {
+            $0.path.append(.addVocab(AddVocabFeature.State(editing: self.word)))
+        }
         let formID = try #require(store.state.path.ids.last)
 
-        await store.send(.path(.element(id: formID, action: .addVocab(.delegate(.editCompleted)))))
-        #expect(store.state.path.count == 1)
-        #expect(store.state.path[id: detailID, case: \.bookDetail]?.toast == String(localized: "단어가 수정 되었습니다."))
+        await store.send(.path(.element(id: formID, action: .addVocab(.delegate(.editCompleted))))) {
+            $0.path.pop(from: formID)
+            $0.path[id: detailID, case: \.bookDetail]?.toast = String(localized: "단어가 수정 되었습니다.")
+        }
     }
 
     private func makeStore() -> TestStoreOf<LibraryFlowFeature> {
-        let store = TestStore(initialState: LibraryFlowFeature.State()) { LibraryFlowFeature() }
-        store.exhaustivity = .off
-        return store
+        TestStore(initialState: LibraryFlowFeature.State()) { LibraryFlowFeature() }
     }
 }
