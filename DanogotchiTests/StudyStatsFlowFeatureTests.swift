@@ -7,12 +7,13 @@ import Testing
 final class StudyStatsFlowFeatureTests {
     @Test func statsButtonPushesStatsOnlyOnce() async {
         let store = makeStore()
-        await store.send(.calendar(.delegate(.navigate(.stats))))
+        await store.send(.calendar(.delegate(.navigate(.stats)))) {
+            $0.path.append(.stats(StudyStatsFeature.State()))
+        }
         // 가려진 캘린더는 읽던 것을 멈춘다
         await store.receive(\.calendar.disappeared)
         // 연달아 눌러도 한 번만 연다
         await store.send(.calendar(.delegate(.navigate(.stats))))
-        #expect(Array(store.state.path) == [.stats(StudyStatsFeature.State())])
     }
 
     @Test func wordsMorePushesWordListOnlyOnce() async throws {
@@ -20,32 +21,38 @@ final class StudyStatsFlowFeatureTests {
         let words = [word("journey"), word("moment")]
         let statsID = try await pushStats(store)
 
+        await store.send(.path(.element(id: statsID, action: .stats(.delegate(.navigate(.words(words))))))) {
+            $0.path.append(.words(words))
+        }
         await store.send(.path(.element(id: statsID, action: .stats(.delegate(.navigate(.words(words)))))))
-        await store.send(.path(.element(id: statsID, action: .stats(.delegate(.navigate(.words(words)))))))
-        #expect(Array(store.state.path) == [.stats(StudyStatsFeature.State()), .words(words)])
     }
 
     @Test func calendarWordOpensDailyDetailAndWordListWordOpensTotalDetail() async {
         let store = makeStore()
         let journey = word("journey")
 
-        await store.send(.calendar(.delegate(.navigate(.word(journey, isDaily: true)))))
-        #expect(store.state.wordDetail == .init(word: journey, isDaily: true))
+        await store.send(.calendar(.delegate(.navigate(.word(journey, isDaily: true))))) {
+            $0.wordDetail = .init(word: journey, isDaily: true)
+        }
 
-        await store.send(.binding(.set(\.wordDetail, nil)))
-        await store.send(.wordTapped(journey))
-        #expect(store.state.wordDetail == .init(word: journey, isDaily: false))
+        await store.send(.binding(.set(\.wordDetail, nil))) {
+            $0.wordDetail = nil
+        }
+        await store.send(.wordTapped(journey)) {
+            $0.wordDetail = .init(word: journey, isDaily: false)
+        }
     }
 
     @Test func navigationIsIgnoredWhileWordDetailIsPresented() async {
         let store = makeStore()
         let journey = word("journey")
-        await store.send(.calendar(.delegate(.navigate(.word(journey, isDaily: true)))))
+        await store.send(.calendar(.delegate(.navigate(.word(journey, isDaily: true))))) {
+            $0.wordDetail = .init(word: journey, isDaily: true)
+        }
 
         await store.send(.calendar(.delegate(.navigate(.stats))))
         await store.send(.wordTapped(word("moment")))
         #expect(store.state.path.isEmpty)
-        #expect(store.state.wordDetail == .init(word: journey, isDaily: true))
     }
 
     @Test func closeFromEveryScreenIsHandedToPresenter() async throws {
@@ -62,7 +69,10 @@ final class StudyStatsFlowFeatureTests {
     }
 
     private func pushStats(_ store: TestStoreOf<StudyStatsFlowFeature>) async throws -> StackElementID {
-        await store.send(.calendar(.delegate(.navigate(.stats))))
+        await store.send(.calendar(.delegate(.navigate(.stats)))) {
+            $0.path.append(.stats(StudyStatsFeature.State()))
+        }
+        await store.receive(\.calendar.disappeared)
         return try #require(store.state.path.ids.last)
     }
 
@@ -73,10 +83,8 @@ final class StudyStatsFlowFeatureTests {
     }
 
     private func makeStore() -> TestStoreOf<StudyStatsFlowFeature> {
-        let store = TestStore(initialState: StudyStatsFlowFeature.State()) {
+        TestStore(initialState: StudyStatsFlowFeature.State()) {
             StudyStatsFlowFeature()
         }
-        store.exhaustivity = .off
-        return store
     }
 }
