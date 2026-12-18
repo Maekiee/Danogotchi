@@ -50,7 +50,7 @@ final class MainDIContainer {
             observeThemeUseCase: DefaultObserveThemeUseCase(
                 themeImageRepository: dependencies.makeThemeImageRepository(),
                 onRestoreFailed: { error in
-                    AppLogger.network.error("테마 이미지 복구 실패: \(String(describing: error), privacy: .public)")
+                    AppLogger.network.error("테마 이미지 복구 실패: \(String(describing: CrashReporter.sanitized(error)), privacy: .public)")
                 }
             ),
             speechSynthesizer: dependencies.speechSynthesizer,
@@ -66,7 +66,7 @@ final class MainDIContainer {
             revivePetUseCase: DefaultRevivePetUseCase(petRepository: petRepository, analytics: analytics),
             makeFetchCurrentWeatherUseCase: { self.makeFetchCurrentWeatherUseCase() },
             reportError: { error in
-                AppLogger.network.error("현재 날씨 조회 실패: \(String(describing: error), privacy: .public)")
+                AppLogger.network.error("현재 날씨 조회 실패: \(String(describing: CrashReporter.sanitized(error)), privacy: .public)")
                 reportError(error)
             }
         )

@@ -113,8 +113,9 @@ private extension DefaultThemeImageRepository {
                 return (data, fileExtension)
             } catch {
                 lastError = error
+                let info = String(describing: CrashReporter.sanitized(error))
                 AppLogger.network.error(
-                    "테마 이미지 \(format.rawValue, privacy: .public) 내려받기 실패: \(String(describing: error), privacy: .public)"
+                    "테마 이미지 \(format.rawValue, privacy: .public) 내려받기 실패: \(info, privacy: .public)"
                 )
             }
         }
