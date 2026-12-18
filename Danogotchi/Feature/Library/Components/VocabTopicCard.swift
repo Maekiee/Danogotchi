@@ -12,7 +12,7 @@ struct VocabTopicCard: View {
                     .renderingMode(.template)
                     .foregroundStyle(AppColor.textPrimary)
                 Spacer()
-                arrowButton
+                VocabTopicArrowButton(bookID: book.key.id, title: book.key.topic.title, isActive: book.isActive, action: action)
             }
             Spacer(minLength: AppSpacing.space8)
             HStack(spacing: AppSpacing.space8) {
@@ -30,21 +30,6 @@ struct VocabTopicCard: View {
         .padding(AppSpacing.space16)
         .frame(minHeight: 144)
         .background(book.key.topic.color, in: RoundedRectangle(cornerRadius: AppRadius.radius20))
-    }
-
-    private var arrowButton: some View {
-        Button(action: action) {
-            Image(systemName: "arrow.right")
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(AppColor.textPrimary)
-                .frame(width: 40, height: 40)
-                .overlay(Capsule().strokeBorder(AppColor.textPrimary, lineWidth: 2))
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("library.book.\(book.key.id)")
-        .accessibilityLabel(Text(verbatim: book.key.topic.title))
-        .accessibilityValue(book.isActive ? Text("학습중") : Text(verbatim: ""))
     }
 }
 
