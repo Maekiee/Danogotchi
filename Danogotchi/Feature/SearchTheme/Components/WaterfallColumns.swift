@@ -21,6 +21,7 @@ struct WaterfallColumns<Item: Identifiable, Cell: View>: View {
             let columns = Self.columns(heights: items.map { width * aspectRatio($0) }, spacing: spacing)
             ScrollView {
                 HStack(alignment: .top, spacing: spacing) {
+                    // swiftlint:disable:next swiftui_index_identity - 열은 두 개로 고정이라 자리가 곧 식별자
                     ForEach(columns.indices, id: \.self) { column in
                         LazyVStack(spacing: spacing) {
                             ForEach(columns[column].map { items[$0] }) { item in
