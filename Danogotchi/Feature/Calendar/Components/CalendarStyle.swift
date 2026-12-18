@@ -3,6 +3,9 @@ import SwiftUI
 /// 캘린더 공통 스타일 (퍼센트·날짜·농도 색·품사 이름)
 @MainActor
 enum CalendarStyle {
+    static let heatmapCell: CGFloat = 12
+    static let heatmapGap: CGFloat = 3
+
     static func percentValue(_ numerator: Int, _ denominator: Int) -> Int {
         denominator > 0 ? Int((Double(numerator) / Double(denominator) * 100).rounded()) : 0
     }

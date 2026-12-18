@@ -11,21 +11,13 @@ struct CalendarView: View {
                 if let calendar = store.calendar,
                    let month = store.displayedMonth {
                     CalendarCard {
-                        CalendarHeatmap(calendar: calendar, selected: store.selectedDate) {
-                            store.send(.heatmapTapped($0))
-                        }
+                        CalendarHeatmap(store: store, calendar: calendar)
                     }
                     
-                    CalendarChips(calendar: calendar)
+                    CalendarChips(streak: calendar.streak, studiedDayCount: calendar.studiedDayCount)
                     
                     CalendarCard {
-                        CalendarMonthGrid(
-                            calendar: calendar,
-                            month: month,
-                            selected: store.selectedDate,
-                            onMonthChange: { store.send(.monthPicked($0)) },
-                            onSelect: { store.send(.dateTapped($0)) }
-                        )
+                        CalendarMonthGrid(store: store, calendar: calendar, month: month)
                         
                         CalendarControls(store: store, calendar: calendar, month: month)
                     }

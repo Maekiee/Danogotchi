@@ -1,12 +1,11 @@
+import ComposableArchitecture
 import SwiftUI
 
 /// 요일 머리글과 달마다 한 페이지인 6행 달력 UI
 struct CalendarMonthGrid: View {
+    @Bindable var store: StoreOf<CalendarFeature>
     let calendar: StudyCalendar
     let month: Date
-    let selected: Date?
-    let onMonthChange: (Date) -> Void
-    let onSelect: (Date) -> Void
 
     private var columns: [GridItem] { Array(repeating: GridItem(.flexible(), spacing: AppSpacing.space4), count: 7) }
 
@@ -32,9 +31,10 @@ struct CalendarMonthGrid: View {
 
     var body: some View {
         let formatter = CalendarStyle.formatter("MMMMdEEEE", calendar: calendar.calendar)
+        let selected = store.selectedDate
         VStack(spacing: AppSpacing.space8) {
             LazyVGrid(columns: columns, spacing: AppSpacing.space4) {
-                ForEach(weekdaySymbols, id: \.self) { symbol in
+                ForEach(CalendarStyle.weekdaySymbols(calendar.calendar), id: \.self) { symbol in
                     Text(symbol)
                         .font(AppFont.scaled(.label, relativeTo: .subheadline))
                         .foregroundStyle(AppColor.textSecondary)
@@ -49,7 +49,20 @@ struct CalendarMonthGrid: View {
                     ForEach(pages, id: \.self) { page in
                         LazyVGrid(columns: columns, spacing: AppSpacing.space4) {
                             ForEach(dates(in: page), id: \.self) { date in
-                                cell(date, page: page, label: formatter.string(from: date))
+                                let isAdjacent = calendar.month(of: date) != page
+                                let isFuture = date > calendar.now
+                                let day = calendar.days[date]
+                                CalendarMonthDayCell(
+                                    store: store,
+                                    date: date,
+                                    dayNumber: calendar.calendar.component(.day, from: date),
+                                    label: formatter.string(from: date),
+                                    kind: isAdjacent ? .adjacent : isFuture ? .future : .selectable,
+                                    level: isAdjacent || isFuture ? 0 : day?.level ?? 0,
+                                    wordCount: day?.words.count,
+                                    isSelected: !isAdjacent && date == selected,
+                                    isToday: !isAdjacent && date == calendar.today
+                                )
                             }
                         }
                         .containerRelativeFrame(.horizontal)
@@ -60,58 +73,7 @@ struct CalendarMonthGrid: View {
             }
             .scrollTargetBehavior(.paging)
             .scrollIndicators(.hidden)
-            .scrollPosition(id: Binding(get: { month }, set: { page in
-                if let page, page != month { onMonthChange(page) }
-            }), anchor: .center)
-        }
-    }
-
-    private var weekdaySymbols: [String] {
-        CalendarStyle.weekdaySymbols(calendar.calendar)
-    }
-
-    @ContentBuilder
-    private func cell(_ date: Date, page: Date, label: String) -> some View {
-        let isAdjacent = calendar.month(of: date) != page
-        let isFuture = date > calendar.now
-        let day = calendar.days[date]
-        let level = isAdjacent || isFuture ? 0 : day?.level ?? 0
-        let isSelected = !isAdjacent && date == selected
-        let isToday = !isAdjacent && date == calendar.today
-        let color: Color = isAdjacent ? AppColor.gray45.opacity(0.5)
-            : isFuture ? AppColor.textSecondary.opacity(0.4)
-            : level == 0 ? AppColor.textSecondary
-            : level == 4 ? .white : AppColor.textPrimary
-        let content = VStack(spacing: AppSpacing.space2) {
-            Text("\(calendar.calendar.component(.day, from: date))")
-                .font(AppFont.scaled(isSelected ? .bodyEmphasis : .body))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-            Circle().fill(isSelected ? color : .clear).frame(width: 4, height: 4)
-        }
-        .foregroundStyle(color)
-        .frame(maxWidth: .infinity, minHeight: 44)
-        .background(level == 0 ? .clear : CalendarStyle.levelColor(level),
-                    in: RoundedRectangle(cornerRadius: AppRadius.radius8))
-        .overlay {
-            if isToday {
-                RoundedRectangle(cornerRadius: AppRadius.radius8)
-                    .strokeBorder(AppColor.grass, lineWidth: AppBorder.regular)
-            }
-        }
-        if isAdjacent {
-            content.accessibilityHidden(true)
-        } else if isFuture {
-            content.accessibilityElement(children: .ignore).accessibilityLabel(label)
-        } else {
-            Button { onSelect(date) } label: { content.contentShape(Rectangle()) }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(day.map { String(localized: "\(label), 학습 단어 \($0.words.count)개") }
-                    ?? String(localized: "\(label), 학습 안 함"))
-                .accessibilityValue(isToday ? String(localized: "오늘") : "")
-                .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+            .scrollPosition(id: $store.displayedMonth.sending(\.monthScrolled), anchor: .center)
         }
     }
 }

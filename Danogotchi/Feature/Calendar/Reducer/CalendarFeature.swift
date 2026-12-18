@@ -15,6 +15,7 @@ struct CalendarFeature {
         var displayedMonth: Date?
         var selectedDate: Date?
         var loadStatus: LoadStatus = .idle
+        var isPickingMonth = false
 
         var isLoading: Bool {
             if case .loading = loadStatus { return true }
@@ -30,6 +31,8 @@ struct CalendarFeature {
         case disappeared
         case monthMoved(Int)
         case monthPicked(Date)
+        case monthScrolled(Date?)
+        case monthPickerPresented(Bool)
         case todayTapped
         case dateTapped(Date)
         case heatmapTapped(Date)
@@ -86,7 +89,15 @@ struct CalendarFeature {
                 show(month: target, in: &state)
                 return .none
             case let .monthPicked(month):
+                state.isPickingMonth = false
                 show(month: month, in: &state)
+                return .none
+            case let .monthScrolled(page):
+                guard let page, page != state.displayedMonth else { return .none }
+                show(month: page, in: &state)
+                return .none
+            case let .monthPickerPresented(isPresented):
+                state.isPickingMonth = isPresented
                 return .none
             case .todayTapped:
                 guard let calendar = state.calendar else { return .none }

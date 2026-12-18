@@ -24,6 +24,29 @@ final class CalendarFeatureTests {
         await store.send(.appeared)
     }
 
+    @Test func monthPickerOpensAndPickingMonthClosesIt() async {
+        let store = makeStore(state: loadedState())
+        await store.send(.monthPickerPresented(true)) { $0.isPickingMonth = true }
+        await store.send(.monthPickerPresented(false)) { $0.isPickingMonth = false }
+        await store.send(.monthPickerPresented(true)) { $0.isPickingMonth = true }
+        await store.send(.monthPicked(statsDate(2026, 8, 1, 0))) {
+            $0.isPickingMonth = false
+            $0.displayedMonth = statsDate(2026, 8, 1, 0)
+            $0.selectedDate = nil
+        }
+    }
+
+    /// 페이지 스크롤은 다른 달일 때만 이동
+    @Test func monthScrollMovesOnlyToDifferentMonth() async {
+        let store = makeStore(state: loadedState())
+        await store.send(.monthScrolled(nil))
+        await store.send(.monthScrolled(september))
+        await store.send(.monthScrolled(statsDate(2026, 8, 1, 0))) {
+            $0.displayedMonth = statsDate(2026, 8, 1, 0)
+            $0.selectedDate = nil
+        }
+    }
+
     /// 범위는 2022년 1월(현재 연도 포함 5개 연도)~현재 달
     @Test func monthMovesStayInRangeAndClearSelection() async {
         let store = makeStore(state: loadedState())
