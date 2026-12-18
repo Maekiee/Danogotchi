@@ -5,7 +5,7 @@ struct WordCardPager<ID: Hashable, Card: View>: View {
     /// 바뀌면 가운데 벌의 첫 카드로 돌아간다
     let ids: [ID]
     /// 카드 순번을 받아 한 화면을 채울 내용을 만든다
-    @ViewBuilder let card: (Int) -> Card
+    @ContentBuilder let card: (Int) -> Card
 
     @State private var position: Int?
     @State private var settleTask: Task<Void, Never>?
@@ -18,6 +18,7 @@ struct WordCardPager<ID: Hashable, Card: View>: View {
     var body: some View {
         ScrollView(.vertical) {
             LazyVStack(spacing: 0) {
+                // swiftlint:disable:next swiftui_index_identity - 같은 카드를 3벌 이어 붙여 자리가 곧 식별자
                 ForEach(0..<(isLooping ? count * 3 : count), id: \.self) { page in
                     card(page % count)
                         .containerRelativeFrame([.horizontal, .vertical])

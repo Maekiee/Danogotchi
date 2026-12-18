@@ -10,6 +10,7 @@ struct HeartBarView: View {
 
     var body: some View {
         HStack(spacing: AppSpacing.space2) {
+            // swiftlint:disable:next swiftui_index_identity - 하트 칸 수는 상수라 자리가 곧 식별자
             ForEach(0..<PetState.heartCount, id: \.self) { index in
                 heart
                     .foregroundStyle(AppColor.gray30)
@@ -23,6 +24,7 @@ struct HeartBarView: View {
         }
     }
 
+    // swiftlint:disable:next swiftui_view_helper - 한 body에서 바탕과 채움 두 번 쓰는 같은 하트 조각
     private var heart: some View {
         Image(systemName: "heart.fill")
             .resizable()

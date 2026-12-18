@@ -13,9 +13,9 @@ struct CompleteActionButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         switch kind {
         case .primary:
-            outlined(configuration.label, foreground: AppColor.onInverse, background: AppColor.inverse)
+            configuration.label.modifier(CompleteOutlinedLabel(foreground: AppColor.onInverse, background: AppColor.inverse))
         case .secondary:
-            outlined(configuration.label, foreground: AppColor.textPrimary, background: AppColor.surface)
+            configuration.label.modifier(CompleteOutlinedLabel(foreground: AppColor.textPrimary, background: AppColor.surface))
         case .text:
             configuration.label
                 .font(AppFont.label)
@@ -25,9 +25,15 @@ struct CompleteActionButtonStyle: ButtonStyle {
                 .contentShape(Rectangle())
         }
     }
+}
 
-    private func outlined(_ label: Configuration.Label, foreground: Color, background: Color) -> some View {
-        label
+/// 테두리와 배경이 있는 버튼 라벨 모양
+private struct CompleteOutlinedLabel: ViewModifier {
+    let foreground: Color
+    let background: Color
+
+    func body(content: Content) -> some View {
+        content
             .font(AppFont.bodyEmphasis)
             .foregroundStyle(foreground)
             .centeredLinesWhenEnlarged()

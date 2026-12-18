@@ -1,17 +1,7 @@
 import SwiftUI
 
-/// 화면의 주 동작 버튼. 가로를 채우고 높이는 48부터 시작한다
-struct PrimaryFillButton: View {
-    let title: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(title, action: action)
-            .buttonStyle(PrimaryFillButtonStyle())
-    }
-}
-
-private struct PrimaryFillButtonStyle: ButtonStyle {
+/// 화면의 주 동작 버튼 모양. 가로를 채우고 높이는 48부터 시작한다
+struct PrimaryFillButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
@@ -30,13 +20,18 @@ private struct PrimaryFillButtonStyle: ButtonStyle {
     }
 }
 
+extension ButtonStyle where Self == PrimaryFillButtonStyle {
+    static var primaryFill: Self { PrimaryFillButtonStyle() }
+}
+
 #if DEBUG
-    #Preview("PrimaryFillButton") {
+    #Preview("PrimaryFillButtonStyle") {
         VStack(spacing: AppSpacing.space16) {
-            PrimaryFillButton(title: "다음") {}
-            PrimaryFillButton(title: "다음") {}
+            Button("다음") {}
+            Button("다음") {}
                 .disabled(true)
         }
+        .buttonStyle(.primaryFill)
         .padding(AppSpacing.space20)
         .background(AppColor.background)
     }

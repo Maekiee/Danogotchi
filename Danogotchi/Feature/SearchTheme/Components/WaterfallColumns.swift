@@ -7,7 +7,7 @@ struct WaterfallColumns<Item: Identifiable, Cell: View>: View {
     let aspectRatio: (Item) -> CGFloat
     /// 목록 끝이 화면 아래 100pt 안으로 들어올 때와 끝에서 20pt 넘게 더 당길 때마다 한 번 부른다
     let onEndReached: () -> Void
-    @ViewBuilder let cell: (Item) -> Cell
+    @ContentBuilder let cell: (Item) -> Cell
 
     @State private var endReach = EndReach.away
 
@@ -21,6 +21,7 @@ struct WaterfallColumns<Item: Identifiable, Cell: View>: View {
             let columns = Self.columns(heights: items.map { width * aspectRatio($0) }, spacing: spacing)
             ScrollView {
                 HStack(alignment: .top, spacing: spacing) {
+                    // swiftlint:disable:next swiftui_index_identity - 열은 두 개로 고정이라 자리가 곧 식별자
                     ForEach(columns.indices, id: \.self) { column in
                         LazyVStack(spacing: spacing) {
                             ForEach(columns[column].map { items[$0] }) { item in

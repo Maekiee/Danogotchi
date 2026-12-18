@@ -3,73 +3,35 @@ import SwiftUI
 
 struct StudyStatsView: View {
     let store: StoreOf<StudyStatsFeature>
-    @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: AppSpacing.space16) {
                 if let stats = store.stats, stats.totalAnswers > 0 {
-                    VStack(alignment: .trailing, spacing: AppSpacing.space8) {
-                        Button { store.send(.wordsTapped) } label: {
-                            Text("더보기 >")
-                                .font(AppFont.scaled(.label, relativeTo: .subheadline))
-                                .foregroundStyle(AppColor.textSecondary)
-                                .contentShape(Rectangle().inset(by: -14))
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(store.loadStatus == .failed)
-                        .accessibilityLabel("누적 학습 단어 더보기")
-                        StudyStatsCard {
-                            let layout = dynamicTypeSize.isAccessibilitySize
-                                ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.space20))
-                                : AnyLayout(HStackLayout(alignment: .top, spacing: AppSpacing.space16))
-                            layout {
-                                summary("누적 학습 단어", value: String(localized: "\(stats.words.count)개"))
-                                summary("총 정답률", value: StudyStatsStyle.percent(stats.totalCorrect, stats.totalAnswers))
-                            }
-                        }
-                    }
+                    StudyStatsTotals(
+                        store: store,
+                        wordCount: stats.words.count,
+                        totalCorrect: stats.totalCorrect,
+                        totalAnswers: stats.totalAnswers
+                    )
                 }
 
                 switch store.loadStatus {
                 case .loading where store.stats == nil:
-                    VStack(spacing: AppSpacing.space16) {
-                        ProgressView("학습 기록을 불러오고 있어요.").padding()
-                        ForEach(0..<3) { _ in
-                            RoundedRectangle(cornerRadius: AppRadius.radius16)
-                                .fill(AppColor.gray45.opacity(0.12)).frame(height: 150)
-                                .accessibilityHidden(true)
-                        }
-                    }.frame(maxWidth: .infinity)
+                    StudyStatsLoadingPlaceholder()
                 case .failed:
-                    StudyStatsCard {
-                        Image(systemName: "exclamationmark.circle").font(.largeTitle)
-                        StudyStatsHeading(
-                            title: String(localized: "기록을 불러오지 못했어요"),
-                            subtitle: String(localized: "잠시 후 다시 시도해 주세요. 저장된 학습 기록은 그대로 남아 있어요.")
-                        )
-                        Button("다시 시도") { store.send(.refresh) }
-                            .buttonStyle(.borderedProminent).tint(AppColor.primary)
-                            .frame(minHeight: 44)
-                    }
+                    StudyStatsFailedCard(store: store)
                 case .idle, .loading:
                     if let stats = store.stats {
                         if stats.totalAnswers == 0 {
-                            StudyStatsCard {
-                                Image(systemName: "book.closed").font(.largeTitle).foregroundStyle(AppColor.primary)
-                                StudyStatsHeading(
-                                    title: String(localized: "첫 학습을 기다리고 있어요"),
-                                    subtitle: String(localized: "퀴즈에서 답변을 저장하면 학습량과 정답률을 확인할 수 있어요.")
-                                )
-                            }
+                            StudyStatsEmptyCard()
                         } else {
-                            chartSection("주제별 학습 비중") {
+                            StudyStatsChartSection(title: "주제별 학습 비중") {
                                 StudyStatsDonutChart(categories: stats.topics, kind: .topic, selected: store.selectedTopic) {
                                     store.send(.topicSelected($0))
                                 }
                             }
-                            chartSection("학습 단어의 품사") {
+                            StudyStatsChartSection(title: "학습 단어의 품사") {
                                 StudyStatsDonutChart(categories: stats.parts, kind: .partOfSpeech, selected: store.selectedPart) {
                                     store.send(.partSelected($0))
                                 }
@@ -95,9 +57,7 @@ struct StudyStatsView: View {
         }
         .task { store.send(.appeared) }
         .onAppear { CrashReporter.screenDidAppear("StudyStatsView") }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { store.send(.refresh) }
-        }
+        .onSceneActive { store.send(.refresh) }
         .onReceive(
             NotificationCenter.default.publisher(for: .NSCalendarDayChanged)
                 .merge(with: NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange))
@@ -105,25 +65,5 @@ struct StudyStatsView: View {
         ) { _ in
             store.send(.refresh)
         }
-    }
-
-    private func summary(_ title: LocalizedStringKey, value: String) -> some View {
-        VStack(alignment: .leading, spacing: AppSpacing.space8) {
-            Text(title).font(AppFont.scaled(.label, relativeTo: .subheadline))
-            Text(value).font(AppFont.scaled(.display, relativeTo: .largeTitle)).monospacedDigit()
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-
-    /// 카드 밖 왼쪽 위에 제목이 있는 차트 영역
-    private func chartSection(_ title: LocalizedStringKey, @ViewBuilder chart: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: AppSpacing.space8) {
-            Text(title)
-                .font(AppFont.scaled(.bodyEmphasis))
-                .accessibilityAddTraits(.isHeader)
-            StudyStatsCard(content: chart)
-        }
-        .padding(.top, AppSpacing.space8)
     }
 }

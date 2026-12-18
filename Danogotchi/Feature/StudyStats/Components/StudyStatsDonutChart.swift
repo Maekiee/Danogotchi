@@ -3,11 +3,11 @@ import SwiftUI
 
 /// 주제·품사 비율 도넛 차트 UI
 struct StudyStatsDonutChart: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let categories: [StudyStats.Category]
     let kind: StudyStatsCategoryKind
     let selected: String?
     let onSelect: (String?) -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var selectedAngle: Double?
 
     var body: some View {

@@ -4,7 +4,7 @@ import SwiftUI
 struct ScreenSizeReader<Content: View>: View {
     let screenSize: ScreenSize
     /// 크기가 바뀌면 다시 그리도록 body 안에서 만든다
-    @ViewBuilder let content: () -> Content
+    @ContentBuilder let content: () -> Content
 
     @Environment(\.displayScale) private var displayScale
 
