@@ -23,7 +23,7 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 - `swiftui_view_helper`의 예외는 같은 body 안에서 두세 번 재사용하고 따로 무효화될 일이 없는 작은 조각이다. `// swiftlint:disable:next swiftui_view_helper - <이유>`를 붙인다.
 - `swiftui_index_identity`의 예외는 고정 열, 선택지 번호처럼 자리가 곧 식별자인 경우다. `// swiftlint:disable:next swiftui_index_identity - <이유>`를 붙인다.
 - `swiftui_closure_binding`의 예외는 `store` 없이 값과 클로저만 받는 컴포넌트다. `// swiftlint:disable:next swiftui_closure_binding - <이유>`를 붙인다.
-- `swiftui_view_helper`는 `private`이 붙은 선언만 잡는다. 접근 제어 없이 뷰 조각을 나눈 경우는 리뷰에서 확인한다.
+- `swiftui_view_helper`는 `private`·`fileprivate`이 붙은 선언만 잡는다. 접근 제어 없이 뷰 조각을 나눈 경우는 리뷰에서 확인한다.
 
 ## 리뷰에서 확인하는 규칙
 
@@ -38,11 +38,13 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 - 헤더, 리스트, 푸터처럼 구분되는 섹션은 각각 `View` struct로 선언한다. body가 길어서 나누는 경우도 같다.
 - 의존하는 값이 다르면 크기와 상관없이 나눈다.
 - `init`에서는 입력을 저장 프로퍼티에 복사하는 일만 한다. 디코딩, 파일 접근, 날짜 포맷, 큰 할당을 넣지 않는다.
-- 한 화면에서만 쓰는 struct를 뷰 파일의 `private` 타입으로 둘지, `Components/`의 파일로 둘지는 정하지 않았다.
+- 나눈 struct는 한 화면에서만 써도 `Components/`에 struct마다 파일 하나로 둔다. 그 파일 안에서만 쓰는 보조 타입(라벨 모양, `ButtonStyle`, `ViewModifier`)은 같은 파일의 `private` 타입으로 둔다.
+- 한 body 안에서만 두세 번 쓰는 조각은 그 body의 지역 `let`으로 둘 수 있다.
 
 ### 데이터 전달
 
 - 같은 Feature 안의 섹션 struct는 `store`를 받아 필요한 필드를 직접 읽는다. 부모가 `store.x`를 읽어 넘기면 부모 body도 `x`에 의존한다.
+- 부모가 옵셔널을 풀어 분기하느라 이미 읽은 값은 `store`와 함께 넘겨도 된다.
 - 재사용 컴포넌트(`DesignSystem`, 여러 화면이 쓰는 `Components`)는 `store`가 아니라 값을 받는다.
 - 값 타입 입력은 엔티티 전체가 아니라 뷰가 실제로 쓰는 필드만 받는다.
 - 이미지·`Data` 같은 큰 값은 뷰 입력으로 여러 단계 넘기지 않는다. reducer가 그 값을 쓰면 State에, 그리기만 하면 그리는 뷰의 `@State`에 둔다.
@@ -73,7 +75,7 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 ### 리스트
 
 - row의 최상위에서 `switch`로 분기하지 않는다. 컨테이너 하나로 감싸 단일 루트 뷰로 만든다.
-- 스켈레톤처럼 요소가 고정된 `ForEach(0..<n)`은 인덱스 id 규칙의 대상이 아니다.
+- 스켈레톤처럼 개수가 숫자 리터럴로 고정된 `ForEach(0..<3)`은 인덱스 id 규칙의 대상이 아니다. 상한이 리터럴이 아니면 린트가 잡는다.
 
 ### 선언 형식
 
