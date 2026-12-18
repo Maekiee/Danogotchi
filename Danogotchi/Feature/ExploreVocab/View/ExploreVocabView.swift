@@ -77,11 +77,13 @@ struct ExploreVocabView: View {
                     .accessibilityHidden(true)
                 Text("학습하기")
                     .font(AppFont.label)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             .foregroundStyle(AppColor.white)
             .padding(.leading, AppSpacing.space12)
             .padding(.trailing, AppSpacing.space16)
-            .frame(height: AppSpacing.space24 * 2)
+            .frame(minHeight: AppSpacing.space24 * 2)
             .background(AppColor.black.opacity(0.25), in: Capsule())
             .background {
                 Capsule()
@@ -113,6 +115,8 @@ struct ExploreVocabView: View {
             onSaveTap: { store.send(.saveButtonTapped(item)) }
         )
         .padding(.horizontal, AppSpacing.space16)
+        // 큰 글자에서 길어진 카드가 버튼 밑으로 들어가지 않게 함(상단 안전 영역 최대 68 + 여백 8 + 버튼 48보다 크게)
+        .padding(.vertical, 128)
     }
 
     /// 메인 스레드 밖에서 디코드한 뒤 교차 전환으로 바꾼다

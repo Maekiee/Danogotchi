@@ -4,6 +4,7 @@ import SwiftUI
 struct PetView: View {
     @Bindable var store: StoreOf<PetFeature>
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         NavigationStack {
@@ -72,19 +73,10 @@ struct PetView: View {
             Text(pet.name)
                 .font(AppFont.title1)
                 .foregroundStyle(AppColor.textPrimary)
+                .centeredLinesWhenEnlarged()
                 .accessibilityIdentifier("pet.name")
 
-            HStack(spacing: AppSpacing.space12) {
-                HeartBarView(hearts: info.hearts)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("체력")
-                    .accessibilityValue(String(localized: "\(Int(PetState.maxHP)) 중 \(Int(pet.state.hp))"))
-                Spacer(minLength: 0)
-                Text(pet.isDead ? String(localized: "세상을 떠났어요") : info.mood.title)
-                    .font(AppFont.headline)
-                    .foregroundStyle(AppColor.textSecondary)
-                    .accessibilityIdentifier("pet.mood")
-            }
+            condition(info)
 
             experience(info)
 
@@ -97,7 +89,10 @@ struct PetView: View {
             danger(pet)
 
             LazyVGrid(
-                columns: Array(repeating: GridItem(.flexible(), spacing: AppSpacing.space12), count: 2),
+                columns: Array(
+                    repeating: GridItem(.flexible(), spacing: AppSpacing.space12),
+                    count: dynamicTypeSize.isAccessibilitySize ? 1 : 2
+                ),
                 spacing: AppSpacing.space12
             ) {
                 ForEach(PetCareStat.allCases, id: \.self) { stat in
@@ -127,6 +122,33 @@ struct PetView: View {
                         .accessibilityIdentifier("pet.levelPlus")
                 }
             #endif
+        }
+    }
+
+    /// 체력 하트와 기분
+    private func condition(_ info: PetDisplayInfo) -> some View {
+        let pet = info.pet
+        let hearts = HeartBarView(hearts: info.hearts)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("체력")
+            .accessibilityValue(String(localized: "\(Int(PetState.maxHP)) 중 \(Int(pet.state.hp))"))
+        let mood = Text(pet.isDead ? String(localized: "세상을 떠났어요") : info.mood.title)
+            .font(AppFont.headline)
+            .foregroundStyle(AppColor.textSecondary)
+            .accessibilityIdentifier("pet.mood")
+        // 기본보다 큰 글자에서 한 줄에 못 놓으면 하트 아래에 둔다
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: AppSpacing.space12) {
+                hearts
+                Spacer(minLength: 0)
+                mood
+            }
+            if dynamicTypeSize > .large {
+                VStack(spacing: AppSpacing.space12) {
+                    hearts
+                    mood.multilineTextAlignment(.center)
+                }
+            }
         }
     }
 

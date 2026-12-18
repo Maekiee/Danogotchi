@@ -19,6 +19,8 @@ private struct PrimaryFillButtonStyle: ButtonStyle {
             .font(AppFont.title3)
             // 비활성 색은 UIKit filled 버튼이 실제로 그리던 시스템 색
             .foregroundStyle(isEnabled ? AnyShapeStyle(AppColor.onInverse) : AnyShapeStyle(Color.primary.tertiary))
+            .centeredLinesWhenEnlarged()
+            .padding(AppSpacing.space8)
             .frame(maxWidth: .infinity, minHeight: 48)
             .background(
                 isEnabled ? AnyShapeStyle(AppColor.inverse) : AnyShapeStyle(.fill.tertiary),

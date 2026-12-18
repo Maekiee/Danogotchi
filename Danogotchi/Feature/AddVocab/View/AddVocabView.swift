@@ -5,31 +5,34 @@ struct AddVocabView: View {
     @Bindable var store: StoreOf<AddVocabFeature>
 
     var body: some View {
-        VStack(spacing: AppSpacing.space16) {
-            RoundedTextField(placeholder: String(localized: "단어"), text: $store.word)
-                .accessibilityIdentifier("addVocab.word")
-            RoundedTextField(placeholder: String(localized: "뜻"), text: $store.meaning)
-                .accessibilityIdentifier("addVocab.meaning")
-            Picker(selection: $store.partOfSpeech) {
-                ForEach(PartOfSpeech.allCases, id: \.self) { partOfSpeech in
-                    Text(verbatim: partOfSpeech.title)
+        ScrollView {
+            VStack(spacing: AppSpacing.space16) {
+                RoundedTextField(placeholder: String(localized: "단어"), text: $store.word)
+                    .accessibilityIdentifier("addVocab.word")
+                RoundedTextField(placeholder: String(localized: "뜻"), text: $store.meaning)
+                    .accessibilityIdentifier("addVocab.meaning")
+                Picker(selection: $store.partOfSpeech) {
+                    ForEach(PartOfSpeech.allCases, id: \.self) { partOfSpeech in
+                        Text(verbatim: partOfSpeech.title)
+                    }
+                } label: {
+                    EmptyView()
                 }
-            } label: {
-                EmptyView()
+                .pickerStyle(.segmented)
+                .frame(height: 40)
+                .accessibilityIdentifier("addVocab.partOfSpeech")
+                PrimaryFillButton(title: store.isEditing ? String(localized: "수정") : String(localized: "저장")) {
+                    store.send(.saveButtonTapped)
+                }
+                .disabled(!store.canSave)
+                .accessibilityIdentifier("addVocab.save")
+                .padding(.top, AppSpacing.space16)
             }
-            .pickerStyle(.segmented)
-            .frame(height: 40)
-            .accessibilityIdentifier("addVocab.partOfSpeech")
-            PrimaryFillButton(title: store.isEditing ? String(localized: "수정") : String(localized: "저장")) {
-                store.send(.saveButtonTapped)
-            }
-            .disabled(!store.canSave)
-            .accessibilityIdentifier("addVocab.save")
-            .padding(.top, AppSpacing.space16)
-            Spacer(minLength: 0)
+            .padding(.horizontal, AppSpacing.space20)
+            .padding(.top, AppSpacing.space24)
         }
-        .padding(.horizontal, AppSpacing.space20)
-        .padding(.top, AppSpacing.space24)
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollIndicators(.hidden)
         .background(AppColor.background)
         .navigationTitle(Text(verbatim: store.isEditing ? "Edit a word" : "Add a word"))
         .navigationBarTitleDisplayMode(.inline)

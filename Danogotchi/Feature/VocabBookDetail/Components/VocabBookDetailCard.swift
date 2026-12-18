@@ -7,6 +7,8 @@ struct VocabBookDetailCard: View {
     let onMore: () -> Void
     let onSave: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
@@ -15,27 +17,29 @@ struct VocabBookDetailCard: View {
                         .font(AppFont.label)
                         .foregroundStyle(AppColor.black)
                         .padding(.horizontal, AppSpacing.space12)
-                        .frame(height: 24)
+                        .frame(minHeight: 24)
                         .roundedBorder(AppColor.black, width: AppBorder.regular, radius: AppRadius.radius12)
                 }
                 Spacer()
-                if isMyBook { moreButton } else { saveButton }
+                Group {
+                    if isMyBook { moreButton } else { saveButton }
+                }
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
-            .frame(height: 24)
-            Spacer(minLength: 0)
-            HStack(alignment: .bottom, spacing: AppSpacing.space8) {
+            .frame(height: isAccessibilitySize ? nil : 24)
+            Spacer(minLength: AppSpacing.space8)
+            let layout = isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.space8))
+                : AnyLayout(HStackLayout(alignment: .bottom, spacing: AppSpacing.space8))
+            layout {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(verbatim: item.cardTitle)
                         .font(AppFont.title1)
-                        .lineLimit(2)
-                    HStack(spacing: 0) {
-                        Text(verbatim: item.cardSubtitle)
-                        Text(" · \(item.learningCount)번 학습")
-                    }
-                    .font(AppFont.footnote)
-                    .lineLimit(1)
+                        .lineLimit(isAccessibilitySize ? nil : 2)
+                    summary
+                        .font(AppFont.footnote)
                 }
-                Spacer(minLength: 0)
+                if !isAccessibilitySize { Spacer(minLength: 0) }
                 accuracy
                     .layoutPriority(1)
             }
@@ -44,10 +48,26 @@ struct VocabBookDetailCard: View {
         .padding(.horizontal, 18)
         .padding(.top, 18)
         .padding(.bottom, AppSpacing.space20)
-        .frame(height: 168)
+        .frame(minHeight: 168)
         .background(AppColor.pastel(for: item.cardTitle), in: RoundedRectangle(cornerRadius: AppRadius.radius20))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("bookDetail.cell.\(item.cardTitle)")
+    }
+
+    private var isAccessibilitySize: Bool { dynamicTypeSize.isAccessibilitySize }
+
+    /// 뜻과 학습 횟수. 접근성 글자 크기에서는 두 줄로 나눈다
+    @ViewBuilder private var summary: some View {
+        if isAccessibilitySize {
+            Text(verbatim: item.cardSubtitle)
+            Text("\(item.learningCount)번 학습")
+        } else {
+            HStack(spacing: 0) {
+                Text(verbatim: item.cardSubtitle)
+                Text(" · \(item.learningCount)번 학습")
+            }
+            .lineLimit(1)
+        }
     }
 
     /// 소수점 아래는 버린다
@@ -58,7 +78,7 @@ struct VocabBookDetailCard: View {
             Text(verbatim: "\(accuracyPercent)")
                 .font(AppFont.largeDisplay)
             Text(verbatim: "%")
-                .font(AppFont.font(.bold, size: 14))
+                .font(AppFont.scaled(.bold, size: 14, relativeTo: .footnote))
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "\(accuracyPercent)%"))

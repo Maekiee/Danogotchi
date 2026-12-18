@@ -56,6 +56,7 @@ struct SearchThemeView: View {
                 if store.mode == .onboarding {
                     myPhotoButton(minSize: 44)
                         .imageScale(.large)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 }
             }
             .padding(.top, AppSpacing.space16)
@@ -98,6 +99,8 @@ struct SearchThemeView: View {
                 Text("검색 결과가 없습니다")
                     .font(AppFont.footnote)
                     .foregroundStyle(AppColor.textPrimary)
+                    .centeredLinesWhenEnlarged()
+                    .padding(.horizontal, AppSpacing.space20)
             }
             if store.isSaving {
                 ProgressView()

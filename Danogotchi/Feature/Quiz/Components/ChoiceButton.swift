@@ -22,10 +22,14 @@ struct ChoiceButton: View {
 private struct ChoiceButtonStyle: ButtonStyle {
     let style: ChoiceButton.Style
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(AppFont.title2)
             .foregroundStyle(style == .idle ? AppColor.textPrimary : .white)
+            .centeredLinesWhenEnlarged()
+            .padding(dynamicTypeSize > .large ? AppSpacing.space8 : 0)
             .frame(maxWidth: .infinity, minHeight: 48)
             .background(background, in: RoundedRectangle(cornerRadius: AppRadius.radius20))
             .roundedBorder(AppColor.outline, width: AppBorder.regular, radius: AppRadius.radius20)

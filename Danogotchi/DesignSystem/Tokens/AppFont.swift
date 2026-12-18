@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// SwiftUI 글꼴 토큰. 이름 있는 토큰과 `font`는 고정 크기, `scaled`는 Dynamic Type을 따른다
+/// SwiftUI 글꼴 토큰. 모두 Dynamic Type을 따르고, 기본 글자 크기(Large)에서 적힌 크기 그대로다
 enum AppFont {
     enum Weight: String {
         case regular = "PretendardJP-Regular"
@@ -28,10 +28,6 @@ enum AppFont {
         static let caption = Self(weight: .regular, size: 10)
     }
 
-    static func font(_ weight: Weight, size: CGFloat) -> Font {
-        .custom(weight.rawValue, fixedSize: size)
-    }
-
     static func scaled(_ weight: Weight, size: CGFloat, relativeTo textStyle: Font.TextStyle = .body) -> Font {
         .custom(weight.rawValue, size: size, relativeTo: textStyle)
     }
@@ -40,20 +36,16 @@ enum AppFont {
         scaled(style.weight, size: style.size, relativeTo: textStyle)
     }
 
-    static var largeDisplay: Font { fixed(.largeDisplay) }
-    static var display: Font { fixed(.display) }
-    static var screenTitle: Font { fixed(.screenTitle) }
-    static var title1: Font { fixed(.title1) }
-    static var title2: Font { fixed(.title2) }
-    static var title3: Font { fixed(.title3) }
-    static var headline: Font { fixed(.headline) }
-    static var body: Font { fixed(.body) }
-    static var bodyEmphasis: Font { fixed(.bodyEmphasis) }
-    static var label: Font { fixed(.label) }
-    static var footnote: Font { fixed(.footnote) }
-    static var caption: Font { fixed(.caption) }
-
-    private static func fixed(_ style: Style) -> Font {
-        font(style.weight, size: style.size)
-    }
+    static var largeDisplay: Font { scaled(.largeDisplay, relativeTo: .largeTitle) }
+    static var display: Font { scaled(.display, relativeTo: .largeTitle) }
+    static var screenTitle: Font { scaled(.screenTitle, relativeTo: .largeTitle) }
+    static var title1: Font { scaled(.title1, relativeTo: .title) }
+    static var title2: Font { scaled(.title2, relativeTo: .title2) }
+    static var title3: Font { scaled(.title3, relativeTo: .headline) }
+    static var headline: Font { scaled(.headline, relativeTo: .headline) }
+    static var body: Font { scaled(.body) }
+    static var bodyEmphasis: Font { scaled(.bodyEmphasis) }
+    static var label: Font { scaled(.label, relativeTo: .subheadline) }
+    static var footnote: Font { scaled(.footnote, relativeTo: .footnote) }
+    static var caption: Font { scaled(.caption, relativeTo: .caption) }
 }

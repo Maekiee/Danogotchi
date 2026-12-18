@@ -29,25 +29,29 @@ struct EggSelectionView: View {
     private var eggs: some View {
         GeometryReader { proxy in
             let side = max(floor((proxy.size.width - spacing * 2) / 3), 0)
-            LazyVGrid(
-                columns: Array(repeating: GridItem(.fixed(side), spacing: spacing), count: 3),
-                alignment: .leading,
-                spacing: spacing
-            ) {
-                ForEach(store.eggs, id: \.index) { egg in
-                    Button {
-                        store.send(.eggTapped(egg))
-                    } label: {
-                        EggCell(item: egg)
-                            .frame(width: side, height: side)
+            ScrollView {
+                LazyVGrid(
+                    columns: Array(repeating: GridItem(.fixed(side), spacing: spacing), count: 3),
+                    alignment: .leading,
+                    spacing: spacing
+                ) {
+                    ForEach(store.eggs, id: \.index) { egg in
+                        Button {
+                            store.send(.eggTapped(egg))
+                        } label: {
+                            EggCell(item: egg)
+                                .frame(width: side, height: side)
+                        }
+                        .buttonStyle(EggButtonStyle())
+                        .disabled(egg.isComingSoon)
+                        .accessibilityIdentifier("egg.cell.\(egg.index)")
+                        .accessibilityLabel(label(of: egg))
+                        .accessibilityAddTraits(egg.isSelected ? .isSelected : [])
                     }
-                    .buttonStyle(EggButtonStyle())
-                    .disabled(egg.isComingSoon)
-                    .accessibilityIdentifier("egg.cell.\(egg.index)")
-                    .accessibilityLabel(label(of: egg))
-                    .accessibilityAddTraits(egg.isSelected ? .isSelected : [])
                 }
             }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicators(.hidden)
         }
     }
 

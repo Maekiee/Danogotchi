@@ -17,7 +17,8 @@ struct InterestChip: View {
         }
         .foregroundStyle(isSelected ? AppColor.textPrimary : AppColor.gray60)
         .padding(.horizontal, AppSpacing.space12)
-        .frame(height: 36)
+        .padding(.vertical, AppSpacing.space4)
+        .frame(minHeight: 36)
         .background(isSelected ? topic.color : AppColor.card, in: Capsule())
         .overlay(Capsule().strokeBorder(isSelected ? AppColor.textPrimary : AppColor.gray30, lineWidth: AppBorder.regular))
         .contentShape(Capsule())
