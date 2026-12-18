@@ -33,7 +33,7 @@ struct OnboardingFlowView: View {
         .alert($store.scope(state: \.alert, action: \.alert))
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private var root: some View {
         switch store.scope(state: \.root, action: \.root).case {
         case let .interest(store): OnboardingInterestView(store: store)

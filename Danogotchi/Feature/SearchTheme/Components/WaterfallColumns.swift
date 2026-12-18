@@ -7,7 +7,7 @@ struct WaterfallColumns<Item: Identifiable, Cell: View>: View {
     let aspectRatio: (Item) -> CGFloat
     /// 목록 끝이 화면 아래 100pt 안으로 들어올 때와 끝에서 20pt 넘게 더 당길 때마다 한 번 부른다
     let onEndReached: () -> Void
-    @ViewBuilder let cell: (Item) -> Cell
+    @ContentBuilder let cell: (Item) -> Cell
 
     @State private var endReach = EndReach.away
 

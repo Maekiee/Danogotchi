@@ -92,8 +92,8 @@ struct AppFeature {
 
 extension AppFeature.Phase.State: Equatable {}
 
-private extension AlertState where Action == AppFeature.Action.Alert {
-    static var startFailed: Self {
+extension AlertState where Action == AppFeature.Action.Alert {
+    fileprivate static var startFailed: Self {
         Self {
             TextState("데이터 준비 실패")
         } actions: {

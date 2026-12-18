@@ -2,7 +2,7 @@ import SwiftUI
 
 /// 통계 카드 컨테이너 UI
 struct StudyStatsCard<Content: View>: View {
-    @ViewBuilder let content: Content
+    @ContentBuilder let content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.space16) { content }

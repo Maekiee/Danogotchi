@@ -86,7 +86,7 @@ struct CalendarHeatmap: View {
         .foregroundStyle(AppColor.textSecondary)
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func cell(_ date: Date?) -> some View {
         if let date {
             let level = calendar.days[date]?.level ?? 0

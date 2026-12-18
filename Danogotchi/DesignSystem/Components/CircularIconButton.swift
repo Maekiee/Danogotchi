@@ -37,7 +37,8 @@ struct CircularIconButton: View {
         .buttonStyle(.plain)
     }
 
-    @ViewBuilder private var iconImage: some View {
+    @ContentBuilder
+    private var iconImage: some View {
         switch icon {
         case let .symbol(name):
             Image(systemName: name)

@@ -57,7 +57,8 @@ struct VocabBookDetailCard: View {
     private var isAccessibilitySize: Bool { dynamicTypeSize.isAccessibilitySize }
 
     /// 뜻과 학습 횟수. 접근성 글자 크기에서는 두 줄로 나눈다
-    @ViewBuilder private var summary: some View {
+    @ContentBuilder
+    private var summary: some View {
         if isAccessibilitySize {
             Text(verbatim: item.cardSubtitle)
             Text("\(item.learningCount)번 학습")

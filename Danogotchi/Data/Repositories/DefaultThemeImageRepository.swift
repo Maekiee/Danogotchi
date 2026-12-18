@@ -65,9 +65,9 @@ extension DefaultThemeImageRepository: ThemeImageRepository {
     }
 }
 
-private extension DefaultThemeImageRepository {
+extension DefaultThemeImageRepository {
     /// 새 배경 저장 후 기존 파일 삭제, 순서 변경 금지
-    func performReplace(rawUrl: String) async throws {
+    private func performReplace(rawUrl: String) async throws {
         let (data, fileExtension) = try await fetchImageData(rawUrl: rawUrl)
 
         let fileName = UUID().uuidString + "." + fileExtension
@@ -80,7 +80,7 @@ private extension DefaultThemeImageRepository {
     }
 
     /// 사진 저장 후 rawUrl 삭제, 순서 변경 금지
-    func performReplace(imageData: Data, crop: PhotoThemeCrop) async throws {
+    private func performReplace(imageData: Data, crop: PhotoThemeCrop) async throws {
         let (data, fileExtension) = try await Self.render(imageData, crop: crop, targetPixelSize: targetPixelSize())
 
         let fileName = UUID().uuidString + "." + fileExtension
@@ -93,7 +93,7 @@ private extension DefaultThemeImageRepository {
     }
 
     /// HEIC 실패 시 WebP로 재시도, 실제 받은 타입의 확장자 반환
-    func fetchImageData(rawUrl: String) async throws -> (Data, String) {
+    private func fetchImageData(rawUrl: String) async throws -> (Data, String) {
         var lastError: Error = NetworkError.invalidURL
 
         for format in Format.allCases {

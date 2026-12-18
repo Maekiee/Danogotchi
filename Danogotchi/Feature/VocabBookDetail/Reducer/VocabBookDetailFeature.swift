@@ -179,8 +179,8 @@ struct VocabBookDetailFeature {
     }
 }
 
-private extension AlertState where Action == Never {
-    static var activeChangeFailure: Self {
+extension AlertState where Action == Never {
+    fileprivate static var activeChangeFailure: Self {
         .notice(TextState("단어장 상태를 변경하거나 불러오지 못했어요. 다시 시도해주세요."))
     }
 }

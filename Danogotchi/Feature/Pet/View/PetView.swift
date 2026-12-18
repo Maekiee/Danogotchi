@@ -178,7 +178,7 @@ struct PetView: View {
         .accessibilityIdentifier("pet.experience")
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func danger(_ pet: Pet) -> some View {
         let names = PetCareStat.allCases
             .filter { pet.state[keyPath: $0.keyPath] <= PetState.dangerThreshold }

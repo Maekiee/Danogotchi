@@ -41,7 +41,7 @@ struct SpriteSheetView: View {
         ))
     }
 
-    @ViewBuilder private func image(of frame: CGImage) -> some View {
+    @ContentBuilder private func image(of frame: CGImage) -> some View {
         let image = Image(decorative: frame, scale: 1).interpolation(.none).resizable()
         if stretches {
             image

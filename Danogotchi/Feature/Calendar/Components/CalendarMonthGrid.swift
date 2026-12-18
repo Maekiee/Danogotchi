@@ -70,7 +70,7 @@ struct CalendarMonthGrid: View {
         CalendarStyle.weekdaySymbols(calendar.calendar)
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func cell(_ date: Date, page: Date, label: String) -> some View {
         let isAdjacent = calendar.month(of: date) != page
         let isFuture = date > calendar.now

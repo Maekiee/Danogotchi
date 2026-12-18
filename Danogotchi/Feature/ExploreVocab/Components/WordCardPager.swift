@@ -5,7 +5,7 @@ struct WordCardPager<ID: Hashable, Card: View>: View {
     /// 바뀌면 가운데 벌의 첫 카드로 돌아간다
     let ids: [ID]
     /// 카드 순번을 받아 한 화면을 채울 내용을 만든다
-    @ViewBuilder let card: (Int) -> Card
+    @ContentBuilder let card: (Int) -> Card
 
     @State private var position: Int?
     @State private var settleTask: Task<Void, Never>?

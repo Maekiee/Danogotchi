@@ -49,7 +49,7 @@ struct SettingView: View {
         .alert($store.scope(state: \.alert, action: \.alert))
     }
 
-    @ViewBuilder
+    @ContentBuilder
     private func row(_ menu: SettingMenu) -> some View {
         switch menu.action {
         case .studyReminder:
@@ -98,7 +98,7 @@ struct SettingView: View {
     }
 
     /// 제목과 오른쪽 요소를 한 줄에 놓는다. 행 식별자는 컨테이너에 붙여 안쪽 요소의 식별자를 남긴다
-    private func labeled(_ menu: SettingMenu, @ViewBuilder trailing: () -> some View) -> some View {
+    private func labeled(_ menu: SettingMenu, @ContentBuilder trailing: () -> some View) -> some View {
         HStack {
             title(menu)
             Spacer()

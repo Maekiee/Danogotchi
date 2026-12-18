@@ -3,8 +3,7 @@ import PhotosUI
 import SwiftUI
 
 struct PhotoThemeView: View {
-    @Bindable
-    var store: StoreOf<PhotoThemeFeature>
+    @Bindable var store: StoreOf<PhotoThemeFeature>
     let targetAspectRatio: CGFloat
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -70,8 +69,8 @@ struct PhotoThemeView: View {
     }
 }
 
-private extension PhotoThemeView {
-    var emptyState: some View {
+extension PhotoThemeView {
+    private var emptyState: some View {
         VStack(spacing: AppSpacing.space12) {
             Image(systemName: "photo.on.rectangle")
                 .font(.system(size: 44))
@@ -84,7 +83,7 @@ private extension PhotoThemeView {
         .padding(.horizontal, AppSpacing.space20)
     }
 
-    var bottomBar: some View {
+    private var bottomBar: some View {
         // PhotosPicker의 라벨 클로저는 메인 격리가 아니라 store를 미리 읽음
         let pickerTitle = store.previewImage == nil ? String(localized: "사진첩에서 사진 고르기") : String(localized: "다른 사진 고르기")
         return VStack(spacing: AppSpacing.space12) {
