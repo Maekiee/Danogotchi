@@ -10,7 +10,10 @@ struct OnboardingFlowView: View {
 
     var body: some View {
         NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
-            root
+            switch store.scope(state: \.root, action: \.root).case {
+            case let .interest(store): OnboardingInterestView(store: store)
+            case let .eggSelection(store): EggSelectionView(store: store)
+            }
         } destination: { store in
             switch store.case {
             case let .searchTheme(store): SearchThemeView(store: store)
@@ -31,13 +34,5 @@ struct OnboardingFlowView: View {
             }
         )
         .alert($store.scope(state: \.alert, action: \.alert))
-    }
-
-    @ContentBuilder
-    private var root: some View {
-        switch store.scope(state: \.root, action: \.root).case {
-        case let .interest(store): OnboardingInterestView(store: store)
-        case let .eggSelection(store): EggSelectionView(store: store)
-        }
     }
 }

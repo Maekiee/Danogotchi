@@ -13,7 +13,7 @@ struct OnboardingPetNameView: View {
         VStack(alignment: .leading, spacing: 0) {
             if dynamicTypeSize.isAccessibilitySize {
                 ScrollViewReader { proxy in
-                    ScrollView { fields.id(Self.fieldsID) }
+                    ScrollView { OnboardingPetNameFields(store: store).id(Self.fieldsID) }
                         .scrollBounceBehavior(.basedOnSize)
                         .scrollIndicators(.hidden)
                         // 작은 기기에서 키보드에 밀린 오류 문구를 보여 준다
@@ -21,7 +21,7 @@ struct OnboardingPetNameView: View {
                 }
                 .padding(.bottom, AppSpacing.space20)
             } else {
-                fields
+                OnboardingPetNameFields(store: store)
                 Spacer(minLength: AppSpacing.space20)
             }
             // 키보드가 올라오면 그 위에 놓인다
@@ -38,25 +38,6 @@ struct OnboardingPetNameView: View {
             if isFlowActive() { CrashReporter.screenDidAppear("OnboardingPetNameViewController") }
         }
         .alert($store.scope(state: \.alert, action: \.alert))
-    }
-
-    private var fields: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("이름을 지어주세요")
-                .font(AppFont.screenTitle)
-                .foregroundStyle(AppColor.textPrimary)
-            RoundedTextField(placeholder: String(localized: "이름"), text: $store.name)
-                .accessibilityIdentifier("petName.field")
-                .padding(.top, AppSpacing.space24)
-            if let message = store.errorMessage {
-                Text(verbatim: message)
-                    .font(AppFont.footnote)
-                    .foregroundStyle(AppColor.error)
-                    .accessibilityIdentifier("petName.error")
-                    .padding(.top, AppSpacing.space8)
-                    .padding(.horizontal, AppSpacing.space4)
-            }
-        }
     }
 }
 
