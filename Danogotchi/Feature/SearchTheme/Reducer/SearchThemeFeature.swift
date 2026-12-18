@@ -106,7 +106,7 @@ struct SearchThemeFeature {
 
             case let .saveResponse(.failure(error)):
                 state.isSaving = false
-                AppLogger.network.error("테마 이미지 저장 실패: \(String(describing: error), privacy: .public)")
+                AppLogger.network.error("테마 이미지 저장 실패: \(String(describing: CrashReporter.sanitized(error)), privacy: .public)")
                 return fail(&state, error)
 
             case .myPhotoButtonTapped:
