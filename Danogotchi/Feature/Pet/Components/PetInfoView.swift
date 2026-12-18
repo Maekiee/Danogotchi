@@ -2,7 +2,7 @@ import ComposableArchitecture
 import SwiftUI
 
 /// 이름·상태·돌봄 수치와 돌봄 버튼, 펫을 읽기 전에는 비어 있음
-struct PetDetailsView: View {
+struct PetInfoView: View {
     let store: StoreOf<PetFeature>
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 

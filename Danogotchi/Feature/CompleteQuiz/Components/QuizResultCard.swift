@@ -42,8 +42,7 @@ struct QuizResultCard: View {
         .roundedBorder(AppColor.outline, width: AppBorder.regular, radius: 30)
     }
 
-    // swiftlint:disable:next swiftui_view_helper - 한 body에서 크기만 바꿔 세 번 쓰는 구분선 색
-    private var divider: some View {
+    private var divider: Color {
         AppColor.outline.opacity(0.12)
     }
 }

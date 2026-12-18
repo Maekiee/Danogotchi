@@ -7,18 +7,24 @@ struct StudyStatsSortMenu: View {
 
     var body: some View {
         Menu {
-            Picker("순서", selection: $order) {
-                ForEach([VocabStats.Order.highAccuracy, .lowAccuracy], id: \.self) { option in
-                    Text(title(option)).tag(option)
+            Section("순서") {
+                Picker("순서", selection: $order) {
+                    ForEach([VocabStats.Order.highAccuracy, .lowAccuracy], id: \.self) { option in
+                        Text(title(option)).tag(option)
+                    }
                 }
+                .pickerStyle(.inline)
+                .labelsHidden()
             }
-            .pickerStyle(.inline)
-            Picker("품사", selection: $part) {
-                ForEach([nil, .noun, .verb, .adj, .adv] as [PartOfSpeech?], id: \.self) { option in
-                    Text(option.map(title) ?? String(localized: "전체 품사")).tag(option)
+            Section("품사") {
+                Picker("품사", selection: $part) {
+                    ForEach([nil, .noun, .verb, .adj, .adv] as [PartOfSpeech?], id: \.self) { option in
+                        Text(option.map(title) ?? String(localized: "전체 품사")).tag(option)
+                    }
                 }
+                .pickerStyle(.inline)
+                .labelsHidden()
             }
-            .pickerStyle(.inline)
         } label: {
             HStack(spacing: AppSpacing.space8) {
                 Image(systemName: "arrow.up.arrow.down").accessibilityHidden(true)

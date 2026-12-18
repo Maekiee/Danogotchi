@@ -8,17 +8,17 @@ struct CalendarHeatmap: View {
 
     private static let weekCount = 53
 
-    private var weeks: [CalendarHeatmapWeek] {
+    /// 열마다 7칸, 미래 날짜 칸은 nil
+    private var weeks: [[Date?]] {
         let cal = calendar.calendar
         guard let thisWeek = cal.dateInterval(of: .weekOfYear, for: calendar.now)?.start,
               let start = cal.date(byAdding: .weekOfYear, value: 1 - Self.weekCount, to: thisWeek) else { return [] }
-        return (0..<Self.weekCount).compactMap { week in
-            guard let first = cal.date(byAdding: .day, value: week * 7, to: start) else { return nil }
-            return CalendarHeatmapWeek(id: first, days: (0..<7).map { weekday in
+        return (0..<Self.weekCount).map { week in
+            (0..<7).map { weekday in
                 cal.date(byAdding: .day, value: week * 7 + weekday, to: start)
                     .map { cal.startOfDay(for: $0) }
                     .flatMap { $0 <= calendar.now ? $0 : nil }
-            })
+            }
         }
     }
 
@@ -31,10 +31,10 @@ struct CalendarHeatmap: View {
                 VStack(alignment: .leading, spacing: AppSpacing.space4) {
                     CalendarHeatmapMonthLabels(weeks: weeks, calendar: calendar.calendar)
                     HStack(spacing: CalendarStyle.heatmapGap) {
-                        ForEach(weeks) { week in
+                        ForEach(weeks, id: \.self) { week in
                             VStack(spacing: CalendarStyle.heatmapGap) {
                                 ForEach(0..<7, id: \.self) { row in
-                                    let date = week.days[row]
+                                    let date = week[row]
                                     CalendarHeatmapCell(
                                         store: store,
                                         date: date,
@@ -60,8 +60,8 @@ struct CalendarHeatmap: View {
         .accessibilityValue(accessibilityValue(weeks))
     }
 
-    private func accessibilityValue(_ weeks: [CalendarHeatmapWeek]) -> String {
-        let days = weeks.flatMap(\.days).compactMap { $0.flatMap { calendar.days[$0] } }
+    private func accessibilityValue(_ weeks: [[Date?]]) -> String {
+        let days = weeks.joined().compactMap { $0.flatMap { calendar.days[$0] } }
         let top = days.max { ($0.words.count, $0.date) < ($1.words.count, $1.date) }
         guard let top else { return String(localized: "\(0)일 학습") }
         let date = CalendarStyle.date(top.date, calendar: calendar.calendar, template: "MMMd")

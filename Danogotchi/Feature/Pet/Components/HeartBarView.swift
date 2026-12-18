@@ -10,6 +10,7 @@ struct HeartBarView: View {
 
     var body: some View {
         HStack(spacing: AppSpacing.space2) {
+            // swiftlint:disable:next swiftui_index_identity - 하트 칸 수는 상수라 자리가 곧 식별자
             ForEach(0..<PetState.heartCount, id: \.self) { index in
                 heart
                     .foregroundStyle(AppColor.gray30)

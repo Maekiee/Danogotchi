@@ -9,7 +9,7 @@ struct PetView: View {
             ScrollView {
                 VStack(spacing: AppSpacing.space20) {
                     PetSceneView(store: store)
-                    PetDetailsView(store: store)
+                    PetInfoView(store: store)
                 }
                 .padding(.bottom, AppSpacing.space20)
             }

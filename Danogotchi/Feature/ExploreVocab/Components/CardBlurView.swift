@@ -24,14 +24,14 @@ struct CardBlurView: View {
             onSaveTap: onSaveTap
         )
         let stats = CardBlurStats(learningCount: learningCount, progress: progress)
-        // 접근성 글자 크기에서 겹치지 않게 위에서 아래로 쌓은 배치
-        let stacked = VStack(spacing: AppSpacing.space12) {
-            controls
-            words
-            stats
-        }
         Group {
             if dynamicTypeSize.isAccessibilitySize {
+                // 겹치지 않게 위에서 아래로 쌓은 배치
+                let stacked = VStack(spacing: AppSpacing.space12) {
+                    controls
+                    words
+                    stats
+                }
                 // 긴 단어가 주어진 높이를 넘으면 글자를 줄인다
                 ViewThatFits(in: .vertical) {
                     stacked

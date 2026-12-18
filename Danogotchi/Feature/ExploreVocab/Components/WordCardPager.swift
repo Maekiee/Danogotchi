@@ -18,6 +18,7 @@ struct WordCardPager<ID: Hashable, Card: View>: View {
     var body: some View {
         ScrollView(.vertical) {
             LazyVStack(spacing: 0) {
+                // swiftlint:disable:next swiftui_index_identity - 같은 카드를 3벌 이어 붙여 자리가 곧 식별자
                 ForEach(0..<(isLooping ? count * 3 : count), id: \.self) { page in
                     card(page % count)
                         .containerRelativeFrame([.horizontal, .vertical])
