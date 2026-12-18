@@ -2,7 +2,6 @@ import SwiftUI
 
 /// 캡슐 모양 진행 막대. 값이 바뀌면 0.25초 동안 움직인다
 struct CustomProgressView: View {
-    /// 0~1, 범위를 벗어나면 잘라 쓴다
     let progress: Double
     var fillColor: Color = AppColor.inverse
 

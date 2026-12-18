@@ -3,7 +3,6 @@ import CoreGraphics
 import Testing
 
 /// 매니페스트(`pet.json`)와 시트 에셋이 어긋나면 화면에 빈 칸이 조용히 렌더된다.
-/// 그 불일치를 테스트에서 잡는 게 이 파일의 목적이다.
 @MainActor
 final class PetSpriteTests {
     private func loadManifest() throws -> PetSpriteSheet {
@@ -33,7 +32,6 @@ final class PetSpriteTests {
                     sheetPixelSize: CGSize(width: sheet.width, height: sheet.height)
                 )
 
-                // 격자를 벗어나면 unitRects가 빈 배열을 준다 — 프레임 수가 그대로 나와야 정상이다
                 #expect(rects.count == clipInfo.frameCount, "\(name) / \(clip.rawValue) 프레임 수 불일치")
             }
         }
@@ -42,7 +40,6 @@ final class PetSpriteTests {
     @Test("유닛 사각형은 한 행을 가로로 훑는다") func unitRectScansOneRowHorizontally() throws {
         let manifest = try loadManifest()
         let clipInfo = try #require(manifest.clip(.idle))
-        // 격자 크기는 아트가 쥔다 — 실제 시트에서 읽어야 시트가 바뀔 때 이 테스트까지 깨지지 않는다
         let sheet = try #require(SpriteSheetLoader.sheet(named: PetType.sprout.sheetName(level: 0)))
         let rects = manifest.unitRects(
             of: clipInfo,
@@ -50,10 +47,8 @@ final class PetSpriteTests {
         )
 
         #expect(rects.count == clipInfo.frameCount)
-        // 같은 클립은 같은 행에 머문다
         #expect(Set(rects.map(\.minY)).count == 1)
 
-        // 프레임 폭만큼 오른쪽으로 한 칸씩 나아간다
         let width = CGFloat(manifest.frameWidth) / CGFloat(sheet.width)
         for (index, rect) in rects.enumerated() {
             #expect(abs(rect.width - width) <= .ulpOfOne)
@@ -65,7 +60,6 @@ final class PetSpriteTests {
         let manifest = try loadManifest()
         let clipInfo = try #require(manifest.clip(.sick))
 
-        // 시트가 한 칸짜리인데 클립이 row 2를 가리키는 상황
         let rects = manifest.unitRects(
             of: clipInfo,
             sheetPixelSize: CGSize(width: manifest.frameWidth, height: manifest.frameHeight)
@@ -87,7 +81,6 @@ final class PetSpriteTests {
         )
         let playback = idle.playbackOrder(of: frames)
 
-        // 꼬리는 정확히 한 번, 맨 뒤에만 붙는다 — 깜박임이 두 번 돌면 여기서 깨진다
         let tail = Array(frames.suffix(from: rest))
         #expect(Array(playback.suffix(tail.count)) == tail)
 
@@ -97,8 +90,6 @@ final class PetSpriteTests {
             #expect(rect == frames[index % rest], "쉬는 루프 \(index)번째 칸이 어긋났다")
         }
 
-        // 주기는 쉬는 루프 한 바퀴(rest/fps) 단위로만 떨어지므로 목표에 정확히 맞을 수 없다.
-        // 그 한 바퀴보다 더 벗어났다면 반올림이 잘못된 것이다.
         let duration = Double(playback.count) / idle.fps
         #expect(abs(duration - cycle) <= Double(rest) / idle.fps)
     }
@@ -135,7 +126,6 @@ final class PetSpriteTests {
             .depressed: .sick
         ]
 
-        // 기분이 늘어나면 이 표도 같이 늘어나야 한다
         #expect(expected.count == PetMood.allCases.count)
 
         for mood in PetMood.allCases {

@@ -14,7 +14,6 @@ final class LibraryFeatureTests {
 
         await appear(store) { $0.books.map(\.key) == [myBook.key, travelA1] }
 
-        // 다시 나타나거나 학습중이 바뀌어도 서버 목록은 다시 읽지 않는다
         await store.send(.appeared)
         await store.receive(\.booksResponse.success)
         try books.setActive(id: myBook.id, isActive: true)
@@ -39,10 +38,8 @@ final class LibraryFeatureTests {
         await appear(store) { !$0.isFetchingRemoteBooks && $0.books.map(\.key) == [myBook.key] }
         #expect(remote.fetchBooksCount == 1)
         #expect(store.state.alert == nil)
-        // 오프라인 거르기는 CrashReportPolicy 몫이라 화면은 실패를 그대로 넘긴다
         #expect(reportCount.value == 1, "서버 목록 실패는 알림 없이 한 번 보고한다")
 
-        // 실패한 요청이 끝난 뒤 나타나면 다시 받는다
         remote.books = .success([RemoteVocabBook(key: travelA1, wordCount: 2, order: 0)])
         await appear(store) { $0.books.map(\.key) == [myBook.key, travelA1] }
         #expect(remote.fetchBooksCount == 2)
@@ -66,7 +63,6 @@ final class LibraryFeatureTests {
     @Test func readFailureKeepsPreviousLibraryAndNextRefreshStillWorks() async {
         let useCase = ControlledBookListUseCase()
         let reportCount = LockIsolated(0)
-        // 서버 목록을 이미 받아 로컬만 읽는 상태
         let store = TestStore(initialState: LibraryFeature.State(remoteBooks: [])) {
             LibraryFeature()
         } withDependencies: {
@@ -103,7 +99,6 @@ final class LibraryFeatureTests {
         let travel = try books.createBook(title: "travel", bookType: .travel, level: .a1)
         let life = try books.createBook(title: "life", bookType: .life, level: .a1)
         try books.setActive(id: travel.id, isActive: true)
-        // 서버 목록을 이미 받아 로컬만 읽는 상태
         let store = makeStore(
             state: LibraryFeature.State(remoteBooks: []), books: books, remote: ControlledRemoteVocabBookRepository()
         )
@@ -114,7 +109,6 @@ final class LibraryFeatureTests {
             ]
         }
 
-        // 단어장 상세 화면이 학습 단어장을 추가한 상황
         try books.setActive(id: life.id, isActive: true)
         await store.receive(\.activeBookChanged)
         await store.receive(\.booksResponse.success) {

@@ -47,7 +47,6 @@ final class SettingFeatureTests {
             $0.isReminderOn = false
         }
         await store.receive(\.reminderResponse) {
-            // 스위치는 실제 저장값으로 되돌아간다
             $0.isReminderOn = true
             $0.alert = .notice(TextState("알림 설정을 변경하지 못했어요. 다시 시도해주세요."))
         }

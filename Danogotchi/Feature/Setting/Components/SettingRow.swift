@@ -12,7 +12,6 @@ struct SettingRow: View {
             SettingLabeledRow(menu: menu) {
                 Toggle(menu.title, isOn: $store.isReminderOn)
                     .labelsHidden()
-                    // 스위치가 자기 틀보다 2pt 오른쪽까지 그려진다
                     .padding(.trailing, AppSpacing.space2)
                     .accessibilityIdentifier("setting.reminderSwitch")
             }
@@ -43,9 +42,7 @@ struct SettingRow: View {
                     Spacer()
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.semibold))
-                        // `.tertiary`만 쓰면 버튼 틴트를 따라간다
                         .foregroundStyle(Color.primary.tertiary)
-                        // UIKit 목록의 화살표 자리와 맞춘다
                         .padding(.trailing, AppSpacing.space2)
                 }
             }

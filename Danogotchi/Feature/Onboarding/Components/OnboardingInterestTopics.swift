@@ -9,7 +9,6 @@ struct OnboardingInterestTopics: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                // 접근성 글자 크기에서는 제목이 길어 주제와 함께 스크롤한다
                 if dynamicTypeSize.isAccessibilitySize { OnboardingInterestHeader() }
                 FlowLayout(spacing: AppSpacing.space8, lineSpacing: AppSpacing.space12) {
                     ForEach(store.topics, id: \.self) { topic in

@@ -18,7 +18,6 @@ struct CompleteQuizFeature {
         var incorrectCountText: String { String(localized: "\(result.total - result.correct)개") }
         var experienceText: String { "+\(result.experience.total) EXP" }
         var hasIncorrectWords: Bool { !result.incorrectWords.isEmpty }
-        /// 오답이 있으면 다시 풀기, 없으면 끝내기
         var secondaryTitle: String {
             hasIncorrectWords ? String(localized: "틀린 문제 다시 풀기") : String(localized: "학습 끝내기")
         }

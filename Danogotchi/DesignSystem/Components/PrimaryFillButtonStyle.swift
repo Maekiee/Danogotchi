@@ -7,7 +7,6 @@ struct PrimaryFillButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(AppFont.title3)
-            // 비활성 색은 UIKit filled 버튼이 실제로 그리던 시스템 색
             .foregroundStyle(isEnabled ? AnyShapeStyle(AppColor.onInverse) : AnyShapeStyle(Color.primary.tertiary))
             .centeredLinesWhenEnlarged()
             .padding(AppSpacing.space8)

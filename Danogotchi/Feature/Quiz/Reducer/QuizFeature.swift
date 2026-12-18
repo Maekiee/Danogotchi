@@ -8,10 +8,8 @@ struct QuizFeature {
     struct State: Equatable {
         enum Phase: Equatable {
             case acceptingAnswer
-            /// 저장 중이거나 저장에 실패한 답
             case unsavedAnswer(PendingAnswer)
             case answered
-            /// 결과 저장 중이거나 저장에 실패함
             case unsavedResult
             case completed
             case ended
@@ -29,7 +27,6 @@ struct QuizFeature {
         var choices: [String] = []
         var correctIndex = 0
         var phase = Phase.acceptingAnswer
-        /// 채점이 끝난 문제에서 고른 보기
         var selectedIndex: Int?
         var correctCount = 0
         var earnedExperience = 0

@@ -42,7 +42,7 @@ xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination 'pl
 - PR은 사람이 직접 머지한다. Claude는 머지하거나 자동 머지를 걸지 않는다.
 - 유스케이스는 저장소 접근이 있을 때만 만든다. 계산 규칙은 엔티티에 둔다.
 - 새 파일에는 최상위 타입을 하나만 둔다. 프로토콜과 기본 구현, 뷰 컨트롤러와 Delegate, `private` 타입, 테스트 더블은 함께 둘 수 있다.
-- 주석은 한 줄 개조식으로 쓴다.
+- 주석은 타입과 함수 선언 바로 위에만 개조식 한 줄로 쓴다. 속성, 조건문, `body` 안의 뷰 위에는 쓰지 않는다(SwiftLint `comment_placement`). `swiftlint:`, `MARK:`, `shortcut:` 줄은 예외다.
 - 동시성 에러는 격리(`@MainActor`·`actor`)·`Sendable`·`@concurrent`로 고친다. `@unchecked Sendable` 같은 탈출구를 쓰거나 언어 모드를 낮추지 않는다.
 - 화면 문구를 추가하면 `Localizable.xcstrings`에 일본어 번역도 넣는다.
 - SwiftUI 뷰를 쓰거나 고칠 때는 `docs/swiftui-style.md`를 따른다.

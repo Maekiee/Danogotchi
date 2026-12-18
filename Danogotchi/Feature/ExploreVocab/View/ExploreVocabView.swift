@@ -4,7 +4,6 @@ import SwiftUI
 struct ExploreVocabView: View {
     @Bindable var store: StoreOf<ExploreVocabFeature>
     let backgroundMaxPixelSize: Int
-    /// 전체 화면으로 띄운 흐름에 가려져 있는지
     let isCovered: Bool
 
     @State private var themeImage: CGImage?
@@ -15,7 +14,6 @@ struct ExploreVocabView: View {
             WordCardPager(ids: store.items.map(\.word.id)) { index in
                 ExploreWordCard(store: store, item: store.items[index])
             }
-            // fullScreenCover는 아래 화면을 접근성 트리에 남긴다. 띄운 화면의 같은 단어와 섞이지 않게 카드를 뺀다
             .accessibilityHidden(isCovered)
             ExploreMenuButtons(store: store)
         }

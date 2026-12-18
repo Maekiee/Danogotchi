@@ -23,7 +23,6 @@ final class OnboardingInterestFeatureTests {
         }
         #expect(store.state.isNextEnabled)
 
-        // 같은 주제를 다시 골라도 그대로다
         await store.send(.topicTapped(.travel))
 
         await store.send(.topicTapped(.life)) {
@@ -74,14 +73,12 @@ final class OnboardingInterestFeatureTests {
     }
 
     @Test func selectionWhileDownloadingIsIgnored() async throws {
-        // 받는 중인 상태
         let (store, environment) = try makeStore(
             state: OnboardingInterestFeature.State(selectedTopic: .life, isLoading: true)
         )
         await store.send(.topicTapped(.business))
         #expect(store.state.selectedTopic == .life)
         #expect(!store.state.isNextEnabled)
-        // 받는 중에는 다시 받지 않는다
         await store.send(.nextButtonTapped)
         #expect(environment.remote.fetchedKeys.isEmpty)
     }
@@ -95,7 +92,6 @@ final class OnboardingInterestFeatureTests {
         }
         await tapNextAndFinish(store)
 
-        // 온보딩을 다시 해 다른 주제를 고른 상황
         await store.send(.topicTapped(.life)) {
             $0.selectedTopic = .life
         }
@@ -108,7 +104,6 @@ final class OnboardingInterestFeatureTests {
 
     @Test func failedOnboardingActivationStaysAndNextTapRetries() async throws {
         let (store, environment) = try makeStore(seeds: false)
-        // 이미 받은 기존 설치본 — 저장 실패만 본다
         _ = try environment.books.createBook(title: "travel", bookType: .travel, level: .a1)
         await store.send(.topicTapped(.travel)) {
             $0.selectedTopic = .travel
@@ -127,7 +122,6 @@ final class OnboardingInterestFeatureTests {
     }
 
     private func tapNextAndFinish(_ store: TestStoreOf<OnboardingInterestFeature>) async {
-        // 받는 동안 다음 버튼이 막힌다
         await store.send(.nextButtonTapped) {
             $0.isLoading = true
         }

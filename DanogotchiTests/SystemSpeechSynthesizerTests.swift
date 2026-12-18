@@ -60,7 +60,6 @@ final class SystemSpeechSynthesizerTests {
         let synthesizer = SystemSpeechSynthesizer(playsAudio: false)
         synthesizer.speak("cherry")
 
-        // 셀이 재사용되어 늦게 구독해도 현재 발음 중인 단어를 바로 안다
         var iterator = synthesizer.speakingText.makeAsyncIterator()
         let current = await iterator.next()
         #expect(current == .some("cherry"))

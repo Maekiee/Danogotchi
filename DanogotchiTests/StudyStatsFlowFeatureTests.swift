@@ -10,9 +10,7 @@ final class StudyStatsFlowFeatureTests {
         await store.send(.calendar(.delegate(.navigate(.stats)))) {
             $0.path.append(.stats(StudyStatsFeature.State()))
         }
-        // 가려진 캘린더는 읽던 것을 멈춘다
         await store.receive(\.calendar.disappeared)
-        // 연달아 눌러도 한 번만 연다
         await store.send(.calendar(.delegate(.navigate(.stats))))
     }
 

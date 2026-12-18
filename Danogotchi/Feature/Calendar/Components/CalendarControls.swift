@@ -53,7 +53,6 @@ struct CalendarControls: View {
             }
         }
         .buttonStyle(CalendarControlStyle())
-        // 시트 안 버튼이 조작 버튼 스타일을 물려받지 않게 buttonStyle 뒤에 둠
         .sheet(isPresented: $store.isPickingMonth.sending(\.monthPickerPresented)) {
             CalendarMonthPickerSheet(
                 calendar: calendar,

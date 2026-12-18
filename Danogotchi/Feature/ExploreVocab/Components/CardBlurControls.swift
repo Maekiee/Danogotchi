@@ -43,7 +43,6 @@ struct CardBlurControls: View {
             .accessibilityLabel("\(title) 발음")
             .accessibilityValue(isSpeaking ? "발음 중" : "대기")
         }
-        // 아이콘이 발음 중 표시 원보다 커지지 않게 한다
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }

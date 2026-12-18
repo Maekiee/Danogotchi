@@ -25,7 +25,6 @@ final class VocabBookDetailFeatureTests {
 
     @Test func startLearningActivatesBookInPlace() async throws {
         let fixture = try Fixture(key: travelA1)
-        // 화면 진입의 두 응답과 학습중 켜기가 겹쳐 순서가 정해져 있지 않으므로 끝 상태만 확인한다
         fixture.store.exhaustivity = .off
         await fixture.store.send(.appeared)
         await fixture.store.send(.startLearningTapped)
@@ -51,7 +50,6 @@ final class VocabBookDetailFeatureTests {
             $0.isChangingActive = false
             $0.isActive = false
         }
-        // 다른 학습중 단어장은 그대로, 끈 단어장의 단어는 남는다
         #expect(try (fixture.books.readActiveBooks().map(\.id)) == [fixture.myBook.id])
         #expect(try (fixture.books.fetchVocabs(inBookId: fixture.travel.id).count) == 2)
         #expect(fixture.state.alert == nil)
@@ -83,7 +81,6 @@ final class VocabBookDetailFeatureTests {
         #expect(fixture.state.isActive == false)
         #expect(try (fixture.books.readBookSummary(key: businessA1)) == nil)
 
-        // 다시 나타나도 받아 둔 단어를 쓴다
         await fixture.appear()
         #expect(fixture.state.words.map(\.word.id) == serverWords.map(\.id))
 
@@ -105,7 +102,6 @@ final class VocabBookDetailFeatureTests {
         let serverWords = makeServerVocabs(businessA1, words: ["meeting", "invoice"])
         fixture.remote.vocabs[businessA1] = serverWords
 
-        // 화면 진입의 두 응답과 학습중 켜기가 겹쳐 순서가 정해져 있지 않으므로 끝 상태만 확인한다
         fixture.store.exhaustivity = .off
         await fixture.store.send(.appeared)
         await fixture.store.send(.startLearningTapped)
@@ -119,7 +115,6 @@ final class VocabBookDetailFeatureTests {
 
     @Test func startLearningTappedBeforeWordsArriveWaitsForThem() async throws {
         let serverWords = makeServerVocabs(businessA1, words: ["meeting", "invoice"])
-        // 단어 읽기가 끝나기 전에 누른 상태
         let fixture = try Fixture(key: businessA1, state: VocabBookDetailFeature.State(key: businessA1, isLoadingWords: true))
         await fixture.store.send(.startLearningTapped) {
             $0.isChangingActive = true
@@ -333,7 +328,6 @@ private final class Fixture {
 
     /// 화면이 나타나고 단어와 학습중 읽기가 모두 끝나기를 기다린다
     func appear() async {
-        // 두 응답이 오는 순서가 정해져 있지 않으므로 이 구간만 끈다
         await store.withExhaustivity(.off) {
             await store.send(.appeared) {
                 $0.isLoadingWords = true

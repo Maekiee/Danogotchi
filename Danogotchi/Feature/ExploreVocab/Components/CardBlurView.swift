@@ -26,13 +26,11 @@ struct CardBlurView: View {
         let stats = CardBlurStats(learningCount: learningCount, progress: progress)
         Group {
             if dynamicTypeSize.isAccessibilitySize {
-                // 겹치지 않게 위에서 아래로 쌓은 배치
                 let stacked = VStack(spacing: AppSpacing.space12) {
                     controls
                     words
                     stats
                 }
-                // 긴 단어가 주어진 높이를 넘으면 글자를 줄인다
                 ViewThatFits(in: .vertical) {
                     stacked
                     stacked.dynamicTypeSize(...DynamicTypeSize.accessibility3)
@@ -54,7 +52,6 @@ struct CardBlurView: View {
         .padding(.bottom, 20)
         .frame(height: dynamicTypeSize.isAccessibilitySize ? nil : 180)
         .frame(maxWidth: .infinity)
-        // 사진 위 오버레이라 라이트·다크에서 같게 보이도록 라이트로 고정
         .background {
             Rectangle()
                 .fill(.ultraThinMaterial)

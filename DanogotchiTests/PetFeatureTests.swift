@@ -19,7 +19,6 @@ final class PetFeatureTests {
         #expect(abs((store.state.info?.pet.state.satiety ?? 0) - 50) <= 0.01)
         #expect(store.state.info?.mood == .hungry)
         #expect(store.state.toast == nil)
-        // 날씨 응답은 기다리지 않는다
         await store.skipInFlightEffects()
     }
 
@@ -43,7 +42,6 @@ final class PetFeatureTests {
         await store.receive(\.actionResponse)
         #expect(store.state.info == nil)
         #expect(store.state.toast == nil)
-        // 날씨 응답은 기다리지 않는다
         await store.skipInFlightEffects()
     }
 
@@ -57,7 +55,6 @@ final class PetFeatureTests {
             $0.info = try environment.storedInfo()
         }
         let loaded = store.state.info
-        // 조회가 곧 정산 저장이므로 저장 실패가 조회 실패다
         environment.context.failsSave = true
         await store.send(.refresh)
         await store.receive(\.infoResponse) {
@@ -66,7 +63,6 @@ final class PetFeatureTests {
         #expect(loaded != nil)
         #expect(store.state.info == loaded)
         #expect(environment.reportedErrors.value.isEmpty, "정산 저장 실패는 saveOrRollback이 이미 기록한다 — 화면에서 다시 보고하지 않는다")
-        // 날씨 응답은 기다리지 않는다
         await store.skipInFlightEffects()
     }
 
@@ -204,7 +200,6 @@ final class PetFeatureTests {
             $0.isWeatherLoading = true
         }
         await store.receive(\.infoResponse)
-        // 응답 전 재진입은 새 요청을 만들지 않는다
         await store.send(.refresh)
         await store.receive(\.infoResponse)
         await waitUntil { environment.weather.calls == 1 }
@@ -221,7 +216,6 @@ final class PetFeatureTests {
         }
         await store.receive(\.infoResponse)
         await waitUntil { environment.weather.calls == 2 }
-        // 날씨 응답은 기다리지 않는다
         await store.skipInFlightEffects()
     }
 
@@ -239,13 +233,11 @@ final class PetFeatureTests {
             $0.isWeatherLoading = false
         }
         #expect(store.state.weatherType == nil)
-        // 실패 처리가 끝나면 다음 진입에서 다시 요청한다
         await store.send(.refresh) {
             $0.isWeatherLoading = true
         }
         await store.receive(\.infoResponse)
         await waitUntil { environment.weather.calls == 2 }
-        // 날씨 응답은 기다리지 않는다
         await store.skipInFlightEffects()
         #expect(environment.reportedErrors.value.count == 1, "날씨 실패는 한 번 보고한다 — 오프라인 거르기는 CrashReportPolicy 몫")
         #expect(environment.reportedErrors.value.first as? URLError == URLError(.timedOut))

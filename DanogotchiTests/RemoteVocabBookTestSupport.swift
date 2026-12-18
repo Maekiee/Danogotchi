@@ -12,7 +12,6 @@ final class ControlledRemoteVocabBookRepository: RemoteVocabBookRepository {
     var books: Result<[RemoteVocabBook], Error> = .success([])
     var vocabs: [VocabBookKey: [Vocab]] = [:]
     var vocabsError: Error?
-    /// 응답 직전에 불린다 — 받는 사이 다른 화면이 저장한 상황을 만든다
     var beforeVocabsResponse: (() throws -> Void)?
     private(set) var fetchBooksCount = 0
     private(set) var fetchedKeys: [VocabBookKey] = []

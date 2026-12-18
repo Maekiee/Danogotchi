@@ -29,7 +29,6 @@ struct MainFeature {
         }
         Reduce { state, action in
             switch action {
-            // 이미 띄운 것이 있으면 다시 띄우지 않는다(연달아 누름)
             case .explore(.delegate) where state.destination != nil:
                 return .none
 
@@ -56,7 +55,6 @@ struct MainFeature {
                  .destination(.presented(.quiz(.delegate(.finished)))),
                  .destination(.presented(.pet(.delegate(.close)))):
                 state.destination = nil
-                // 띄운 흐름에서 단어장·저장 상태가 바뀌었을 수 있다
                 return .send(.explore(.refresh))
 
             case .explore, .destination:

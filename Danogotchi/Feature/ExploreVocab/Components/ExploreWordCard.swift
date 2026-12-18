@@ -19,7 +19,6 @@ struct ExploreWordCard: View {
             onSaveTap: { store.send(.saveButtonTapped(item)) }
         )
         .padding(.horizontal, AppSpacing.space16)
-        // 큰 글자에서 길어진 카드가 버튼 밑으로 들어가지 않게 함(상단 안전 영역 최대 68 + 여백 8 + 버튼 48보다 크게)
         .padding(.vertical, 128)
     }
 }

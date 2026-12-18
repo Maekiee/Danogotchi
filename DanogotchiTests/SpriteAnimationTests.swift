@@ -15,7 +15,6 @@ struct SpriteAnimationTests {
     @Test("펫 애니메이션은 재생 순서를 칸 단위로 끊어 무한 반복한다") func petAnimationStepsByCellAndRepeatsForever() throws {
         let manifest = try #require(PetSpriteSheet.manifest, "pet.json을 번들에서 읽지 못했다")
         let idle = try #require(manifest.clip(.idle))
-        // 재생 길이는 시트 칸 수가 아니라 playbackOrder가 늘려놓은 순서를 따른다
         let playback = idle.playbackOrder(of: (0..<idle.frameCount).map { CGRect(x: $0, y: 0, width: 1, height: 1) })
         let animation = SpriteAnimation(key: "idle", startedAt: start)
         #expect(idle.loop)
@@ -60,7 +59,6 @@ struct SpriteAnimationTests {
     func renderingSameStateDoesNotRestartAnimation(key: String) {
         let animation = SpriteAnimation(key: key, startedAt: start)
 
-        // 돌보기 탭·화면 재진입마다 다시 그린다 — 매번 새로 시작하면 클립이 처음으로 튄다
         #expect(animation.updated(key: key, now: start.addingTimeInterval(3)) == animation)
     }
 

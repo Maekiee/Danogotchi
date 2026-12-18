@@ -2,16 +2,13 @@ import SwiftUI
 
 /// 카드를 세로로 한 장씩 끝없이 넘긴다. 3벌을 이어 두고, 가장자리 벌에서 멈추면 같은 카드의 가운데 벌로 옮긴다
 struct WordCardPager<ID: Hashable, Card: View>: View {
-    /// 바뀌면 가운데 벌의 첫 카드로 돌아간다
     let ids: [ID]
-    /// 카드 순번을 받아 한 화면을 채울 내용을 만든다
     @ContentBuilder let card: (Int) -> Card
 
     @State private var position: Int?
     @State private var settleTask: Task<Void, Never>?
 
     private var count: Int { ids.count }
-    /// 한 장이면 넘기지 않는다
     private var isLooping: Bool { count > 1 }
     private var middleStart: Int { isLooping ? count : 0 }
 

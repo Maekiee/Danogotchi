@@ -8,7 +8,6 @@ struct ThemeImageCell: View {
 
     @State private var loaded: CGImage?
 
-    /// 메모리에 있으면 바로 그려 다시 나타날 때 깜빡이지 않는다
     private var image: CGImage? {
         loaded ?? URL(string: item.thumbnailUrl).flatMap(loader.cachedImage)
     }
@@ -31,7 +30,6 @@ struct ThemeImageCell: View {
                 if isSelected {
                     Image(systemName: "checkmark.circle.fill")
                         .resizable()
-                        // 검은 바탕이 가는 테로 보인다
                         .padding(1)
                         .foregroundStyle(AppColor.appWhite)
                         .frame(width: 24, height: 24)

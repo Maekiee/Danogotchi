@@ -7,7 +7,6 @@ struct PhotoThemeBottomBar: View {
     @Bindable var store: StoreOf<PhotoThemeFeature>
 
     var body: some View {
-        // PhotosPicker의 라벨 클로저는 메인 격리가 아니라 store를 미리 읽음
         let pickerTitle = store.previewImage == nil ? String(localized: "사진첩에서 사진 고르기") : String(localized: "다른 사진 고르기")
         VStack(spacing: AppSpacing.space12) {
             PhotosPicker(selection: $store.pickedItem, matching: .images) {
@@ -33,7 +32,6 @@ struct PhotoThemeBottomBar: View {
         }
         .padding(.horizontal, AppSpacing.space20)
         .padding(.bottom, AppSpacing.space20)
-        // 사진을 고른 뒤에는 버튼이 자를 사진을 많이 가리지 않게 한다
         .dynamicTypeSize(...(store.previewImage == nil ? .accessibility5 : .accessibility1))
     }
 }

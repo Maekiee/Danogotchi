@@ -19,9 +19,7 @@ struct SettingFlowFeature {
     struct State: Equatable {
         var setting = SettingFeature.State()
         var path = StackState<Path.State>()
-        /// 값이 있으면 메일 작성 화면을 띄운다
         var mailBody: String?
-        /// 메일을 보내고 작성 화면이 닫히는 중
         var isMailSent = false
         var isPrivacyPolicyPresented = false
         @Presents var alert: AlertState<Never>?
@@ -31,9 +29,7 @@ struct SettingFlowFeature {
         case setting(SettingFeature.Action)
         case path(StackActionOf<Path>)
         case binding(BindingAction<State>)
-        /// 메일을 보낼 수 없으면 nil
         case inquiryResponse(mailBody: String?)
-        /// 보냈으면 true, 전송 실패면 오류
         case mailFinished(Result<Bool, Error>)
         case mailDismissed
         case alert(PresentationAction<Never>)
@@ -78,7 +74,6 @@ struct SettingFlowFeature {
                 return .none
 
             case .mailDismissed:
-                // 작성 화면이 닫힌 뒤에 알린다
                 guard state.isMailSent else { return .none }
                 state.isMailSent = false
                 state.alert = .notice(title: TextState("메일 전송 성공"), TextState("메일이 성공적으로 전송 되었습니다."))

@@ -3,7 +3,6 @@ import SwiftUI
 /// 하트 칸마다 채움 정도만큼만 색을 칠한다
 struct HeartBarView: View {
     private static let slotSize: CGFloat = 20
-    /// UIKit 이미지 뷰가 20pt 칸 안에 실제로 그리던 하트 너비
     private static let glyphSize: CGFloat = 16
 
     let hearts: [PetHeartFill]

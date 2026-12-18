@@ -3,7 +3,6 @@ import Foundation
 import Testing
 
 /// 실제 ApiClient·라우터·DTO를 거쳐 엔티티가 되는지 본다 — 서버만 StubURLProtocol로 대신한다
-/// 테스트들이 같은 host에 가짜 응답을 등록하므로 차례로 돈다
 @Suite(.serialized, .tags(.integration))
 final class DefaultSearchThemeRepositoryTests {
     @Test func searchPhotosSendsQueryAndPageAndMapsResponse() async throws {
@@ -16,7 +15,6 @@ final class DefaultSearchThemeRepositoryTests {
         """
         let stub = try makeStubbedApiClient(baseURL: APIConfig.Unsplash.baseURL) { request in
             let url = try #require(request.url)
-            // 로컬 Secrets 도메인이 /로 끝나면 경로가 //search/photos가 된다
             #expect(url.path.hasSuffix("/search/photos"), "\(url.path)")
             let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
             #expect(items.contains(URLQueryItem(name: "query", value: "sea")))

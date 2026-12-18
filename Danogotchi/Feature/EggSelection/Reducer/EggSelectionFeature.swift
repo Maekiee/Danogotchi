@@ -9,7 +9,6 @@ struct EggSelectionFeature {
 
         var selectedType: PetType?
 
-        /// 펫 종류가 모자란 칸은 준비중으로 채운다
         var eggs: [EggItem] {
             let types = PetType.allCases
             return (0..<Self.slotCount).map { index in
@@ -36,7 +35,6 @@ struct EggSelectionFeature {
         Reduce { state, action in
             switch action {
             case let .eggTapped(egg):
-                // 준비중인 칸은 골라지지 않는다
                 guard let type = egg.petType else { return .none }
                 state.selectedType = type
                 return .none

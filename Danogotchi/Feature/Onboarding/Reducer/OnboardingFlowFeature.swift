@@ -23,7 +23,6 @@ struct OnboardingFlowFeature {
         var path = StackState<Path.State>()
         @Presents var photoTheme: PhotoThemeFeature.State?
         @Presents var alert: AlertState<Action.Alert>?
-        /// 내 사진 테마를 저장하고 닫히는 중
         var isPhotoThemeSaved = false
 
         init(hasSelectedTheme: Bool) {
@@ -77,7 +76,6 @@ struct OnboardingFlowFeature {
                 return .none
 
             case .photoTheme(.presented(.delegate(.themeSaved))):
-                // 화면이 닫힌 뒤에 다음 갈래로 간다
                 state.photoTheme = nil
                 state.isPhotoThemeSaved = true
                 return .none

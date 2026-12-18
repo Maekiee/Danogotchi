@@ -7,11 +7,9 @@ struct PetSceneView: View {
 
     var body: some View {
         Color.clear
-            // 꾸밈 이미지는 접근성 트리에 없어 식별자를 빈 칸에 붙인다. 날씨를 받기 전에는 붙이지 않는다
             .accessibilityIdentifier(store.weatherType.map { "pet.weather.\($0.rawValue)" } ?? "")
             .aspectRatio(3.0 / 2.0, contentMode: .fit)
             .background {
-                // 날씨를 받기 전에는 맑음을 그린다
                 WeatherSpriteView(type: store.weatherType ?? .clear)
             }
             .overlay(alignment: .bottom) {

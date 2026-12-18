@@ -96,7 +96,6 @@ final class SQLitePersistenceTests {
             #expect(try await histories.fetchStatsRecords().histories == saved)
         }
 
-        // 늦게 저장한 옛 기록은 마지막 기록이 아니다
         try histories.addHistory(makeQuizAnswer(word, createAt: hoursAgo(5)))
         #expect(try histories.fetchLatestHistory() == saved.last)
     }

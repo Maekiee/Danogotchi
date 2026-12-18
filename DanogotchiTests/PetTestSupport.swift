@@ -2,7 +2,6 @@ import CoreData
 @testable import Danogotchi
 import Foundation
 
-/// 정산 메서드가 `now`를 인자로 받으므로 고정 시각만 있으면 된다 — Clock 추상화는 만들지 않는다.
 let testBase = Date(timeIntervalSince1970: 1_700_000_000)
 
 func hoursLater(_ hours: Double) -> Date {
@@ -14,7 +13,6 @@ func hoursAgo(_ hours: Double) -> Date {
     testBase.addingTimeInterval(-hours * 3600)
 }
 
-/// 컨테이너마다 모델을 다시 로드하면 같은 엔티티를 여러 NSEntityDescription이 주장한다는 경고가 난다.
 @MainActor let testModel = NSPersistentContainer(name: "Model").managedObjectModel
 
 /// 테스트마다 빈 스토어를 만든다. `CoreDataStack` 싱글턴은 건드리지 않는다.

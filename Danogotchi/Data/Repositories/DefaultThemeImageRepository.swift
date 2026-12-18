@@ -14,7 +14,6 @@ final class DefaultThemeImageRepository {
     private let apiClient: ApiClient
     private let storage: ImageFileStorage
     private let userSettings: UserSettingsRepository
-    /// 화면보다 먼저 만들어지므로 저장할 때 읽는다
     private let targetPixelSize: () -> CGSize
 
     init(

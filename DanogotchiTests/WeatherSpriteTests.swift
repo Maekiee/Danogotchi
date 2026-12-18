@@ -3,7 +3,6 @@ import CoreGraphics
 import Testing
 
 /// 매니페스트(`weather.json`)와 시트 에셋이 어긋나면 화면에 빈 칸이 조용히 렌더된다.
-/// 실제로 한 번 어긋나 있었다 — 그 불일치를 테스트에서 잡는 게 이 파일의 목적이다.
 @MainActor
 final class WeatherSpriteTests {
     private func loadManifest() throws -> WeatherSpriteSheet {
@@ -22,7 +21,6 @@ final class WeatherSpriteTests {
         for type in WeatherType.allCases {
             let clip = try #require(manifest.clip(type), "\(type.rawValue)가 매니페스트에 없다")
 
-            // 격자를 벗어나면 unitRects가 빈 배열을 준다 — 프레임 수가 그대로 나와야 정상이다
             #expect(
                 manifest.unitRects(of: clip, sheetPixelSize: size).count ==
                     clip.frameCount,
@@ -47,7 +45,6 @@ final class WeatherSpriteTests {
         )
 
         #expect(rects.count == clip.frameCount)
-        // 같은 클립은 같은 행에 머문다
         #expect(Set(rects.map(\.minY)).count == 1)
 
         let width = CGFloat(manifest.frameWidth) / CGFloat(sheet.width)
@@ -111,7 +108,6 @@ final class WeatherSpriteTests {
         let manifest = try loadManifest()
         let clip = try #require(manifest.clip(.clouds))
 
-        // 시트가 한 칸짜리인데 클립이 row 6을 가리키는 상황
         let rects = manifest.unitRects(
             of: clip,
             sheetPixelSize: CGSize(width: manifest.frameWidth, height: manifest.frameHeight)
@@ -123,7 +119,6 @@ final class WeatherSpriteTests {
     @Test("매니페스트 클립 이름이 날씨 케이스와 일대일이다") func manifestClipNamesMatchWeatherCasesOneToOne() throws {
         let manifest = try loadManifest()
 
-        // 아트 행이 없는 케이스가 늘면 빈 칸이 렌더된다
         #expect(
             Set(manifest.clips.map(\.name)) ==
                 Set(WeatherType.allCases.map(\.rawValue))

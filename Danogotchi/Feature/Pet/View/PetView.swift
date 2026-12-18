@@ -14,7 +14,6 @@ struct PetView: View {
                 .padding(.bottom, AppSpacing.space20)
             }
             .scrollIndicators(.hidden)
-            // 내용이 상단 바와 홈 인디케이터 아래로 지나가지 않게 안전 영역에서 자른다
             .clipped()
             .background(AppColor.background.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)

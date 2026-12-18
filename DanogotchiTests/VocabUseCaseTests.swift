@@ -66,7 +66,6 @@ final class VocabUseCaseTests {
         #expect(items.first { $0.word.id == airport.id }?.isSaved == true)
         #expect(items.first { $0.word.id == own.id }?.isSaved == false)
 
-        // 원본 단어장을 끄면 복사본이 나의 단어장 단어로 보인다
         try sut.books.setActive(id: travel.id, isActive: false)
         #expect(try await (Set(sut.useCase.executeActive().map(\.word.id))) == [copy.id, own.id])
     }
@@ -159,7 +158,6 @@ final class VocabUseCaseTests {
 
     @Test("setActiveBook은 이미 받은 단어장을 다시 받지 않는다") func setActiveBookDoesNotRedownloadDownloadedBook() async throws {
         let sut = makeSUT()
-        // 서버 ID 이전 설치본 — 같은 주제·레벨이면 받은 단어장이다
         let legacy = try sut.books.createBook(title: "Travel", bookType: .travel, level: .a1)
         sut.remote.vocabs[travelA1] = makeServerVocabs(travelA1, words: ["airport"])
 
@@ -230,7 +228,6 @@ final class VocabUseCaseTests {
                                              bookType: .travel, level: .a1, partOfSpeech: .noun)
         let serverWords = makeServerVocabs(businessA1, words: ["meeting", "invoice"])
         sut.remote.vocabs[businessA1] = serverWords
-        // 받기 전에 저장한 서버 단어도 서버 ID로 저장 여부가 이어진다
         _ = try sut.books.addVocab(bookId: myBook.id, from: serverWords[1])
 
         let local = try await sut.useCase.execute(key: travelA1, loaded: [])
@@ -326,7 +323,6 @@ final class VocabUseCaseTests {
     @Test("activeBookChanged는 학습중 단어장 변경을 전달한다") func activeBookChangedDeliversActiveBookChanges() async throws {
         let sut = makeSUT()
         let book = try sut.books.createBook(title: "여행", bookType: .travel, level: .a1)
-        // 변경 전에 구독을 등록한다
         var changes = sut.useCase.activeBookChanged.makeAsyncIterator()
 
         try sut.books.setActive(id: book.id, isActive: true)

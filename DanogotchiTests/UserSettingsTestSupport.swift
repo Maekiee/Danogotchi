@@ -29,7 +29,6 @@ final class TestUserSettings: UserSettingsRepository {
         set { values.withValue { $0.appearanceMode = newValue } }
     }
 
-    /// 파일명이 바뀐 직후, 구독자에게 알리기 전에 호출된다 — 저장 순서를 검사할 때 쓴다
     var willPublishFileName: (@Sendable (String?) -> Void)? {
         get { values.willPublishFileName }
         set { values.withValue { $0.willPublishFileName = newValue } }

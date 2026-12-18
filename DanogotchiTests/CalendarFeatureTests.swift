@@ -20,7 +20,6 @@ final class CalendarFeatureTests {
             $0.displayedMonth = self.september
             $0.selectedDate = self.today
         }
-        // 이미 읽었으면 다시 들어와도 읽지 않는다
         await store.send(.appeared)
     }
 
@@ -82,7 +81,6 @@ final class CalendarFeatureTests {
             $0.displayedMonth = statsDate(2026, 7, 1, 0)
         }
         await store.send(.heatmapTapped(statsDate(2026, 9, 27, 0)))
-        // 첫 기록 달 이전 칸도 이동
         await store.send(.heatmapTapped(statsDate(2026, 6, 30))) {
             $0.selectedDate = statsDate(2026, 6, 30, 0)
             $0.displayedMonth = statsDate(2026, 6, 1, 0)

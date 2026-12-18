@@ -34,7 +34,6 @@ final class TestExpectation: Sendable {
 }
 
 /// XCTest fulfillment(of:timeout:)와 같은 조건으로 기다리고 실패를 남긴다
-/// - inverted가 있으면 시간 제한까지 기다리고, 없으면 모두 채워지는 즉시 끝난다
 /// shortcut: 초과 호출은 기다림이 끝날 때만 검사한다, 기다림 뒤 초과 호출까지 잡아야 하면 fulfill()에서 기록한다
 func fulfillment(of expectations: [TestExpectation], timeout: TimeInterval,
                  sourceLocation: SourceLocation = #_sourceLocation) async {

@@ -53,7 +53,6 @@ struct PhotoThemeFeature {
         Reduce { state, action in
             switch action {
             case .appeared:
-                // 첫 등장에서 한 번만 사진 선택기를 연다
                 guard !state.hasAppeared else { return .none }
                 state.hasAppeared = true
                 state.isPickerPresented = true

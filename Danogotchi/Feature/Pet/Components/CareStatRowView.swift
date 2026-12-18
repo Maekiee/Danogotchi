@@ -23,7 +23,6 @@ struct CareStatRowView: View {
             .foregroundStyle(isDanger ? AppColor.error : AppColor.textSecondary)
 
         Group {
-            // 접근성 글자 크기에서는 이름과 값 아래에 게이지를 놓는다
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(spacing: AppSpacing.space4) {
                     HStack {

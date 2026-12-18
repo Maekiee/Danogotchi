@@ -12,7 +12,6 @@ final class QuizFeatureTests {
         await first.answer()
         let next = Fixture(uuidCount: uuidCount)
         await next.answer()
-        // 다음 문제로 넘어가기를 기다리지 않는다
         await first.store.skipInFlightEffects()
         await next.store.skipInFlightEffects()
 
@@ -33,7 +32,6 @@ final class QuizFeatureTests {
         #expect(!fixture.store.state.canAnswer)
         #expect(fixture.commits.value.isEmpty)
 
-        // 저장 실패 중에는 넘어가지 않고 다른 답도 받지 않는다
         await fixture.store.send(.advance)
         await fixture.store.send(.choiceTapped((fixture.store.state.correctIndex + 1) % 4))
         #expect(fixture.records.value.count == 1)
@@ -114,9 +112,7 @@ final class QuizFeatureTests {
         #expect(Set(fixture.store.state.choices).count == 4)
         await fixture.answer()
 
-        // 1초 뒤 다음 문제로 넘어간다
         await fixture.clock.advance(by: .seconds(1))
-        // 보기를 무작위로 섞어 결과를 미리 알 수 없으므로 이 액션만 끄고, 보기는 따로 확인한다
         await fixture.store.withExhaustivity(.off) {
             await fixture.store.receive(\.advance) {
                 $0.phase = .acceptingAnswer
@@ -156,11 +152,9 @@ private final class Fixture {
     let reportCount = LockIsolated(0)
     let failsRecord = LockIsolated(false)
     let failsCommit = LockIsolated(false)
-    /// 켜면 저장 실패 대신 복구할 수 없는 대상 부재를 던진다
     let failsAsMissingEntity = LockIsolated(false)
     let failsRefresh = LockIsolated(false)
     let clock = TestClock()
-    /// 지금까지 만든 id 수, 다음 답안의 id를 미리 안다
     private let uuidCount: LockIsolated<Int>
     let words: [Vocab]
     let store: TestStoreOf<QuizFeature>

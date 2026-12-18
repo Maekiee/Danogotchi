@@ -5,7 +5,6 @@ struct SettingFlowView: View {
     private static let inquiryRecipient = "pdwssf@gmail.com"
 
     @Bindable var store: StoreOf<SettingFlowFeature>
-    /// 내 사진 테마를 자를 화면 비율
     let screenAspectRatio: CGFloat
 
     var body: some View {

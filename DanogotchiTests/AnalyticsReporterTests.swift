@@ -28,7 +28,6 @@ final class AnalyticsReporterTests {
         AnalyticsReporter.configure(apiKey: "", userID: "installation-id")
 
         #expect(!AnalyticsReporter.isConfigured)
-        // 설정 전 호출은 아무것도 하지 않아야 한다
         AnalyticsReporter.track(name: "quiz_completed", properties: [:])
         AnalyticsReporter.screenViewed("QuizViewController")
     }

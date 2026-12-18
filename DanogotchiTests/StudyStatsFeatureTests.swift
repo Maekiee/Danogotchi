@@ -34,7 +34,6 @@ final class StudyStatsFeatureTests {
             $0.loadStatus = .idle
             $0.stats = stats
         }
-        // 단어 목록에서 돌아와도 다시 읽지 않음
         await store.send(.appeared)
         #expect(fetchCount.value == 1)
     }
@@ -113,7 +112,6 @@ final class StudyStatsFeatureTests {
         state.selectedTopic = "travel"
         state.selectedPart = "noun"
         let store = makeStore(state: state, fetch: { stats })
-        // 로딩 중엔 선택 유지, 새 통계 도착 시 초기화
         await store.send(.refresh) { $0.loadStatus = .loading(self.firstID) }
         await store.receive(.loaded(firstID, stats)) {
             $0.loadStatus = .idle

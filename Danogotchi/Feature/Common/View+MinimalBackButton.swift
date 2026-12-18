@@ -5,7 +5,6 @@ extension View {
     @ContentBuilder
     func minimalBackButton() -> some View {
         if #available(iOS 26, *) {
-            // iOS 26부터는 기본이 화살표뿐이고, editor 역할은 제목을 왼쪽으로 붙인다
             self
         } else {
             toolbarRole(.editor)

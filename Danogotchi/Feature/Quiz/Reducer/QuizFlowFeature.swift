@@ -9,9 +9,7 @@ struct QuizFlowFeature {
         var quiz: QuizFeature.State
         @Presents var complete: CompleteQuizFeature.State?
         @Presents var stopAlert: AlertState<Action.StopAlert>?
-        /// 학습 완료 화면 위에 뜬다
         @Presents var startFailureAlert: AlertState<Never>?
-        /// 다음 퀴즈 단어를 고르는 중, 먼저 누른 것을 따르도록 학습 완료의 다른 버튼을 받지 않는다
         var isStartingQuiz = false
 
         init(quizData: QuizData) {
@@ -59,7 +57,6 @@ struct QuizFlowFeature {
                 return .send(.delegate(.finished))
 
             case .quiz:
-                // 저장 실패 알림이 뜨면 중단 확인 알림은 닫는다
                 if state.quiz.alert != nil { state.stopAlert = nil }
                 return .none
 
@@ -75,7 +72,6 @@ struct QuizFlowFeature {
                 case let .success(.success(quizData)):
                     restart(&state, with: quizData)
                 case .success:
-                    // 단어가 없거나 모자라면 흐름을 닫는다
                     return .send(.delegate(.finished))
                 case let .failure(error):
                     client.reportError(error)

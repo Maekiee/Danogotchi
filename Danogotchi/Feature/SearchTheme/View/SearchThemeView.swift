@@ -17,7 +17,6 @@ struct SearchThemeView: View {
                 .ignoresSafeArea(edges: .bottom)
         }
         .overlay(alignment: .bottom) {
-            // 고른 사진이 없으면 제출 버튼을 그리지 않는다
             if store.selectedThemeURL != nil {
                 Button(submitTitle) { store.send(.submitButtonTapped) }
                     .buttonStyle(.primaryFill)
@@ -26,7 +25,6 @@ struct SearchThemeView: View {
                     .padding(AppSpacing.space20)
             }
         }
-        // 키보드가 올라와도 목록과 제출 버튼은 제자리에 둔다
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .background(AppColor.background)
         .toolbar(store.mode == .onboarding ? .hidden : .visible, for: .navigationBar)

@@ -5,7 +5,6 @@ import Testing
 import UserNotifications
 
 final class CrashReportPolicyTests {
-    /// FIRFirestoreErrors.h의 값 — 테스트 타깃은 Firestore를 링크하지 않는다
     private let firestoreDomain = "FIRFirestoreErrorDomain"
     private let firestoreUnavailable = 14
     private let firestorePermissionDenied = 7

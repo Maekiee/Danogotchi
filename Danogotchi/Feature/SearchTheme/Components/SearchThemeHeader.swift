@@ -11,7 +11,6 @@ struct SearchThemeHeader: View {
             .foregroundStyle(AppColor.textPrimary)
             .padding(.trailing, 44 + AppSpacing.space8)
             .frame(maxWidth: .infinity, alignment: .leading)
-            // 버튼은 제목 줄의 높이를 늘리지 않는다
             .overlay(alignment: .trailing) {
                 if store.mode == .onboarding {
                     SearchThemeMyPhotoButton(store: store, minSize: 44)

@@ -29,7 +29,6 @@ final class DefaultFetchVocabsUseCase: FetchVocabsUseCase {
     }
     
     func execute(key: VocabBookKey, loaded: [Vocab]) async throws -> [VocabDisplayInfo] {
-        // 기다리는 동안 바뀐 단어·저장 상태를 놓치지 않도록 기록부터 조회
         let stats = try await learningHistoryRepository.fetchStatsByVocab()
         let vocabs: [Vocab]
         if let book = try vocabBookRepository.readBookSummary(key: key) {

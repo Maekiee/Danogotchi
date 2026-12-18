@@ -20,9 +20,7 @@ struct SearchThemeResults: View {
             .accessibilityIdentifier("searchTheme.cell.\(image.id)")
             .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
-        // 검색어가 바뀌면 목록을 맨 위에서 다시 보여 준다
         .id(store.query)
-        // 저장 중에는 사진을 고르지 못한다
         .allowsHitTesting(!store.isSaving)
         .overlay {
             if store.isEmptyResult {

@@ -51,7 +51,6 @@ struct SettingFeature {
                 }
 
             case let .reminderResponse(isFailed):
-                // 스위치는 실제 저장값을 따른다
                 state.isReminderOn = client.isReminderEnabled()
                 if isFailed {
                     state.alert = .notice(TextState("알림 설정을 변경하지 못했어요. 다시 시도해주세요."))

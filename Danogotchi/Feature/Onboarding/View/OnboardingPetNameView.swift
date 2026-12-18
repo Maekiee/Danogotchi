@@ -6,7 +6,6 @@ struct OnboardingPetNameView: View {
 
     @Bindable var store: StoreOf<OnboardingPetNameFeature>
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    /// 온보딩이 아직 보이는 단계인지
     var isFlowActive: () -> Bool = { true }
 
     var body: some View {
@@ -16,7 +15,6 @@ struct OnboardingPetNameView: View {
                     ScrollView { OnboardingPetNameFields(store: store).id(Self.fieldsID) }
                         .scrollBounceBehavior(.basedOnSize)
                         .scrollIndicators(.hidden)
-                        // 작은 기기에서 키보드에 밀린 오류 문구를 보여 준다
                         .onChange(of: store.errorMessage) { proxy.scrollTo(Self.fieldsID, anchor: .bottom) }
                 }
                 .padding(.bottom, AppSpacing.space20)
@@ -24,7 +22,6 @@ struct OnboardingPetNameView: View {
                 OnboardingPetNameFields(store: store)
                 Spacer(minLength: AppSpacing.space20)
             }
-            // 키보드가 올라오면 그 위에 놓인다
             Button(String(localized: "완료")) { store.send(.doneButtonTapped) }
                 .buttonStyle(.primaryFill)
                 .disabled(!store.isDoneEnabled)
@@ -35,7 +32,6 @@ struct OnboardingPetNameView: View {
         .background(AppColor.background)
         .toolbar(.hidden, for: .navigationBar)
         .onAppear {
-            // 온보딩이 메인으로 바뀔 때 SwiftUI가 이 화면을 한 번 더 만들었다 지운다. 그때는 기록하지 않는다
             if isFlowActive() { CrashReporter.screenDidAppear("OnboardingPetNameViewController") }
         }
         .alert($store.scope(state: \.alert, action: \.alert))

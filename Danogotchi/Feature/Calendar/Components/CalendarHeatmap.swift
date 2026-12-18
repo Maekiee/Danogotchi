@@ -8,7 +8,6 @@ struct CalendarHeatmap: View {
 
     private static let weekCount = 53
 
-    /// 열마다 7칸, 미래 날짜 칸은 nil
     private var weeks: [[Date?]] {
         let cal = calendar.calendar
         guard let thisWeek = cal.dateInterval(of: .weekOfYear, for: calendar.now)?.start,

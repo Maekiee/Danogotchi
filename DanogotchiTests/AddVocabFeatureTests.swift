@@ -52,7 +52,6 @@ final class AddVocabFeatureTests {
         let fixture = try Fixture()
         await fixture.fill(word: " apple ", meaning: " 사과 ", partOfSpeech: .adv)
         await fixture.store.send(.saveButtonTapped)
-        // 저장 뒤 입력을 비우고 토스트를 띄운다
         await fixture.store.receive(\.saveResponse) {
             $0.word = ""
             $0.meaning = ""

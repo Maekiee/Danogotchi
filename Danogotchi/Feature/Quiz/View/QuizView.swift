@@ -11,7 +11,6 @@ struct QuizView: View {
                 .foregroundStyle(AppColor.textPrimary)
                 .accessibilityIdentifier("quiz.progressTitle")
                 .frame(maxWidth: .infinity)
-                // 닫기 버튼은 안전 영역 위쪽에 붙고 제목은 12 아래에서 시작한다
                 .overlay(alignment: .topLeading) {
                     QuizCloseButton(store: store).alignmentGuide(.top) { $0[.top] + AppSpacing.space12 }
                 }
@@ -45,7 +44,6 @@ struct QuizView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .scrollIndicators(.hidden)
-            // 다음 문제는 맨 위에서 다시 보여 준다
             .id(store.word?.id)
         }
         .background(AppColor.background)

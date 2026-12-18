@@ -4,7 +4,6 @@ import Foundation
 final class RemoteImageLoader {
     private let cache = NSCache<NSURL, CGImage>()
     private let session: URLSession
-    /// 메인 스레드 밖에서 디코드
     private let decode: @concurrent @Sendable (Data) async -> CGImage?
 
     init(

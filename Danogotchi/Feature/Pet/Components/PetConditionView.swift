@@ -16,7 +16,6 @@ struct PetConditionView: View {
             .font(AppFont.headline)
             .foregroundStyle(AppColor.textSecondary)
             .accessibilityIdentifier("pet.mood")
-        // 기본보다 큰 글자에서 한 줄에 못 놓으면 하트 아래에 둔다
         ViewThatFits(in: .horizontal) {
             HStack(spacing: AppSpacing.space12) {
                 heartBar

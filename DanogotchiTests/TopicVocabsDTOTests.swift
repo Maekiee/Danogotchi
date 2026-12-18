@@ -13,11 +13,9 @@ final class TopicVocabsDTOTests {
         #expect(korean.prefix(2).map(\.id.uuidString) == [Self.airportId, Self.departId])
         #expect(korean.map(\.meaning) == ["공항", "출발하다", "한국어만"])
         #expect(japanese.map(\.meaning) == ["空港", "出発する"])
-        // 지원하지 않는 언어는 한국어 뜻
         #expect(other.map(\.meaning) == korean.map(\.meaning))
         #expect(korean.map(\.partOfSpeech) == [.noun, .verb, nil])
         #expect(korean.allSatisfy { $0.bookType == .travel && $0.level == .a1 && $0.sourceWordId == nil })
-        // createAt 정렬로 서버 순서를 지킨다
         #expect(korean.sorted { $0.createAt < $1.createAt }.map(\.word) == ["airport", "depart", "koOnly"])
     }
 

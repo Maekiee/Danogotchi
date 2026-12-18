@@ -23,7 +23,6 @@ struct PhotoThemeView: View {
             } else {
                 PhotoThemeEmptyState()
                     .frame(maxHeight: .infinity)
-                    // 접근성 글자 크기에서는 안내가 아래 버튼과 겹치지 않게 버튼 자리를 비운다
                     .safeAreaInset(edge: .bottom) {
                         if dynamicTypeSize.isAccessibilitySize { PhotoThemeBottomBar(store: store).hidden() }
                     }

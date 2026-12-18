@@ -6,7 +6,6 @@ struct MailComposeView: UIViewControllerRepresentable {
     let recipient: String
     let subject: String
     let messageBody: String
-    /// 보냈으면 true, 전송 실패면 오류
     let onFinish: (Result<Bool, Error>) -> Void
 
     func makeCoordinator() -> Coordinator {

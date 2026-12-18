@@ -5,7 +5,6 @@ struct CompleteQuizView: View {
     let store: StoreOf<CompleteQuizFeature>
 
     var body: some View {
-        // 글자가 커서 한 화면에 안 들어가면 스크롤한다
         ViewThatFits(in: .vertical) {
             CompleteQuizContent(store: store)
             ScrollView { CompleteQuizContent(store: store) }

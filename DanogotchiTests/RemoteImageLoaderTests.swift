@@ -82,7 +82,6 @@ final class RemoteImageLoaderTests {
 
         let image = try #require(await fixture.loader.load(url: fixture.url))
 
-        // 320×160 원본이 방향 6으로 세워진다
         #expect(image.width == 160)
         #expect(image.height == 320)
         #expect(image.colorSpace?.name == CGColorSpace.displayP3)
