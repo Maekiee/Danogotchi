@@ -41,6 +41,7 @@ struct SpriteSheetView: View {
         ))
     }
 
+    // swiftlint:disable:next swiftui_view_helper - 한 body의 재생·정지 두 갈래에서 쓰는 같은 칸 그리기
     @ContentBuilder private func image(of frame: CGImage) -> some View {
         let image = Image(decorative: frame, scale: 1).interpolation(.none).resizable()
         if stretches {
