@@ -8,8 +8,7 @@ struct CalendarScreen {
     var navigationBar: XCUIElement { app.navigationBars["캘린더"] }
     var month: XCUIElement { app.element("calendar.month") }
     var stats: XCUIElement { app.buttons["calendar.stats"] }
-    /// 캘린더와 학습 통계가 함께 쓰는 모달 닫기 버튼
-    var close: XCUIElement { app.buttons["학습 통계 닫기"] }
+    var close: XCUIElement { app.buttons["캘린더 닫기"] }
     var previousMonth: XCUIElement { app.buttons["이전 달"] }
     var nextMonth: XCUIElement { app.buttons["다음 달"] }
     var today: XCUIElement { app.buttons["오늘"] }

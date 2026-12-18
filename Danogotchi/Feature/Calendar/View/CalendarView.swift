@@ -56,7 +56,7 @@ struct CalendarView: View {
                 Button { store.send(.closeButtonTapped) } label: {
                     Image(systemName: "xmark").frame(minWidth: 44, minHeight: 44)
                 }
-                .accessibilityLabel("학습 통계 닫기")
+                .accessibilityLabel("캘린더 닫기")
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { store.send(.statsButtonTapped) } label: {

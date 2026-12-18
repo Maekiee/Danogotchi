@@ -61,9 +61,9 @@ struct SearchThemeFeature {
                 return search(&state, query: state.searchText, page: 1)
 
             case .endReached:
-                guard !state.isLoading, state.images.count < state.totalCount, let query = state.query else {
-                    return .none
-                }
+                // 실패 알림이 떠 있으면 요청하지 않아 실패가 저절로 되풀이되지 않는다
+                guard !state.isLoading, state.alert == nil,
+                      state.images.count < state.totalCount, let query = state.query else { return .none }
                 return search(&state, query: query, page: state.nextPage)
 
             case let .searchResponse(page, .success(entity)):
@@ -84,7 +84,9 @@ struct SearchThemeFeature {
                     if state.submittedText == nil { state.query = nil }
                     state.submittedText = nil
                 }
-                AppLogger.network.error("테마 조회 실패(page=\(page)): \(String(describing: error), privacy: .public)")
+                // 에러에 든 실패 URL에는 검색어가 있어 허용된 정보만 남긴다
+                let info = String(describing: CrashReporter.sanitized(error))
+                AppLogger.network.error("테마 조회 실패(page=\(page)): \(info, privacy: .public)")
                 return fail(&state, error)
 
             case let .imageTapped(image):

@@ -156,6 +156,7 @@ final class SearchThemeFeatureTests {
         }
         #expect(fixture.state.images.map(\.id) == ["1"])
 
+        await fixture.store.send(.endReached) // 실패 알림을 닫기 전에는 다시 요청하지 않는다
         await fixture.store.send(.alert(.dismiss)) {
             $0.alert = nil
         }

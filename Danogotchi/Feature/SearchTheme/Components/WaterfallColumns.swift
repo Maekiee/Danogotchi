@@ -5,11 +5,11 @@ struct WaterfallColumns<Item: Identifiable, Cell: View>: View {
     let items: [Item]
     /// 항목의 세로 ÷ 가로
     let aspectRatio: (Item) -> CGFloat
-    /// 목록 끝이 화면 아래 100pt 안으로 들어올 때마다 한 번 부른다
+    /// 목록 끝이 화면 아래 100pt 안으로 들어올 때와 끝에서 20pt 넘게 더 당길 때마다 한 번 부른다
     let onEndReached: () -> Void
     @ViewBuilder let cell: (Item) -> Cell
 
-    @State private var isNearEnd = false
+    @State private var endReach = EndReach.away
 
     private let spacing = AppSpacing.space16
     private let margin = AppSpacing.space8
@@ -44,11 +44,12 @@ struct WaterfallColumns<Item: Identifiable, Cell: View>: View {
             .coordinateSpace(.named(scrollSpace))
             .scrollIndicators(.hidden)
             .onPreferenceChange(ContentBottomKey.self) { bottom in
-                let isNear = bottom < proxy.size.height + 100
-                if isNear != isNearEnd { isNearEnd = isNear }
+                let distance = bottom - proxy.size.height
+                let reach: EndReach = distance < -20 ? .pulledPast : distance < 100 ? .near : .away
+                if reach != endReach { endReach = reach }
             }
-            .onChange(of: isNearEnd) { _, isNear in
-                if isNear { onEndReached() }
+            .onChange(of: endReach) { old, new in
+                if new > old { onEndReached() }
             }
         }
     }
@@ -64,6 +65,11 @@ struct WaterfallColumns<Item: Identifiable, Cell: View>: View {
         }
         return columns
     }
+}
+
+/// 목록 끝에 다가간 정도, 뒤에 적을수록 더 내려간 상태
+private enum EndReach: Comparable {
+    case away, near, pulledPast
 }
 
 /// 스크롤 좌표에서 본 목록 내용의 아래 끝
