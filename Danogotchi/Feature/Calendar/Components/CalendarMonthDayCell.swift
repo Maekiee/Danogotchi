@@ -23,7 +23,12 @@ struct CalendarMonthDayCell: View {
         switch kind {
         case .adjacent: AppColor.gray45.opacity(0.5)
         case .future: AppColor.textSecondary.opacity(0.4)
-        case .selectable: level == 0 ? AppColor.textSecondary : level == 4 ? .white : AppColor.textPrimary
+        case .selectable:
+            switch level {
+            case 0: AppColor.textSecondary
+            case 4: .white
+            default: AppColor.textPrimary
+            }
         }
     }
 
