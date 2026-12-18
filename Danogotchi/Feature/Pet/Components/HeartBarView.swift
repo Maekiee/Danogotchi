@@ -23,6 +23,7 @@ struct HeartBarView: View {
         }
     }
 
+    // swiftlint:disable:next swiftui_view_helper - 한 body에서 바탕과 채움 두 번 쓰는 같은 하트 조각
     private var heart: some View {
         Image(systemName: "heart.fill")
             .resizable()
