@@ -77,6 +77,26 @@ jobs:
       - name: Build for testing
         run: xcodebuild $XCODEBUILD build-for-testing -destination "$DESTINATION"
 
+      # 아래 launch job이 이전 iOS에서 실행해 볼 앱, 공개 저장소라 암호화해서 올림
+      # 실패해도 필수 체크인 test는 막지 않음, launch가 앱을 받지 못해 실패로 드러남
+      - name: Seal app
+        continue-on-error: true
+        env:
+          APP_SECRETS: ${{ secrets.APP_SECRETS }}
+        run: >-
+          .github/scripts/seal-app.sh seal
+          ~/Library/Developer/Xcode/DerivedData/Danogotchi-*/Build/Products/Debug-iphonesimulator/Danogotchi.app
+          "$RUNNER_TEMP/app.enc"
+
+      - name: Upload sealed app
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-sealed
+          path: ${{ runner.temp }}/app.enc
+          retention-days: 1
+          compression-level: 0   # 암호화한 파일은 줄지 않음
+
       - name: Wait for simulator
         timeout-minutes: 15
         run: |
@@ -102,3 +122,30 @@ jobs:
           name: xcresult-${{ github.job }}
           path: results/
           if-no-files-found: ignore
+
+  # xcode-27 이미지에는 iOS 26 런타임이 없어, test가 만든 앱을 iOS 26.5가 있는 이미지에서 실행만 해 봄
+  # 필수 체크가 아님, 테스트는 돌리지 않음
+  launch:
+    needs: test
+    # changes가 실패해도 test가 통과했으면 실행
+    if: ${{ !cancelled() && needs.test.result == 'success' }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: app-sealed
+          path: ${{ runner.temp }}
+
+      - name: Open sealed app
+        env:
+          APP_SECRETS: ${{ secrets.APP_SECRETS }}
+        run: .github/scripts/seal-app.sh open "$RUNNER_TEMP/app.enc" "$RUNNER_TEMP/app"
+
+      - name: Boot simulator
+        run: .github/scripts/boot-simulator.sh "platform=iOS Simulator,name=iPhone 17,OS=26.5"
+
+      - name: Launch (iOS 26.5)
+        run: .github/scripts/launch-check.sh "$RUNNER_TEMP/app/Danogotchi.app"
