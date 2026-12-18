@@ -21,6 +21,7 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 
 - SwiftLint의 `swiftui_view_helper`·`swiftui_closure_binding`·`swiftui_index_identity`는 기존 코드에 위반이 남아 있어 warning이다. 기존 코드를 고친 뒤 error로 올린다.
 - `swiftui_view_helper`의 예외는 같은 body 안에서 두세 번 재사용하고 따로 무효화될 일이 없는 작은 조각이다. `// swiftlint:disable:next swiftui_view_helper - <이유>`를 붙인다.
+- `swiftui_closure_binding`의 예외는 `store` 없이 값과 클로저만 받는 컴포넌트다. `// swiftlint:disable:next swiftui_closure_binding - <이유>`를 붙인다.
 - `swiftui_view_helper`는 `private`이 붙은 선언만 잡는다. 접근 제어 없이 뷰 조각을 나눈 경우는 리뷰에서 확인한다.
 
 ## 리뷰에서 확인하는 규칙
@@ -37,18 +38,19 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 - 같은 Feature 안의 섹션 struct는 `store`를 받아 필요한 필드를 직접 읽는다. 부모가 `store.x`를 읽어 넘기면 부모 body도 `x`에 의존한다.
 - 재사용 컴포넌트(`DesignSystem`, 여러 화면이 쓰는 `Components`)는 `store`가 아니라 값을 받는다.
 - 값 타입 입력은 엔티티 전체가 아니라 뷰가 실제로 쓰는 필드만 받는다.
-- 큰 값은 State에 두고 뷰 트리로 흘리지 않는다.
-- row에는 요소를 직접 넘긴다. 자식 Feature가 있는 리스트는 `store.scope`로 만든 자식 store를 넘긴다. row가 인덱스로 컬렉션을 다시 조회하지 않는다.
+- 이미지·`Data` 같은 큰 값은 뷰 입력으로 여러 단계 넘기지 않는다. reducer가 그 값을 쓰면 State에, 그리기만 하면 그리는 뷰의 `@State`에 둔다.
+- row에는 요소를 직접 넘긴다. row가 인덱스로 컬렉션을 다시 조회하지 않는다.
 
 ### 상태와 모델
 
-- 화면 상태는 `@Reducer`의 `@ObservableState`에 둔다. `@State`는 시트 표시 여부처럼 그 뷰 안에서만 쓰는 UI 상태에만 쓴다.
+- 화면 상태는 `@Reducer`의 `@ObservableState`에 둔다.
+- `@State`는 스크롤 위치, 차트 선택 값, 드래그 중인 값처럼 reducer가 알 필요 없는 UI 상태에만 쓴다. 시트·알림 표시 여부는 State에 두고 `$store.x`나 `$store.scope`로 연결한다.
 - State와 그 프로퍼티 타입은 `Equatable`로 둔다.
 - 일반 입력 프로퍼티는 `internal`로 두고 자동 생성 `init`을 쓴다.
 - Feature 밖의 `@Observable` 클래스에는 `@MainActor`를 붙인다. 프로젝트 기본 격리가 MainActor가 아니기 때문이다.
-- store 상태가 바뀔 때의 반응은 `onChange`가 아니라 reducer에서 처리한다.
+- store 상태가 바뀔 때 상태를 바꾸거나 effect를 실행하는 일은 뷰의 `onChange`가 아니라 reducer에서 처리한다. `ScrollViewProxy`, 포커스처럼 뷰만 할 수 있는 반응은 뷰에 둔다.
 - `scenePhase`처럼 렌더링에는 쓰지 않고 `onChange`에서만 읽는 환경 값은, body가 무거운 뷰라면 `ViewModifier`로 빼낸다.
-- 리포지토리와 유스케이스는 Environment가 아니라 `@Dependency`로 주입한다.
+- 뷰는 의존성을 주입받지 않는다. reducer가 `@Dependency`로 Feature의 `*Client`를 받는다.
 
 ### Group
 

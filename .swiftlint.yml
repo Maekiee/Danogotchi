@@ -183,7 +183,7 @@ custom_rules:
   swiftui_closure_binding:
     included: '/Danogotchi/(App|Feature|DesignSystem)/'
     regex: '\bBinding(<[^>]+>)?\s*\(\s*get\s*:'
-    message: "Binding(get:set:) 대신 $store.field·.sending 같은 KeyPath 바인딩을 쓴다"
+    message: "store 상태의 바인딩은 $store.field·$store.field.sending(\\.action)으로 만든다 — store가 없는 값·클로저 컴포넌트는 swiftlint:disable:next에 이유를 적고 둔다"
     severity: warning
   swiftui_legacy_observation:
     regex: '\bObservableObject\b|@Published\b|@StateObject\b|@ObservedObject\b|@EnvironmentObject\b|\bWithViewStore\b'
