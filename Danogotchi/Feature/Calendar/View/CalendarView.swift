@@ -3,7 +3,6 @@ import SwiftUI
 
 struct CalendarView: View {
     let store: StoreOf<CalendarFeature>
-    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ScrollView {
@@ -61,9 +60,7 @@ struct CalendarView: View {
         }
         .task { store.send(.appeared) }
         .onAppear { CrashReporter.screenDidAppear("CalendarView") }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { store.send(.refresh) }
-        }
+        .onSceneActive { store.send(.refresh) }
         .onReceive(
             NotificationCenter.default.publisher(for: .NSCalendarDayChanged)
                 .merge(with: NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange))

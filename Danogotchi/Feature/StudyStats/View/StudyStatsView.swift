@@ -3,7 +3,6 @@ import SwiftUI
 
 struct StudyStatsView: View {
     let store: StoreOf<StudyStatsFeature>
-    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ScrollView {
@@ -58,9 +57,7 @@ struct StudyStatsView: View {
         }
         .task { store.send(.appeared) }
         .onAppear { CrashReporter.screenDidAppear("StudyStatsView") }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { store.send(.refresh) }
-        }
+        .onSceneActive { store.send(.refresh) }
         .onReceive(
             NotificationCenter.default.publisher(for: .NSCalendarDayChanged)
                 .merge(with: NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange))

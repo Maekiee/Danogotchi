@@ -3,7 +3,6 @@ import SwiftUI
 
 struct PetView: View {
     @Bindable var store: StoreOf<PetFeature>
-    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
@@ -36,9 +35,7 @@ struct PetView: View {
             CrashReporter.screenDidAppear("PetViewController")
             store.send(.refresh)
         }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { store.send(.refresh) }
-        }
+        .onSceneActive { store.send(.refresh) }
     }
 }
 
