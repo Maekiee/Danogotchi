@@ -38,6 +38,7 @@ UIKit+RxSwift 화면을 SwiftUI+TCA로 옮기며 전후를 비교한 자료다. 
 
 - 세는 방법: `grep -rlE --include='*.swift' --exclude-dir=Secret '^import <이름>' Danogotchi | wc -l`
 - "후"의 `UIKit` 8개 가운데 7개는 spec "남는 UIKit" 표의 파일이다. 나머지 하나는 `App/DI/AppEnvProvider.swift`(문의 메일 본문의 기기·OS 버전에 `UIDevice`를 씀)로, 표에 없어 사용자 결정을 기다린다.
+  - v2.6.0 후속 변경: `AppEnvProvider`·`AppearanceMode+Style`(#65), `ImageDecoder`·`RemoteImageLoader`(#63), `ThemeImageRenderer`(#72)에서 UIKit을 없애, 2026-12-18 `develop/v2.6.0`에서는 3개(`AppDelegate`, `WindowAppearanceApplier`, `PhotoCropView`)다. 위 표의 "후"는 3-4 기준 값이라 그대로 둔다.
 
 ## 패키지
 
@@ -361,6 +362,7 @@ grep -oE 'screen: [A-Za-z0-9_]+' screen.log
 
 - **실행 순서:** `App.init` → `didFinishLaunching` → 창 `didBecomeVisible` → scene 연결 → 루트 View `init` → 루트 `body` → `onAppear`
 - **화면 크기:** `UIScreen.main.nativeBounds`는 `App.init`과 `didFinishLaunching`에서 이미 올바른 값(1206×2622)이다. 창은 이때 아직 없다.
+  - v2.6.0 후속 변경(#71): `UIScreen.main`은 iOS 26에서 지원이 중단돼 쓰지 않는다. 루트 화면 크기 × `displayScale`이 같은 값(1206×2622)이다(iPhone 17, iOS 26.5·27.2).
 - **화면 모드를 적용하는 때에 따른 차이:**
 
   | 적용하는 때 | 루트 `body`의 첫 `colorScheme` |
@@ -372,6 +374,7 @@ grep -oE 'screen: [A-Za-z0-9_]+' screen.log
 - 영상(60fps)으로는 세 방식 모두 라이트로 그려진 프레임이 보이지 않았다. 런치 화면이 덮고 있는 동안 바뀌기 때문이다.
 - **정한 방식 (3-3):**
   - `AppDIContainer`는 `AppDelegate.didFinishLaunching`에서 `UIScreen.main.nativeBounds.size`로 만든다. 창은 받지 않는다.
+    - v2.6.0 후속 변경(#71): 컨테이너는 크기 없이 만들고, `ScreenSizeReader`가 루트 화면 크기를 `ScreenSize`에 기록한다. 크기를 쓰는 곳은 쓸 때 읽는다.
   - `WindowAppearanceApplier`는 연결된 scene의 창에 적용하고, `UIWindow.didBecomeVisibleNotification`을 받아 새로 보이는 창에도 적용한다. 허용 목록 밖 `import UIKit`은 필요 없다.
 - **주의:** `Info.plist`에 `UISceneDelegateClassName`이 남아 있으면 SwiftUI `App`으로 바꿔도 `SceneDelegate`가 불려 UIKit 창이 위에 뜬다. `AppDelegate`의 scene 설정 메서드만 고쳐서는 막히지 않았다.
 
@@ -413,4 +416,4 @@ grep -oE 'screen: [A-Za-z0-9_]+' screen.log
   - `swift-collections` 1.7.0의 `InternalCollectionsUtilities`가 이 심볼을 참조한다. 시험 코드가 없는 브랜치에서도 같다.
   - 시험 브랜치에서 1.7.7로 올리면 참조가 사라지고 정상 실행된다.
   - CI는 iOS 27.2에서만 돌아 잡히지 않는다. 이 문서의 작업 범위 밖이라 따로 고친다.
-  - **고침 (2026-12-17):** `develop/v2.6.0`에서 1.7.7로 올렸다. iOS 26.5에서 앱이 실행되고 단위·통합 테스트가 통과한다.
+  - **고침 (2026-12-17, #62):** `develop/v2.6.0`에서 1.7.7로 올렸다. iOS 26.5에서 앱이 실행되고 단위·통합 테스트가 통과한다.

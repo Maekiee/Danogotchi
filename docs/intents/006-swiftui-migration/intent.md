@@ -71,6 +71,7 @@ Author: Maekiee / Status: approved / Created: 2026-12-14
   - 글꼴 변환 도우미는 캘린더와 학습 통계에 따로 하나씩 있다.
 - **남기는 것:**
   - 이미지 처리 코드: `Util/ImageDecoder`, `Util/RemoteImageLoader`, `Data/Device/ThemeImageRenderer`
+    - v2.6.0 후속 변경(#63, #72): 세 파일 모두 UIKit 없이 ImageIO·CoreGraphics로 바꿔 남지 않는다.
   - 시스템 화면: 메일 작성, Safari
 
 ### 테스트
@@ -121,6 +122,7 @@ Author: Maekiee / Status: approved / Created: 2026-12-14
 - **디자인 토큰:**
   - SwiftUI용 토큰을 만든 뒤 `UIColor`·`UIFont` 토큰을 남길 것인가? 이미지 처리, 메일, Safari처럼 남는 UIKit 코드가 쓰는지에 따라 정한다.
   - 글꼴 크기가 시스템 설정(Dynamic Type)을 따르는지가 화면마다 다르다. 캘린더·학습 통계는 따르고, 내 사진 테마·단어 카드는 따르지 않는다. 통일할 것인가?
+    - v2.6.0 후속 변경(#76): 모든 화면이 따르는 것으로 정했다.
 - **기존 문제:** 옮기다가 발견한 기존 문제를 이번에 고칠 것인가?
   - 예: 단어 카드 배경색이 `String.hashValue`로 정해져 앱을 실행할 때마다 바뀐다(`AppColor.swift:51`).
   - 예: 실행되지 않는 코드(`myBookDetailDidTapBack`, `presentationControllerDidDismiss` 등)가 있다.

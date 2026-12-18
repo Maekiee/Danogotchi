@@ -101,6 +101,7 @@ Status: approved
 - **디자인 토큰:**
   - `AppColor`·`AppFont`를 SwiftUI `Color`·`Font` 토큰으로 바꾸고 `UIColor`·`UIFont` 토큰은 지운다.
   - 글꼴 토큰은 고정 크기와 Dynamic Type을 따르는 크기를 둘 다 제공한다. 각 화면은 지금 동작을 유지한다(캘린더·학습 통계만 따름).
+    - v2.6.0 후속 변경(#76): 고정 크기 토큰을 지우고 모든 화면이 글자 크기 설정을 따른다.
 - **공용 컴포넌트:** `DesignSystem/Components`의 UIKit 컴포넌트 6개를 SwiftUI로 옮긴다. 토스트, 빈 상태 문구, 테두리처럼 여러 화면이 쓰던 UIKit 도우미도 SwiftUI로 옮긴다.
 - **화면 진입 기록:**
   - 이름은 지금 이름(ViewController 타입 이름)을 문자열로 그대로 쓴다.
@@ -202,11 +203,16 @@ DanogotchiApp (@main App, @UIApplicationDelegateAdaptor(AppDelegate))
 | 파일 | 이유 |
 |---|---|
 | `App/AppDelegate.swift` | Firebase·푸시·FCM. `UIApplicationDelegate`가 필요하다 |
-| `App/DI/WindowAppearanceApplier.swift`와 `AppearanceMode`의 `userInterfaceStyle` | 앱 화면 모드를 창 전체에 적용한다. 메일·Safari·알림까지 따르게 하려면 창에 적용해야 한다 (A15) |
-| 메일 작성·Safari 감싸개 (`Feature/Setting/` 안 새 파일 2개) | SwiftUI 대응 API가 없다 |
+| `App/DI/WindowAppearanceApplier.swift` (`AppearanceMode`의 `userInterfaceStyle` 포함) | 앱 화면 모드를 창 전체에 적용한다. 메일·Safari·알림까지 따르게 하려면 창에 적용해야 한다 (A15) |
+| 메일 작성·Safari 감싸개 (`Feature/Setting/Components/MailComposeView.swift`, `SafariView.swift`) | SwiftUI 대응 API가 없다. `import UIKit` 대신 `MessageUI`·`SafariServices`를 import한다 |
 | `Feature/PhotoTheme/View/PhotoCropView.swift` | iOS 17 SwiftUI `ScrollView`는 확대를 지원하지 않는다 |
-| `Util/ImageDecoder.swift`, `Util/RemoteImageLoader.swift`, `Data/Device/ThemeImageRenderer.swift` | 이미지 처리. 화면 코드가 아니다 |
-| `App/UITesting/*.swift` | UI 테스트 시드 이미지 생성 |
+
+- `.swiftlint.yml`의 `uikit_in_presentation`은 Feature의 허용 목록 파일 3개(`MailComposeView`, `SafariView`, `PhotoCropView`)를 `excluded`로 뺀다. App 파일은 이 규칙의 대상이 아니다.
+- v2.6.0 후속 변경: 처음 표에 있던 행 중 아래는 UIKit 없이 바꿔 뺐다.
+  - `Util/ImageDecoder.swift`, `Util/RemoteImageLoader.swift`: ImageIO·CoreGraphics로 바꿈(#63)
+  - `Data/Device/ThemeImageRenderer.swift`: `CGContext`로 바꿈(#72)
+  - `App/UITesting/*.swift`: 시드 이미지를 CoreGraphics·ImageIO로 만듦(#65)
+  - `AppearanceMode`의 `userInterfaceStyle`: `AppearanceMode+Style.swift`에서 `WindowAppearanceApplier.swift` 안으로 옮김(#65)
 
 ### 화면 진입 기록
 
@@ -235,8 +241,8 @@ DanogotchiApp (@main App, @UIApplicationDelegateAdaptor(AppDelegate))
   - 코드에 적힌 색(`appWhite`, `appGreen`, `appRed`, 다크 표면색)도 컬러셋으로 옮긴다.
   - `pastel(for:)`는 지금 계산식 그대로 `Color(hue:saturation:brightness:)`로 바꾼다. 실행마다 색이 바뀌는 동작도 그대로 둔다(사용자 결정).
 - **글꼴:** `AppFont`는 SwiftUI `Font`를 돌려준다.
-  - 고정 크기: `Font.custom(_:fixedSize:)`
   - Dynamic Type을 따르는 크기: `Font.custom(_:size:relativeTo:)`
+  - v2.6.0 후속 변경(#76): 처음에는 고정 크기(`Font.custom(_:fixedSize:)`)도 두었으나 지웠다. 모든 토큰이 글자 크기 설정을 따른다.
   - 캘린더·학습 통계에 따로 있던 글꼴 변환 도우미 두 개는 이 토큰으로 바꾼다.
 - **컴포넌트:** UIKit 컴포넌트 6개는 같은 이름의 SwiftUI View로 옮긴다. 토스트는 `DesignSystem`의 SwiftUI 모디파이어로 둔다(가운데, 0.8초).
   - 표시할 문구는 Reducer state가 가진다.
@@ -271,6 +277,7 @@ DanogotchiApp (@main App, @UIApplicationDelegateAdaptor(AppDelegate))
   - opt-in 규칙 중 Interface Builder에만 해당하는 것: `prohibited_interface_builder`, `private_outlet`, `private_action`
 - **유지하는 규칙:**
   - `legacy_uigraphics_function`은 이미지 처리 코드에 남는 의미가 있어 유지한다.
+    - v2.6.0 후속 변경(#63, #72): 이미지 처리 코드가 UIKit을 쓰지 않아 지금은 이 규칙에 걸릴 코드가 없다. 규칙은 남아 있다.
   - `weak_delegate`, `overridden_super_call`, `prohibited_super_call`은 남는 `UIScrollView` 서브클래스와 감싸개 코드에 해당해 유지한다.
 - **더하는 규칙:** Feature·DesignSystem의 `import UIKit`을 막는 custom rule. 허용 목록 파일은 `excluded`로 뺀다.
 - **바뀌는 주석:** `closure_parameter_position` 비활성화 이유 주석(DiffableDataSource)은 해당 코드가 없어지므로 규칙을 켤지 plan에서 확인한다.
@@ -314,6 +321,7 @@ DanogotchiApp (@main App, @UIApplicationDelegateAdaptor(AppDelegate))
 - **의존 방향:** Domain·Core·Util은 화면 프레임워크와 Reducer를 모른다. Feature는 Data 구현 타입을 모른다. 클라이언트의 live 값은 App 레이어에서 만든다.
 - **데이터:** Core Data 모델은 바꾸지 않는다.
 - **도구:** 최소 iOS 17.0, Xcode 27.2, `SWIFT_VERSION = 5.0`은 그대로 둔다. Swift 6은 이 작업 뒤에 한다.
+  - v2.6.0 후속 변경: 이 작업 뒤 앱·단위 테스트(#61)와 UI 테스트(#70) 타깃을 모두 `SWIFT_VERSION = 6.0`으로 올렸다.
 - **파일:** 새 파일에는 최상위 타입을 하나만 둔다. `project.pbxproj`는 LaunchScreen 빌드 설정과 패키지를 빼는 일 말고는 고치지 않는다.
 
 ## 경계 (Boundaries)
@@ -372,6 +380,7 @@ DanogotchiApp (@main App, @UIApplicationDelegateAdaptor(AppDelegate))
 4. **창·화면 크기를 받는 시점:**
    - `AppDIContainer`는 지금 `SceneDelegate`에서 창과 화면 픽셀 크기를 받아 만들어진다. 테마 이미지 크기와 배경 최대 크기에 쓴다.
    - SwiftUI `App`의 init 시점에는 둘 다 없다. 컨테이너를 만드는 시점과 방법을 plan에서 정해야 한다.
+   - v2.6.0 후속 변경(#71): `UIScreen.main`을 쓰지 않는다. `ScreenSizeReader`가 루트 화면 크기 × `displayScale`을 `ScreenSize`에 기록하고, 쓰는 곳은 쓸 때 읽는다.
 5. **dependency를 빠뜨렸을 때:**
    - live 값이 없다는 경고는 Debug 빌드에만 나온다. Release 빌드는 알리지 않고 unimplemented 값을 쓴다(swift-dependencies `DependencyValues.swift:520`, `:613`).
    - unimplemented 값을 부르면 endpoint에 따라 다르게 동작한다.
@@ -411,6 +420,7 @@ DanogotchiApp (@main App, @UIApplicationDelegateAdaptor(AppDelegate))
     - Domain·Data의 UseCase·Repository 타입은 대부분 `Sendable`이 아니다(선언 74곳 중 `Sendable`을 쓴 파일은 9개, 대부분 엔티티).
     - 이번 작업은 Swift 5 모드라 컴파일 오류가 나지 않는다. 지금 TCA 화면도 같은 방식이다(`MainDIContainer.makeCalendarFeature`).
     - Swift 6 언어 모드에서는 컴파일 오류가 되므로, 대응 방법(`@MainActor`, actor, `@unchecked Sendable` 등)은 다음 작업(Swift 6 도입)에서 정한다.
+      - v2.6.0 후속 변경(#61): Swift 6 언어 모드로 올리며 격리를 정리했다.
     - 스레드: `.run` effect는 메인 스레드 밖에서 클라이언트를 부를 수 있다. 단어장·펫 Repository는 `viewContext`로 만들어지므로, live 클로저가 이 Repository를 메인 스레드에서 부르는지 plan 1-4에서 확인한다.
 
 ## 기각한 대안 (Rejected alternatives)
@@ -445,6 +455,7 @@ DanogotchiApp (@main App, @UIApplicationDelegateAdaptor(AppDelegate))
 - 디자인 토큰 → 확정:
   - SwiftUI `Color`·`Font` 토큰으로 바꾸고 `UIColor`·`UIFont` 토큰은 지운다. 남는 UIKit 파일 중 토큰을 쓰는 파일은 없다(2026-12-14 확인).
   - Dynamic Type은 화면별로 지금 동작을 유지한다(사용자 결정 2026-12-14).
+    - v2.6.0 후속 변경(#76): 모든 화면이 글자 크기 설정을 따르도록 바꿨다.
 - 기존 문제 → 확정:
   - 단어 카드 배경색은 지금처럼 둔다(사용자 결정 2026-12-14).
   - 실행되지 않는 코드는 옮기지 않는다.

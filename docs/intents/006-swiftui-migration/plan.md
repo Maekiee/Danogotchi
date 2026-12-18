@@ -148,8 +148,10 @@ Status: approved
     - `AppColor`는 컬러셋을 읽는 `Color`를 돌려준다. `pastel(for:)`는 지금 계산식 그대로 `Color(hue:saturation:brightness:)`를 쓴다.
     - `AppFont`는 같은 이름의 `Font`를 고정 크기(`fixedSize`)로 돌려준다.
     - Dynamic Type을 따르는 `AppFont.scaled(_:relativeTo:)`를 둔다.
+    - v2.6.0 후속 변경(#76): 고정 크기를 지웠다. 같은 이름의 `Font`도 `scaled`로 만들어 글자 크기 설정을 따른다.
   - **이미 SwiftUI인 화면:** 캘린더·학습 통계·내 사진 테마·단어 카드의 `Color(AppColor.x)`, `Font(AppFont.x)`, `CalendarStyle.font`, `StudyStatsStyle.font`를 새 토큰으로 바꾼다.
     - 캘린더·학습 통계는 `scaled`를, 나머지는 고정 크기를 쓴다.
+      - v2.6.0 후속 변경(#76): 모든 화면이 글자 크기 설정을 따른다.
   - 확인: 바꾼 SwiftUI 화면을 라이트·다크로 스크린샷 비교. `ExploreNavigationUITests`, `CalendarUITests`, `StudyStatsUITests` 통과.
 - [x] 1-3. SwiftUI 공용 컴포넌트
   - **UIKit 컴포넌트 이름 바꾸기:** UIKit 컴포넌트 6개를 `UIKit<이름>`으로 바꾼다. 예: `UIKitPrimaryFillButton`. 쓰는 곳도 함께 바꾼다.
@@ -231,7 +233,8 @@ Status: approved
     - 1초 자동 넘김은 `continuousClock`으로 Reducer에 둔다.
     - 세션 ID와 시작 시각은 `uuid`·`date`로 받는다.
     - 보기 섞기는 `withRandomNumberGenerator`로 한다.
-    - 단계(`acceptingAnswer`, `answerFailed`, `answered`, `commitFailed`, `completed`, `ended`)는 State의 enum으로 옮긴다.
+    - 단계(`acceptingAnswer`, `unsavedAnswer`, `answered`, `unsavedResult`, `completed`, `ended`)는 State의 enum으로 옮긴다.
+      - v2.6.0 후속 변경(#66): 저장 중과 저장 실패를 함께 나타내므로 `answerFailed`·`commitFailed`에서 이름을 바꿨다.
   - **흐름 동작:**
     - "학습 중단" 확인 알림은 `QuizFlowFeature`가 띄운다.
     - "계속 학습하기"는 퀴즈 State를 새로 만들어 바꾸고 학습 완료를 닫는다. 단어가 없거나 4개 미만이면 흐름을 닫고, 오류면 알림을 띄운다.
@@ -264,7 +267,8 @@ Status: approved
     - 2열은 `WaterfallColumns`로 그린다. 짧은 열 배치는 순수 함수다.
     - 끝 근처 항목의 `onAppear`에서 다음 쪽을 읽는다.
     - 쪽을 이어 붙일 때 같은 id는 처음 것만 남긴다.
-    - 검색은 `onSubmit`에서만, 같은 검색어는 다시 실행하지 않는다. 첫 검색어는 `library`다.
+    - 검색은 `onSubmit`에서만, 같은 검색어는 첫 쪽이 실패했을 때만 다시 실행한다. 첫 검색어는 `library`다.
+      - v2.6.0 후속 변경(#67): 처음에는 같은 검색어를 다시 실행하지 않아, 첫 쪽이 실패하면 같은 검색어로 재시도할 수 없었다. 처음 자동 검색(`library`)이 실패하면 화면이 다시 나타날 때 다시 찾는다.
   - **고르기와 저장:**
     - 선택은 Reducer State에 둔다. 같은 사진을 다시 누르면 선택이 풀린다.
     - 선택이 없으면 제출 버튼을 그리지 않는다.
@@ -273,6 +277,7 @@ Status: approved
     - `OnboardingCoordinator.showSearchTheme`와 `SettingCoordinator.didTapSearchTheme`가 `UIHostingController`로 push하고, 전달용 `Reduce`로 `themeSaved`·`myPhotoTapped`를 받는다.
     - 온보딩은 내비게이션 바를 숨기고 화면 안 버튼을 쓴다. 설정은 툴바 버튼을 쓴다.
   - **그대로 쓰기:** `RemoteImageLoader`(허용 목록)
+    - v2.6.0 후속 변경(#63): UIKit 없이 바꿔 허용 목록에서 빠졌다.
   - **지우기:** `SearchThemeViewController`, `SearchThemeViewModel`, `ThemeImageCollectionViewCell`, `WaterFallLayout.swift`
   - **테스트:** `SearchThemeViewModelTests` 6, `SearchThemeSavingTests` 4 → `SearchThemeFeatureTests`. `WaterfallLayoutTests` 5 → `WaterfallColumnsTests` 2(3개는 대응표의 이유로 지움).
   - 확인: `OnboardingFlowUITests`(테마 부분), `SettingUITests`(테마 부분), `PhotoThemeOnboardingUITests` 통과
@@ -366,6 +371,7 @@ Status: approved
     - `Info.plist`의 `UISceneConfigurations`를 지운다.
   - **창·화면 크기 (0-2 (f)):**
     - `AppDIContainer`는 `AppDelegate.didFinishLaunching`에서 `UIScreen.main.nativeBounds.size`로 만들고, 같은 곳에서 `prepareDependencies`를 부른다. `init`의 `window` 인자는 지운다.
+      - v2.6.0 후속 변경(#71): `UIScreen.main`은 iOS 26에서 지원이 중단돼 쓰지 않는다. 컨테이너는 크기 없이 만들고, `ScreenSizeReader`가 루트 화면 크기 × `displayScale`을 `ScreenSize`에 기록한다. 크기가 정해지기 전에는 `AppView`를 만들지 않는다.
     - `WindowAppearanceApplier`는 연결된 scene의 창에 적용하고, `UIWindow.didBecomeVisibleNotification`을 받아 새로 보이는 창에도 적용한다.
     - `Info.plist`의 `UISceneDelegateClassName`이 남으면 `SceneDelegate`가 계속 불린다. `UISceneConfigurations`를 지운 뒤 창이 하나인지 확인한다.
   - **UI 테스트 지원:**
@@ -514,6 +520,14 @@ Status: approved
 - UIKit 레이아웃 테스트 3개는 지운다. 위 표에 이유를 적었다.
 
 ## 계획 변경 기록 (Deviations)
+- **2026-12-18 v2.6.0 후속 변경 반영:** 3단계 PR(#59) 뒤 `develop/v2.6.0`에 들어간 #63~#77에서 이 문서와 달라진 것을, 해당 줄 아래에 "v2.6.0 후속 변경(#번호)" 메모로 적었다. 원래 계획과 기록은 지우지 않았다.
+  - 글꼴: 고정 크기 토큰을 지우고 모든 화면이 글자 크기 설정을 따른다(#76).
+  - 퀴즈 단계 이름: `unsavedAnswer`·`unsavedResult`(#66).
+  - 테마 검색: 같은 검색어는 첫 쪽이 실패했을 때만 다시 실행한다(#67). 다음 쪽은 끝에서 더 당길 때도 다시 받는다(#77).
+  - 화면 크기: `UIScreen.main` 대신 `ScreenSize`를 쓰고, `previewPixelSize`·`targetPixelSize`는 클로저다(#71).
+  - 남는 UIKit: `AppEnvProvider`(#65), 이미지 처리 코드(#63, #72), UI 테스트 시드(#65)에서 UIKit을 없앴다.
+  - `PrimaryFillButton` 비활성 색: SwiftUI 계층 스타일로 그린다(#69).
+  - 테스트: `TestStore` 전체 검사가 기본이다(#74).
 - **2026-12-15 3-5에서 계획과 달라진 것:**
   - **A1~A19 확인 방법:** 0-1과 같이 UI 테스트 43개를 하나씩 돌려 `screen:` 순서를 비교했다. UI 테스트가 다루지 않는 것(설정 → 배경 테마 → 내 사진 경로, A5, A15의 알림·Safari, A16)만 시뮬레이터에서 직접 조작했다. 결과는 `docs/swiftui-migration.md` "마이그레이션 뒤 비교"에 있다.
   - **A5:** 실패를 만드는 DEBUG 시드가 없어, 데이터 준비를 한 번 실패시키는 임시 코드로 확인하고 되돌렸다.
@@ -521,9 +535,11 @@ Status: approved
   - **"후" 칸의 기준 커밋:** 3-4 커밋(`3d520aa`)이다. 리뷰에서 코드가 바뀌어도 다시 재지 않는다.
 - **2026-12-15 3-4에서 계획과 달라진 것:**
   - **허용 목록 밖 `import UIKit` 하나(사용자 결정 대기):** `App/DI/AppEnvProvider.swift`가 문의 메일 본문의 기기·OS 버전에 `UIDevice`를 쓴다. 마이그레이션 전부터 있던 파일이고 화면 코드가 아니지만 spec "남는 UIKit" 표에 없다. Foundation에는 같은 값(`iPhone`·`iPad`)을 주는 API가 없어 그대로 두었다. spec 성공 기준의 `grep -rl "^import UIKit" Danogotchi`에는 이 파일이 하나 더 나온다. 표에 더할지, 값을 `AppDelegate`에서 읽어 넘길지는 사용자가 정한다.
+    - v2.6.0 후속 변경(#65): `AppEnvProvider.swift`에서 UIKit을 없애 해결했다. 기기명은 `iPhone` 대신 `iPhone18,3` 같은 기기 식별자다(승인된 변경).
   - **`CardDisplayable`은 프로토콜만 지운다:** 받던 UIKit 셀이 없어져 프로토콜은 지우고, 단어 둘러보기와 단어장 상세 카드가 쓰는 `cardTitle`·`cardSubtitle`·`cardPartOfSpeech`는 `VocabDisplayInfo+Card.swift`에 남겼다.
   - **쓰는 곳이 없어진 코드:** `AppDIContainer`·`OnboardingDIContainer`의 전달용 접근자 3개와 `CrashReporter.recordInvariantViolation`(마지막으로 쓰던 `UIKitAppColor`가 없어짐)을 지웠다.
   - **`import UIKit`만 뺀 파일:** `AppBorder`·`AppRadius`·`AppSpacing`(`CGFloat`만 써서 `CoreGraphics`로 바꿈), `AppDependencies`, `AppDIContainer`, `PhotoThemeFeature`. `PhotoThemeFeature`는 자른 사진을 `UIImage`로 들고 있고, 다른 SwiftUI 화면처럼 `SwiftUI`가 다시 내보내는 타입을 쓴다.
+    - v2.6.0 후속 변경(#63): `PhotoThemeFeature`는 이제 `CGImage`를 든다.
   - **펫 화면의 앱 복귀 새로 고침:** `didBecomeActiveNotification` 대신 캘린더·학습 통계처럼 `scenePhase`를 본다. Feature에 남은 `UIApplication` 사용과 `UIHostingController`를 말하던 주석이 없어진다. 펫 화면을 띄운 채 다른 앱에 다녀오면 `inactive` → `background` → `inactive` → `active`가 오는 것을 임시 로그로 확인했다.
   - **`closure_parameter_position`은 끈 채로 둔다:** 켜면 여러 줄 캡처 목록 뒤에 매개변수를 둔 두 곳(`QuizFeature`, `QuizFeatureTests`)이 걸린다. 주석만 고쳤다.
   - **린트 규칙의 패키지 이름:** `ui_framework_in_domain_core`·`presentation_lib_below`의 정규식에서 지운 패키지(`SnapKit`, `Toast`)를 뺐다.
@@ -619,6 +635,7 @@ Status: approved
   - **확인:** 전환 전과 후를 같은 조작으로 찍었다(`onbshots.sh`: 관심 주제 3종, 내 사진, 알 선택 3종, 펫 이름 3종 × 라이트·다크). 식별자가 있는 요소의 위치와 크기가 같다. `OnboardingFlowUITests`·`PhotoThemeOnboardingUITests` 8개가 재시도 없이 통과하고 `screen:` 순서가 0-1 기준과 같다.
 - **2026-12-15 2-3에서 계획과 달라진 것:**
   - **다음 쪽을 읽는 조건:** 끝 근처 항목의 `onAppear`를 쓰지 않는다. iOS 27.2에서 `LazyVStack`이 화면 아래 480pt쯤까지 칸을 미리 만들고 `onAppear`도 부른다. 그대로 두면 스크롤하기 전에 둘째 쪽을 읽어 `test_scrollingThemeResultsLoadsNextPage`의 단언과 어긋난다. `WaterfallColumns`가 목록 내용의 아래 끝을 스크롤 좌표로 재서(`PreferenceKey`), 화면 아래 100pt 안으로 들어올 때마다 한 번 `onEndReached`를 부른다. UIKit 화면이 쓰던 조건과 같다.
+    - v2.6.0 후속 변경(#77): 끝에서 20pt 넘게 더 당길 때도 한 번 신호를 보낸다. 전에는 다음 쪽이 실패하면 목록 끝에 머무는 동안 다시 받을 방법이 없었다. 실패 알림이 떠 있으면 요청하지 않는다(`SearchThemeFeature`의 `endReached`).
   - **`WaterfallColumns`:** `ScrollView`까지 포함한다(열 폭을 알아야 높이를 계산해 짧은 열을 고를 수 있다). 열 배치 함수는 `columns(heights:spacing:count:)`다. 칸은 `LazyVStack` 두 개에 나눠 놓는다.
   - **검색어가 바뀌면 목록을 새로 만든다:** `id(store.query)`를 붙였다. 없으면 새 검색 결과가 이전 스크롤 위치에서 보인다(UIKit은 맨 위로 돌아갔다).
   - **`SearchThemeClient`:** `makeSearchThemeClient()`는 `AppDependencies`에 두고 `installLiveClients`가 설치한다(온보딩·설정 공용이라 내 사진 테마와 같은 자리).
@@ -645,6 +662,7 @@ Status: approved
   - **접근성 트리에서 달라진 것:** 정답률 "N%"가 요소 하나로 나온다. 스크롤 표시 요소가 없다. UI 테스트 단언은 바꾸지 않았다.
   - **테스트:**
     - `TestStore`를 `exhaustivity = .off`로 쓰고, 받은 액션을 반영하며 기다리는 `TestStore.waitUntil`(`DanogotchiTests/TestStore+WaitUntil.swift`)을 두었다.
+      - v2.6.0 후속 변경(#74): 이제 전체 검사가 기본이다. `waitUntil`은 응답 순서가 정해지지 않아 `.off`로 남긴 구간(`LibraryFeatureTests`, `VocabBookDetailFeatureTests`)에서만 쓴다.
     - 옮긴 것: `LibraryFeatureTests` 4, `VocabBookDetailFeatureTests` 10, `AddVocabFeatureTests` 7. 더한 것: 서버 목록을 받는 중에 나타나면 다시 읽지 않음, 목록의 delegate 전달, 단어를 받기 전에 누른 학습하기, 메뉴 구성(직접 쓴 단어에만 "수정하기"), `LibraryFlowFeatureTests` 4.
     - `PersistenceViewModelTests`에는 온보딩 테스트 하나만 남았다(2-4에서 옮긴다).
     - `AppDIContainerTests`에서 `LibraryDIContainer`의 `make*` 호출을 지웠다. `LiveClientsTests`가 세 클라이언트를 본다.
@@ -663,6 +681,7 @@ Status: approved
     - 저장 실패 알림은 버튼을 누르면 닫히므로, 재시도를 두 번 보내 한 번만 처리되는지 보던 단언은 뺐다. 복구할 수 없는 실패는 알림에 재시도 버튼이 없는 것(`.saveFailure(isRetryable: false)`)으로 본다.
     - `QuizCoordinatorTests`의 화면 종류 확인은 `QuizFlowFeatureTests`에서 State 확인으로 바꿨다. "계속 학습하기"의 세 갈래(새 퀴즈, 단어 부족, 오류)를 보는 테스트 2개를 더했다.
     - State의 `init`이 `uuid`·`date`·`withRandomNumberGenerator`를 읽으므로, 테스트는 `fixQuizDependencies`(`StudyStatsTestSupport.swift`)로 값을 넣고 State를 만든다. 보기 순서가 실행마다 달라 `TestStore`는 `exhaustivity = .off`로 쓴다.
+      - v2.6.0 후속 변경(#74): 이제 전체 검사로 쓰고, `QuizFeatureTests`에서 다음 문제로 넘어가는 액션 하나만 `withExhaustivity(.off)`로 끈다. 퀴즈 흐름·메인·단어 둘러보기 테스트는 고정 난수로 결과 State를 미리 만든다.
     - `AppDIContainerTests`에서 `QuizDIContainer`의 `make*` 호출 4줄을 지웠다. `LiveClientsTests`가 `quizClient.startQuiz`를 본다.
   - **확인:** 전환 전과 후를 같은 조작으로 찍었다(`quizshots.sh`: 퀴즈, 중단 알림, 정답·오답 표시, 학습 완료 2종, 다시 풀기, 저장 실패 알림 × 라이트·다크). 식별자가 있는 요소의 위치와 크기, 알림의 문구·버튼이 같다. 글자는 0.2pt 안에서 어긋난다. `QuizFlowUITests` 4개의 `screen:` 순서가 0-1 기준과 같다.
 - **2026-12-15 PR 단위(2·3단계):** 2단계와 3단계도 단계마다 PR 하나로 묶고, 하위 단계(2-1 ~ 2-6, 3-1 ~ 3-5)는 커밋 단위로 한다(사용자 결정). 2단계 브랜치 `refactor/swiftui-flows`는 1단계 브랜치 위에, 3단계 브랜치는 2단계 브랜치 위에 만든다. 앞 단계 PR의 CI가 통과하면 머지를 기다리지 않고 다음 단계를 시작한다. 각 하위 단계에 적힌 브랜치 이름과 "병렬 워크트리로 해도 된다"는 쓰지 않는다.
@@ -675,6 +694,7 @@ Status: approved
   - **시각과 달력은 live 클로저가 읽는다:** `CalendarClient.fetch`·`StudyStatsClient.fetch`는 인자를 받지 않는다. Reducer는 받은 값을 `fetch`로 넘기기만 했고, 화면이 쓰는 시각·달력은 결과(`StudyCalendar`)에 들어 있어서다. live 클로저가 부를 때마다 `Date()`와 `Calendar.current`를 읽는다. `\.calendar` dependency는 쓰지 않는다. live 값이 자동으로 바뀌는 달력(`autoupdatingCurrent`)이라 시간대가 바뀐 것을 알아채는 비교(`old.timeZone != new.timeZone`)가 동작하지 않는다.
   - **UI 테스트 대체 값:** 캘린더·학습 통계 대체 클라이언트는 자기 고정 시각·달력으로 결과를 만든다. `\.date`를 앱 전체에서 바꾸지 않는다.
   - **`PhotoThemeClient.previewPixelSize`:** 클로저가 아니라 값(`Int`)이다. 실행 중에 바뀌지 않는다.
+    - v2.6.0 후속 변경(#71): 화면 크기가 루트 화면이 배치된 뒤에 정해져, 쓰는 시점에 `ScreenSize`를 읽는 클로저(`() -> Int`)로 바꿨다. `DefaultThemeImageRepository.targetPixelSize`도 같다.
   - **전달용 `Reduce`는 도우미 하나:** Store를 만드는 4곳에 같은 `Reduce`가 복사돼 있어 `Feature/Common/Reducer+Forwarding.swift`의 `forwarding(_:to:)`로 모았다. 2단계 화면도 이것을 쓰고, Coordinator가 없어지는 3단계에서 지운다.
   - **`prepareDependencies`는 프로세스에서 한 번만 부른다:** 씬이 다시 연결되면 `SceneDelegate`가 컨테이너를 새로 만들지만 클라이언트는 첫 컨테이너의 것을 계속 쓴다(두 번 부르면 런타임 경고가 난다). 코드에 `shortcut:` 주석으로 남겼고, 컨테이너를 앱에서 한 번만 만드는 3-3에서 없앤다. 그 사이 씬이 다시 연결되면 첫 컨테이너와 새 컨테이너의 Core Data 스택이 함께 살아 있다. 1단계 클라이언트 3개는 통계를 읽거나 테마 이미지를 저장할 뿐이라 UIKit 화면과 `viewContext` 상태를 나누지 않는다. `viewContext`로 쓰는 클라이언트를 처음 더하는 2-1에서, 그 전에 컨테이너를 프로세스에서 한 번만 만들도록 먼저 고친다.
   - **통계 읽기 context:** 캘린더·학습 통계 클라이언트는 앱이 시작할 때 읽기용 background context를 하나씩 만들어 계속 쓴다. 전에는 화면을 열 때마다 만들었다. 읽을 때마다 context를 비우므로 결과는 같다.
@@ -684,6 +704,7 @@ Status: approved
   - **테스트 추가:** 사진 선택기가 첫 등장에서 한 번만 열리는 것을 `PhotoThemeFeatureTests.firstAppearanceOpensPickerOnce`로 확인한다.
 - **2026-12-15 1-3에서 계획과 달라진 것:**
   - **`PrimaryFillButton` 비활성 색:** `configurationUpdateHandler`의 `gray30`·`gray45`가 아니라 시스템 색(`tertiarySystemFill`, `tertiaryLabel`)을 쓴다. UIKit filled 버튼은 비활성일 때 시스템이 색을 바꿔 그려서, 화면에 보이던 색은 시스템 색이었다(다크 배경 `#312E2C`). SwiftUI·UIKit 버튼을 나란히 띄워 라이트·다크의 배경색과 글자색이 같은 것을 확인했다.
+    - v2.6.0 후속 변경(#69): 같은 색을 UIKit 시스템 색 대신 SwiftUI의 `.fill.tertiary`(배경), `Color.primary.tertiary`(글자)로 그린다. 색 값은 같다.
   - **`SpriteSheetView` 추가:** 시트에서 칸을 잘라 재생하는 부분을 `PetSpriteView`·`WeatherSpriteView`가 함께 쓴다. 칸은 틱마다가 아니라 `body`에서 한 번만 자른다.
   - **스프라이트 타입 파일 분리:** `PetSpriteSheet`·`PetSpriteClip`·`WeatherSpriteSheet`를 UIKit 뷰 파일에서 떼어 각자 파일로 옮겼다. SwiftUI 뷰도 쓰는 타입이라 3-4에서 UIKit 뷰 파일만 지우면 된다.
   - **높이:** `PrimaryFillButton`·`RoundedTextField`는 최소 높이 48을 가진다. 지금 쓰는 곳이 모두 48이다.
