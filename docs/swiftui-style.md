@@ -30,7 +30,7 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 ### 화면 단위
 
 - 상세 화면(DetailView)도 독립된 Feature로 보고 `Feature/` 아래에 자기 디렉토리를 둔다. 진입하는 화면의 `View/`에 함께 두지 않는다.
-- 예: `CalendarWordDetailView`는 `Feature/Calendar/View/`가 아니라 `Feature/CalendarDetail/View/CalendarWordDetailView.swift`에 둔다. 그 화면만 쓰는 컴포넌트(`CalendarWordDetailCard`)도 함께 옮긴다.
+- 예: `CalendarWordDetailView`는 `Feature/Calendar/View/`가 아니라 `Feature/CalendarDetail/View/CalendarWordDetailView.swift`에 둔다. 그 화면만 쓰는 컴포넌트도 함께 옮긴다.
 - reducer가 없는 화면도 같다. 디렉토리 안의 구성은 다른 Feature처럼 `View/`, `Components/`, `Reducer/`를 쓴다.
 
 ### 뷰 분리
