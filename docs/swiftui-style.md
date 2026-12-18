@@ -19,8 +19,9 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 | `private extension` 대신 선언마다 접근 제어를 적는다 | SwiftFormat | `--extension-acl on-declarations` |
 | computed property의 속성은 윗줄, 저장 프로퍼티의 속성은 같은 줄에 쓴다 | SwiftFormat | `--computed-var-attributes prev-line`, `--stored-var-attributes same-line` |
 
-- SwiftLint의 `swiftui_view_helper`·`swiftui_closure_binding`·`swiftui_index_identity`는 기존 코드에 위반이 남아 있어 warning이다. 기존 코드를 고친 뒤 error로 올린다.
+- SwiftLint의 `swiftui_*` 규칙은 모두 error라 위반하면 빌드가 실패한다.
 - `swiftui_view_helper`의 예외는 같은 body 안에서 두세 번 재사용하고 따로 무효화될 일이 없는 작은 조각이다. `// swiftlint:disable:next swiftui_view_helper - <이유>`를 붙인다.
+- `swiftui_index_identity`의 예외는 고정 열, 선택지 번호처럼 자리가 곧 식별자인 경우다. `// swiftlint:disable:next swiftui_index_identity - <이유>`를 붙인다.
 - `swiftui_closure_binding`의 예외는 `store` 없이 값과 클로저만 받는 컴포넌트다. `// swiftlint:disable:next swiftui_closure_binding - <이유>`를 붙인다.
 - `swiftui_view_helper`는 `private`이 붙은 선언만 잡는다. 접근 제어 없이 뷰 조각을 나눈 경우는 리뷰에서 확인한다.
 
