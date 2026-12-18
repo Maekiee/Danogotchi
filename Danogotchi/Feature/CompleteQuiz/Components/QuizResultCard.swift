@@ -23,16 +23,16 @@ struct QuizResultCard: View {
                 .frame(height: AppBorder.thin)
                 .padding(.top, AppSpacing.space24)
             HStack(spacing: AppSpacing.space16) {
-                countItem(String(localized: "정답"), correctText, dot: AppColor.appGreen)
+                QuizResultCountItem(caption: String(localized: "정답"), count: correctText, dot: AppColor.appGreen)
                 divider.frame(width: AppBorder.thin, height: 40)
-                countItem(String(localized: "오답"), incorrectText, dot: AppColor.appRed)
+                QuizResultCountItem(caption: String(localized: "오답"), count: incorrectText, dot: AppColor.appRed)
             }
             .padding(.top, AppSpacing.space20)
 
             divider
                 .frame(height: AppBorder.thin)
                 .padding(.top, AppSpacing.space20)
-            countItem(String(localized: "획득 경험치"), experienceText, dot: AppColor.butter)
+            QuizResultCountItem(caption: String(localized: "획득 경험치"), count: experienceText, dot: AppColor.butter)
                 .padding(.top, AppSpacing.space20)
                 .padding(.bottom, AppSpacing.space32)
         }
@@ -42,23 +42,9 @@ struct QuizResultCard: View {
         .roundedBorder(AppColor.outline, width: AppBorder.regular, radius: 30)
     }
 
+    // swiftlint:disable:next swiftui_view_helper - 한 body에서 크기만 바꿔 세 번 쓰는 구분선 색
     private var divider: some View {
         AppColor.outline.opacity(0.12)
-    }
-
-    private func countItem(_ caption: String, _ count: String, dot: Color) -> some View {
-        VStack(spacing: AppSpacing.space4) {
-            HStack(spacing: AppSpacing.space4) {
-                Circle().fill(dot).frame(width: 8, height: 8)
-                Text(caption)
-                    .font(AppFont.footnote)
-                    .foregroundStyle(AppColor.textSecondary)
-            }
-            Text(count)
-                .font(AppFont.title2)
-                .foregroundStyle(AppColor.textPrimary)
-        }
-        .frame(maxWidth: .infinity)
     }
 }
 
