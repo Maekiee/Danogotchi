@@ -8,22 +8,14 @@ struct StudyStatsSortMenu: View {
     var body: some View {
         Menu {
             Section("순서") {
-                Picker("순서", selection: $order) {
-                    ForEach([VocabStats.Order.highAccuracy, .lowAccuracy], id: \.self) { option in
-                        Text(title(option)).tag(option)
-                    }
+                ForEach([VocabStats.Order.highAccuracy, .lowAccuracy], id: \.self) { option in
+                    Toggle(title(option), isOn: $order[isSelected: option])
                 }
-                .pickerStyle(.inline)
-                .labelsHidden()
             }
             Section("품사") {
-                Picker("품사", selection: $part) {
-                    ForEach([nil, .noun, .verb, .adj, .adv] as [PartOfSpeech?], id: \.self) { option in
-                        Text(option.map(title) ?? String(localized: "전체 품사")).tag(option)
-                    }
+                ForEach([nil, .noun, .verb, .adj, .adv] as [PartOfSpeech?], id: \.self) { option in
+                    Toggle(option.map(title) ?? String(localized: "전체 품사"), isOn: $part[isSelected: option])
                 }
-                .pickerStyle(.inline)
-                .labelsHidden()
             }
         } label: {
             HStack(spacing: AppSpacing.space8) {
@@ -49,5 +41,13 @@ struct StudyStatsSortMenu: View {
 
     private func title(_ part: PartOfSpeech) -> String {
         String(localized: "\(StudyStatsStyle.partTitle(part.rawValue))만")
+    }
+}
+
+extension Equatable {
+    /// 여러 값 중 하나를 고르는 Toggle용 바인딩 경로, 꺼도 선택은 그대로
+    fileprivate subscript(isSelected option: Self) -> Bool {
+        get { self == option }
+        set { if newValue { self = option } }
     }
 }
