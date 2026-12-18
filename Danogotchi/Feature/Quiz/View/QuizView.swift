@@ -32,10 +32,9 @@ struct QuizView: View {
                     VStack(spacing: AppSpacing.space12) {
                         // swiftlint:disable:next swiftui_index_identity - 선택지는 자리가 고정이고 번호가 곧 액션 인자
                         ForEach(Array(store.choices.enumerated()), id: \.offset) { index, title in
-                            ChoiceButton(title: title, style: style(at: index)) {
-                                store.send(.choiceTapped(index))
-                            }
-                            .accessibilityIdentifier("quiz.choice.\(index)")
+                            Button(title) { store.send(.choiceTapped(index)) }
+                                .buttonStyle(ChoiceButtonStyle(kind: kind(at: index)))
+                                .accessibilityIdentifier("quiz.choice.\(index)")
                         }
                     }
                     .disabled(!store.canAnswer)
@@ -58,7 +57,7 @@ struct QuizView: View {
     }
 
     /// 고른 보기는 정오답 색, 틀렸으면 정답 보기도 함께 표시
-    private func style(at index: Int) -> ChoiceButton.Style {
+    private func kind(at index: Int) -> ChoiceButtonStyle.Kind {
         guard let selected = store.selectedIndex else { return .idle }
         if index == store.correctIndex { return .correct }
         return index == selected ? .wrong : .idle

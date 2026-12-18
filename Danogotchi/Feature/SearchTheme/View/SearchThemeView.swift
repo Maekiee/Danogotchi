@@ -19,7 +19,8 @@ struct SearchThemeView: View {
         .overlay(alignment: .bottom) {
             // 고른 사진이 없으면 제출 버튼을 그리지 않는다
             if store.selectedThemeURL != nil {
-                PrimaryFillButton(title: submitTitle) { store.send(.submitButtonTapped) }
+                Button(submitTitle) { store.send(.submitButtonTapped) }
+                    .buttonStyle(.primaryFill)
                     .accessibilityIdentifier("searchTheme.submit")
                     .disabled(store.isSaving)
                     .padding(AppSpacing.space20)

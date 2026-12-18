@@ -40,19 +40,22 @@ struct PetDetailsView: View {
                     spacing: AppSpacing.space12
                 ) {
                     ForEach(PetCareStat.allCases, id: \.self) { stat in
-                        PrimaryFillButton(title: stat.actionTitle) { store.send(.careTapped(stat)) }
+                        Button(stat.actionTitle) { store.send(.careTapped(stat)) }
+                            .buttonStyle(.primaryFill)
                             .disabled(pet.isDead || pet.state[keyPath: stat.keyPath] >= PetState.careThreshold)
                             .accessibilityIdentifier("pet.care.\(stat.rawValue)")
                     }
                 }
 
                 if !info.isMaxLevel {
-                    PrimaryFillButton(title: String(localized: "레벨업")) { store.send(.levelUpTapped) }
+                    Button(String(localized: "레벨업")) { store.send(.levelUpTapped) }
+                        .buttonStyle(.primaryFill)
                         .disabled(!info.canLevelUp || pet.isDead)
                         .accessibilityIdentifier("pet.levelUp")
                 }
                 if pet.isDead {
-                    PrimaryFillButton(title: String(localized: "부활")) { store.send(.reviveTapped) }
+                    Button(String(localized: "부활")) { store.send(.reviveTapped) }
+                        .buttonStyle(.primaryFill)
                         .accessibilityIdentifier("pet.revive")
                 }
 
@@ -60,9 +63,11 @@ struct PetDetailsView: View {
                     Color.clear
                         .containerRelativeFrame(.vertical) { height, _ in height * 0.3 }
                     HStack(spacing: AppSpacing.space12) {
-                        PrimaryFillButton(title: "Lv -1") { store.send(.levelDeltaTapped(-1)) }
+                        Button("Lv -1") { store.send(.levelDeltaTapped(-1)) }
+                            .buttonStyle(.primaryFill)
                             .accessibilityIdentifier("pet.levelMinus")
-                        PrimaryFillButton(title: "Lv +1") { store.send(.levelDeltaTapped(1)) }
+                        Button("Lv +1") { store.send(.levelDeltaTapped(1)) }
+                            .buttonStyle(.primaryFill)
                             .accessibilityIdentifier("pet.levelPlus")
                     }
                 #endif

@@ -9,7 +9,8 @@ struct OnboardingInterestView: View {
         VStack(alignment: .leading, spacing: 0) {
             if !dynamicTypeSize.isAccessibilitySize { OnboardingInterestHeader() }
             OnboardingInterestTopics(store: store)
-            PrimaryFillButton(title: String(localized: "다음")) { store.send(.nextButtonTapped) }
+            Button(String(localized: "다음")) { store.send(.nextButtonTapped) }
+                .buttonStyle(.primaryFill)
                 .disabled(!store.isNextEnabled)
                 .accessibilityIdentifier("interest.next")
                 .padding(.top, AppSpacing.space16)

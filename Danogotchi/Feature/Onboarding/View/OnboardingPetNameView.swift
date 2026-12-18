@@ -25,7 +25,8 @@ struct OnboardingPetNameView: View {
                 Spacer(minLength: AppSpacing.space20)
             }
             // 키보드가 올라오면 그 위에 놓인다
-            PrimaryFillButton(title: String(localized: "완료")) { store.send(.doneButtonTapped) }
+            Button(String(localized: "완료")) { store.send(.doneButtonTapped) }
+                .buttonStyle(.primaryFill)
                 .disabled(!store.isDoneEnabled)
                 .accessibilityIdentifier("petName.done")
         }

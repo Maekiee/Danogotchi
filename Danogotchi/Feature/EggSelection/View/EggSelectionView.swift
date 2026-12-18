@@ -11,7 +11,8 @@ struct EggSelectionView: View {
                 .foregroundStyle(AppColor.textPrimary)
             EggSelectionGrid(store: store)
                 .padding(.top, AppSpacing.space24)
-            PrimaryFillButton(title: String(localized: "다음")) { store.send(.nextButtonTapped) }
+            Button(String(localized: "다음")) { store.send(.nextButtonTapped) }
+                .buttonStyle(.primaryFill)
                 .disabled(!store.isNextEnabled)
                 .accessibilityIdentifier("egg.next")
                 .padding(.top, AppSpacing.space16)
