@@ -57,9 +57,7 @@ struct QuizView: View {
             .id(store.word?.id)
         }
         .background(AppColor.background)
-        .onAppear {
-            CrashReporter.log("quiz: start")
-        }
+        .onAppear { CrashReporter.log("quiz: start") }
         .alert($store.scope(state: \.alert, action: \.alert))
     }
 

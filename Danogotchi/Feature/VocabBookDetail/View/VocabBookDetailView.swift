@@ -61,9 +61,7 @@ struct VocabBookDetailView: View {
             }
         }
         .toast(message: store.toast) { store.send(.toastDismissed) }
-        .onAppear {
-            store.send(.appeared)
-        }
+        .onAppear { store.send(.appeared) }
         .alert($store.scope(state: \.alert, action: \.alert))
     }
 }

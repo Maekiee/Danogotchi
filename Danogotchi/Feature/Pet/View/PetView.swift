@@ -155,9 +155,7 @@ struct PetView: View {
         }
         .toast(message: store.toast) { store.send(.toastDismissed) }
         .alert($store.scope(state: \.alert, action: \.alert))
-        .onAppear {
-            store.send(.refresh)
-        }
+        .onAppear { store.send(.refresh) }
         .onSceneActive { store.send(.refresh) }
     }
 }

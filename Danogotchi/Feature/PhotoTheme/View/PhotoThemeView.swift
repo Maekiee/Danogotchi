@@ -44,9 +44,7 @@ struct PhotoThemeView: View {
             }
         }
         .overlay(alignment: .bottom) { PhotoThemeBottomBar(store: store) }
-        .onAppear {
-            store.send(.appeared)
-        }
+        .onAppear { store.send(.appeared) }
         .disabled(store.isSaving || store.isLoading)
         .photosPicker(
             isPresented: $store.isPickerPresented,

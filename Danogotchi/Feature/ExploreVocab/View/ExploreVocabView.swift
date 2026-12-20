@@ -95,9 +95,7 @@ struct ExploreVocabView: View {
             .padding(.bottom, AppSpacing.space20)
             .ignoresSafeArea(.keyboard)
         }
-        .onAppear {
-            store.send(.refresh)
-        }
+        .onAppear { store.send(.refresh) }
         .task { await store.send(.task).finish() }
         .task(id: store.themeImageFileURL) { await loadThemeImage() }
         .alert($store.scope(state: \.alert, action: \.alert))
