@@ -8,30 +8,29 @@ struct PetSpriteView: View {
     var stillFrameIndex: Int?
 
     var body: some View {
-        sprite
-    }
-
-    private var sprite: SpriteSheetView? {
-        guard let manifest = PetSpriteSheet.manifest,
-              let info = manifest.clip(clip),
-              let sheet = SpriteSheetLoader.sheet(named: sheetName) else {
-            AppLogger.ui.error(
+        if let manifest = PetSpriteSheet.manifest,
+           let info = manifest.clip(clip),
+           let sheet = SpriteSheetLoader.sheet(named: sheetName) {
+            let rects = manifest.unitRects(of: info, sheetPixelSize: CGSize(width: sheet.width, height: sheet.height))
+            let key = "\(sheetName)/\(clip.rawValue)"
+            if rects.isEmpty {
+                // swiftlint:disable:next redundant_discardable_let - 빌더 안에서는 `_ =`가 컴파일되지 않는다
+                let _ = AppLogger.ui.error("클립이 시트 격자를 벗어남 — clip: \(clip.rawValue, privacy: .public)")
+            } else if let stillFrameIndex {
+                if rects.indices.contains(stillFrameIndex) {
+                    SpriteSheetView(key: key, sheet: sheet, frames: [rects[stillFrameIndex]], fps: 0, loops: false)
+                }
+            } else {
+                SpriteSheetView(
+                    key: key, sheet: sheet, frames: info.playbackOrder(of: rects), fps: info.fps, loops: info.loop
+                )
+            }
+        } else {
+            // swiftlint:disable:next redundant_discardable_let - 빌더 안에서는 `_ =`가 컴파일되지 않는다
+            let _ = AppLogger.ui.error(
                 "스프라이트 로드 실패 — sheet: \(sheetName, privacy: .public), clip: \(clip.rawValue, privacy: .public)"
             )
-            return nil
         }
-
-        let rects = manifest.unitRects(of: info, sheetPixelSize: CGSize(width: sheet.width, height: sheet.height))
-        guard !rects.isEmpty else {
-            AppLogger.ui.error("클립이 시트 격자를 벗어남 — clip: \(clip.rawValue, privacy: .public)")
-            return nil
-        }
-        let key = "\(sheetName)/\(clip.rawValue)"
-        if let stillFrameIndex {
-            guard rects.indices.contains(stillFrameIndex) else { return nil }
-            return SpriteSheetView(key: key, sheet: sheet, frames: [rects[stillFrameIndex]], fps: 0, loops: false)
-        }
-        return SpriteSheetView(key: key, sheet: sheet, frames: info.playbackOrder(of: rects), fps: info.fps, loops: info.loop)
     }
 }
 
