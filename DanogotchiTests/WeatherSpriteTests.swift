@@ -5,8 +5,8 @@ import Testing
 /// 매니페스트(`weather.json`)와 시트 에셋이 어긋나면 화면에 빈 칸이 조용히 렌더된다.
 @MainActor
 final class WeatherSpriteTests {
-    private func loadManifest() throws -> WeatherSpriteSheet {
-        try #require(WeatherSpriteSheet.manifest, "weather.json을 번들에서 읽지 못했다")
+    private func loadManifest() throws -> SpriteSheetManifest {
+        try #require(SpriteSheetManifest.weather, "weather.json을 번들에서 읽지 못했다")
     }
 
     private func loadSheet() throws -> CGImage {
@@ -19,7 +19,7 @@ final class WeatherSpriteTests {
         let size = CGSize(width: sheet.width, height: sheet.height)
 
         for type in WeatherType.allCases {
-            let clip = try #require(manifest.clip(type), "\(type.rawValue)가 매니페스트에 없다")
+            let clip = try #require(manifest.clip(named: type.rawValue), "\(type.rawValue)가 매니페스트에 없다")
 
             #expect(
                 manifest.unitRects(of: clip, sheetPixelSize: size).count ==
@@ -31,7 +31,7 @@ final class WeatherSpriteTests {
 
     @Test("유닛 사각형은 선언된 프레임 크기를 사용한다") func unitRectUsesDeclaredFrameSize() throws {
         let manifest = try loadManifest()
-        let clip = WeatherSpriteSheet.Clip(
+        let clip = SpriteSheetManifest.Clip(
             name: "test",
             row: 1,
             frameCount: 2,
@@ -70,7 +70,7 @@ final class WeatherSpriteTests {
             .thunderstorm, .drizzle, .rain, .snow, .atmosphere, .clear, .clouds
         ]
         for (row, type) in types.enumerated() {
-            let clip = try #require(manifest.clip(type))
+            let clip = try #require(manifest.clip(named: type.rawValue))
             #expect(clip.row == row)
             #expect(clip.frameCount == 4)
             #expect(clip.fps == 4)
@@ -106,7 +106,7 @@ final class WeatherSpriteTests {
 
     @Test("매니페스트가 시트 격자를 벗어나면 아무 프레임도 주지 않는다") func manifestOutsideSheetGridGivesNoFrames() throws {
         let manifest = try loadManifest()
-        let clip = try #require(manifest.clip(.clouds))
+        let clip = try #require(manifest.clip(named: WeatherType.clouds.rawValue))
 
         let rects = manifest.unitRects(
             of: clip,

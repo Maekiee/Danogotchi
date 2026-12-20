@@ -5,8 +5,8 @@ import Testing
 /// 매니페스트(`pet.json`)와 시트 에셋이 어긋나면 화면에 빈 칸이 조용히 렌더된다.
 @MainActor
 final class PetSpriteTests {
-    private func loadManifest() throws -> PetSpriteSheet {
-        try #require(PetSpriteSheet.manifest, "pet.json을 번들에서 읽지 못했다")
+    private func loadManifest() throws -> SpriteSheetManifest {
+        try #require(SpriteSheetManifest.pet, "pet.json을 번들에서 읽지 못했다")
     }
 
     @Test("매니페스트가 번들에서 디코드된다") func manifestDecodesFromBundle() throws {
@@ -21,7 +21,7 @@ final class PetSpriteTests {
         let manifest = try loadManifest()
 
         for clip in PetSpriteClip.allCases {
-            let clipInfo = try #require(manifest.clip(clip), "\(clip.rawValue)가 매니페스트에 없다")
+            let clipInfo = try #require(manifest.clip(named: clip.rawValue), "\(clip.rawValue)가 매니페스트에 없다")
 
             for level in 0...Pet.maxLevel {
                 let name = PetType.sprout.sheetName(level: level)
@@ -39,7 +39,7 @@ final class PetSpriteTests {
 
     @Test("유닛 사각형은 한 행을 가로로 훑는다") func unitRectScansOneRowHorizontally() throws {
         let manifest = try loadManifest()
-        let clipInfo = try #require(manifest.clip(.idle))
+        let clipInfo = try #require(manifest.clip(named: PetSpriteClip.idle.rawValue))
         let sheet = try #require(SpriteSheetLoader.sheet(named: PetType.sprout.sheetName(level: 0)))
         let rects = manifest.unitRects(
             of: clipInfo,
@@ -58,7 +58,7 @@ final class PetSpriteTests {
 
     @Test("매니페스트가 시트 격자를 벗어나면 아무 프레임도 주지 않는다") func manifestOutsideSheetGridGivesNoFrames() throws {
         let manifest = try loadManifest()
-        let clipInfo = try #require(manifest.clip(.sick))
+        let clipInfo = try #require(manifest.clip(named: PetSpriteClip.sick.rawValue))
 
         let rects = manifest.unitRects(
             of: clipInfo,
@@ -70,7 +70,7 @@ final class PetSpriteTests {
 
     @Test("쉬는 자세를 여러 번 돌린 뒤 꼬리를 한 번 붙인다") func loopsIdlePoseSeveralTimesThenAppendsTailOnce() throws {
         let manifest = try loadManifest()
-        let idle = try #require(manifest.clip(.idle))
+        let idle = try #require(manifest.clip(named: PetSpriteClip.idle.rawValue))
         let rest = try #require(idle.restFrames, "idle에 쉬는 구간이 없다")
         let cycle = try #require(idle.cycleSeconds, "idle에 목표 주기가 없다")
 
@@ -96,7 +96,7 @@ final class PetSpriteTests {
 
     @Test("쉬는 구간이 없는 클립은 전 프레임을 그대로 돌린다") func clipWithoutIdleSegmentPlaysAllFrames() throws {
         let manifest = try loadManifest()
-        let sleep = try #require(manifest.clip(.sleep))
+        let sleep = try #require(manifest.clip(named: PetSpriteClip.sleep.rawValue))
         let sheet = try #require(SpriteSheetLoader.sheet(named: PetType.sprout.sheetName(level: 0)))
         let frames = manifest.unitRects(
             of: sleep,

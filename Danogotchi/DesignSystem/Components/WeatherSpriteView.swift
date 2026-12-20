@@ -8,8 +8,8 @@ struct WeatherSpriteView: View {
     let type: WeatherType
 
     var body: some View {
-        if let manifest = WeatherSpriteSheet.manifest,
-           let info = manifest.clip(type),
+        if let manifest = SpriteSheetManifest.weather,
+           let info = manifest.clip(named: type.rawValue),
            let sheet = SpriteSheetLoader.sheet(named: Self.sheetName) {
             let rects = manifest.unitRects(of: info, sheetPixelSize: CGSize(width: sheet.width, height: sheet.height))
             if rects.isEmpty {
