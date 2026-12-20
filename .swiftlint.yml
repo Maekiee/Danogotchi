@@ -201,6 +201,7 @@ custom_rules:
     severity: error
   comment_placement:
     included: '/Danogotchi(Tests)?/.*\.swift$'
+    excluded: '/DanogotchiUITests/'
     regex: '(?m)^[ \t]*//(?!/?[ \t]*(swiftlint:|swiftformat:|MARK:|shortcut:|TODO:|FIXME:))[^\n]*\n(?![ \t]*(//+[ \t]*(swiftlint:|swiftformat:|shortcut:)|@|((public|private|fileprivate|internal|open|final|static|class|override|nonisolated(\(nonsending\))?|indirect|mutating|nonmutating|convenience|required)[ \t]+)*(class|struct|enum|protocol|extension|actor|func|init|subscript)\b))'
     message: "주석은 타입·함수 선언 바로 위에 한 줄만 쓴다 — 속성·조건문·뷰 위의 설명 주석은 지운다"
     severity: error
