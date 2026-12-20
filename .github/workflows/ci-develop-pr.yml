@@ -73,9 +73,22 @@ jobs:
       - name: Boot simulator (start)
         run: nohup bash -c '.github/scripts/boot-simulator.sh "$DESTINATION"; echo $? > "$RUNNER_TEMP/boot.status"' > "$RUNNER_TEMP/boot.log" 2>&1 &
 
+      # Xcode 컴파일 캐시: 컴파일 결과를 입력 내용 해시로 찾아 다시 씀, 체크아웃으로 수정 시각이 바뀌어도 맞음
+      # shortcut: 시험용이라 PR이 캐시를 직접 저장한다(약 1.4GB), 실제 적용 때는 develop push에서만 저장하고 PR은 복원만 한다
+      - uses: actions/cache@v6
+        with:
+          path: ~/Library/Caches/XcodeCompilationCache
+          key: xcode-cas-${{ runner.os }}-27.2-${{ hashFiles('Danogotchi.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+
       # 빌드는 한 번만 하고 아래 테스트가 함께 씀
       - name: Build for testing
-        run: xcodebuild $XCODEBUILD build-for-testing -destination "$DESTINATION"
+        run: >-
+          xcodebuild $XCODEBUILD build-for-testing -destination "$DESTINATION"
+          COMPILATION_CACHE_ENABLE_CACHING=YES
+          COMPILATION_CACHE_CAS_PATH="$HOME/Library/Caches/XcodeCompilationCache"
+
+      - name: Compilation cache size
+        run: du -sh "$HOME/Library/Caches/XcodeCompilationCache"
 
       # 아래 launch job이 이전 iOS에서 실행해 볼 앱, 공개 저장소라 암호화해서 올림
       # 실패해도 필수 체크인 test는 막지 않음, launch가 앱을 받지 못해 실패로 드러남
