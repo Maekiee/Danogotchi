@@ -554,6 +554,16 @@
         }
       }
     },
+    "단어장 닫기" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語帳を閉じる"
+          }
+        }
+      }
+    },
     "단어장 상태를 변경하거나 불러오지 못했어요. 다시 시도해주세요." : {
       "localizations" : {
         "ja" : {
@@ -920,6 +930,16 @@
         }
       }
     },
+    "사진 선택 닫기" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真選択を閉じる"
+          }
+        }
+      }
+    },
     "사진첩에서 사진 고르기" : {
       "localizations" : {
         "ja" : {
@@ -1036,6 +1056,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定"
+          }
+        }
+      }
+    },
+    "설정 닫기" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定を閉じる"
           }
         }
       }
@@ -1836,6 +1866,16 @@
         }
       }
     },
+    "펫 화면 닫기" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペット画面を閉じる"
+          }
+        }
+      }
+    },
     "포만감" : {
       "localizations" : {
         "ja" : {
@@ -1892,6 +1932,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "学習単語の品詞"
+          }
+        }
+      }
+    },
+    "학습 닫기" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習を閉じる"
           }
         }
       }

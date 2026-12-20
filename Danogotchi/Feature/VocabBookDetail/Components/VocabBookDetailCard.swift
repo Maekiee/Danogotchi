@@ -49,10 +49,10 @@ struct VocabBookDetailCard: View {
             }
             .frame(height: isAccessibilitySize ? nil : 24)
             Spacer(minLength: AppSpacing.space8)
-            let layout = isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.space8))
-                : AnyLayout(HStackLayout(alignment: .bottom, spacing: AppSpacing.space8))
-            layout {
+            AdaptiveStack(
+                horizontal: HStackLayout(alignment: .bottom, spacing: AppSpacing.space8),
+                vertical: VStackLayout(alignment: .leading, spacing: AppSpacing.space8)
+            ) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(verbatim: item.cardTitle)
                         .font(AppFont.title1)

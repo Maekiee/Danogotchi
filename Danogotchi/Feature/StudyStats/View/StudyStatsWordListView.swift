@@ -68,8 +68,7 @@ struct StudyStatsWordListView: View {
         .onAppear { CrashReporter.screenDidAppear("StudyStatsWordListView") }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(action: onClose) { Image(systemName: "xmark").frame(minWidth: 44, minHeight: 44) }
-                    .accessibilityLabel("학습 통계 닫기")
+                CloseButton(label: "학습 통계 닫기", action: onClose)
             }
         }
     }

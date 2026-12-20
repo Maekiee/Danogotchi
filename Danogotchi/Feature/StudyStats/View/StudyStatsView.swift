@@ -3,7 +3,6 @@ import SwiftUI
 
 struct StudyStatsView: View {
     let store: StoreOf<StudyStatsFeature>
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         ScrollView {
@@ -20,10 +19,10 @@ struct StudyStatsView: View {
                         .disabled(store.loadStatus == .failed)
                         .accessibilityLabel("누적 학습 단어 더보기")
                         SectionContainer {
-                            let layout = dynamicTypeSize.isAccessibilitySize
-                                ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.space20))
-                                : AnyLayout(HStackLayout(alignment: .top, spacing: AppSpacing.space16))
-                            layout {
+                            AdaptiveStack(
+                                horizontal: HStackLayout(alignment: .top, spacing: AppSpacing.space16),
+                                vertical: VStackLayout(alignment: .leading, spacing: AppSpacing.space20)
+                            ) {
                                 StudyStatsSummary(
                                     title: "누적 학습 단어", value: String(localized: "\(stats.words.count)개")
                                 )
@@ -91,10 +90,7 @@ struct StudyStatsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { store.send(.closeButtonTapped) } label: {
-                    Image(systemName: "xmark").frame(minWidth: 40, minHeight: 40)
-                }
-                .accessibilityLabel("학습 통계 닫기")
+                CloseButton(label: "학습 통계 닫기") { store.send(.closeButtonTapped) }
             }
         }
         .task { store.send(.appeared) }
