@@ -1,14 +1,15 @@
 import SwiftUI
 
 /// 카드를 세로로 한 장씩 끝없이 넘긴다. 3벌을 이어 두고, 가장자리 벌에서 멈추면 같은 카드의 가운데 벌로 옮긴다
-struct WordCardPager<ID: Hashable, Card: View>: View {
-    let ids: [ID]
-    @ContentBuilder let card: (Int) -> Card
+struct WordCardPager<Item, ID: Hashable, Card: View>: View {
+    let items: [Item]
+    let id: KeyPath<Item, ID>
+    @ContentBuilder let card: (Item) -> Card
 
     @State private var position: Int?
     @State private var settleTask: Task<Void, Never>?
 
-    private var count: Int { ids.count }
+    private var count: Int { items.count }
     private var isLooping: Bool { count > 1 }
     private var middleStart: Int { isLooping ? count : 0 }
 
@@ -17,7 +18,7 @@ struct WordCardPager<ID: Hashable, Card: View>: View {
             LazyVStack(spacing: 0) {
                 // swiftlint:disable:next swiftui_index_identity - 같은 카드를 3벌 이어 붙여 자리가 곧 식별자
                 ForEach(0..<(isLooping ? count * 3 : count), id: \.self) { page in
-                    card(page % count)
+                    card(items[page % count])
                         .containerRelativeFrame([.horizontal, .vertical])
                 }
             }
@@ -29,7 +30,7 @@ struct WordCardPager<ID: Hashable, Card: View>: View {
         .scrollDisabled(!isLooping)
         .ignoresSafeArea()
         .modifier(ScrollIdleModifier(onIdle: recenter))
-        .onChange(of: ids, initial: true) { position = middleStart }
+        .onChange(of: items.map { $0[keyPath: id] }, initial: true) { position = middleStart }
         .onChange(of: position) {
             if #unavailable(iOS 18.0) { recenterAfterSettling() }
         }
