@@ -31,7 +31,6 @@ struct CalendarMonthGrid: View {
 
     var body: some View {
         let formatter = CalendarStyle.formatter("MMMMdEEEE", calendar: calendar.calendar)
-        let selected = store.selectedDate
         VStack(spacing: AppSpacing.space8) {
             LazyVGrid(columns: columns, spacing: AppSpacing.space4) {
                 ForEach(CalendarStyle.weekdaySymbols(calendar.calendar), id: \.self) { symbol in
@@ -60,7 +59,6 @@ struct CalendarMonthGrid: View {
                                     kind: isAdjacent ? .adjacent : isFuture ? .future : .selectable,
                                     level: isAdjacent || isFuture ? 0 : day?.level ?? 0,
                                     wordCount: day?.words.count,
-                                    isSelected: !isAdjacent && date == selected,
                                     isToday: !isAdjacent && date == calendar.today
                                 )
                             }
