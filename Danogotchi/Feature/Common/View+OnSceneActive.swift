@@ -1,7 +1,7 @@
 import SwiftUI
 
 extension View {
-    /// 앱이 다시 활성 상태가 될 때 실행한다
+    /// 앱이 백그라운드에 갔다가 다시 활성 상태가 될 때 실행한다
     func onSceneActive(_ action: @escaping () -> Void) -> some View {
         modifier(SceneActiveModifier(action: action))
     }
@@ -11,10 +11,19 @@ extension View {
 private struct SceneActiveModifier: ViewModifier {
     let action: () -> Void
     @Environment(\.scenePhase) private var scenePhase
+    @State private var wentToBackground = false
 
     func body(content: Content) -> some View {
         content.onChange(of: scenePhase) { _, phase in
-            if phase == .active { action() }
+            switch phase {
+            case .background:
+                wentToBackground = true
+            case .active where wentToBackground:
+                wentToBackground = false
+                action()
+            default:
+                break
+            }
         }
     }
 }
