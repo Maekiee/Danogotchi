@@ -6,7 +6,7 @@ import UserNotifications
 /// non-fatal 기록 여부 판단, 오프라인·취소·권한 거부 제외
 enum CrashReportPolicy {
     private static let expectedURLErrorCodes: Set<URLError.Code> = [
-        .notConnectedToInternet, .cancelled, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff
+        .cancelled, .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff
     ]
 
     static func shouldRecord(_ error: Error) -> Bool {
