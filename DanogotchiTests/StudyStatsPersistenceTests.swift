@@ -23,7 +23,7 @@ final class StudyStatsPersistenceTests {
         #expect(try (context.count(for: QuizSessionEntity.fetchRequest())) == 0)
     }
 
-    @Test func answerCountsMatchStatsFromFullHistory() async throws {
+    @Test func groupedStatsMatchStatsFromFullHistory() async throws {
         let context = makeInMemoryContext()
         let vocabs = DefaultVocabRepository(context: context)
         let apple = try vocabs.createVocab(vocab: "apple", meaning: "사과")
@@ -32,7 +32,7 @@ final class StudyStatsPersistenceTests {
         for answer in [makeQuizAnswer(apple), makeQuizAnswer(apple, isCorrect: false), makeQuizAnswer(pear, isCorrect: false)] {
             try repository.addHistory(answer)
         }
-        let counts = try await repository.fetchAnswerCounts()
+        let counts = try await repository.fetchStatsByVocab()
         let expected = try await repository.fetchAllHistory().statsByVocab()
         #expect(counts.mapValues { [$0.correct, $0.total] } == expected.mapValues { [$0.correct, $0.total] })
         #expect(counts[apple.id].map { [$0.correct, $0.total] } == [1, 2])

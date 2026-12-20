@@ -34,7 +34,7 @@ struct SettingView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                CloseButton(label: "설정 닫기") { store.send(.closeButtonTapped) }
+                Button("설정 닫기", systemImage: "xmark") { store.send(.closeButtonTapped) }
                     .accessibilityIdentifier("setting.close")
             }
         }

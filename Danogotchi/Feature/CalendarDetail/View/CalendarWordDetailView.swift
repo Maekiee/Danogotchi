@@ -6,15 +6,9 @@ struct CalendarWordDetailView: View {
 
     var body: some View {
         ScrollView {
-            WordAccuracyCard(
-                partTitle: CalendarStyle.partTitle(word.snapshot.partOfSpeechSnapshot),
-                countText: "이날 정답 \(word.correct) / \(word.total)회",
-                word: word.snapshot.wordSnapshot,
-                meaning: word.snapshot.meaningSnapshot,
-                percent: word.accuracyPercent
-            )
-            .accessibilityIdentifier("calendar.detailCard")
-            .padding(AppSpacing.space20)
+            WordAccuracyCard(word: word, countText: "이날 정답 \(word.correct) / \(word.total)회")
+                .accessibilityIdentifier("calendar.detailCard")
+                .padding(AppSpacing.space20)
         }
         .font(AppFont.body)
         .foregroundStyle(AppColor.textPrimary)

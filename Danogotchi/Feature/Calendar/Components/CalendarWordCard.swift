@@ -6,7 +6,7 @@ struct CalendarWordCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(CalendarStyle.partTitle(word.snapshot.partOfSpeechSnapshot))
+            Text(PartOfSpeech.title(word.snapshot.partOfSpeechSnapshot))
                 .font(AppFont.label)
                 .padding(.horizontal, AppSpacing.space12)
                 .frame(minHeight: 24)

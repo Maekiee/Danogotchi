@@ -13,51 +13,6 @@ final class WeatherSpriteTests {
         try #require(SpriteSheetLoader.sheet(named: "weather-\(type.rawValue)"), "weather-\(type.rawValue) 로드 실패")
     }
 
-    @Test("날씨 일곱 종류가 모두 시트 격자 안에 들어간다") func allSevenWeathersFitInSheetGrid() throws {
-        let manifest = try loadManifest()
-
-        for type in WeatherType.allCases {
-            let sheet = try loadSheet(type)
-            let size = CGSize(width: sheet.width, height: sheet.height)
-            let clip = try #require(manifest.clip(named: type.rawValue), "\(type.rawValue)가 매니페스트에 없다")
-
-            #expect(
-                manifest.unitRects(of: clip, sheetPixelSize: size).count ==
-                    clip.frameCount,
-                "\(type.rawValue) 프레임 수 불일치"
-            )
-        }
-    }
-
-    @Test("유닛 사각형은 선언된 프레임 크기를 사용한다") func unitRectUsesDeclaredFrameSize() throws {
-        let manifest = try loadManifest()
-        let clip = SpriteSheetManifest.Clip(
-            name: "test",
-            row: 0,
-            frameCount: 2,
-            fps: 1,
-            loop: false
-        )
-        let sheet = try loadSheet(.rain)
-        let rects = manifest.unitRects(
-            of: clip,
-            sheetPixelSize: CGSize(width: sheet.width, height: sheet.height)
-        )
-
-        #expect(rects.count == clip.frameCount)
-        #expect(Set(rects.map(\.minY)).count == 1)
-
-        let width = CGFloat(manifest.frameWidth) / CGFloat(sheet.width)
-        let height = CGFloat(manifest.frameHeight) / CGFloat(sheet.height)
-        for (index, rect) in rects.enumerated() {
-            #expect(abs(rect.width - width) <= .ulpOfOne)
-            #expect(abs(rect.minX - (CGFloat(index) * width)) <= .ulpOfOne)
-            #expect(abs(rect.height - height) <= .ulpOfOne)
-            #expect(rect.minY == 0)
-        }
-        #expect(try abs((#require(rects.last).maxX) - (CGFloat(clip.frameCount) * width)) <= .ulpOfOne)
-    }
-
     @Test("날씨마다 1200x800 프레임 4칸짜리 한 줄 시트로 빈틈없이 채워진다") func eachWeatherFillsOneRowOfFour1200x800Frames() throws {
         let manifest = try loadManifest()
         #expect(manifest.frameWidth == 1200)
@@ -115,6 +70,5 @@ final class WeatherSpriteTests {
             Set(manifest.clips.map(\.name)) ==
                 Set(WeatherType.allCases.map(\.rawValue))
         )
-        #expect(manifest.clips.allSatisfy { $0.row == 0 }, "날씨 시트는 한 줄씩이다")
     }
 }

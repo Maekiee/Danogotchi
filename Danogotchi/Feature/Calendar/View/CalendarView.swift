@@ -126,7 +126,7 @@ struct CalendarView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                CloseButton(label: "캘린더 닫기") { store.send(.closeButtonTapped) }
+                Button("캘린더 닫기", systemImage: "xmark") { store.send(.closeButtonTapped) }
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { store.send(.statsButtonTapped) } label: {

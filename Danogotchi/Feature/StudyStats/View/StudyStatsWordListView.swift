@@ -38,13 +38,7 @@ struct StudyStatsWordListView: View {
                 .accessibilityIdentifier("studyStats.sort")
                 ForEach(sortedWords) { word in
                     Button { onSelect(word) } label: {
-                        WordAccuracyCard(
-                            partTitle: StudyStatsStyle.partTitle(word.snapshot.partOfSpeechSnapshot),
-                            countText: "정답 \(word.correct) / \(word.total)회",
-                            word: word.snapshot.wordSnapshot,
-                            meaning: word.snapshot.meaningSnapshot,
-                            percent: word.accuracyPercent
-                        )
+                        WordAccuracyCard(word: word, countText: "정답 \(word.correct) / \(word.total)회")
                     }
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .combine)
@@ -53,7 +47,7 @@ struct StudyStatsWordListView: View {
         }
         .overlay {
             if let part, sortedWords.isEmpty {
-                Text("아직 학습한 \(StudyStatsStyle.partTitle(part.rawValue))가 없습니다")
+                Text("아직 학습한 \(PartOfSpeech.title(part.rawValue))가 없습니다")
                     .font(AppFont.scaled(.title3, relativeTo: .title3))
                     .multilineTextAlignment(.center)
                     .padding(AppSpacing.space20)
@@ -67,7 +61,7 @@ struct StudyStatsWordListView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                CloseButton(label: "학습 통계 닫기", action: onClose)
+                Button("학습 통계 닫기", systemImage: "xmark", action: onClose)
             }
         }
     }
@@ -80,7 +74,7 @@ struct StudyStatsWordListView: View {
     }
 
     private func title(_ part: PartOfSpeech) -> String {
-        String(localized: "\(StudyStatsStyle.partTitle(part.rawValue))만")
+        String(localized: "\(PartOfSpeech.title(part.rawValue))만")
     }
 }
 

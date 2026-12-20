@@ -115,7 +115,8 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
         }
     }
 
-    func fetchAnswerCounts() async throws -> [UUID: LearningStats] {
+    /// 단어 id와 정답 여부만 읽어 셈, 메모리 스토어는 GROUP BY를 지원하지 않음
+    func fetchStatsByVocab() async throws -> [UUID: LearningStats] {
         try await readLatest { context in
             let request = NSFetchRequest<NSDictionary>(entityName: "LearningHistoryEntity")
             request.resultType = .dictionaryResultType
@@ -123,9 +124,8 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
             var counts: [UUID: (correct: Int, total: Int)] = [:]
             for row in try context.fetch(request) {
                 guard let vocabId = row["vocabId"] as? UUID else { throw StudyStatsDataError.invalidRecord }
-                let isCorrect = (row["isCorrect"] as? Bool) ?? false
                 counts[vocabId, default: (0, 0)].total += 1
-                counts[vocabId, default: (0, 0)].correct += isCorrect ? 1 : 0
+                if (row["isCorrect"] as? Bool) == true { counts[vocabId, default: (0, 0)].correct += 1 }
             }
             return counts.mapValues { LearningStats(correct: $0.correct, total: $0.total) }
         }

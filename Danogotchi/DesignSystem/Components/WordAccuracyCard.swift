@@ -15,7 +15,7 @@ struct WordAccuracyCard: View {
                     .font(AppFont.label)
                     .padding(.horizontal, AppSpacing.space12)
                     .frame(minHeight: 24)
-                    .overlay(Capsule().strokeBorder(.black, lineWidth: AppBorder.regular))
+                    .overlay(Capsule().strokeBorder(AppColor.black, lineWidth: AppBorder.regular))
                 Spacer(minLength: AppSpacing.space8)
                 Text(countText)
                     .font(AppFont.footnote)
@@ -39,7 +39,7 @@ struct WordAccuracyCard: View {
         }
         .frame(maxWidth: .infinity, minHeight: 132, alignment: .leading)
         .padding(18)
-        .foregroundStyle(.black)
+        .foregroundStyle(AppColor.black)
         .background(AppColor.pastel(for: word))
         .clipShape(RoundedRectangle(cornerRadius: AppRadius.radius20))
         .accessibilityElement(children: .combine)

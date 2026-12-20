@@ -41,14 +41,4 @@ enum CalendarStyle {
     static func levelColor(_ level: Int) -> Color {
         AppColor.grass.opacity([0, 0.25, 0.5, 0.75, 1][min(max(level, 0), 4)])
     }
-
-    static func partTitle(_ rawValue: String?) -> String {
-        switch PartOfSpeech(rawValue: rawValue ?? "") {
-        case .noun: String(localized: "명사")
-        case .verb: String(localized: "동사")
-        case .adj: String(localized: "형용사")
-        case .adv: String(localized: "부사")
-        case nil: String(localized: "미분류")
-        }
-    }
 }

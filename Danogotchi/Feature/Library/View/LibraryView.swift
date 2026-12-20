@@ -19,7 +19,7 @@ struct LibraryView: View {
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                CloseButton(label: "단어장 닫기") { store.send(.closeButtonTapped) }
+                Button("단어장 닫기", systemImage: "xmark") { store.send(.closeButtonTapped) }
                     .accessibilityIdentifier("library.close")
             }
         }

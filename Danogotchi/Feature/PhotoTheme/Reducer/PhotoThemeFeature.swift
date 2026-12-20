@@ -83,7 +83,7 @@ struct PhotoThemeFeature {
                 guard let image else {
                     state.imageData = nil
                     state.previewImage = nil
-                    AppLogger.ui.error("사진첩 테마 처리 실패: \(String(describing: PhotoThemeError.unsupportedFormat), privacy: .public)")
+                    AppLogger.ui.failure("사진첩 테마 처리 실패", PhotoThemeError.unsupportedFormat)
                     state.alert = .notice(Self.unsupportedMessage)
                     return .none
                 }

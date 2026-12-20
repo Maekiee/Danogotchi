@@ -12,13 +12,17 @@ struct QuizView: View {
                 .accessibilityIdentifier("quiz.progressTitle")
                 .frame(maxWidth: .infinity)
                 .overlay(alignment: .topLeading) {
-                    CloseButton(label: "학습 닫기") { store.send(.closeButtonTapped) }
-                        .imageScale(.large)
-                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                        .tint(AppColor.textPrimary)
-                        .accessibilityIdentifier("quiz.close")
-                        .padding(.leading, AppSpacing.space12)
-                        .alignmentGuide(.top) { $0[.top] + AppSpacing.space12 }
+                    Button { store.send(.closeButtonTapped) } label: {
+                        Label("학습 닫기", systemImage: "xmark")
+                            .labelStyle(.iconOnly)
+                            .imageScale(.large)
+                            .frame(width: 44, height: 44)
+                    }
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .tint(AppColor.textPrimary)
+                    .accessibilityIdentifier("quiz.close")
+                    .padding(.leading, AppSpacing.space12)
+                    .alignmentGuide(.top) { $0[.top] + AppSpacing.space12 }
                 }
                 .padding(.top, AppSpacing.space12)
 

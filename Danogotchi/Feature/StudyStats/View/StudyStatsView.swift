@@ -90,7 +90,7 @@ struct StudyStatsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                CloseButton(label: "학습 통계 닫기") { store.send(.closeButtonTapped) }
+                Button("학습 통계 닫기", systemImage: "xmark") { store.send(.closeButtonTapped) }
             }
         }
         .task { store.send(.appeared) }

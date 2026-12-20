@@ -62,7 +62,7 @@ struct PhotoThemeView: View {
         .toolbar {
             if store.showsCloseButton {
                 ToolbarItem(placement: .topBarLeading) {
-                    CloseButton(label: "사진 선택 닫기") { store.send(.closeButtonTapped) }
+                    Button("사진 선택 닫기", systemImage: "xmark") { store.send(.closeButtonTapped) }
                         .disabled(store.isSaving)
                         .accessibilityIdentifier("photoTheme.close")
                 }

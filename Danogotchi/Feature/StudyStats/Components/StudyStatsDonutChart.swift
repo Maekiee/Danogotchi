@@ -81,7 +81,7 @@ struct StudyStatsDonutChart: View {
     }
 
     private func title(_ id: String) -> String {
-        kind == .topic ? StudyStatsStyle.topicTitle(id) : StudyStatsStyle.partTitle(id)
+        kind == .topic ? StudyStatsStyle.topicTitle(id) : PartOfSpeech.title(id)
     }
 
     private func color(_ index: Int, _ id: String) -> Color {

@@ -148,7 +148,7 @@ struct PetView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    CloseButton(label: "펫 화면 닫기") { store.send(.closeButtonTapped) }
+                    Button("펫 화면 닫기", systemImage: "xmark") { store.send(.closeButtonTapped) }
                         .accessibilityIdentifier("pet.close")
                 }
             }
