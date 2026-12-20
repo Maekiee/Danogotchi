@@ -19,6 +19,7 @@ struct ScreenSizeReader<Content: View>: View {
                 .ignoresSafeArea()
             if screenSize.pixels != .zero {
                 content()
+                    .environment(\.screenPixelSize, screenSize.pixels)
             }
         }
     }

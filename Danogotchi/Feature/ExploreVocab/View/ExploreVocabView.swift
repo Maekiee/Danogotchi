@@ -3,8 +3,9 @@ import SwiftUI
 
 struct ExploreVocabView: View {
     @Bindable var store: StoreOf<ExploreVocabFeature>
-    let backgroundMaxPixelSize: Int
     let isCovered: Bool
+
+    @Environment(\.screenPixelSize) private var screenPixelSize
 
     @State private var themeImage: CGImage?
 
@@ -104,7 +105,7 @@ struct ExploreVocabView: View {
             themeImage = nil
             return
         }
-        let image = await Self.decode(fileURL: fileURL, maxPixelSize: backgroundMaxPixelSize)
+        let image = await Self.decode(fileURL: fileURL, maxPixelSize: Int(screenPixelSize.height))
         guard !Task.isCancelled, let image else { return }
         themeImage = image
     }

@@ -3,7 +3,6 @@ import SwiftUI
 
 struct OnboardingFlowView: View {
     @Bindable var store: StoreOf<OnboardingFlowFeature>
-    let screenAspectRatio: CGFloat
     var isActive: () -> Bool = { true }
 
     var body: some View {
@@ -27,7 +26,7 @@ struct OnboardingFlowView: View {
             },
             content: { store in
                 NavigationStack {
-                    PhotoThemeView(store: store, targetAspectRatio: screenAspectRatio)
+                    PhotoThemeView(store: store)
                 }
             }
         )

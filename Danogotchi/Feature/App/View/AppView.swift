@@ -3,8 +3,6 @@ import SwiftUI
 
 struct AppView: View {
     @Bindable var store: StoreOf<AppFeature>
-    let screenAspectRatio: CGFloat
-    let backgroundMaxPixelSize: Int
 
     var body: some View {
         ZStack {
@@ -15,12 +13,11 @@ struct AppView: View {
             case let .onboarding(onboardingStore):
                 OnboardingFlowView(
                     store: onboardingStore,
-                    screenAspectRatio: screenAspectRatio,
                     isActive: { [store] in store.phase.is(\.onboarding) }
                 )
                 .transition(.opacity)
             case let .main(store):
-                MainView(store: store, screenAspectRatio: screenAspectRatio, backgroundMaxPixelSize: backgroundMaxPixelSize)
+                MainView(store: store)
                     .transition(.opacity)
             }
         }

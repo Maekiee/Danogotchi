@@ -4,9 +4,8 @@ import SwiftUI
 
 struct PhotoThemeView: View {
     @Bindable var store: StoreOf<PhotoThemeFeature>
-    let targetAspectRatio: CGFloat
-
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.screenPixelSize) private var screenPixelSize
 
     var body: some View {
         ZStack {
@@ -16,7 +15,7 @@ struct PhotoThemeView: View {
                 PhotoCropView(image: image) { rect in
                     store.send(.cropChanged(rect, image))
                 }
-                .aspectRatio(targetAspectRatio, contentMode: .fit)
+                .aspectRatio(screenPixelSize.width / screenPixelSize.height, contentMode: .fit)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .clipped()
                 .ignoresSafeArea()
@@ -88,8 +87,7 @@ struct PhotoThemeView: View {
                 $0.photoThemeClient.save = { _, _ in }
                 $0.photoThemeClient.reportError = { _ in }
                 $0.photoThemeClient.previewPixelSize = { 2556 }
-            },
-            targetAspectRatio: 1179 / 2556
+            }
         )
     }
 #endif

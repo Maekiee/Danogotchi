@@ -5,7 +5,6 @@ struct SettingFlowView: View {
     private static let inquiryRecipient = "pdwssf@gmail.com"
 
     @Bindable var store: StoreOf<SettingFlowFeature>
-    let screenAspectRatio: CGFloat
 
     var body: some View {
         NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
@@ -13,7 +12,7 @@ struct SettingFlowView: View {
         } destination: { store in
             switch store.case {
             case let .searchTheme(store): SearchThemeView(store: store)
-            case let .photoTheme(store): PhotoThemeView(store: store, targetAspectRatio: screenAspectRatio)
+            case let .photoTheme(store): PhotoThemeView(store: store)
             }
         }
         .sheet(isPresented: Binding($store.mailBody), onDismiss: { store.send(.mailDismissed) }, content: {

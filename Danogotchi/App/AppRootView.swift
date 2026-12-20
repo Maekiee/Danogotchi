@@ -6,12 +6,7 @@ struct AppRootView: View {
 
     var body: some View {
         ScreenSizeReader(screenSize: appDelegate.container.screenSize) {
-            let main = appDelegate.container.makeMainDIContainer()
-            AppView(
-                store: appDelegate.store,
-                screenAspectRatio: main.makeSettingDIContainer().screenAspectRatio,
-                backgroundMaxPixelSize: main.backgroundMaxPixelSize
-            )
+            AppView(store: appDelegate.store)
         }
     }
 }
