@@ -56,6 +56,11 @@ private final class ThreadRecordingHistoryRepository: LearningHistoryRepository 
         return []
     }
 
+    nonisolated(nonsending) func fetchAnswerCounts() async throws -> [UUID: LearningStats] {
+        ranOnMain.setValue(pthread_main_np() != 0)
+        return [:]
+    }
+
     func fetchLatestHistory() throws -> LearningHistory? { nil }
     func fetchHistory(vocabId _: UUID) throws -> [LearningHistory] { [] }
     func accuracy(vocabId _: UUID) throws -> Double? { nil }

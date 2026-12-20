@@ -115,6 +115,22 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
         }
     }
 
+    func fetchAnswerCounts() async throws -> [UUID: LearningStats] {
+        try await readLatest { context in
+            let request = NSFetchRequest<NSDictionary>(entityName: "LearningHistoryEntity")
+            request.resultType = .dictionaryResultType
+            request.propertiesToFetch = ["vocabId", "isCorrect"]
+            var counts: [UUID: (correct: Int, total: Int)] = [:]
+            for row in try context.fetch(request) {
+                guard let vocabId = row["vocabId"] as? UUID else { throw StudyStatsDataError.invalidRecord }
+                let isCorrect = (row["isCorrect"] as? Bool) ?? false
+                counts[vocabId, default: (0, 0)].total += 1
+                counts[vocabId, default: (0, 0)].correct += isCorrect ? 1 : 0
+            }
+            return counts.mapValues { LearningStats(correct: $0.correct, total: $0.total) }
+        }
+    }
+
     /// 읽을 때마다 context를 비워 다음 조회가 직전 저장까지 보게 함
     private func readLatest<Value: Sendable>(
         _ read: @escaping @Sendable (NSManagedObjectContext) throws -> Value
@@ -129,6 +145,7 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
     private static func historyRequest() -> NSFetchRequest<LearningHistoryEntity> {
         let request = LearningHistoryEntity.fetchRequest()
         request.sortDescriptors = [NSSortDescriptor(key: "createAt", ascending: true)]
+        request.relationshipKeyPathsForPrefetching = ["session"]
         return request
     }
 }

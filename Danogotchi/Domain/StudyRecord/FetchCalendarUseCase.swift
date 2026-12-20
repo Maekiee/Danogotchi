@@ -12,8 +12,8 @@ final class DefaultFetchCalendarUseCase: FetchCalendarUseCase {
     }
 
     @concurrent func execute(now: Date, calendar: Calendar) async throws -> StudyCalendar {
-        let records = try await repository.fetchStatsRecords()
+        let histories = try await repository.fetchAllHistory()
         try Task.checkCancellation()
-        return StudyCalendar(histories: records.histories, now: now, calendar: calendar)
+        return StudyCalendar(histories: histories, now: now, calendar: calendar)
     }
 }
