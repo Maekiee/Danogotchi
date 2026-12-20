@@ -25,7 +25,7 @@ extension PetClient {
         levelUpPetUseCase: LevelUpPetUseCase,
         adjustPetLevelUseCase: AdjustPetLevelUseCase,
         revivePetUseCase: RevivePetUseCase,
-        makeFetchCurrentWeatherUseCase: @escaping @MainActor @Sendable () -> FetchCurrentWeatherUseCase,
+        fetchCurrentWeatherUseCase: FetchCurrentWeatherUseCase,
         reportError: @escaping @Sendable (Error) -> Void
     ) -> Self {
         Self(
@@ -35,7 +35,7 @@ extension PetClient {
             adjustLevel: { try adjustPetLevelUseCase.execute(delta: $0) },
             revive: { try revivePetUseCase.execute() },
             fetchWeather: {
-                let weather = try await makeFetchCurrentWeatherUseCase().getWeather()
+                let weather = try await fetchCurrentWeatherUseCase.getWeather()
                 AppLogger.network.debug("""
                 현재 날씨 — 도시=\(weather.cityName, privacy: .public), \
                 종류=\(String(describing: weather.weatherType), privacy: .public), \

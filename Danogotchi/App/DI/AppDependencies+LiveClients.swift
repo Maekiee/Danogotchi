@@ -5,12 +5,11 @@ extension AppDependencies {
     func installLiveClients(into values: inout DependencyValues) {
         values.photoThemeClient = makePhotoThemeClient()
         values.searchThemeClient = makeSearchThemeClient()
-        OnboardingDIContainer(dependencies: self).installLiveClients(into: &values)
-        let main = MainDIContainer(dependencies: self)
-        main.installLiveClients(into: &values)
-        main.makeLibraryDIContainer().installLiveClients(into: &values)
-        main.makeQuizDIContainer().installLiveClients(into: &values)
-        main.makeSettingDIContainer().installLiveClients(into: &values)
+        installOnboardingClients(into: &values)
+        installMainClients(into: &values)
+        installLibraryClients(into: &values)
+        installQuizClients(into: &values)
+        installSettingClients(into: &values)
     }
 
     /// 온보딩·설정 공용

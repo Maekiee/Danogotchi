@@ -298,7 +298,7 @@ private final class PetTestEnvironment {
             levelUpPetUseCase: DefaultLevelUpPetUseCase(petRepository: repository, analytics: NoopAnalyticsTracker(), now: { testBase }),
             adjustPetLevelUseCase: DefaultAdjustPetLevelUseCase(petRepository: repository, now: { testBase }),
             revivePetUseCase: DefaultRevivePetUseCase(petRepository: repository, analytics: NoopAnalyticsTracker(), now: { testBase }),
-            makeFetchCurrentWeatherUseCase: { [weather] in weather },
+            fetchCurrentWeatherUseCase: weather,
             reportError: { [reportedErrors] error in reportedErrors.withValue { $0.append(error) } }
         )
         return TestStore(initialState: PetFeature.State()) {
