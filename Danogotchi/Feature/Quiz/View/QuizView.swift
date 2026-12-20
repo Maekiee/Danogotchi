@@ -55,7 +55,6 @@ struct QuizView: View {
         .background(AppColor.background)
         .onAppear {
             CrashReporter.log("quiz: start")
-            CrashReporter.screenDidAppear("QuizViewController")
         }
         .alert($store.scope(state: \.alert, action: \.alert))
     }

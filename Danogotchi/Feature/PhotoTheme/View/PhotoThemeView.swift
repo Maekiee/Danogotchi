@@ -45,7 +45,6 @@ struct PhotoThemeView: View {
         }
         .overlay(alignment: .bottom) { PhotoThemeBottomBar(store: store) }
         .onAppear {
-            CrashReporter.screenDidAppear("PhotoThemeView")
             store.send(.appeared)
         }
         .disabled(store.isSaving || store.isLoading)

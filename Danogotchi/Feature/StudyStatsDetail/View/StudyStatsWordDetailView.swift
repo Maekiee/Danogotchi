@@ -19,6 +19,5 @@ struct StudyStatsWordDetailView: View {
         .foregroundStyle(AppColor.textPrimary)
         .background(AppColor.background.ignoresSafeArea())
         .accessibilityIdentifier("studyStats.wordDetail")
-        .onAppear { CrashReporter.screenDidAppear("StudyStatsWordDetailView") }
     }
 }

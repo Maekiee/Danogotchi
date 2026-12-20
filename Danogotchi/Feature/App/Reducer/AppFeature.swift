@@ -100,3 +100,13 @@ extension AlertState where Action == AppFeature.Action.Alert {
         }
     }
 }
+
+extension AppFeature.State {
+    var visibleScreen: VisibleScreen? {
+        switch phase {
+        case .preparing, .failed: nil
+        case let .onboarding(state): state.visibleScreen
+        case let .main(state): state.visibleScreen
+        }
+    }
+}

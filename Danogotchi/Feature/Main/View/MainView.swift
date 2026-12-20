@@ -11,7 +11,6 @@ struct MainView: View {
         )
         .fullScreenCover(
             item: $store.scope(state: \.destination, action: \.destination),
-            onDismiss: { CrashReporter.screenDidAppear("ExploreVocabViewController") },
             content: { store in
                 switch store.case {
                 case let .library(store):

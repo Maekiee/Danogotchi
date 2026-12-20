@@ -24,7 +24,6 @@ struct LibraryView: View {
             }
         }
         .onAppear {
-            CrashReporter.screenDidAppear("LibraryViewController")
             store.send(.appeared)
         }
         .alert($store.scope(state: \.alert, action: \.alert))

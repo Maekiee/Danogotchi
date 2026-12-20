@@ -65,7 +65,6 @@ struct StudyStatsWordListView: View {
         .background(AppColor.background.ignoresSafeArea())
         .navigationTitle("학습한 단어")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { CrashReporter.screenDidAppear("StudyStatsWordListView") }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 CloseButton(label: "학습 통계 닫기", action: onClose)

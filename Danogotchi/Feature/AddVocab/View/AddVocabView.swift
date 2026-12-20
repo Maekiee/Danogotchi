@@ -39,7 +39,6 @@ struct AddVocabView: View {
         .navigationBarTitleDisplayMode(.inline)
         .minimalBackButton()
         .toast(message: store.toast) { store.send(.toastDismissed) }
-        .onAppear { CrashReporter.screenDidAppear("AddVocabViewController") }
         .alert($store.scope(state: \.alert, action: \.alert))
     }
 }

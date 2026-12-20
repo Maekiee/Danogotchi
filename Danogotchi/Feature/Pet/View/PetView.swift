@@ -156,7 +156,6 @@ struct PetView: View {
         .toast(message: store.toast) { store.send(.toastDismissed) }
         .alert($store.scope(state: \.alert, action: \.alert))
         .onAppear {
-            CrashReporter.screenDidAppear("PetViewController")
             store.send(.refresh)
         }
         .onSceneActive { store.send(.refresh) }

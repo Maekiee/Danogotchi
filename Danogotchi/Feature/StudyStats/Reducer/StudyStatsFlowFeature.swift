@@ -82,3 +82,16 @@ struct StudyStatsFlowFeature {
 }
 
 extension StudyStatsFlowFeature.Path.State: Equatable {}
+
+extension StudyStatsFlowFeature.State {
+    var visibleScreen: VisibleScreen {
+        if let wordDetail {
+            return VisibleScreen(name: wordDetail.isDaily ? "CalendarWordDetailView" : "StudyStatsWordDetailView")
+        }
+        switch path.last {
+        case .stats: return VisibleScreen(name: "StudyStatsView")
+        case .words: return VisibleScreen(name: "StudyStatsWordListView")
+        case nil: return VisibleScreen(name: "CalendarView")
+        }
+    }
+}

@@ -96,7 +96,6 @@ struct ExploreVocabView: View {
             .ignoresSafeArea(.keyboard)
         }
         .onAppear {
-            CrashReporter.screenDidAppear("ExploreVocabViewController")
             store.send(.refresh)
         }
         .task { await store.send(.task).finish() }

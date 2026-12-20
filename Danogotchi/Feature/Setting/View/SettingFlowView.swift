@@ -25,7 +25,6 @@ struct SettingFlowView: View {
         })
         .fullScreenCover(
             isPresented: $store.isPrivacyPolicyPresented,
-            onDismiss: { CrashReporter.screenDidAppear("SettingTabViewController") },
             content: {
                 if let url = SettingFlowFeature.privacyPolicyURL {
                     SafariView(url: url)

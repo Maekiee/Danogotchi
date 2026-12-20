@@ -141,7 +141,6 @@ struct CalendarView: View {
             }
         }
         .task { store.send(.appeared) }
-        .onAppear { CrashReporter.screenDidAppear("CalendarView") }
         .onSceneActive { store.send(.refresh) }
         .onReceive(
             NotificationCenter.default.publisher(for: .NSCalendarDayChanged)

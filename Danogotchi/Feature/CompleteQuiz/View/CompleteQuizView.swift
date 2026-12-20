@@ -14,7 +14,6 @@ struct CompleteQuizView: View {
         .background(AppColor.background)
         .onAppear {
             CrashReporter.log("quiz: complete")
-            CrashReporter.screenDidAppear("CompleteQuizViewController")
         }
     }
 }

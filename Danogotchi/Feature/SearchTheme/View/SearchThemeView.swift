@@ -75,7 +75,6 @@ struct SearchThemeView: View {
             }
         }
         .onAppear {
-            CrashReporter.screenDidAppear("SearchThemeViewController")
             store.send(.appeared)
         }
         .alert($store.scope(state: \.alert, action: \.alert))

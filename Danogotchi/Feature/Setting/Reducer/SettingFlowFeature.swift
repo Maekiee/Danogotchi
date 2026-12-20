@@ -121,3 +121,13 @@ struct SettingFlowFeature {
 }
 
 extension SettingFlowFeature.Path.State: Equatable {}
+
+extension SettingFlowFeature.State {
+    var visibleScreen: VisibleScreen {
+        switch path.last {
+        case .searchTheme: VisibleScreen(name: "SearchThemeViewController")
+        case .photoTheme: VisibleScreen(name: "PhotoThemeView")
+        case nil: VisibleScreen(name: "SettingTabViewController")
+        }
+    }
+}

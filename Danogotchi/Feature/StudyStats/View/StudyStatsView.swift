@@ -94,7 +94,6 @@ struct StudyStatsView: View {
             }
         }
         .task { store.send(.appeared) }
-        .onAppear { CrashReporter.screenDidAppear("StudyStatsView") }
         .onSceneActive { store.send(.refresh) }
         .onReceive(
             NotificationCenter.default.publisher(for: .NSCalendarDayChanged)

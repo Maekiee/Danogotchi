@@ -19,6 +19,5 @@ struct CalendarWordDetailView: View {
         .font(AppFont.body)
         .foregroundStyle(AppColor.textPrimary)
         .background(AppColor.background.ignoresSafeArea())
-        .onAppear { CrashReporter.screenDidAppear("CalendarWordDetailView") }
     }
 }

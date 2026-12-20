@@ -131,3 +131,19 @@ struct OnboardingFlowFeature {
 
 extension OnboardingFlowFeature.Root.State: Equatable {}
 extension OnboardingFlowFeature.Path.State: Equatable {}
+
+extension OnboardingFlowFeature.State {
+    var visibleScreen: VisibleScreen {
+        if photoTheme != nil { return VisibleScreen(name: "PhotoThemeView") }
+        switch path.last {
+        case .searchTheme: return VisibleScreen(name: "SearchThemeViewController")
+        case .eggSelection: return VisibleScreen(name: "EggSelectionViewController")
+        case .petName: return VisibleScreen(name: "OnboardingPetNameViewController")
+        case nil: break
+        }
+        switch root {
+        case .interest: return VisibleScreen(name: "OnboardingInterestViewController")
+        case .eggSelection: return VisibleScreen(name: "EggSelectionViewController")
+        }
+    }
+}

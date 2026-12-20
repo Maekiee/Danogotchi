@@ -11,17 +11,17 @@ struct AppView: View {
             case .preparing, .failed:
                 EmptyView()
             case let .onboarding(onboardingStore):
-                OnboardingFlowView(
-                    store: onboardingStore,
-                    isActive: { [store] in store.phase.is(\.onboarding) }
-                )
-                .transition(.opacity)
+                OnboardingFlowView(store: onboardingStore)
+                    .transition(.opacity)
             case let .main(store):
                 MainView(store: store)
                     .transition(.opacity)
             }
         }
         .task { store.send(.task) }
+        .onChange(of: store.visibleScreen, initial: true) { _, screen in
+            if let screen { CrashReporter.screenDidAppear(screen.name) }
+        }
         .alert($store.scope(state: \.alert, action: \.alert))
     }
 }

@@ -39,7 +39,6 @@ struct SettingView: View {
             }
         }
         .onAppear {
-            CrashReporter.screenDidAppear("SettingTabViewController")
             store.send(.appeared)
         }
         .alert($store.scope(state: \.alert, action: \.alert))
