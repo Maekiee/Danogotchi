@@ -30,14 +30,16 @@ final class AppDIContainer {
         let apiClient = DefaultApiClient()
         var remoteVocabBookRepository: RemoteVocabBookRepository = FirestoreVocabBookRepository()
         var searchThemeRepository: SearchThemeRepository = DefaultSearchThemeRepository(apiClient: apiClient)
-        var fetchCurrentWeatherUseCase: FetchCurrentWeatherUseCase = DefaultFetchCurrentWeatherUseCase(
-            locationProvider: DeviceLocationProvider(),
-            weatherRepository: DefaultWeatherRepository(apiClient: apiClient)
-        )
+        var makeFetchCurrentWeatherUseCase: @MainActor @Sendable () -> FetchCurrentWeatherUseCase = { [apiClient] in
+            DefaultFetchCurrentWeatherUseCase(
+                locationProvider: DeviceLocationProvider(),
+                weatherRepository: DefaultWeatherRepository(apiClient: apiClient)
+            )
+        }
         #if DEBUG
             remoteVocabBookRepository = UITestingSupport.makeRemoteVocabBookRepositoryIfRequested() ?? remoteVocabBookRepository
             searchThemeRepository = UITestingSupport.makeSearchThemeRepositoryIfRequested() ?? searchThemeRepository
-            fetchCurrentWeatherUseCase = UITestingSupport.makeFetchCurrentWeatherUseCaseIfRequested() ?? fetchCurrentWeatherUseCase
+            if let useCase = UITestingSupport.makeFetchCurrentWeatherUseCaseIfRequested() { makeFetchCurrentWeatherUseCase = { useCase } }
         #endif
         dependencies = AppDependencies(
             screenSize: ScreenSize(),
@@ -50,7 +52,7 @@ final class AppDIContainer {
             petRepository: DefaultPetRepository(context: coreDataStack.viewContext),
             remoteVocabBookRepository: remoteVocabBookRepository,
             searchThemeRepository: searchThemeRepository,
-            fetchCurrentWeatherUseCase: fetchCurrentWeatherUseCase,
+            makeFetchCurrentWeatherUseCase: makeFetchCurrentWeatherUseCase,
             appearanceApplier: WindowAppearanceApplier(),
             analytics: DefaultAnalyticsTracker(),
             reportError: reportError

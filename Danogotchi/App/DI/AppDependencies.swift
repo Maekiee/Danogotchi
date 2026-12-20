@@ -13,7 +13,7 @@ struct AppDependencies {
     let petRepository: PetRepository
     let remoteVocabBookRepository: RemoteVocabBookRepository
     let searchThemeRepository: SearchThemeRepository
-    let fetchCurrentWeatherUseCase: FetchCurrentWeatherUseCase
+    let makeFetchCurrentWeatherUseCase: @MainActor @Sendable () -> FetchCurrentWeatherUseCase
     let appearanceApplier: AppearanceApplying
     let analytics: AnalyticsTracking
     let reportError: @Sendable (Error) -> Void

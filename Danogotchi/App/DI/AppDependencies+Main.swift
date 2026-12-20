@@ -25,7 +25,7 @@ extension AppDependencies {
             levelUpPetUseCase: DefaultLevelUpPetUseCase(petRepository: petRepository, analytics: analytics),
             adjustPetLevelUseCase: DefaultAdjustPetLevelUseCase(petRepository: petRepository),
             revivePetUseCase: DefaultRevivePetUseCase(petRepository: petRepository, analytics: analytics),
-            fetchCurrentWeatherUseCase: fetchCurrentWeatherUseCase,
+            makeFetchCurrentWeatherUseCase: makeFetchCurrentWeatherUseCase,
             reportError: { error in
                 AppLogger.network.failure("현재 날씨 조회 실패", error)
                 reportError(error)
