@@ -19,7 +19,7 @@ struct StudyStatsView: View {
                         .buttonStyle(.plain)
                         .disabled(store.loadStatus == .failed)
                         .accessibilityLabel("누적 학습 단어 더보기")
-                        StudyStatsCard {
+                        SectionContainer {
                             let layout = dynamicTypeSize.isAccessibilitySize
                                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.space20))
                                 : AnyLayout(HStackLayout(alignment: .top, spacing: AppSpacing.space16))
@@ -47,7 +47,7 @@ struct StudyStatsView: View {
                         }
                     }.frame(maxWidth: .infinity)
                 case .failed:
-                    StudyStatsCard {
+                    SectionContainer {
                         Image(systemName: "exclamationmark.circle").font(.largeTitle)
                         StudyStatsHeading(
                             title: String(localized: "기록을 불러오지 못했어요"),
@@ -60,7 +60,7 @@ struct StudyStatsView: View {
                 case .idle, .loading:
                     if let stats = store.stats {
                         if stats.totalAnswers == 0 {
-                            StudyStatsCard {
+                            SectionContainer {
                                 Image(systemName: "book.closed").font(.largeTitle).foregroundStyle(AppColor.primary)
                                 StudyStatsHeading(
                                     title: String(localized: "첫 학습을 기다리고 있어요"),

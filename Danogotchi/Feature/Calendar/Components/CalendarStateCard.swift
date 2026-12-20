@@ -20,12 +20,12 @@ struct CalendarStateCard: View {
             }
             .frame(maxWidth: .infinity)
         case .empty:
-            CalendarCard {
+            SectionContainer {
                 Image(systemName: "book.closed").font(.largeTitle).foregroundStyle(AppColor.primary)
                 CalendarHeading(title: String(localized: "학습을 시작하면 잔디와 달력이 채워져요"))
             }
         case .failed:
-            CalendarCard {
+            SectionContainer {
                 Image(systemName: "exclamationmark.circle").font(.largeTitle)
                 CalendarHeading(
                     title: String(localized: "기록을 불러오지 못했어요"),

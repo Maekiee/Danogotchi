@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// 통계 카드 컨테이너 UI
-struct StudyStatsCard<Content: View>: View {
+/// 섹션 내용을 카드 배경과 둥근 모서리로 감싸는 컨테이너
+struct SectionContainer<Content: View>: View {
     @ContentBuilder let content: Content
 
     var body: some View {

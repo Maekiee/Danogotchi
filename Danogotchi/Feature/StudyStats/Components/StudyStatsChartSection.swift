@@ -10,7 +10,7 @@ struct StudyStatsChartSection<Chart: View>: View {
             Text(title)
                 .font(AppFont.scaled(.bodyEmphasis))
                 .accessibilityAddTraits(.isHeader)
-            StudyStatsCard { chart }
+            SectionContainer { chart }
         }
         .padding(.top, AppSpacing.space8)
     }

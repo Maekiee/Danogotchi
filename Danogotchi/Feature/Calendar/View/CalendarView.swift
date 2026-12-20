@@ -11,7 +11,7 @@ struct CalendarView: View {
             LazyVStack(alignment: .leading, spacing: AppSpacing.space16) {
                 if let calendar = store.calendar,
                    let month = store.displayedMonth {
-                    CalendarCard {
+                    SectionContainer {
                         CalendarHeatmap(store: store, calendar: calendar)
                     }
 
@@ -26,7 +26,7 @@ struct CalendarView: View {
                                      accessibilityText: String(localized: "총 학습일 \(calendar.studiedDayCount)일"))
                     }
 
-                    CalendarCard {
+                    SectionContainer {
                         CalendarMonthGrid(store: store, calendar: calendar, month: month)
 
                         let isToday = month == calendar.currentMonth && store.selectedDate == calendar.today
