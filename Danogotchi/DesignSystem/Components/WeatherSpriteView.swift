@@ -1,16 +1,14 @@
 import OSLog
 import SwiftUI
 
-/// 날씨 배경 스프라이트. 비율을 무시하고 영역을 채운다
+/// 날씨 배경 스프라이트. 날씨마다 한 줄짜리 시트를 쓰고, 비율을 무시하고 영역을 채운다
 struct WeatherSpriteView: View {
-    private static let sheetName = "weatherBackgroundSheet"
-
     let type: WeatherType
 
     var body: some View {
         if let manifest = SpriteSheetManifest.weather,
            let info = manifest.clip(named: type.rawValue),
-           let sheet = SpriteSheetLoader.sheet(named: Self.sheetName) {
+           let sheet = SpriteSheetLoader.sheet(named: "weather-\(type.rawValue)") {
             let rects = manifest.unitRects(of: info, sheetPixelSize: CGSize(width: sheet.width, height: sheet.height))
             if rects.isEmpty {
                 // swiftlint:disable:next redundant_discardable_let - 빌더 안에서는 `_ =`가 컴파일되지 않는다
