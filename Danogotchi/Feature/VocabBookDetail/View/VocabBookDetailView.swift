@@ -35,7 +35,20 @@ struct VocabBookDetailView: View {
             }
         }
         .overlay(alignment: .bottomTrailing) {
-            if store.isMyBook { VocabBookDetailAddButton(store: store) }
+            if store.isMyBook {
+                Button {
+                    store.send(.addButtonTapped)
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 22, weight: .semibold))
+                        .foregroundStyle(AppColor.onInverse)
+                        .frame(width: 48, height: 48)
+                        .background(AppColor.inverse, in: Circle())
+                }
+                .accessibilityIdentifier("bookDetail.add")
+                .padding(.trailing, AppSpacing.space20)
+                .padding(.bottom, AppSpacing.space24)
+            }
         }
         .navigationTitle(Text(verbatim: store.key.topic.title))
         .navigationBarTitleDisplayMode(.inline)

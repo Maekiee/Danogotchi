@@ -8,13 +8,54 @@ struct SearchThemeView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            SearchThemeHeader(store: store)
+            Text("배경 테마를 골라주세요")
+                .font(AppFont.screenTitle)
+                .foregroundStyle(AppColor.textPrimary)
+                .padding(.trailing, 44 + AppSpacing.space8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .trailing) {
+                    if store.mode == .onboarding {
+                        SearchThemeMyPhotoButton(store: store, minSize: 44)
+                            .imageScale(.large)
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    }
+                }
+                .padding(.top, AppSpacing.space16)
+                .padding(.horizontal, AppSpacing.space20)
             SearchThemeField(store: store)
                 .padding(.top, AppSpacing.space12)
                 .padding(.horizontal, AppSpacing.space16)
-            SearchThemeResults(store: store, loader: imageLoader)
-                .padding(.top, AppSpacing.space4)
-                .ignoresSafeArea(edges: .bottom)
+            WaterfallColumns(items: store.images, aspectRatio: \.aspectRatio) {
+                store.send(.endReached)
+            } cell: { image in
+                let isSelected = image.themeImageUrl == store.selectedThemeURL
+                Button {
+                    store.send(.imageTapped(image))
+                } label: {
+                    ThemeImageCell(item: image, isSelected: isSelected, loader: imageLoader)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("searchTheme.cell.\(image.id)")
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+            .id(store.query)
+            .allowsHitTesting(!store.isSaving)
+            .overlay {
+                if store.isEmptyResult {
+                    Text("검색 결과가 없습니다")
+                        .font(AppFont.footnote)
+                        .foregroundStyle(AppColor.textPrimary)
+                        .centeredLinesWhenEnlarged()
+                        .padding(.horizontal, AppSpacing.space20)
+                }
+                if store.isSaving {
+                    ProgressView()
+                        .controlSize(.large)
+                        .tint(AppColor.textPrimary)
+                }
+            }
+            .padding(.top, AppSpacing.space4)
+            .ignoresSafeArea(edges: .bottom)
         }
         .overlay(alignment: .bottom) {
             if store.selectedThemeURL != nil {

@@ -23,9 +23,26 @@ struct VocabBookDetailCard: View {
                 Spacer()
                 Group {
                     if isMyBook {
-                        VocabBookDetailMoreButton(title: item.cardTitle, action: onMore)
+                        Button(action: onMore) {
+                            Image(systemName: "ellipsis")
+                                .imageScale(.large)
+                                .foregroundStyle(AppColor.black)
+                                .frame(minHeight: 24)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("bookDetail.more.\(item.cardTitle)")
                     } else {
-                        VocabBookDetailSaveButton(title: item.cardTitle, isSaved: item.isSaved, action: onSave)
+                        Button(action: onSave) {
+                            Image(systemName: item.isSaved ? "bookmark.fill" : "bookmark")
+                                .imageScale(.large)
+                                .foregroundStyle(AppColor.black)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("bookDetail.save.\(item.cardTitle)")
+                        .accessibilityLabel("\(item.cardTitle) 저장")
+                        .accessibilityValue(item.isSaved ? "저장됨" : "저장 안 됨")
                     }
                 }
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -40,12 +57,32 @@ struct VocabBookDetailCard: View {
                     Text(verbatim: item.cardTitle)
                         .font(AppFont.title1)
                         .lineLimit(isAccessibilitySize ? nil : 2)
-                    VocabBookDetailSummary(subtitle: item.cardSubtitle, learningCount: item.learningCount)
-                        .font(AppFont.footnote)
+                    Group {
+                        if isAccessibilitySize {
+                            Text(verbatim: item.cardSubtitle)
+                            Text("\(item.learningCount)번 학습")
+                        } else {
+                            HStack(spacing: 0) {
+                                Text(verbatim: item.cardSubtitle)
+                                Text(" · \(item.learningCount)번 학습")
+                            }
+                            .lineLimit(1)
+                        }
+                    }
+                    .font(AppFont.footnote)
                 }
                 if !isAccessibilitySize { Spacer(minLength: 0) }
-                VocabBookDetailAccuracy(accuracy: item.accuracy)
-                    .layoutPriority(1)
+                let percent = Int(item.accuracy * 100)
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
+                    Text(verbatim: "\(percent)")
+                        .font(AppFont.largeDisplay)
+                    Text(verbatim: "%")
+                        .font(AppFont.scaled(.bold, size: 14, relativeTo: .footnote))
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: "\(percent)%"))
+                .accessibilityAddTraits(.isStaticText)
+                .layoutPriority(1)
             }
             .foregroundStyle(AppColor.black)
         }

@@ -10,12 +10,84 @@ struct ExploreVocabView: View {
 
     var body: some View {
         ZStack {
-            ExploreBackground(themeImage: themeImage)
+            AppColor.background
+                .overlay {
+                    if let themeImage {
+                        Image(decorative: themeImage, scale: 1)
+                            .resizable()
+                            .scaledToFill()
+                            .id(themeImage)
+                            .transition(.opacity)
+                    }
+                }
+                .clipped()
+                .ignoresSafeArea()
+                .animation(.easeInOut(duration: 0.3), value: themeImage)
             WordCardPager(ids: store.items.map(\.word.id)) { index in
-                ExploreWordCard(store: store, item: store.items[index])
+                let item = store.items[index]
+                CardBlurView(
+                    title: item.cardTitle,
+                    subtitle: item.cardSubtitle,
+                    learningCount: item.learningCount,
+                    progress: item.accuracy,
+                    isSpeaking: store.speakingText == item.cardTitle,
+                    isSaved: item.isSaved,
+                    showsSaveButton: item.word.isSaveable,
+                    onSpeakerTap: { store.send(.speakButtonTapped(item.cardTitle)) },
+                    onSaveTap: { store.send(.saveButtonTapped(item)) }
+                )
+                .padding(.horizontal, AppSpacing.space16)
+                .padding(.vertical, 128)
             }
             .accessibilityHidden(isCovered)
-            ExploreMenuButtons(store: store)
+            VStack {
+                HStack {
+                    CircularIconButton(systemName: "gearshape") { store.send(.menuButtonTapped(.setting)) }
+                        .accessibilityIdentifier("explore.setting")
+                    Spacer()
+                    CircularIconButton(systemName: "calendar") { store.send(.menuButtonTapped(.calendar)) }
+                        .accessibilityIdentifier("explore.studyStats")
+                }
+                Spacer()
+                HStack {
+                    CircularIconButton(systemName: "square.grid.2x2") { store.send(.menuButtonTapped(.library)) }
+                        .accessibilityIdentifier("explore.library")
+                    Spacer()
+                    CircularIconButton(assetNamed: "pet-icon") { store.send(.menuButtonTapped(.pet)) }
+                        .accessibilityIdentifier("explore.pet")
+                }
+                .overlay {
+                    Button {
+                        store.send(.startLearningButtonTapped)
+                    } label: {
+                        HStack(spacing: AppSpacing.space4) {
+                            Image(systemName: "graduationcap")
+                                .font(.system(size: 18, weight: .medium))
+                                .accessibilityHidden(true)
+                            Text("학습하기")
+                                .font(AppFont.label)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                        }
+                        .foregroundStyle(AppColor.white)
+                        .padding(.leading, AppSpacing.space12)
+                        .padding(.trailing, AppSpacing.space16)
+                        .frame(minHeight: AppSpacing.space24 * 2)
+                        .background(AppColor.black.opacity(0.25), in: Capsule())
+                        .background {
+                            Capsule()
+                                .fill(.regularMaterial)
+                                .environment(\.colorScheme, .dark)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("explore.startLearning")
+                }
+            }
+            .padding(.horizontal, AppSpacing.space20)
+            .padding(.top, AppSpacing.space8)
+            .padding(.bottom, AppSpacing.space20)
+            .ignoresSafeArea(.keyboard)
         }
         .onAppear {
             CrashReporter.screenDidAppear("ExploreVocabViewController")

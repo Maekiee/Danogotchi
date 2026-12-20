@@ -8,7 +8,34 @@ struct OnboardingInterestView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !dynamicTypeSize.isAccessibilitySize { OnboardingInterestHeader() }
-            OnboardingInterestTopics(store: store)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if dynamicTypeSize.isAccessibilitySize { OnboardingInterestHeader() }
+                    FlowLayout(spacing: AppSpacing.space8, lineSpacing: AppSpacing.space12) {
+                        ForEach(store.topics, id: \.self) { topic in
+                            let isSelected = topic == store.selectedTopic
+                            Button {
+                                store.send(.topicTapped(topic))
+                            } label: {
+                                InterestChip(topic: topic, isSelected: isSelected)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("interest.cell.\(topic.rawValue)")
+                            .accessibilityAddTraits(isSelected ? .isSelected : [])
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicators(.hidden)
+            .overlay {
+                if store.isLoading {
+                    ProgressView()
+                        .controlSize(.large)
+                        .tint(AppColor.textPrimary)
+                }
+            }
             Button(String(localized: "다음")) { store.send(.nextButtonTapped) }
                 .buttonStyle(.primaryFill)
                 .disabled(!store.isNextEnabled)

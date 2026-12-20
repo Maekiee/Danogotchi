@@ -3,28 +3,70 @@ import SwiftUI
 
 struct StudyStatsView: View {
     let store: StoreOf<StudyStatsFeature>
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: AppSpacing.space16) {
                 if let stats = store.stats, stats.totalAnswers > 0 {
-                    StudyStatsTotals(
-                        store: store,
-                        wordCount: stats.words.count,
-                        totalCorrect: stats.totalCorrect,
-                        totalAnswers: stats.totalAnswers
-                    )
+                    VStack(alignment: .trailing, spacing: AppSpacing.space8) {
+                        Button { store.send(.wordsTapped) } label: {
+                            Text("더보기 >")
+                                .font(AppFont.scaled(.label, relativeTo: .subheadline))
+                                .foregroundStyle(AppColor.textSecondary)
+                                .contentShape(Rectangle().inset(by: -14))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(store.loadStatus == .failed)
+                        .accessibilityLabel("누적 학습 단어 더보기")
+                        StudyStatsCard {
+                            let layout = dynamicTypeSize.isAccessibilitySize
+                                ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.space20))
+                                : AnyLayout(HStackLayout(alignment: .top, spacing: AppSpacing.space16))
+                            layout {
+                                StudyStatsSummary(
+                                    title: "누적 학습 단어", value: String(localized: "\(stats.words.count)개")
+                                )
+                                StudyStatsSummary(
+                                    title: "총 정답률",
+                                    value: StudyStatsStyle.percent(stats.totalCorrect, stats.totalAnswers)
+                                )
+                            }
+                        }
+                    }
                 }
 
                 switch store.loadStatus {
                 case .loading where store.stats == nil:
-                    StudyStatsLoadingPlaceholder()
+                    VStack(spacing: AppSpacing.space16) {
+                        ProgressView("학습 기록을 불러오고 있어요.").padding()
+                        ForEach(0..<3) { _ in
+                            RoundedRectangle(cornerRadius: AppRadius.radius16)
+                                .fill(AppColor.gray45.opacity(0.12)).frame(height: 150)
+                                .accessibilityHidden(true)
+                        }
+                    }.frame(maxWidth: .infinity)
                 case .failed:
-                    StudyStatsFailedCard(store: store)
+                    StudyStatsCard {
+                        Image(systemName: "exclamationmark.circle").font(.largeTitle)
+                        StudyStatsHeading(
+                            title: String(localized: "기록을 불러오지 못했어요"),
+                            subtitle: String(localized: "잠시 후 다시 시도해 주세요. 저장된 학습 기록은 그대로 남아 있어요.")
+                        )
+                        Button("다시 시도") { store.send(.refresh) }
+                            .buttonStyle(.borderedProminent).tint(AppColor.primary)
+                            .frame(minHeight: 44)
+                    }
                 case .idle, .loading:
                     if let stats = store.stats {
                         if stats.totalAnswers == 0 {
-                            StudyStatsEmptyCard()
+                            StudyStatsCard {
+                                Image(systemName: "book.closed").font(.largeTitle).foregroundStyle(AppColor.primary)
+                                StudyStatsHeading(
+                                    title: String(localized: "첫 학습을 기다리고 있어요"),
+                                    subtitle: String(localized: "퀴즈에서 답변을 저장하면 학습량과 정답률을 확인할 수 있어요.")
+                                )
+                            }
                         } else {
                             StudyStatsChartSection(title: "주제별 학습 비중") {
                                 StudyStatsDonutChart(categories: stats.topics, kind: .topic, selected: store.selectedTopic) {

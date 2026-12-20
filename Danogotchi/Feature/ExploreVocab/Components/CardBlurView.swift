@@ -14,16 +14,64 @@ struct CardBlurView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        let words = CardBlurWords(title: title, subtitle: subtitle)
-        let controls = CardBlurControls(
-            title: title,
-            isSpeaking: isSpeaking,
-            isSaved: isSaved,
-            showsSaveButton: showsSaveButton,
-            onSpeakerTap: onSpeakerTap,
-            onSaveTap: onSaveTap
-        )
-        let stats = CardBlurStats(learningCount: learningCount, progress: progress)
+        let words = VStack(spacing: 6) {
+            Text(title)
+                .font(AppFont.display)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+
+            Text(subtitle)
+                .font(AppFont.scaled(.medium, size: 18, relativeTo: .headline))
+        }
+        .foregroundStyle(.white)
+        .multilineTextAlignment(.center)
+        let controls = HStack {
+            if showsSaveButton {
+                Button {
+                    onSaveTap?()
+                } label: {
+                    Image(systemName: isSaved ? "bookmark.fill" : "bookmark")
+                        .font(.title3)
+                        .foregroundStyle(.white)
+                }
+                .accessibilityIdentifier("explore.save")
+                .accessibilityLabel("\(title) 저장")
+                .accessibilityValue(isSaved ? "저장됨" : "저장 안 됨")
+            }
+
+            Spacer()
+
+            Button {
+                onSpeakerTap?()
+            } label: {
+                Image(systemName: "speaker.wave.2")
+                    .font(.title3)
+                    .foregroundStyle(isSpeaking ? AppColor.black : .white)
+                    .background(
+                        Circle()
+                            .fill(.white)
+                            .frame(width: 36, height: 36)
+                            .opacity(isSpeaking ? 1 : 0)
+                    )
+            }
+            .accessibilityIdentifier("explore.speak")
+            .accessibilityLabel("\(title) 발음")
+            .accessibilityValue(isSpeaking ? "발음 중" : "대기")
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        let stats = HStack(alignment: .bottom) {
+            Text("\(learningCount)번 학습")
+                .font(AppFont.footnote)
+
+            Spacer(minLength: AppSpacing.space8)
+
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                Text("\(Int(progress * 100))")
+                    .font(AppFont.largeDisplay)
+                Text("%")
+                    .font(AppFont.scaled(.bold, size: 14, relativeTo: .footnote))
+            }
+        }
+        .foregroundStyle(.white)
         Group {
             if dynamicTypeSize.isAccessibilitySize {
                 let stacked = VStack(spacing: AppSpacing.space12) {

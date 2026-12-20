@@ -24,11 +24,40 @@ struct CalendarHeatmap: View {
     var body: some View {
         let weeks = weeks
         let selected = store.selectedDate
+        let cal = calendar.calendar
+        let symbols = CalendarStyle.weekdaySymbols(cal)
+        let monthFormatter = CalendarStyle.formatter("MMM", calendar: cal)
+        let firsts = weeks.enumerated().compactMap { column, week -> (column: Int, date: Date)? in
+            week.compactMap(\.self).first { cal.component(.day, from: $0) == 1 }.map { (column, $0) }
+        }
         HStack(alignment: .top, spacing: AppSpacing.space4) {
-            CalendarHeatmapWeekdayLabels(calendar: calendar.calendar)
+            VStack(alignment: .leading, spacing: CalendarStyle.heatmapGap) {
+                ForEach(0..<7, id: \.self) { row in
+                    Text(row % 2 == 1 && symbols.count == 7 ? symbols[row] : "")
+                        .frame(height: CalendarStyle.heatmapCell)
+                }
+            }
+            .font(AppFont.scaled(.caption, relativeTo: .caption))
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .foregroundStyle(AppColor.textSecondary)
+            .frame(minWidth: 16, alignment: .leading)
+            .padding(.top, CalendarStyle.heatmapCell + AppSpacing.space4)
             ScrollView(.horizontal, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: AppSpacing.space4) {
-                    CalendarHeatmapMonthLabels(weeks: weeks, calendar: calendar.calendar)
+                    ZStack(alignment: .topLeading) {
+                        ForEach(firsts, id: \.date) { first in
+                            Text(monthFormatter.string(from: first.date))
+                                .fixedSize()
+                                .padding(
+                                    .leading,
+                                    CGFloat(first.column) * (CalendarStyle.heatmapCell + CalendarStyle.heatmapGap)
+                                )
+                        }
+                    }
+                    .frame(height: CalendarStyle.heatmapCell, alignment: .topLeading)
+                    .font(AppFont.scaled(.caption, relativeTo: .caption))
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .foregroundStyle(AppColor.textSecondary)
                     HStack(spacing: CalendarStyle.heatmapGap) {
                         ForEach(weeks, id: \.self) { week in
                             VStack(spacing: CalendarStyle.heatmapGap) {
