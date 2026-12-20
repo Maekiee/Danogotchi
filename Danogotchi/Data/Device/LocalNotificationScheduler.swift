@@ -24,7 +24,7 @@ final class LocalNotificationScheduler: LocalNotificationScheduling {
 
             UNUserNotificationCenter.current().add(request) { error in
                 if let error {
-                    AppLogger.push.error("로컬 알림 예약 실패: \(String(describing: error), privacy: .public)")
+                    AppLogger.push.failure("로컬 알림 예약 실패", error)
                     CrashReporter.record(error)
                 }
             }

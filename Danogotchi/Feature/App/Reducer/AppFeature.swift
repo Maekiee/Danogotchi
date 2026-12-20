@@ -58,7 +58,7 @@ struct AppFeature {
                 return .none
 
             case let .startResponse(.failure(error)):
-                AppLogger.database.error("앱 시작 데이터 준비 실패: \(String(describing: error), privacy: .public)")
+                AppLogger.database.failure("앱 시작 데이터 준비 실패", error)
                 client.reportError(error)
                 state.phase = .failed
                 state.alert = .startFailed

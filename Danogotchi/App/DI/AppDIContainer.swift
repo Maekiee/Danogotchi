@@ -52,7 +52,7 @@ final class AppDIContainer {
             let pet = try dependencies.petRepository.readPet()
             CrashReporter.setValue(CrashContext.petStage(pet, now: Date()), for: .petStage)
         } catch {
-            AppLogger.database.error("크래시 맥락 읽기 실패: \(String(describing: error), privacy: .public)")
+            AppLogger.database.failure("크래시 맥락 읽기 실패", error)
         }
     }
 

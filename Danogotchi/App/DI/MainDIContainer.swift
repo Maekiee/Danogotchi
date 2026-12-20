@@ -50,7 +50,7 @@ final class MainDIContainer {
             observeThemeUseCase: DefaultObserveThemeUseCase(
                 themeImageRepository: dependencies.makeThemeImageRepository(),
                 onRestoreFailed: { error in
-                    AppLogger.network.error("테마 이미지 복구 실패: \(String(describing: CrashReporter.sanitized(error)), privacy: .public)")
+                    AppLogger.network.failure("테마 이미지 복구 실패", error)
                 }
             ),
             speechSynthesizer: dependencies.speechSynthesizer,
@@ -66,7 +66,7 @@ final class MainDIContainer {
             revivePetUseCase: DefaultRevivePetUseCase(petRepository: petRepository, analytics: analytics),
             makeFetchCurrentWeatherUseCase: { self.makeFetchCurrentWeatherUseCase() },
             reportError: { error in
-                AppLogger.network.error("현재 날씨 조회 실패: \(String(describing: CrashReporter.sanitized(error)), privacy: .public)")
+                AppLogger.network.failure("현재 날씨 조회 실패", error)
                 reportError(error)
             }
         )
@@ -74,7 +74,7 @@ final class MainDIContainer {
         values.calendarClient = CalendarClient(
             fetch: { try await calendarUseCase.execute(now: Date(), calendar: .current) },
             reportError: { error in
-                AppLogger.database.error("캘린더 조회 실패: \(String(describing: error), privacy: .public)")
+                AppLogger.database.failure("캘린더 조회 실패", error)
                 reportError(error)
             }
         )
@@ -84,7 +84,7 @@ final class MainDIContainer {
         values.studyStatsClient = StudyStatsClient(
             fetch: { try await statsUseCase.execute(now: Date()) },
             reportError: { error in
-                AppLogger.database.error("학습 통계 조회 실패: \(String(describing: error), privacy: .public)")
+                AppLogger.database.failure("학습 통계 조회 실패", error)
                 reportError(error)
             }
         )
