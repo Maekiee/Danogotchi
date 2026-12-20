@@ -5,11 +5,17 @@ struct StudyStatsWordDetailView: View {
 
     var body: some View {
         ScrollView {
-            StudyStatsWordCard(word: word)
-                .accessibilityIdentifier("studyStats.detailCard")
-                .padding(AppSpacing.space20)
+            WordAccuracyCard(
+                partTitle: StudyStatsStyle.partTitle(word.snapshot.partOfSpeechSnapshot),
+                countText: "정답 \(word.correct) / \(word.total)회",
+                word: word.snapshot.wordSnapshot,
+                meaning: word.snapshot.meaningSnapshot,
+                percent: word.accuracyPercent
+            )
+            .accessibilityIdentifier("studyStats.detailCard")
+            .padding(AppSpacing.space20)
         }
-        .font(AppFont.scaled(.body))
+        .font(AppFont.body)
         .foregroundStyle(AppColor.textPrimary)
         .background(AppColor.background.ignoresSafeArea())
         .accessibilityIdentifier("studyStats.wordDetail")

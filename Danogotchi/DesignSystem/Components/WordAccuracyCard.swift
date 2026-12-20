@@ -1,33 +1,37 @@
 import SwiftUI
 
-/// 단어 학습 카드 UI
-struct StudyStatsWordCard: View {
-    let word: VocabStats
+/// 단어와 정답률을 보여 주는 학습 카드
+struct WordAccuracyCard: View {
+    let partTitle: String
+    let countText: LocalizedStringKey
+    let word: String
+    let meaning: String
+    let percent: Int
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: AppSpacing.space8) {
-                Text(StudyStatsStyle.partTitle(word.snapshot.partOfSpeechSnapshot))
-                    .font(AppFont.scaled(.label, relativeTo: .subheadline))
+                Text(partTitle)
+                    .font(AppFont.label)
                     .padding(.horizontal, AppSpacing.space12)
                     .frame(minHeight: 24)
-                    .overlay(Capsule().stroke(.black, lineWidth: AppBorder.regular))
+                    .overlay(Capsule().strokeBorder(.black, lineWidth: AppBorder.regular))
                 Spacer(minLength: AppSpacing.space8)
-                Text("정답 \(word.correct) / \(word.total)회")
-                    .font(AppFont.scaled(.footnote, relativeTo: .footnote))
+                Text(countText)
+                    .font(AppFont.footnote)
                     .multilineTextAlignment(.trailing)
             }
             Spacer(minLength: AppSpacing.space24)
             HStack(alignment: .bottom, spacing: AppSpacing.space12) {
                 VStack(alignment: .leading, spacing: AppSpacing.space4) {
-                    Text(word.snapshot.wordSnapshot)
-                        .font(AppFont.scaled(.title1, relativeTo: .title))
-                    Text(word.snapshot.meaningSnapshot)
-                        .font(AppFont.scaled(.footnote, relativeTo: .footnote))
+                    Text(word)
+                        .font(AppFont.title1)
+                    Text(meaning)
+                        .font(AppFont.footnote)
                 }
                 Spacer(minLength: AppSpacing.space8)
-                Text("\(word.accuracyPercent)%")
-                    .font(AppFont.scaled(.largeDisplay, relativeTo: .largeTitle))
+                Text("\(percent)%")
+                    .font(AppFont.largeDisplay)
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -36,7 +40,7 @@ struct StudyStatsWordCard: View {
         .frame(maxWidth: .infinity, minHeight: 132, alignment: .leading)
         .padding(18)
         .foregroundStyle(.black)
-        .background(AppColor.pastel(for: word.snapshot.wordSnapshot))
+        .background(AppColor.pastel(for: word))
         .clipShape(RoundedRectangle(cornerRadius: AppRadius.radius20))
         .accessibilityElement(children: .combine)
     }

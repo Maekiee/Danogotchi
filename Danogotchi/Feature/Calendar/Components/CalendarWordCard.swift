@@ -7,7 +7,7 @@ struct CalendarWordCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(CalendarStyle.partTitle(word.snapshot.partOfSpeechSnapshot))
-                .font(AppFont.scaled(.label, relativeTo: .subheadline))
+                .font(AppFont.label)
                 .padding(.horizontal, AppSpacing.space12)
                 .frame(minHeight: 24)
                 .overlay(Capsule().strokeBorder(AppColor.black, lineWidth: AppBorder.regular))
@@ -15,14 +15,14 @@ struct CalendarWordCard: View {
             HStack(alignment: .bottom, spacing: AppSpacing.space8) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(word.snapshot.wordSnapshot)
-                        .font(AppFont.scaled(.title1, relativeTo: .title))
+                        .font(AppFont.title1)
                         .lineLimit(2)
                     Text("\(word.snapshot.meaningSnapshot) · \(word.total)번 학습")
-                        .font(AppFont.scaled(.footnote, relativeTo: .footnote))
+                        .font(AppFont.footnote)
                 }
                 Spacer(minLength: 0)
-                (Text("\(CalendarStyle.percentValue(word.correct, word.total))")
-                    .font(AppFont.scaled(.largeDisplay, relativeTo: .largeTitle))
+                (Text("\(word.accuracyPercent)")
+                    .font(AppFont.largeDisplay)
                     + Text(verbatim: "%").font(AppFont.scaled(.bold, size: 14, relativeTo: .footnote)))
                     .monospacedDigit()
                     .fixedSize()

@@ -28,7 +28,7 @@ struct StudyStatsWordListView: View {
                         Image(systemName: "arrow.up.arrow.down").accessibilityHidden(true)
                         Text([title(order), part.map(title)].compactMap(\.self).joined(separator: " · "))
                     }
-                    .font(AppFont.scaled(.label, relativeTo: .subheadline))
+                    .font(AppFont.label)
                     .foregroundStyle(AppColor.textPrimary)
                     .padding(.horizontal, AppSpacing.space16)
                     .frame(minHeight: 44)
@@ -38,7 +38,13 @@ struct StudyStatsWordListView: View {
                 .accessibilityIdentifier("studyStats.sort")
                 ForEach(sortedWords) { word in
                     Button { onSelect(word) } label: {
-                        StudyStatsWordCard(word: word)
+                        WordAccuracyCard(
+                            partTitle: StudyStatsStyle.partTitle(word.snapshot.partOfSpeechSnapshot),
+                            countText: "정답 \(word.correct) / \(word.total)회",
+                            word: word.snapshot.wordSnapshot,
+                            meaning: word.snapshot.meaningSnapshot,
+                            percent: word.accuracyPercent
+                        )
                     }
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .combine)
@@ -54,7 +60,7 @@ struct StudyStatsWordListView: View {
                     .allowsHitTesting(false)
             }
         }
-        .font(AppFont.scaled(.body))
+        .font(AppFont.body)
         .foregroundStyle(AppColor.textPrimary)
         .background(AppColor.background.ignoresSafeArea())
         .navigationTitle("학습한 단어")
