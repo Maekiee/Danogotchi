@@ -19,7 +19,6 @@ final class CrashReporterTests {
         #expect(sanitized.userInfo[CrashReporter.InfoKey.underlyingCode] as? Int == URLError.timedOut.rawValue)
         let underlying = try #require(sanitized.userInfo[NSUnderlyingErrorKey] as? NSError)
         #expect(underlying.userInfo.isEmpty, "원인 에러는 domain/code만 남긴다")
-        // SDK는 값을 description째 보낸다 — 보내는 문자열 어디에도 URL이 없어야 한다
         for value in sanitized.userInfo.values {
             #expect(!String(describing: value).contains("SECRET"))
             #expect(!String(describing: value).contains("lat="))

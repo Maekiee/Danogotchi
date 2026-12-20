@@ -48,7 +48,6 @@ struct LibraryFlowFeature {
 
             case let .path(.element(id, .addVocab(.delegate(.editCompleted)))):
                 state.path.pop(from: id)
-                // 돌아간 상세 화면이 토스트를 보여 준다
                 if let detailID = state.path.ids.last {
                     state.path[id: detailID, case: \.bookDetail]?.toast = String(localized: "단어가 수정 되었습니다.")
                 }

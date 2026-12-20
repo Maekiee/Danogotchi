@@ -78,7 +78,6 @@ final class OnboardingFlowFeatureTests {
         await store.send(.photoTheme(.presented(.delegate(.close)))) {
             $0.photoTheme = nil
         }
-        // 저장하지 않고 닫으면 다음 화면으로 가지 않는다
         await store.send(.photoThemeDismissed)
         #expect(store.state.path.count == 1)
     }
@@ -104,7 +103,6 @@ final class OnboardingFlowFeatureTests {
     }
 
     @Test func selectedEggPushesPetNameAndFinishedNameCompletes() async throws {
-        // 테마를 이미 골라 알 선택이 첫 화면인 경우
         let store = makeStore(hasSelectedTheme: true)
         await store.send(.root(.eggSelection(.delegate(.selected(.sprout))))) {
             $0.path.append(.petName(OnboardingPetNameFeature.State(petType: .sprout)))

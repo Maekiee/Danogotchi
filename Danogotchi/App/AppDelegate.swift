@@ -5,9 +5,7 @@ import OSLog
 import UIKit
 
 class AppDelegate: UIResponder, UIApplicationDelegate {
-    /// UI 테스트 초기화 뒤에 만들어야 해서 didFinishLaunching에서 처음 읽는다
     private(set) lazy var container = AppDIContainer()
-    /// 클라이언트를 넣은 뒤, 루트 화면이 처음 읽을 때 만든다
     private(set) lazy var store = Store(initialState: AppFeature.State()) { AppFeature() }
 
     func application(
@@ -31,7 +29,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         let authOptions: UNAuthorizationOptions = [.alert, .badge, .sound]
         UNUserNotificationCenter.current().requestAuthorization(
             options: authOptions,
-            // 시스템이 메인 밖에서 부르므로 @Sendable이 없으면 실행 중 격리 검사에 걸림
             completionHandler: { @Sendable _, _ in }
         )
         
@@ -71,7 +68,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             UITestingSupport.seedThemeSelectedIfRequested(container: container)
             UITestingSupport.seedSolidThemeIfRequested(container: container)
         #endif
-        // 창이 보이기 전에 정해 두면 첫 그리기부터 저장한 모드다
         container.makeAppearanceModeUseCase().applySaved()
     }
 }

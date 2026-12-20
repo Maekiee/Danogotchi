@@ -4,7 +4,6 @@ import CoreGraphics
 struct PhotoThemeCrop: Equatable {
     let rect: CGRect
 
-    /// 유한하지 않거나 면적이 없거나 원본과 겹치지 않으면 nil
     init?(_ rect: CGRect) {
         guard [rect.origin.x, rect.origin.y, rect.size.width, rect.size.height,
                rect.maxX, rect.maxY].allSatisfy(\.isFinite),

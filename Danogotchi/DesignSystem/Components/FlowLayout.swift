@@ -28,7 +28,6 @@ struct FlowLayout: Layout {
         var origin = CGPoint.zero
         var lineHeight: CGFloat = 0
         for size in sizes {
-            // 줄의 첫 항목은 폭을 넘어도 그 줄에 둔다
             if origin.x > 0, origin.x + size.width > maxWidth {
                 origin = CGPoint(x: 0, y: origin.y + lineHeight + lineSpacing)
                 lineHeight = 0

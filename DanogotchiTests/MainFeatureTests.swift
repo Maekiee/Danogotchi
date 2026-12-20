@@ -12,7 +12,6 @@ final class MainFeatureTests {
         await store.send(.explore(.delegate(.menuTapped(.library)))) {
             $0.destination = .library(LibraryFlowFeature.State())
         }
-        // 이미 띄운 것이 있으면 다시 띄우지 않는다
         await store.send(.explore(.delegate(.menuTapped(.setting))))
         await close(store, .library(.delegate(.close)))
 
@@ -59,7 +58,6 @@ final class MainFeatureTests {
         TestStore(initialState: MainFeature.State()) {
             MainFeature()
         } withDependencies: {
-            // 기대하는 퀴즈 State를 테스트에서 똑같이 만들 수 있게 고정한다
             fixQuizDependencies(&$0, uuid: .constant(UUID(0)))
             $0.withRandomNumberGenerator = WithRandomNumberGenerator(FixedRandomNumberGenerator())
             $0.exploreVocabClient.fetchActive = { [refreshCount] in

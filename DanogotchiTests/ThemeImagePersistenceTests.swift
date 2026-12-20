@@ -271,7 +271,6 @@ final class ThemeImagePersistenceTests {
         defer { fixture.cleanup() }
         try FileManager.default.removeItem(at: fixture.previousFile)
         let saved = TestExpectation(description: "observation stays active after failed recovery")
-        // 두 포맷이 모두 실패해야 한 번만 보고된다 — 포맷별 중간 실패는 UseCase 밖으로 나오지 않는다
         let reported = TestExpectation(description: "failed recovery is reported once")
         var reportedErrors: [Error] = []
         let useCase = DefaultObserveThemeUseCase(
@@ -336,7 +335,6 @@ final class ThemeImagePersistenceTests {
         #expect(["heic", "jpg"].contains(file.pathExtension))
         #expect(file != fixture.previousFile)
         #expect(!FileManager.default.fileExists(atPath: fixture.previousFile.path))
-        // 로컬 사진은 복구할 원본이 없으므로 URL을 비운다
         #expect(fixture.userInfo.currentThemeUrl == nil)
         let urls = await fixture.api.urls
         #expect(urls.isEmpty, "사진첩 저장은 네트워크를 쓰지 않는다")
@@ -409,7 +407,6 @@ final class ThemeImagePersistenceTests {
     @Test func unrenderableCropKeepsPreviousBytesAndSelection() async throws {
         let fixture = try Fixture(responses: [])
         defer { fixture.cleanup() }
-        // 저장할 수 없는 영역은 PhotoThemeCrop이 막으므로, 캔버스를 만들 수 없는 크기로 확인한다
         let unbounded = try #require(PhotoThemeCrop(CGRect(x: 0, y: 0, width: CGFloat.greatestFiniteMagnitude,
                                                            height: CGFloat.greatestFiniteMagnitude)))
         do {
@@ -429,9 +426,7 @@ final class ThemeImagePersistenceTests {
         do {
             try await fixture.repository.replace(imageData: imageData(color: .blue), crop: fullCrop())
             Issue.record("A failed file write must not replace the stored image")
-        } catch {
-            // 어떤 실패든 기존 배경과 복구 정보가 남아 있어야 한다
-        }
+        } catch {}
         try assertPreviousImage(fixture)
     }
 

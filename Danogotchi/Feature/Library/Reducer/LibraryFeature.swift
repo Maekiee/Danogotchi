@@ -7,7 +7,6 @@ struct LibraryFeature {
     @ObservableState
     struct State: Equatable {
         var books: [VocabBookCardInfo] = []
-        /// nil이면 서버 목록을 아직 받지 못함
         var remoteBooks: [RemoteVocabBook]?
         var isFetchingRemoteBooks = false
         @Presents var alert: AlertState<Never>?
@@ -41,7 +40,6 @@ struct LibraryFeature {
         Reduce { state, action in
             switch action {
             case .appeared:
-                // 구독은 여기서 바로 시작해 직후의 변경을 놓치지 않는다
                 let changes = client.activeBookChanges()
                 var effects = [
                     reload(state),
@@ -52,7 +50,6 @@ struct LibraryFeature {
                     }
                     .cancellable(id: CancelID.activeBookChanges, cancelInFlight: true)
                 ]
-                // 받는 중이거나 이미 받았으면 서버 목록을 다시 읽지 않는다
                 if state.remoteBooks == nil, !state.isFetchingRemoteBooks {
                     state.isFetchingRemoteBooks = true
                     effects.append(.run { [client] send in
@@ -101,7 +98,6 @@ struct LibraryFeature {
         .run { [client, remoteBooks = state.remoteBooks ?? []] send in
             await send(.booksResponse(Result { try await client.fetchBooks(remoteBooks) }))
         }
-        // 서버 목록이 오기 전에 시작한 읽기가 뒤늦게 덮어쓰지 않게 한다
         .cancellable(id: CancelID.reload, cancelInFlight: true)
     }
 }

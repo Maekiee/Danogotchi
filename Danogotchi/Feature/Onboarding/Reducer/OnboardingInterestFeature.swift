@@ -5,7 +5,6 @@ import Foundation
 struct OnboardingInterestFeature {
     @ObservableState
     struct State: Equatable {
-        /// 나의 단어장은 고르는 주제가 아니다
         let topics = BookTopic.allCases.filter { $0 != .myBook }
         var selectedTopic: BookTopic?
         var isLoading = false
@@ -33,7 +32,6 @@ struct OnboardingInterestFeature {
         Reduce { state, action in
             switch action {
             case let .topicTapped(topic):
-                // 받는 중에는 주제를 바꾸지 못한다
                 guard !state.isLoading else { return .none }
                 state.selectedTopic = topic
                 return .none

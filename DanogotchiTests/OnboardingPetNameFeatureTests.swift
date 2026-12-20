@@ -27,7 +27,6 @@ final class OnboardingPetNameFeatureTests {
         #expect(tooLong.errorMessage == tooLongMessage)
         #expect(!tooLong.isDoneEnabled)
 
-        // 상한으로 줄이면 안내가 사라지고 버튼이 열린다
         let limit = makeState(name: String(repeating: "가", count: maxLength))
         #expect(limit.errorMessage == nil)
         #expect(limit.isDoneEnabled)
@@ -71,7 +70,6 @@ final class OnboardingPetNameFeatureTests {
 
     @Test func innerWhitespaceIsKeptAndCounted() async throws {
         let (store, environment) = makeStore()
-        // 9글자 + 공백 2개 = 11자라 상한을 넘는다
         await store.send(.binding(.set(\.name, "가 나 다라마바사아자"))) {
             $0.name = "가 나 다라마바사아자"
         }

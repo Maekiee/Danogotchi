@@ -120,15 +120,12 @@ final class SearchThemeFeatureTests {
         await fixture.submit("old")
         await fulfillment(of: [fixture.requests[1]], timeout: 2)
         await fixture.submit("latest")
-        // 같은 검색어의 중복 요청 방지
         await fixture.store.send(.binding(.set(\.searchText, "latest")))
         await fixture.store.send(.searchSubmitted)
         await fulfillment(of: [fixture.requests[2]], timeout: 2)
         await fixture.receive(2, ["latest"], total: 1)
 
-        // 취소된 요청은 늦게 끝나도 화면을 바꾸지 않는다
         await fixture.search.complete(0, with: .success(photos(["library"], total: 1)))
-        // ApiClient가 취소 에러를 감싸더라도 무시해야 한다
         await fixture.search.complete(1, with: .failure(NetworkError.unknown(URLError(.cancelled))))
         await fixture.settle()
         #expect(fixture.state.images.map(\.id) == ["latest"])
@@ -208,7 +205,6 @@ final class SearchThemeFeatureTests {
         }
         await fulfillment(of: [fixture.requests[3]], timeout: 2)
 
-        // 취소된 이전 쪽은 늦게 와도 목록에 붙지 않는다
         await fixture.search.complete(1, with: .success(photos(["old page"], total: 2)))
         await fixture.settle()
         #expect(fixture.state.images.map(\.id) == ["new"])
@@ -236,7 +232,6 @@ final class SearchThemeFeatureTests {
         store?.send(.appeared)
         await fulfillment(of: [request], timeout: 2)
 
-        // 화면이 닫혀 Store가 해제되면 요청이 취소된다 — effect가 막 시작한 때에는 한 박자 늦게 닿는다
         store = nil
         let deadline = Date().addingTimeInterval(2)
         while await search.cancelledCalls.isEmpty, Date() < deadline {
@@ -244,7 +239,6 @@ final class SearchThemeFeatureTests {
         }
         let cancelled = await search.cancelledCalls
         #expect(cancelled == [0])
-        // 그 뒤에 온 응답은 보고하지 않는다
         await search.complete(0, with: .failure(URLError(.timedOut)))
         try? await Task.sleep(nanoseconds: 100_000_000)
         #expect(reportCount.value == 0)
@@ -260,7 +254,6 @@ final class SearchThemeFeatureTests {
         await fixture.store.send(.imageTapped(image)) {
             $0.selectedThemeURL = self.image.themeImageUrl
         }
-        // 같은 사진을 다시 누르면 선택이 풀린다
         await fixture.store.send(.imageTapped(image)) {
             $0.selectedThemeURL = nil
         }
@@ -339,7 +332,6 @@ final class SearchThemeFeatureTests {
         store?.send(.submitButtonTapped)
         await fulfillment(of: [started], timeout: 2)
 
-        // 화면이 닫혀 Store가 해제된 뒤 저장이 실패로 끝난다
         store = nil
         save.complete(.failure(URLError(.cancelled)))
         try? await Task.sleep(nanoseconds: 200_000_000)

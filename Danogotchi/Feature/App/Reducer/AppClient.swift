@@ -10,7 +10,6 @@ struct AppClient: Sendable {
         case main
     }
 
-    /// 데이터 준비 → 학습 알림 재예약 → 온보딩 완료 확인
     var start: @MainActor @Sendable () throws -> Entry
     var reportError: @Sendable (Error) -> Void
 }

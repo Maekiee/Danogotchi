@@ -15,7 +15,6 @@ final class OnboardingDIContainer {
     func installLiveClients(into values: inout DependencyValues) {
         values.onboardingClient = .live(
             selectInterestUseCase: DefaultSelectInterestUseCase(
-                // 온보딩에서는 vocab_book_toggled를 보내지 않음, interest_selected만 기록
                 setActiveBookUseCase: dependencies.makeSetActiveBookUseCase(analytics: NoopAnalyticsTracker()),
                 vocabBookRepository: dependencies.vocabBookRepository,
                 analytics: dependencies.analytics

@@ -30,10 +30,8 @@ struct DefaultAppEnvProvider: AppEnvProvider {
         return version.patchVersion == 0 ? text : "\(text).\(version.patchVersion)"
     }
 
-    /// "iPhone18,3" 같은 기기 식별자
     private static var machineIdentifier: String {
         #if targetEnvironment(simulator)
-            // 시뮬레이터의 uname은 Mac의 arm64를 줌
             return ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? "Simulator"
         #else
             var info = utsname()

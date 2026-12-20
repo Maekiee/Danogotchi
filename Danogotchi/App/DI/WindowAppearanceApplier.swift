@@ -25,8 +25,8 @@ final class WindowAppearanceApplier: NSObject, AppearanceApplying {
     }
 }
 
-private extension AppearanceMode {
-    var userInterfaceStyle: UIUserInterfaceStyle {
+extension AppearanceMode {
+    fileprivate var userInterfaceStyle: UIUserInterfaceStyle {
         switch self {
         case .system: .unspecified
         case .light: .light

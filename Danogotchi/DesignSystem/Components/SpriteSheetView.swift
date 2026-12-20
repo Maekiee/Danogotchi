@@ -2,20 +2,16 @@ import SwiftUI
 
 /// 시트에서 칸을 잘라 재생 순서대로 보여 준다. 칸 사이는 보간하지 않는다
 struct SpriteSheetView: View {
-    /// 바뀌면 처음부터 다시 재생한다
     let key: String
     let sheet: CGImage
-    /// 재생 순서대로 놓은 유닛 사각형
     let frames: [CGRect]
     let fps: Double
     let loops: Bool
-    /// true면 비율을 무시하고 영역을 채운다
     var stretches = false
 
     @State private var animation: SpriteAnimation?
 
     var body: some View {
-        // 틱마다 새 CGImage를 만들지 않도록 body에서 한 번만 자른다
         let images = frames.compactMap(crop)
         if images.count > 1, fps > 0 {
             TimelineView(.animation(minimumInterval: 1 / fps)) { context in
@@ -41,7 +37,8 @@ struct SpriteSheetView: View {
         ))
     }
 
-    @ViewBuilder private func image(of frame: CGImage) -> some View {
+    // swiftlint:disable:next swiftui_view_helper - 한 body의 재생·정지 두 갈래에서 쓰는 같은 칸 그리기
+    @ContentBuilder private func image(of frame: CGImage) -> some View {
         let image = Image(decorative: frame, scale: 1).interpolation(.none).resizable()
         if stretches {
             image

@@ -27,7 +27,6 @@ final class PetTests {
 
         #expect(maxed.isMaxLevel)
         #expect(!maxed.canLevelUp)
-        // 더 채울 곳이 없으므로 게이지는 항상 가득 찬 것으로 본다
         #expect(abs(maxed.levelProgress - 1) <= 0.001)
     }
 

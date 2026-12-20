@@ -14,7 +14,6 @@ struct StudyStatsFlowFeature {
     /// 시트로 띄우는 단어 상세
     struct WordDetail: Equatable, Identifiable {
         let word: VocabStats
-        /// 캘린더에서 열면 그날 풀이만 보여 준다
         let isDaily: Bool
 
         var id: UUID { word.id }
@@ -31,9 +30,7 @@ struct StudyStatsFlowFeature {
         case calendar(CalendarFeature.Action)
         case path(StackActionOf<Path>)
         case binding(BindingAction<State>)
-        /// 학습한 단어 목록에서 단어를 누름
         case wordTapped(VocabStats)
-        /// 학습한 단어 목록의 닫기
         case closeButtonTapped
         case delegate(Delegate)
 
@@ -55,7 +52,6 @@ struct StudyStatsFlowFeature {
                  let .path(.element(_, .stats(.delegate(.navigate(destination))))):
                 let wasCalendarOnTop = state.path.isEmpty
                 show(destination, in: &state)
-                // 캘린더가 가려지면 읽던 것을 멈춘다. 닫히는 화면은 TCA가 effect를 취소하므로 View는 알리지 않는다
                 return wasCalendarOnTop && !state.path.isEmpty ? .send(.calendar(.disappeared)) : .none
 
             case let .wordTapped(word):

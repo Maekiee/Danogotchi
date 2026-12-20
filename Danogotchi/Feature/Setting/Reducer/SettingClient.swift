@@ -6,13 +6,10 @@ import MessageUI
 struct SettingClient {
     var appVersion: @Sendable () -> String = { "" }
     var isReminderEnabled: @Sendable () -> Bool = { false }
-    /// 학습 기록을 viewContext로 읽으므로 메인에서 실행
     var setReminderEnabled: @MainActor @Sendable (_ isEnabled: Bool) throws -> Void
     var appearanceMode: @Sendable () -> AppearanceMode = { .system }
-    /// 창에 바로 적용하므로 메인에서 실행
     var setAppearanceMode: @MainActor @Sendable (_ mode: AppearanceMode) -> Void
     var canSendMail: @MainActor @Sendable () -> Bool = { false }
-    /// 문의 메일 본문
     var mailBody: @Sendable () -> String = { "" }
     var reportError: @Sendable (Error) -> Void
 }

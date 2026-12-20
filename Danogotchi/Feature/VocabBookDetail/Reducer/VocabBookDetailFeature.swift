@@ -8,17 +8,13 @@ struct VocabBookDetailFeature {
         let key: VocabBookKey
         var words: [VocabDisplayInfo] = []
         var isActive = false
-        /// 받은 단어장은 단어 읽기를 기다리지 않고 학습중을 바꾼다
         var isDownloaded = false
         var isLoadingWords = false
-        /// 학습중 켜기·끄기를 처리하는 중
         var isChangingActive = false
-        /// 단어 읽기가 끝난 뒤 적용할 학습중 값
         var pendingActive: Bool?
         var toast: String?
         @Presents var alert: AlertState<Never>?
         @Presents var menu: ConfirmationDialogState<Action.Menu>?
-        /// 메뉴를 연 단어, 그 카드에서 메뉴가 뜬다
         var menuVocabID: Vocab.ID?
 
         var isMyBook: Bool { key.topic == .myBook }
@@ -95,7 +91,6 @@ struct VocabBookDetailFeature {
             case .startLearningTapped:
                 guard !state.isChangingActive else { return .none }
                 state.isChangingActive = true
-                // 읽는 중인 단어를 기다려 서버를 다시 읽지 않는다
                 guard !state.isLoadingWords || state.isDownloaded else {
                     state.pendingActive = !state.isActive
                     return .none
@@ -125,7 +120,6 @@ struct VocabBookDetailFeature {
                 return .none
 
             case let .moreTapped(vocab):
-                // 다시 읽는 동안 보이는 옛 단어로 수정 폼을 열지 않는다
                 guard !state.isLoadingWords else { return .none }
                 state.menu = .wordMenu(for: vocab)
                 state.menuVocabID = vocab.id
@@ -179,8 +173,8 @@ struct VocabBookDetailFeature {
     }
 }
 
-private extension AlertState where Action == Never {
-    static var activeChangeFailure: Self {
+extension AlertState where Action == Never {
+    fileprivate static var activeChangeFailure: Self {
         .notice(TextState("단어장 상태를 변경하거나 불러오지 못했어요. 다시 시도해주세요."))
     }
 }

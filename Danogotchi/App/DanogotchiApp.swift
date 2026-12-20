@@ -12,26 +12,13 @@ struct DanogotchiApp: App {
                     if let store = UITestingSupport.studyStatsStore {
                         StudyStatsFlowView(store: store)
                     } else {
-                        rootView
+                        AppRootView(appDelegate: appDelegate)
                     }
                 #else
-                    rootView
+                    AppRootView(appDelegate: appDelegate)
                 #endif
             }
             .modifier(SceneLifecycleLogger())
         }
-    }
-
-    private var rootView: some View {
-        ScreenSizeReader(screenSize: appDelegate.container.screenSize) { appView }
-    }
-
-    private var appView: some View {
-        let main = appDelegate.container.makeMainDIContainer()
-        return AppView(
-            store: appDelegate.store,
-            screenAspectRatio: main.makeSettingDIContainer().screenAspectRatio,
-            backgroundMaxPixelSize: main.backgroundMaxPixelSize
-        )
     }
 }

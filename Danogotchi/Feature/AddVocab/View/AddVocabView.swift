@@ -21,9 +21,10 @@ struct AddVocabView: View {
                 .pickerStyle(.segmented)
                 .frame(height: 40)
                 .accessibilityIdentifier("addVocab.partOfSpeech")
-                PrimaryFillButton(title: store.isEditing ? String(localized: "수정") : String(localized: "저장")) {
+                Button(store.isEditing ? String(localized: "수정") : String(localized: "저장")) {
                     store.send(.saveButtonTapped)
                 }
+                .buttonStyle(.primaryFill)
                 .disabled(!store.canSave)
                 .accessibilityIdentifier("addVocab.save")
                 .padding(.top, AppSpacing.space16)

@@ -14,10 +14,8 @@ struct PetFeature {
     }
 
     enum Action {
-        /// 처음 나타날 때와 앱이 다시 활성화될 때
         case refresh
         case infoResponse(Result<PetDisplayInfo?, Error>)
-        /// 실패하면 nil
         case weatherResponse(WeatherType?)
         case careTapped(PetCareStat)
         case levelUpTapped
@@ -48,7 +46,6 @@ struct PetFeature {
                 let fetchInfo = Effect<Action>.run { [client] send in
                     await send(.infoResponse(Result { try await client.fetchInfo() }))
                 }
-                // 날씨는 읽는 중에 다시 부르지 않는다
                 guard !state.isWeatherLoading else { return fetchInfo }
                 state.isWeatherLoading = true
                 return .merge(fetchInfo, .run { [client] send in
@@ -90,7 +87,6 @@ struct PetFeature {
                 return perform { try await $0.revive() }
 
             case let .actionResponse(.success(result)):
-                // 거절돼도 화면은 다시 그린다
                 guard let result else { return .none }
                 state.info = result.info
                 if let rejection = result.rejection {

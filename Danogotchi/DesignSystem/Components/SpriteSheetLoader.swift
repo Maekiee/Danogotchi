@@ -4,7 +4,6 @@ import ImageIO
 /// 번들의 시트 PNG를 읽음
 @MainActor
 enum SpriteSheetLoader {
-    /// body마다 파일을 다시 읽고 디코딩하지 않게 재사용, 메모리가 부족하면 시스템이 비움
     private static let cache = NSCache<NSString, CGImage>()
 
     static func sheet(named name: String) -> CGImage? {

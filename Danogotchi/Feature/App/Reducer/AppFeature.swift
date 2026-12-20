@@ -41,7 +41,6 @@ struct AppFeature {
         Reduce { state, action in
             switch action {
             case .task:
-                // 루트 화면이 다시 만들어져도 준비는 한 번만 한다
                 guard state.phase == .preparing else { return .none }
                 return start()
 
@@ -66,8 +65,6 @@ struct AppFeature {
                 return .none
 
             case .phase(.onboarding(.delegate(.completed))):
-                // 온보딩 → 메인만 교차 전환한다. 시작할 때는 바로 보인다
-                // 동기 effect로 보내면 상태가 애니메이션 밖에서 반영되므로 run으로 보낸다
                 return .run { send in
                     await send(.onboardingCompleted, animation: .easeInOut(duration: 0.3))
                 }
@@ -92,8 +89,8 @@ struct AppFeature {
 
 extension AppFeature.Phase.State: Equatable {}
 
-private extension AlertState where Action == AppFeature.Action.Alert {
-    static var startFailed: Self {
+extension AlertState where Action == AppFeature.Action.Alert {
+    fileprivate static var startFailed: Self {
         Self {
             TextState("데이터 준비 실패")
         } actions: {

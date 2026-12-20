@@ -24,31 +24,29 @@ struct CircularIconButton: View {
 
     var body: some View {
         Button(action: action) {
-            iconImage
-                .foregroundStyle(AppColor.white)
-                .frame(width: Self.diameter, height: Self.diameter)
-                .background(AppColor.black.opacity(0.25), in: Circle())
-                .background {
-                    Circle()
-                        .fill(.regularMaterial)
-                        .environment(\.colorScheme, .dark)
+            Group {
+                switch icon {
+                case let .symbol(name):
+                    Image(systemName: name)
+                        .font(.system(size: 20, weight: .medium))
+                case let .asset(name):
+                    Image(decorative: name)
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: AppSpacing.space32)
                 }
+            }
+            .foregroundStyle(AppColor.white)
+            .frame(width: Self.diameter, height: Self.diameter)
+            .background(AppColor.black.opacity(0.25), in: Circle())
+            .background {
+                Circle()
+                    .fill(.regularMaterial)
+                    .environment(\.colorScheme, .dark)
+            }
         }
         .buttonStyle(.plain)
-    }
-
-    @ViewBuilder private var iconImage: some View {
-        switch icon {
-        case let .symbol(name):
-            Image(systemName: name)
-                .font(.system(size: 20, weight: .medium))
-        case let .asset(name):
-            Image(decorative: name)
-                .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .frame(height: AppSpacing.space32)
-        }
     }
 }
 

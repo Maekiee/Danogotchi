@@ -28,7 +28,6 @@ final class AppFeatureTests {
         }
 
         await store.send(.task)
-        // 앱 흐름 대신 재시도 알림을 띄운다
         await store.receive(\.startResponse.failure) {
             $0.phase = .failed
             $0.alert = startFailed
@@ -39,7 +38,6 @@ final class AppFeatureTests {
         #expect(reported.domain == "danogotchi.database_preparation")
         #expect(reported.code == 4)
 
-        // 재시도를 누르면 다시 준비한다
         await store.send(.alert(.presented(.retryTapped))) {
             $0.phase = .preparing
             $0.alert = nil

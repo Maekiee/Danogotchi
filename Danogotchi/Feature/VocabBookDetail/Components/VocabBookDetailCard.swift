@@ -22,7 +22,28 @@ struct VocabBookDetailCard: View {
                 }
                 Spacer()
                 Group {
-                    if isMyBook { moreButton } else { saveButton }
+                    if isMyBook {
+                        Button(action: onMore) {
+                            Image(systemName: "ellipsis")
+                                .imageScale(.large)
+                                .foregroundStyle(AppColor.black)
+                                .frame(minHeight: 24)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("bookDetail.more.\(item.cardTitle)")
+                    } else {
+                        Button(action: onSave) {
+                            Image(systemName: item.isSaved ? "bookmark.fill" : "bookmark")
+                                .imageScale(.large)
+                                .foregroundStyle(AppColor.black)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("bookDetail.save.\(item.cardTitle)")
+                        .accessibilityLabel("\(item.cardTitle) 저장")
+                        .accessibilityValue(item.isSaved ? "저장됨" : "저장 안 됨")
+                    }
                 }
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
@@ -36,12 +57,32 @@ struct VocabBookDetailCard: View {
                     Text(verbatim: item.cardTitle)
                         .font(AppFont.title1)
                         .lineLimit(isAccessibilitySize ? nil : 2)
-                    summary
-                        .font(AppFont.footnote)
+                    Group {
+                        if isAccessibilitySize {
+                            Text(verbatim: item.cardSubtitle)
+                            Text("\(item.learningCount)번 학습")
+                        } else {
+                            HStack(spacing: 0) {
+                                Text(verbatim: item.cardSubtitle)
+                                Text(" · \(item.learningCount)번 학습")
+                            }
+                            .lineLimit(1)
+                        }
+                    }
+                    .font(AppFont.footnote)
                 }
                 if !isAccessibilitySize { Spacer(minLength: 0) }
-                accuracy
-                    .layoutPriority(1)
+                let percent = Int(item.accuracy * 100)
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
+                    Text(verbatim: "\(percent)")
+                        .font(AppFont.largeDisplay)
+                    Text(verbatim: "%")
+                        .font(AppFont.scaled(.bold, size: 14, relativeTo: .footnote))
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: "\(percent)%"))
+                .accessibilityAddTraits(.isStaticText)
+                .layoutPriority(1)
             }
             .foregroundStyle(AppColor.black)
         }
@@ -55,60 +96,6 @@ struct VocabBookDetailCard: View {
     }
 
     private var isAccessibilitySize: Bool { dynamicTypeSize.isAccessibilitySize }
-
-    /// 뜻과 학습 횟수. 접근성 글자 크기에서는 두 줄로 나눈다
-    @ViewBuilder private var summary: some View {
-        if isAccessibilitySize {
-            Text(verbatim: item.cardSubtitle)
-            Text("\(item.learningCount)번 학습")
-        } else {
-            HStack(spacing: 0) {
-                Text(verbatim: item.cardSubtitle)
-                Text(" · \(item.learningCount)번 학습")
-            }
-            .lineLimit(1)
-        }
-    }
-
-    /// 소수점 아래는 버린다
-    private var accuracyPercent: Int { Int(item.accuracy * 100) }
-
-    private var accuracy: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(verbatim: "\(accuracyPercent)")
-                .font(AppFont.largeDisplay)
-            Text(verbatim: "%")
-                .font(AppFont.scaled(.bold, size: 14, relativeTo: .footnote))
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(accuracyPercent)%"))
-        .accessibilityAddTraits(.isStaticText)
-    }
-
-    private var moreButton: some View {
-        Button(action: onMore) {
-            Image(systemName: "ellipsis")
-                .imageScale(.large)
-                .foregroundStyle(AppColor.black)
-                .frame(minHeight: 24)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("bookDetail.more.\(item.cardTitle)")
-    }
-
-    private var saveButton: some View {
-        Button(action: onSave) {
-            Image(systemName: item.isSaved ? "bookmark.fill" : "bookmark")
-                .imageScale(.large)
-                .foregroundStyle(AppColor.black)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("bookDetail.save.\(item.cardTitle)")
-        .accessibilityLabel("\(item.cardTitle) 저장")
-        .accessibilityValue(item.isSaved ? "저장됨" : "저장 안 됨")
-    }
 }
 
 #if DEBUG

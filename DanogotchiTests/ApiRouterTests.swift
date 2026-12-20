@@ -44,7 +44,6 @@ final class ApiRouterTests {
         components.queryItems = router.queryItems
         let url = try #require(components.url)
 
-        // 도메인은 Secrets에서 오므로 값 자체는 보지 않고 host·path가 라우터 구성대로 이어졌는지만 본다
         #expect(url.host == URL(string: router.baseURL)?.host)
         #expect(url.path.hasSuffix(router.path), "\(url.path)")
         #expect(URLComponents(url: url, resolvingAgainstBaseURL: false)?

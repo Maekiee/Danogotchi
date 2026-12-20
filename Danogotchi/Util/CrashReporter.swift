@@ -33,7 +33,6 @@ enum CrashReporter {
 
     private static let recordRule = OSAllocatedUnfairLock<@Sendable (Error) -> Bool>(initialState: { _ in true })
 
-    /// 어느 스레드에서든 읽으므로 잠금으로 보호
     static var shouldRecord: @Sendable (Error) -> Bool {
         get { recordRule.withLock { $0 } }
         set { recordRule.withLock { $0 = newValue } }
@@ -52,7 +51,6 @@ enum CrashReporter {
     @MainActor static func screenDidAppear(_ name: String) {
         log("screen: \(name)")
         #if DEBUG
-            // SwiftUI 전환 전후 화면 진입 순서 비교용
             AppLogger.ui.debug("screen: \(name, privacy: .public)")
         #endif
         setValue(name, for: .currentScreen)

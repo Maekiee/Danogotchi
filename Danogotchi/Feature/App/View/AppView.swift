@@ -3,7 +3,6 @@ import SwiftUI
 
 struct AppView: View {
     @Bindable var store: StoreOf<AppFeature>
-    /// 내 사진 테마의 자르기 비율
     let screenAspectRatio: CGFloat
     let backgroundMaxPixelSize: Int
 

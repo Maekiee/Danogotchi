@@ -14,12 +14,10 @@ struct VocabBookDetailView: View {
                         onMore: { store.send(.moreTapped(item.word)) },
                         onSave: { store.send(.saveTapped(item.word)) }
                     )
-                    // 메뉴를 연 단어의 카드에만 메뉴를 붙인다(iOS 26부터 메뉴가 붙인 뷰를 가리키며 뜬다)
                     .confirmationDialog(store.menuVocabID == item.word.id ? menu : .constant(nil))
                 }
             }
             .padding(AppSpacing.space16)
-            // 추가 버튼이 마지막 카드를 가리지 않게 한다
             .padding(.bottom, store.isMyBook ? 48 + AppSpacing.space24 : 0)
         }
         .scrollIndicators(.hidden)
@@ -37,7 +35,20 @@ struct VocabBookDetailView: View {
             }
         }
         .overlay(alignment: .bottomTrailing) {
-            if store.isMyBook { addButton }
+            if store.isMyBook {
+                Button {
+                    store.send(.addButtonTapped)
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 22, weight: .semibold))
+                        .foregroundStyle(AppColor.onInverse)
+                        .frame(width: 48, height: 48)
+                        .background(AppColor.inverse, in: Circle())
+                }
+                .accessibilityIdentifier("bookDetail.add")
+                .padding(.trailing, AppSpacing.space20)
+                .padding(.bottom, AppSpacing.space24)
+            }
         }
         .navigationTitle(Text(verbatim: store.key.topic.title))
         .navigationBarTitleDisplayMode(.inline)
@@ -55,21 +66,6 @@ struct VocabBookDetailView: View {
             store.send(.appeared)
         }
         .alert($store.scope(state: \.alert, action: \.alert))
-    }
-
-    private var addButton: some View {
-        Button {
-            store.send(.addButtonTapped)
-        } label: {
-            Image(systemName: "plus")
-                .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(AppColor.onInverse)
-                .frame(width: 48, height: 48)
-                .background(AppColor.inverse, in: Circle())
-        }
-        .accessibilityIdentifier("bookDetail.add")
-        .padding(.trailing, AppSpacing.space20)
-        .padding(.bottom, AppSpacing.space24)
     }
 }
 

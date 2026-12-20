@@ -38,7 +38,6 @@ final class StubURLProtocol: URLProtocol, @unchecked Sendable {
     override func startLoading() {
         let handler = request.url?.host.flatMap { Self.handlers.value[$0] }
         do {
-            // 테스트 밖(URL 로딩 스레드)에서 도는 코드라 #require 대신 오류로 실패를 넘긴다
             guard let url = request.url, let handler else { throw URLError(.unsupportedURL) }
             let (status, data) = try handler(request)
             guard let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil) else {

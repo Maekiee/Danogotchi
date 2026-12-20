@@ -14,19 +14,15 @@ struct ExploreVocabFeature {
 
     @ObservableState
     struct State: Equatable {
-        /// 섞인 순서 그대로 든다
         var items: [VocabDisplayInfo] = []
         var themeImageFileURL: URL?
         var speakingText: String?
-        /// 출제할 단어를 고르는 중, 먼저 누른 것을 따르도록 다른 버튼을 받지 않는다
         var isStartingQuiz = false
         @Presents var alert: AlertState<Never>?
     }
 
     enum Action {
-        /// 화면이 사는 동안 단어장 변경·배경 테마·발음 상태를 받는다
         case task
-        /// 처음 나타날 때와 띄운 화면이 닫힐 때
         case refresh
         case itemsResponse(Result<[VocabDisplayInfo], Error>)
         case themeChanged(URL?)

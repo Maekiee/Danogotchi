@@ -11,7 +11,6 @@ final class AppDIContainer {
     var reportError: @Sendable (Error) -> Void { dependencies.reportError }
     var screenSize: ScreenSize { dependencies.screenSize }
 
-    /// databasePreparer·reportError는 시작 실패 경로 테스트용
     init(
         databasePreparer: DatabasePreparing? = nil,
         reportError: @escaping @Sendable (Error) -> Void = { CrashReporter.record($0) }

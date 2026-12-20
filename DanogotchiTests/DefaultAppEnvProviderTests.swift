@@ -13,7 +13,6 @@ struct DefaultAppEnvProviderTests {
         let provider = DefaultAppEnvProvider(installationID: "ID")
 
         #expect(provider.systemVersion == UIDevice.current.systemVersion)
-        // "iPhone18,3" 모양, 시뮬레이터의 arm64가 아님
         #expect(provider.deviceModel.hasPrefix(UIDevice.current.model))
         #expect(provider.deviceModel.contains(","))
     }

@@ -5,7 +5,6 @@ final class SystemSpeechSynthesizer: NSObject, SpeechSynthesizing {
     private let synthesizer = AVSpeechSynthesizer()
     private let broadcaster = AsyncBroadcaster<String?>()
     private let playsAudio: Bool
-    /// 마지막으로 재생한 발화, 해제된 객체의 식별자가 다시 쓰이지 않게 끝날 때까지 붙잡음
     private(set) var currentUtterance: AVSpeechUtterance?
 
     /// playsAudio가 false면 음성 서비스를 부르지 않고 상태만 바꿈, 음성 조회가 멈추는 CI 시뮬레이터 테스트용

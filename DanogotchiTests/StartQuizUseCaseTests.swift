@@ -79,7 +79,6 @@ final class StartQuizUseCaseTests {
                                               learningHistoryRepository: DefaultLearningHistoryRepository(context: context),
                                               analytics: NoopAnalyticsTracker())
 
-        // 저장 복사본은 원본과 같은 단어라 세지 않는다 — 3개
         guard case .notEnoughWords = try await useCase.execute() else {
             Issue.record("Copies must not count")
             return
@@ -129,7 +128,6 @@ final class StartQuizUseCaseTests {
             analytics: NoopAnalyticsTracker()
         )
 
-        // 이력을 쓰지 않으면 매번 20/21 확률로 뽑히므로 여러 번 돌려 확인한다
         for _ in 0..<10 {
             guard case let .success(quiz) = try await useCase.execute() else {
                 Issue.record("Expected quiz")

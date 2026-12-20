@@ -14,9 +14,7 @@ struct SearchThemeFeature {
         var isSaving = false
         @Presents var alert: AlertState<Never>?
 
-        /// 지금 목록의 검색어, 첫 조회 전과 처음 자동 검색이 실패한 뒤에는 nil
         var query: String?
-        /// 마지막으로 제출한 입력, 같은 입력을 이어서 제출하면 다시 찾지 않는다. 실패하면 nil
         var submittedText: String?
         var nextPage = 1
         var totalCount = 0
@@ -61,7 +59,6 @@ struct SearchThemeFeature {
                 return search(&state, query: state.searchText, page: 1)
 
             case .endReached:
-                // 실패 알림이 떠 있으면 요청하지 않아 실패가 저절로 되풀이되지 않는다
                 guard !state.isLoading, state.alert == nil,
                       state.images.count < state.totalCount, let query = state.query else { return .none }
                 return search(&state, query: query, page: state.nextPage)
@@ -70,7 +67,6 @@ struct SearchThemeFeature {
                 state.isLoading = false
                 state.totalCount = entity.total
                 state.nextPage = page + 1
-                // 쪽이 겹쳐 같은 사진이 다시 오면 처음 것만 남긴다
                 var ids = Set(state.images.map(\.id))
                 state.images += entity.results.map(ThemeImageViewData.init(from:)).filter { ids.insert($0.id).inserted }
                 state.isEmptyResult = state.images.isEmpty
@@ -80,11 +76,9 @@ struct SearchThemeFeature {
                 state.isLoading = false
                 state.isEmptyResult = false
                 if page == 1 {
-                    // 요청할 때 적은 기록을 지워 같은 검색을 다시 받는다
                     if state.submittedText == nil { state.query = nil }
                     state.submittedText = nil
                 }
-                // 에러에 든 실패 URL에는 검색어가 있어 허용된 정보만 남긴다
                 let info = String(describing: CrashReporter.sanitized(error))
                 AppLogger.network.error("테마 조회 실패(page=\(page)): \(info, privacy: .public)")
                 return fail(&state, error)

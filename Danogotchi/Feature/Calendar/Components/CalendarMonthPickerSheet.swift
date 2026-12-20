@@ -31,12 +31,12 @@ struct CalendarMonthPickerSheet: View {
                 .font(AppFont.scaled(.title3, relativeTo: .headline))
                 .accessibilityAddTraits(.isHeader)
             HStack(spacing: AppSpacing.space16) {
-                wheel(title: String(localized: "월"), selection: $month, values: months) { value in
+                CalendarWheelPicker(title: String(localized: "월"), selection: $month, values: months) { value in
                     date(year: year, month: value).map {
                         CalendarStyle.date($0, calendar: calendar.calendar, template: "MMM")
                     } ?? "\(value)"
                 }
-                wheel(title: String(localized: "연도"), selection: $year, values: years) { "\($0)" }
+                CalendarWheelPicker(title: String(localized: "연도"), selection: $year, values: years) { "\($0)" }
             }
             VStack(spacing: AppSpacing.space8) {
                 Button {
@@ -60,19 +60,5 @@ struct CalendarMonthPickerSheet: View {
         .onChange(of: year) { _, newYear in
             if newYear == currentYear, month > currentMonth { month = currentMonth }
         }
-    }
-
-    private func wheel(title: String, selection: Binding<Int>, values: [Int],
-                       label: @escaping (Int) -> String) -> some View {
-        VStack(spacing: AppSpacing.space4) {
-            Text(title)
-                .font(AppFont.scaled(.footnote, relativeTo: .footnote))
-                .foregroundStyle(AppColor.textSecondary)
-            Picker(title, selection: selection) {
-                ForEach(values, id: \.self) { Text(verbatim: label($0)).tag($0) }
-            }
-            .pickerStyle(.wheel)
-        }
-        .frame(maxWidth: .infinity)
     }
 }

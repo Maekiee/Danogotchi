@@ -3,7 +3,6 @@ import SwiftUI
 
 struct StudyStatsView: View {
     let store: StoreOf<StudyStatsFeature>
-    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -20,13 +19,18 @@ struct StudyStatsView: View {
                         .buttonStyle(.plain)
                         .disabled(store.loadStatus == .failed)
                         .accessibilityLabel("누적 학습 단어 더보기")
-                        StudyStatsCard {
+                        SectionContainer {
                             let layout = dynamicTypeSize.isAccessibilitySize
                                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.space20))
                                 : AnyLayout(HStackLayout(alignment: .top, spacing: AppSpacing.space16))
                             layout {
-                                summary("누적 학습 단어", value: String(localized: "\(stats.words.count)개"))
-                                summary("총 정답률", value: StudyStatsStyle.percent(stats.totalCorrect, stats.totalAnswers))
+                                StudyStatsSummary(
+                                    title: "누적 학습 단어", value: String(localized: "\(stats.words.count)개")
+                                )
+                                StudyStatsSummary(
+                                    title: "총 정답률",
+                                    value: StudyStatsStyle.percent(stats.totalCorrect, stats.totalAnswers)
+                                )
                             }
                         }
                     }
@@ -43,7 +47,7 @@ struct StudyStatsView: View {
                         }
                     }.frame(maxWidth: .infinity)
                 case .failed:
-                    StudyStatsCard {
+                    SectionContainer {
                         Image(systemName: "exclamationmark.circle").font(.largeTitle)
                         StudyStatsHeading(
                             title: String(localized: "기록을 불러오지 못했어요"),
@@ -56,7 +60,7 @@ struct StudyStatsView: View {
                 case .idle, .loading:
                     if let stats = store.stats {
                         if stats.totalAnswers == 0 {
-                            StudyStatsCard {
+                            SectionContainer {
                                 Image(systemName: "book.closed").font(.largeTitle).foregroundStyle(AppColor.primary)
                                 StudyStatsHeading(
                                     title: String(localized: "첫 학습을 기다리고 있어요"),
@@ -64,12 +68,12 @@ struct StudyStatsView: View {
                                 )
                             }
                         } else {
-                            chartSection("주제별 학습 비중") {
+                            StudyStatsChartSection(title: "주제별 학습 비중") {
                                 StudyStatsDonutChart(categories: stats.topics, kind: .topic, selected: store.selectedTopic) {
                                     store.send(.topicSelected($0))
                                 }
                             }
-                            chartSection("학습 단어의 품사") {
+                            StudyStatsChartSection(title: "학습 단어의 품사") {
                                 StudyStatsDonutChart(categories: stats.parts, kind: .partOfSpeech, selected: store.selectedPart) {
                                     store.send(.partSelected($0))
                                 }
@@ -95,9 +99,7 @@ struct StudyStatsView: View {
         }
         .task { store.send(.appeared) }
         .onAppear { CrashReporter.screenDidAppear("StudyStatsView") }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { store.send(.refresh) }
-        }
+        .onSceneActive { store.send(.refresh) }
         .onReceive(
             NotificationCenter.default.publisher(for: .NSCalendarDayChanged)
                 .merge(with: NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange))
@@ -105,25 +107,5 @@ struct StudyStatsView: View {
         ) { _ in
             store.send(.refresh)
         }
-    }
-
-    private func summary(_ title: LocalizedStringKey, value: String) -> some View {
-        VStack(alignment: .leading, spacing: AppSpacing.space8) {
-            Text(title).font(AppFont.scaled(.label, relativeTo: .subheadline))
-            Text(value).font(AppFont.scaled(.display, relativeTo: .largeTitle)).monospacedDigit()
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-
-    /// 카드 밖 왼쪽 위에 제목이 있는 차트 영역
-    private func chartSection(_ title: LocalizedStringKey, @ViewBuilder chart: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: AppSpacing.space8) {
-            Text(title)
-                .font(AppFont.scaled(.bodyEmphasis))
-                .accessibilityAddTraits(.isHeader)
-            StudyStatsCard(content: chart)
-        }
-        .padding(.top, AppSpacing.space8)
     }
 }

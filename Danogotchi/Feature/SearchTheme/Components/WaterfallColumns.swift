@@ -3,11 +3,9 @@ import SwiftUI
 /// 항목을 그때 가장 짧은 열에 놓는 2열 스크롤 목록
 struct WaterfallColumns<Item: Identifiable, Cell: View>: View {
     let items: [Item]
-    /// 항목의 세로 ÷ 가로
     let aspectRatio: (Item) -> CGFloat
-    /// 목록 끝이 화면 아래 100pt 안으로 들어올 때와 끝에서 20pt 넘게 더 당길 때마다 한 번 부른다
     let onEndReached: () -> Void
-    @ViewBuilder let cell: (Item) -> Cell
+    @ContentBuilder let cell: (Item) -> Cell
 
     @State private var endReach = EndReach.away
 
@@ -21,6 +19,7 @@ struct WaterfallColumns<Item: Identifiable, Cell: View>: View {
             let columns = Self.columns(heights: items.map { width * aspectRatio($0) }, spacing: spacing)
             ScrollView {
                 HStack(alignment: .top, spacing: spacing) {
+                    // swiftlint:disable:next swiftui_index_identity - 열은 두 개로 고정이라 자리가 곧 식별자
                     ForEach(columns.indices, id: \.self) { column in
                         LazyVStack(spacing: spacing) {
                             ForEach(columns[column].map { items[$0] }) { item in
@@ -32,7 +31,6 @@ struct WaterfallColumns<Item: Identifiable, Cell: View>: View {
                     }
                 }
                 .padding(margin)
-                // lazy 스택은 화면 밖 칸도 미리 만들어 칸의 onAppear로는 끝을 알 수 없다
                 .background {
                     GeometryReader { content in
                         Color.clear.preference(

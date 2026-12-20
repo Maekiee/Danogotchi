@@ -38,7 +38,6 @@ final class DefaultCreatePetUseCase: CreatePetUseCase {
         )
 
         let created = try petRepository.createPet(pet)
-        // 이미 펫이 있으면 기존 펫이 돌아오므로 새로 만든 경우만 기록
         if created?.id == pet.id {
             analytics.track(.petCreated(type: type))
         }

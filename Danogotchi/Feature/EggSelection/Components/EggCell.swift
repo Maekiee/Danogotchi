@@ -7,7 +7,6 @@ struct EggCell: View {
     var body: some View {
         Group {
             if let type = item.petType {
-                // 그림은 칸 위쪽에 붙는다
                 PetSpriteView(sheetName: type.sheetName(level: 0), clip: .idle, stillFrameIndex: 1)
                     .aspectRatio(1, contentMode: .fit)
                     .padding(.horizontal, AppSpacing.space8)

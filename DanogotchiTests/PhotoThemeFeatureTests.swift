@@ -60,9 +60,7 @@ final class PhotoThemeFeatureTests {
         await fixture.store.send(.confirmTapped)
         await fixture.store.send(.confirmTapped)
 
-        // isSaving을 구독 이전에 세우므로 중복 탭이 두 번째 저장을 만들지 못한다
         #expect(fixture.save.datas.count == 1)
-        // 저장 중에는 크롭이 바뀌지 않는다 — 상태 변화가 없어야 통과한다
         await fixture.store.send(.cropChanged(CGRect(x: 0, y: 0, width: 1, height: 1), image))
         #expect(!fixture.store.state.canConfirm)
         await fixture.store.skipInFlightEffects()
@@ -79,7 +77,6 @@ final class PhotoThemeFeatureTests {
                             CGRect(x: CGFloat.nan, y: 0, width: 1, height: 1),
                             CGRect(x: 0, y: 0, width: CGFloat.infinity, height: 1)]
 
-        // 첫 무효 영역이 선택을 비우고, 이후 무효 영역은 상태를 바꾸지 않는다
         await fixture.store.send(.cropChanged(invalidCrops[0], image)) {
             $0.crop = nil
             $0.hasCrop = false
@@ -182,7 +179,6 @@ final class PhotoThemeFeatureTests {
         #expect(notifiesConfirm(Self.validCrop))
         #expect(store.canConfirm)
 
-        // 스크롤 중 값은 갱신되지만 화면 갱신은 일으키지 않는다
         let moved = CGRect(x: 0.3, y: 0, width: 0.5, height: 1)
         #expect(!notifiesConfirm(moved))
         #expect(store.crop?.rect == moved)
@@ -211,7 +207,6 @@ final class PhotoThemeFeatureTests {
             $0.isPickerPresented = true
         }
         await fixture.store.send(\.binding.isPickerPresented, false) { $0.isPickerPresented = false }
-        // 선택기를 닫은 뒤 다시 나타나도 열지 않는다
         await fixture.store.send(.appeared)
     }
 

@@ -3,13 +3,13 @@ import SwiftUI
 /// 하트 칸마다 채움 정도만큼만 색을 칠한다
 struct HeartBarView: View {
     private static let slotSize: CGFloat = 20
-    /// UIKit 이미지 뷰가 20pt 칸 안에 실제로 그리던 하트 너비
     private static let glyphSize: CGFloat = 16
 
     let hearts: [PetHeartFill]
 
     var body: some View {
         HStack(spacing: AppSpacing.space2) {
+            // swiftlint:disable:next swiftui_index_identity - 하트 칸 수는 상수라 자리가 곧 식별자
             ForEach(0..<PetState.heartCount, id: \.self) { index in
                 heart
                     .foregroundStyle(AppColor.gray30)
@@ -23,6 +23,7 @@ struct HeartBarView: View {
         }
     }
 
+    // swiftlint:disable:next swiftui_view_helper - 한 body에서 바탕과 채움 두 번 쓰는 같은 하트 조각
     private var heart: some View {
         Image(systemName: "heart.fill")
             .resizable()

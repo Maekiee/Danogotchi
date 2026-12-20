@@ -3,7 +3,6 @@ import Foundation
 import Testing
 
 /// 실제 Unsplash 응답이 아직 DTO로 디코딩되고, CDN 이미지가 테마 파일로 저장되는지 본다
-/// 실행: TEST_RUNNER_LIVE_TESTS=1 xcodebuild … test -only-testing:DanogotchiTests/DefaultSearchThemeRepositoryLiveTests
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["LIVE_TESTS"] == "1", "LIVE_TESTS=1일 때만 실제 서버를 호출한다"), .tags(.live))
 @MainActor
 final class DefaultSearchThemeRepositoryLiveTests {
@@ -14,7 +13,6 @@ final class DefaultSearchThemeRepositoryLiveTests {
         let photo = try #require(result.results.first)
         #expect(URL(string: photo.urls.small) != nil)
 
-        // 포맷 협상(fm)까지 거쳐 실제 이미지가 임시 폴더에 저장된다
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         let settings = TestUserSettings()

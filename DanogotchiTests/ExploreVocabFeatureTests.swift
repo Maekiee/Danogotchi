@@ -20,7 +20,6 @@ final class ExploreVocabFeatureTests {
     @Test func speakingTextStreamDrivesState() async {
         let store = environment.makeStore()
         let task = await store.send(.task)
-        // 구독하면 지금 상태(발음 중 아님)를 먼저 받는다
         await store.receive(\.speakingTextChanged)
 
         await store.send(.speakButtonTapped("apple"))
@@ -50,7 +49,6 @@ final class ExploreVocabFeatureTests {
         let store = environment.makeStore()
         await load(makeDisplayInfos(2), in: store)
 
-        // 학습중을 모두 끄면 카드가 빈다
         await load([], in: store)
         #expect(store.state.alert == nil)
     }
@@ -146,7 +144,6 @@ final class ExploreVocabFeatureTests {
         await store.finish()
         #expect(environment.start.executions == 1)
 
-        // 시작이 끝나면 다시 받는다
         await store.send(.menuButtonTapped(.library))
         await store.receive(\.delegate.menuTapped)
     }
@@ -158,7 +155,6 @@ final class ExploreVocabFeatureTests {
         let firstOrder = store.state.items.map(\.word.id)
         #expect(Set(firstOrder) == Set(words.map(\.word.id)))
 
-        // 같은 구성이면 입력 순서가 달라도 기존 순서를 유지한다
         environment.fetch.content = .success(words.reversed())
         await store.send(.refresh)
         await store.receive(\.itemsResponse)
@@ -175,7 +171,6 @@ final class ExploreVocabFeatureTests {
         let words = makeDisplayInfos(2)
         environment.fetch.content = .success(words)
         let task = await store.send(.task)
-        // 발음 상태 구독이 지금 상태(발음 중 아님)를 바로 보낸다
         await store.receive(\.speakingTextChanged)
         await waitUntil { self.environment.fetch.isObserved }
 
@@ -191,7 +186,6 @@ final class ExploreVocabFeatureTests {
 
     @Test func themeStreamDrivesState() async {
         let store = environment.makeStore()
-        // 발음 상태 구독은 막아 배경 테마 값만 받는다
         store.dependencies.exploreVocabClient.speakingTexts = { .finished }
         let url = URL(fileURLWithPath: "/tmp/theme.heic")
         environment.themeURLs = [url]
@@ -235,7 +229,6 @@ private final class ExploreVocabTestEnvironment {
     let toggle = ControlledToggleSaveVocabUseCase()
     let synthesizer = RecordingSpeechSynthesizer()
     let reportCount = LockIsolated(0)
-    /// 구독하면 차례로 내보낼 배경 이미지 URL
     var themeURLs: [URL?] = []
 
     func makeStore() -> TestStoreOf<ExploreVocabFeature> {
@@ -314,7 +307,6 @@ private final class ControlledFetchVocabsUseCase: FetchVocabsUseCase {
 private final class ControlledStartQuizUseCase: StartQuizUseCase {
     var result: Result<StartQuizResult, Error> = .success(.noWords)
     private(set) var executions = 0
-    /// 넣어 두면 끝날 때까지 응답을 미룬다
     var held: AsyncStream<Void>?
 
     func execute() async throws -> StartQuizResult {

@@ -34,7 +34,6 @@ final class PetStateTests {
 
         #expect(abs(settled.satiety - 50) <= 0.001)
         #expect(abs(settled.hp - 30) <= 0.001)
-        // 되돌리지 않으면 미래 시점까지 상태가 얼어붙는다
         #expect(settled.updatedAt == past)
     }
 
@@ -54,7 +53,6 @@ final class PetStateTests {
     @Test("사망 경계는 157시간 46분 40초") func deathBoundaryIs157h46m40s() {
         #expect(!makeState().settled(now: hoursLater(157.7)).isDead)
         #expect(makeState().settled(now: hoursLater(157.78)).isDead)
-        // 경계 정확값에서는 Double 누적 오차가 남을 수 있어 0 근사만 확인한다
         #expect(abs((makeState().settled(now: hoursLater(1420.0 / 9)).hp) - 0) <= 1e-9)
     }
 
@@ -88,15 +86,12 @@ final class PetStateTests {
     }
 
     @Test("위험수치 개수만큼 HP가 깎인다") func hpDropsByNumberOfDangerStats() {
-        // 위험 1개 → 4시간에 1칸
         let one = makeState(satiety: 60, hydration: 20, fun: 60, cleanliness: 60).settled(now: hoursLater(4))
         #expect(abs(one.hp - 39) <= 0.001)
 
-        // 위험 2개 → 2시간에 1칸
         let two = makeState(satiety: 20, hydration: 20, fun: 60, cleanliness: 60).settled(now: hoursLater(2))
         #expect(abs(two.hp - 39) <= 0.001)
 
-        // 위험 3개
         let three = makeState(satiety: 20, hydration: 20, fun: 20, cleanliness: 60).settled(now: hoursLater(4))
         #expect(abs(three.hp - 37) <= 0.001)
     }
@@ -258,7 +253,6 @@ final class PetStateTests {
     }
 
     @Test("소수점은 버림한다") func fractionsAreTruncated() {
-        // 37.9는 37칸과 같다 — 칸이 차오르는 건 정수 경계에서만이다
         #expect(hearts(37.9) == hearts(37))
     }
 }

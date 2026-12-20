@@ -18,7 +18,6 @@ struct RoundedTextField: View {
             .frame(minHeight: 48)
             .background(AppColor.card, in: RoundedRectangle(cornerRadius: AppRadius.radius20))
             .roundedBorder(AppColor.gray30, width: AppBorder.thin, radius: AppRadius.radius20)
-            // 안쪽 여백을 눌러도 입력을 시작한다
             .contentShape(Rectangle())
             .onTapGesture { isFocused = true }
     }

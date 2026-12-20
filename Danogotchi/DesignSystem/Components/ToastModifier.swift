@@ -26,7 +26,6 @@ struct ToastModifier: ViewModifier {
                 do {
                     try await Task.sleep(for: .seconds(0.8))
                 } catch {
-                    // 문구가 바뀌거나 화면이 사라져 취소됨
                     return
                 }
                 onDismiss()

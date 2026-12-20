@@ -17,7 +17,6 @@ final class CoreDataPreparerTests {
     }
 
     @Test func stageTaggedBeforeLoadIsKept() {
-        // 조립부가 preflight 단계를 붙여 던진 에러는 loadStore로 덮이지 않는다
         let preflight = DatabasePreparationError(stage: .preflight, underlying: CocoaError(.fileReadUnknown))
         let preparer = CoreDataPreparer(stack: makeStack(failingWith: preflight))
 
