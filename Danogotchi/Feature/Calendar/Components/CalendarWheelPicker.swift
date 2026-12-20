@@ -10,7 +10,7 @@ struct CalendarWheelPicker: View {
     var body: some View {
         VStack(spacing: AppSpacing.space4) {
             Text(title)
-                .font(AppFont.scaled(.footnote, relativeTo: .footnote))
+                .font(AppFont.footnote)
                 .foregroundStyle(AppColor.textSecondary)
             Picker(title, selection: $selection) {
                 ForEach(values, id: \.self) { Text(verbatim: label($0)).tag($0) }

@@ -35,7 +35,7 @@ struct CalendarMonthDayCell: View {
     var body: some View {
         let content = VStack(spacing: AppSpacing.space2) {
             Text("\(dayNumber)")
-                .font(AppFont.scaled(isSelected ? .bodyEmphasis : .body))
+                .font(isSelected ? AppFont.bodyEmphasis : AppFont.body)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)

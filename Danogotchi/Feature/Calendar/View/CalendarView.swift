@@ -37,7 +37,7 @@ struct CalendarView: View {
                             Button { store.send(.monthPickerPresented(true)) } label: {
                                 HStack(spacing: AppSpacing.space4) {
                                     Text(CalendarStyle.date(month, calendar: calendar.calendar, template: "yMMM"))
-                                        .font(AppFont.scaled(.bodyEmphasis))
+                                        .font(AppFont.bodyEmphasis)
                                         .monospacedDigit()
                                     Image(systemName: "chevron.down")
                                         .font(.system(size: 12, weight: .semibold))
@@ -50,7 +50,7 @@ struct CalendarView: View {
                             HStack(spacing: AppSpacing.space8) {
                                 Button { store.send(.todayTapped) } label: {
                                     Text("오늘")
-                                        .font(AppFont.scaled(.label, relativeTo: .subheadline))
+                                        .font(AppFont.label)
                                         .padding(.horizontal, AppSpacing.space12)
                                         .frame(minHeight: 44)
                                 }
@@ -122,7 +122,7 @@ struct CalendarView: View {
         }
         .background(AppColor.background.ignoresSafeArea())
         .foregroundStyle(AppColor.textPrimary)
-        .font(AppFont.scaled(.body))
+        .font(AppFont.body)
         .navigationTitle("캘린더")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

@@ -25,9 +25,9 @@ struct StudyStatsDonutChart: View {
             .chartAngleSelection(value: $selectedAngle)
             .chartBackground { _ in
                 VStack(spacing: 2) {
-                    Text("\(total)").font(AppFont.scaled(.title2, relativeTo: .title2))
+                    Text("\(total)").font(AppFont.title2)
                     Text(kind == .topic ? String(localized: "회 풀이") : String(localized: "고유 단어"))
-                        .font(AppFont.scaled(.caption, relativeTo: .caption))
+                        .font(AppFont.caption)
                 }.accessibilityHidden(true)
             }
             .frame(width: 126, height: 126)
@@ -48,7 +48,7 @@ struct StudyStatsDonutChart: View {
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .font(AppFont.scaled(.label, relativeTo: .subheadline))
+                        .font(AppFont.label)
                         .fontWeight(selected == category.id ? .bold : .regular)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())

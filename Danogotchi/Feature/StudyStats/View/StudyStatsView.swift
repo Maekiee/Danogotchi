@@ -12,7 +12,7 @@ struct StudyStatsView: View {
                     VStack(alignment: .trailing, spacing: AppSpacing.space8) {
                         Button { store.send(.wordsTapped) } label: {
                             Text("더보기 >")
-                                .font(AppFont.scaled(.label, relativeTo: .subheadline))
+                                .font(AppFont.label)
                                 .foregroundStyle(AppColor.textSecondary)
                                 .contentShape(Rectangle().inset(by: -14))
                         }
@@ -86,7 +86,7 @@ struct StudyStatsView: View {
         }
         .background(AppColor.background.ignoresSafeArea())
         .foregroundStyle(AppColor.textPrimary)
-        .font(AppFont.scaled(.body))
+        .font(AppFont.body)
         .navigationTitle("학습 통계")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

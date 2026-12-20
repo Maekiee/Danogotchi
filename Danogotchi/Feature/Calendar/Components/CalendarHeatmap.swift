@@ -37,7 +37,7 @@ struct CalendarHeatmap: View {
                         .frame(height: CalendarStyle.heatmapCell)
                 }
             }
-            .font(AppFont.scaled(.caption, relativeTo: .caption))
+            .font(AppFont.caption)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .foregroundStyle(AppColor.textSecondary)
             .frame(minWidth: 16, alignment: .leading)
@@ -55,7 +55,7 @@ struct CalendarHeatmap: View {
                         }
                     }
                     .frame(height: CalendarStyle.heatmapCell, alignment: .topLeading)
-                    .font(AppFont.scaled(.caption, relativeTo: .caption))
+                    .font(AppFont.caption)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .foregroundStyle(AppColor.textSecondary)
                     HStack(spacing: CalendarStyle.heatmapGap) {

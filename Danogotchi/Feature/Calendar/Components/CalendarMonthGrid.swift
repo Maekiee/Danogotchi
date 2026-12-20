@@ -36,7 +36,7 @@ struct CalendarMonthGrid: View {
             LazyVGrid(columns: columns, spacing: AppSpacing.space4) {
                 ForEach(CalendarStyle.weekdaySymbols(calendar.calendar), id: \.self) { symbol in
                     Text(symbol)
-                        .font(AppFont.scaled(.label, relativeTo: .subheadline))
+                        .font(AppFont.label)
                         .foregroundStyle(AppColor.textSecondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
