@@ -44,6 +44,7 @@ final class OnboardingFlowFeatureTests {
                 return false
             }
             $0.onboardingClient.reportError = { _ in reportCount.withValue { $0 += 1 } }
+            $0.continuousClock = ImmediateClock()
         }
         let themeID = try await pushThemeSearch(store)
         await store.send(.path(.element(id: themeID, action: .searchTheme(.delegate(.themeSaved)))))

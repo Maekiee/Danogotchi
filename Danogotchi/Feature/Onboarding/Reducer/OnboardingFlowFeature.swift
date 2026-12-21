@@ -52,6 +52,7 @@ struct OnboardingFlowFeature {
     }
 
     @Dependency(\.onboardingClient) var client
+    @Dependency(\.continuousClock) var clock
 
     var body: some ReducerOf<Self> {
         Scope(state: \.root, action: \.root) {
@@ -108,7 +109,7 @@ struct OnboardingFlowFeature {
                 return .none
 
             case .alert(.presented(.retryTapped)):
-                return checkProgress()
+                return checkProgress(after: .alertDismissal)
 
             case .root, .path, .photoTheme, .alert, .delegate:
                 return .none
@@ -122,8 +123,9 @@ struct OnboardingFlowFeature {
     }
 
     /// 테마를 저장한 뒤 펫까지 있으면 온보딩을 끝내고, 없으면 알 선택으로 간다
-    private func checkProgress() -> Effect<Action> {
+    private func checkProgress(after delay: Duration? = nil) -> Effect<Action> {
         .run { [client] send in
+            if let delay { try await clock.sleep(for: delay) }
             await send(.progressResponse(Result { try await client.isComplete() }))
         }
     }

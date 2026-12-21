@@ -157,8 +157,8 @@ struct QuizFeature {
 
             case .alert(.presented(.retryTapped)):
                 switch state.phase {
-                case let .unsavedAnswer(pending): return save(pending, in: &state)
-                case .unsavedResult: return commit(&state)
+                case let .unsavedAnswer(pending): return save(pending, in: &state, after: .alertDismissal)
+                case .unsavedResult: return commit(&state, after: .alertDismissal)
                 default: return .none
                 }
 
@@ -173,17 +173,20 @@ struct QuizFeature {
         .ifLet(\.$alert, action: \.alert)
     }
 
-    private func save(_ pending: State.PendingAnswer, in state: inout State) -> Effect<Action> {
+    private func save(_ pending: State.PendingAnswer, in state: inout State,
+                      after delay: Duration? = nil) -> Effect<Action> {
         state.phase = .unsavedAnswer(pending)
         return .run { [client] send in
+            if let delay { try await clock.sleep(for: delay) }
             await send(.recordResponse(Result { try await client.record(pending.answer) }))
         }
     }
 
-    private func commit(_ state: inout State) -> Effect<Action> {
+    private func commit(_ state: inout State, after delay: Duration? = nil) -> Effect<Action> {
         state.phase = .unsavedResult
         return .run { [client, earned = state.earnedExperience, correct = state.correctCount,
                        total = state.quizData.words.count] send in
+                if let delay { try await clock.sleep(for: delay) }
                 await send(.commitResponse(Result { try await client.commit(earned, correct, total) }))
         }
     }

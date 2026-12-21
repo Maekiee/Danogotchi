@@ -33,6 +33,7 @@ struct AppFeature {
     }
 
     @Dependency(\.appClient) var client
+    @Dependency(\.continuousClock) var clock
 
     var body: some ReducerOf<Self> {
         Scope(state: \.phase, action: \.phase) {
@@ -46,7 +47,7 @@ struct AppFeature {
 
             case .alert(.presented(.retryTapped)):
                 state.phase = .preparing
-                return start()
+                return start(after: .alertDismissal)
 
             case let .startResponse(.success(entry)):
                 switch entry {
@@ -80,8 +81,9 @@ struct AppFeature {
         .ifLet(\.$alert, action: \.alert)
     }
 
-    private func start() -> Effect<Action> {
+    private func start(after delay: Duration? = nil) -> Effect<Action> {
         .run { [client] send in
+            if let delay { try await clock.sleep(for: delay) }
             await send(.startResponse(Result { try await client.start() }))
         }
     }
