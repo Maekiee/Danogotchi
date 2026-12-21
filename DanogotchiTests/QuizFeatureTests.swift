@@ -40,6 +40,8 @@ final class QuizFeatureTests {
         await fixture.store.send(.alert(.presented(.retryTapped))) {
             $0.alert = nil
         }
+        #expect(fixture.records.value.count == 1, "알림이 닫힐 때까지 다시 저장하지 않는다")
+        await fixture.clock.advance(by: .alertDismissal)
         await fixture.receiveRecord(selected: fixture.store.state.correctIndex)
         #expect(fixture.records.value.count == 2)
         #expect(fixture.records.value.first == fixture.records.value.last)
@@ -67,6 +69,7 @@ final class QuizFeatureTests {
         await fixture.store.send(.alert(.presented(.retryTapped))) {
             $0.alert = nil
         }
+        await fixture.clock.advance(by: .alertDismissal)
         await fixture.receiveCommit(result: fixture.result(correct: 1, earned: 20))
         #expect(fixture.records.value.count == 1)
         #expect(fixture.commits.value.count == 2)

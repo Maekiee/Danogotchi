@@ -17,6 +17,7 @@ final class AppFeatureTests {
             AppFeature()
         } withDependencies: {
             container.installLiveClients(into: &$0)
+            $0.continuousClock = ImmediateClock()
         }
 
         let startFailed = AlertState<AppFeature.Action.Alert> {
