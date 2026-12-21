@@ -5,9 +5,15 @@ on:
   push:
     branches: ["develop/**"]
 
+# 컴파일 캐시를 채우는 빌드(약 20분)를 새 push가 취소하지 않게 함, 기다린 실행은 저장된 캐시를 보고 빌드를 건너뜀
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+# ci-develop-pr.yml의 Build for testing과 같은 값이어야 컴파일 캐시가 맞음
+env:
+  XCODEBUILD: -project Danogotchi.xcodeproj -scheme Danogotchi-dev -skipMacroValidation -skipPackagePluginValidation -quiet
+  DESTINATION: platform=iOS Simulator,name=iPhone 17,OS=27.2
 
 jobs:
   cache:
@@ -22,20 +28,11 @@ jobs:
 
       - uses: ./.github/actions/packages
 
-      # 컴파일 캐시가 이미 있으면 받지 않고 넘어감, 없으면 아래에서 빌드해 채우고 job 끝에 저장
-      # 키는 ci-develop-pr.yml의 복원 단계와 같아야 함
       - id: compilation-cache
-        uses: actions/cache@v6
+        uses: ./.github/actions/compilation-cache
         with:
-          path: ~/Library/Caches/XcodeCompilationCache
-          key: xcode-cas-${{ runner.os }}-27.2-${{ hashFiles('Danogotchi.xcodeproj/project.pbxproj', 'Danogotchi.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
-          lookup-only: true
+          save: true
 
-      # ci-develop-pr.yml의 Build for testing과 같은 명령이어야 캐시가 맞음
       - name: Fill compilation cache
         if: steps.compilation-cache.outputs.cache-hit != 'true'
-        run: >-
-          xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -skipMacroValidation -skipPackagePluginValidation -quiet
-          build-for-testing -destination "platform=iOS Simulator,name=iPhone 17,OS=27.2"
-          COMPILATION_CACHE_ENABLE_CACHING=YES
-          COMPILATION_CACHE_CAS_PATH="$HOME/Library/Caches/XcodeCompilationCache"
+        run: xcodebuild $XCODEBUILD $COMPILATION_CACHE_ARGS build-for-testing -destination "$DESTINATION"

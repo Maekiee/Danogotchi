@@ -164,8 +164,9 @@ CI는 `-quiet`라 작업별 시간이 로그에 없다. 로컬(M5 Pro, Xcode 27.
 
 시험에서 남은 세 가지를 정해 같은 PR에서 적용했다.
 
-- **저장 위치:** PR은 복원만 하고(`actions/cache/restore`), `ci-develop-push.yml`이 캐시가 없을 때만 빌드해 저장한다. PR이 저장하면 PR마다 404MB가 쌓이고, 저장소 Actions 캐시는 한도 10GB 중 8.9GB를 쓰고 있었다.
-- **키:** Xcode 버전, `project.pbxproj`, `Package.resolved`의 해시다. 패키지나 빌드 설정이 바뀌면 develop push가 새로 채운다. 키가 바뀐 PR은 이전 캐시에서 맞는 부분만 쓴다.
+- **저장 위치:** PR은 복원만 하고(`actions/cache/restore`), `ci-develop-push.yml`이 캐시가 없을 때만 빌드해 저장한다. PR이 저장하면 PR마다 404MB가 쌓이고, 저장소 Actions 캐시는 한도 10GB 중 8.9GB를 쓰고 있었다. 채우는 빌드가 약 20분이라 develop push는 진행 중인 실행을 취소하지 않게 했다.
+- **키:** `setup` 액션(Xcode 버전을 정함), `project.pbxproj`, `Package.resolved`의 해시다. Xcode·빌드 설정·패키지가 바뀌면 develop push가 빈 캐시에서 새로 채운다. 키가 바뀐 PR은 이전 캐시에서 맞는 부분만 쓴다.
+- **한 곳에서 관리:** 캐시 경로, 키, `xcodebuild` 설정은 `.github/actions/compilation-cache`에만 있다. 두 워크플로에 따로 적으면 한쪽만 바뀌었을 때 실패 없이 전체 빌드로 돌아간다.
 - **복원 시간:** 내려받기는 3초인데 푸는 데 4~5분이 걸렸다. 같은 job에서 더 큰 SPM 캐시(919MB)는 13초에 풀렸고, 차이는 시뮬레이터 부팅과 겹치는지였다. 복원을 부팅 앞으로 옮겼다.
 - **개발용 키:** 캐시에 들어가지 않는다. 키는 `Secrets.xcconfig`에서 `Info.plist`로 들어가 실행 중에 읽히고, `Info.plist`와 Firebase plist는 컴파일 대상이 아니다. 로컬에서 만든 캐시에서 앱에 들어간 API 키와 Firebase 식별자 8개 값을 검색해 모두 0건이었다. 그래서 암호화하지 않는다. 포크 PR의 워크플로도 base 브랜치 캐시를 읽을 수 있으니, 키를 소스에 직접 적게 되면 다시 봐야 한다.
 
