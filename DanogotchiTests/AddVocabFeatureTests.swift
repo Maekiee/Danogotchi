@@ -51,8 +51,10 @@ final class AddVocabFeatureTests {
     @Test func trimmedValuesAndSelectedPartOfSpeechAreSaved() async throws {
         let fixture = try Fixture()
         await fixture.fill(word: " apple ", meaning: " 사과 ", partOfSpeech: .adv)
-        await fixture.store.send(.saveButtonTapped)
+        await fixture.store.send(.saveButtonTapped) { $0.isSaving = true }
+        #expect(!fixture.state.canSave)
         await fixture.store.receive(\.saveResponse) {
+            $0.isSaving = false
             $0.word = ""
             $0.meaning = ""
             $0.partOfSpeech = PartOfSpeech.allCases[0]
@@ -74,8 +76,9 @@ final class AddVocabFeatureTests {
         let fixture = try Fixture()
         await fixture.fill(word: "apple", meaning: "사과", partOfSpeech: .adv)
         fixture.context.failsSave = true
-        await fixture.store.send(.saveButtonTapped)
+        await fixture.store.send(.saveButtonTapped) { $0.isSaving = true }
         await fixture.store.receive(\.saveResponse) {
+            $0.isSaving = false
             $0.alert = .notice(TextState("저장하지 못했어요. 다시 시도해주세요."))
         }
         #expect(fixture.state.canSave)
@@ -85,8 +88,9 @@ final class AddVocabFeatureTests {
         await fixture.store.send(.alert(.dismiss)) {
             $0.alert = nil
         }
-        await fixture.store.send(.saveButtonTapped)
+        await fixture.store.send(.saveButtonTapped) { $0.isSaving = true }
         await fixture.store.receive(\.saveResponse) {
+            $0.isSaving = false
             $0.word = ""
             $0.meaning = ""
             $0.partOfSpeech = PartOfSpeech.allCases[0]
@@ -106,8 +110,9 @@ final class AddVocabFeatureTests {
         }
 
         context.failsSave = true
-        await fixture.store.send(.saveButtonTapped)
+        await fixture.store.send(.saveButtonTapped) { $0.isSaving = true }
         await fixture.store.receive(\.saveResponse) {
+            $0.isSaving = false
             $0.alert = .notice(TextState("저장하지 못했어요. 다시 시도해주세요."))
         }
         #expect(try (words.readVocab(id: word.id)?.word) == "old")
@@ -116,8 +121,8 @@ final class AddVocabFeatureTests {
         await fixture.store.send(.alert(.dismiss)) {
             $0.alert = nil
         }
-        await fixture.store.send(.saveButtonTapped)
-        await fixture.store.receive(\.saveResponse)
+        await fixture.store.send(.saveButtonTapped) { $0.isSaving = true }
+        await fixture.store.receive(\.saveResponse) { $0.isSaving = false }
         await fixture.store.receive(\.delegate.editCompleted)
         #expect(try (words.readVocab(id: word.id)?.word) == "new")
     }
