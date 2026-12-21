@@ -8,7 +8,7 @@ struct StudyStatsChartSection<Chart: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.space8) {
             Text(title)
-                .font(AppFont.scaled(.bodyEmphasis))
+                .font(AppFont.bodyEmphasis)
                 .accessibilityAddTraits(.isHeader)
             SectionContainer { chart }
         }

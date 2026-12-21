@@ -29,7 +29,7 @@ final class DefaultFetchVocabsUseCase: FetchVocabsUseCase {
     }
     
     func execute(key: VocabBookKey, loaded: [Vocab]) async throws -> [VocabDisplayInfo] {
-        let stats = try await learningHistoryRepository.fetchStatsByVocab()
+        async let stats = learningHistoryRepository.fetchStatsByVocab()
         let vocabs: [Vocab]
         if let book = try vocabBookRepository.readBookSummary(key: key) {
             let local = try vocabBookRepository.fetchVocabs(inBookId: book.id)
@@ -39,12 +39,12 @@ final class DefaultFetchVocabsUseCase: FetchVocabsUseCase {
         } else {
             vocabs = try await remoteVocabBookRepository.fetchVocabs(key: key)
         }
-        return try join(vocabs, stats: stats, savedSourceIDs: key.topic == .myBook ? [] : savedSourceIDs())
+        return try await join(vocabs, stats: stats, savedSourceIDs: key.topic == .myBook ? [] : savedSourceIDs())
     }
 
     func executeActive() async throws -> [VocabDisplayInfo] {
-        let stats = try await learningHistoryRepository.fetchStatsByVocab()
-        return try join(vocabBookRepository.readActiveBooks().learningVocabs, stats: stats, savedSourceIDs: savedSourceIDs())
+        async let stats = learningHistoryRepository.fetchStatsByVocab()
+        return try await join(vocabBookRepository.readActiveBooks().learningVocabs, stats: stats, savedSourceIDs: savedSourceIDs())
     }
 
     /// 나의 단어장에 복사된 단어들의 원본 id 집합

@@ -193,7 +193,7 @@ final class PetFeatureTests {
         #expect(try abs((environment.repository.readPet()?.state.satiety ?? 0) - 50) <= 0.01)
     }
 
-    @Test func weatherLoadsOncePerRefreshAndIgnoresReentryWhileLoading() async throws {
+    @Test func weatherLoadsOncePerIntervalAndIgnoresReentryWhileLoading() async throws {
         let environment = try PetTestEnvironment(pet: nil)
         let store = environment.makeStore()
         await store.send(.refresh) {
@@ -208,9 +208,16 @@ final class PetFeatureTests {
         await store.receive(\.weatherResponse) {
             $0.isWeatherLoading = false
             $0.weatherType = .rain
+            $0.weatherFetchedAt = testBase
         }
         #expect(environment.weather.calls == 1)
 
+        environment.now.setValue(testBase.addingTimeInterval(PetFeature.weatherRefreshInterval - 1))
+        await store.send(.refresh)
+        await store.receive(\.infoResponse)
+        #expect(environment.weather.calls == 1)
+
+        environment.now.setValue(testBase.addingTimeInterval(PetFeature.weatherRefreshInterval))
         await store.send(.refresh) {
             $0.isWeatherLoading = true
         }
@@ -279,6 +286,7 @@ private final class PetTestEnvironment {
     let repository: DefaultPetRepository
     let weather = ControlledWeatherUseCase()
     let reportedErrors = LockIsolated<[Error]>([])
+    let now = LockIsolated(testBase)
 
     init(pet: Pet?) throws {
         context = makeFailingSaveContext()
@@ -305,6 +313,7 @@ private final class PetTestEnvironment {
             PetFeature()
         } withDependencies: {
             $0.petClient = client
+            $0.date = DateGenerator { [now] in now.value }
         }
     }
 }

@@ -28,7 +28,7 @@ struct StudyStatsWordListView: View {
                         Image(systemName: "arrow.up.arrow.down").accessibilityHidden(true)
                         Text([title(order), part.map(title)].compactMap(\.self).joined(separator: " · "))
                     }
-                    .font(AppFont.scaled(.label, relativeTo: .subheadline))
+                    .font(AppFont.label)
                     .foregroundStyle(AppColor.textPrimary)
                     .padding(.horizontal, AppSpacing.space16)
                     .frame(minHeight: 44)
@@ -38,7 +38,7 @@ struct StudyStatsWordListView: View {
                 .accessibilityIdentifier("studyStats.sort")
                 ForEach(sortedWords) { word in
                     Button { onSelect(word) } label: {
-                        StudyStatsWordCard(word: word)
+                        WordAccuracyCard(word: word, countText: "정답 \(word.correct) / \(word.total)회")
                     }
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .combine)
@@ -47,23 +47,21 @@ struct StudyStatsWordListView: View {
         }
         .overlay {
             if let part, sortedWords.isEmpty {
-                Text("아직 학습한 \(StudyStatsStyle.partTitle(part.rawValue))가 없습니다")
+                Text("아직 학습한 \(PartOfSpeech.title(part.rawValue))가 없습니다")
                     .font(AppFont.scaled(.title3, relativeTo: .title3))
                     .multilineTextAlignment(.center)
                     .padding(AppSpacing.space20)
                     .allowsHitTesting(false)
             }
         }
-        .font(AppFont.scaled(.body))
+        .font(AppFont.body)
         .foregroundStyle(AppColor.textPrimary)
         .background(AppColor.background.ignoresSafeArea())
         .navigationTitle("학습한 단어")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { CrashReporter.screenDidAppear("StudyStatsWordListView") }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(action: onClose) { Image(systemName: "xmark").frame(minWidth: 44, minHeight: 44) }
-                    .accessibilityLabel("학습 통계 닫기")
+                Button("학습 통계 닫기", systemImage: "xmark", action: onClose)
             }
         }
     }
@@ -76,7 +74,7 @@ struct StudyStatsWordListView: View {
     }
 
     private func title(_ part: PartOfSpeech) -> String {
-        String(localized: "\(StudyStatsStyle.partTitle(part.rawValue))만")
+        String(localized: "\(PartOfSpeech.title(part.rawValue))만")
     }
 }
 

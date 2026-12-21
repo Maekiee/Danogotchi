@@ -3,10 +3,14 @@ import SwiftUI
 
 struct ExploreVocabView: View {
     @Bindable var store: StoreOf<ExploreVocabFeature>
-    let backgroundMaxPixelSize: Int
     let isCovered: Bool
 
+    @Environment(\.screenPixelSize) private var screenPixelSize
+
     @State private var themeImage: CGImage?
+    @State private var topBarBottom: CGFloat = 0
+    @State private var bottomBarTop: CGFloat = 0
+    @State private var screenBottom: CGFloat = 0
 
     var body: some View {
         ZStack {
@@ -22,9 +26,9 @@ struct ExploreVocabView: View {
                 }
                 .clipped()
                 .ignoresSafeArea()
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { screenBottom = $0 }
                 .animation(.easeInOut(duration: 0.3), value: themeImage)
-            WordCardPager(ids: store.items.map(\.word.id)) { index in
-                let item = store.items[index]
+            WordCardPager(items: store.items, id: \.word.id) { item in
                 CardBlurView(
                     title: item.cardTitle,
                     subtitle: item.cardSubtitle,
@@ -37,7 +41,7 @@ struct ExploreVocabView: View {
                     onSaveTap: { store.send(.saveButtonTapped(item)) }
                 )
                 .padding(.horizontal, AppSpacing.space16)
-                .padding(.vertical, 128)
+                .padding(.vertical, max(topBarBottom, screenBottom - bottomBarTop) + AppSpacing.space8)
             }
             .accessibilityHidden(isCovered)
             VStack {
@@ -48,6 +52,7 @@ struct ExploreVocabView: View {
                     CircularIconButton(systemName: "calendar") { store.send(.menuButtonTapped(.calendar)) }
                         .accessibilityIdentifier("explore.studyStats")
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { topBarBottom = $0 }
                 Spacer()
                 HStack {
                     CircularIconButton(systemName: "square.grid.2x2") { store.send(.menuButtonTapped(.library)) }
@@ -83,16 +88,14 @@ struct ExploreVocabView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("explore.startLearning")
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { bottomBarTop = $0 }
             }
             .padding(.horizontal, AppSpacing.space20)
             .padding(.top, AppSpacing.space8)
             .padding(.bottom, AppSpacing.space20)
             .ignoresSafeArea(.keyboard)
         }
-        .onAppear {
-            CrashReporter.screenDidAppear("ExploreVocabViewController")
-            store.send(.refresh)
-        }
+        .onAppear { store.send(.refresh) }
         .task { await store.send(.task).finish() }
         .task(id: store.themeImageFileURL) { await loadThemeImage() }
         .alert($store.scope(state: \.alert, action: \.alert))
@@ -104,7 +107,7 @@ struct ExploreVocabView: View {
             themeImage = nil
             return
         }
-        let image = await Self.decode(fileURL: fileURL, maxPixelSize: backgroundMaxPixelSize)
+        let image = await Self.decode(fileURL: fileURL, maxPixelSize: Int(screenPixelSize.height))
         guard !Task.isCancelled, let image else { return }
         themeImage = image
     }

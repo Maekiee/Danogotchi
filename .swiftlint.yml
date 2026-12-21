@@ -174,6 +174,12 @@ custom_rules:
     regex: '^import\s+UIKit\b'
     message: "Feature·DesignSystem은 UIKit을 import하지 않는다 — 허용 목록은 spec 006 '남는 UIKit'"
     severity: error
+  unsanitized_error_log:
+    included: '/Danogotchi/(App|Core|Data|DesignSystem|Domain|Feature|Util)/'
+    excluded: '/Danogotchi/Util/AppLogger\.swift'
+    regex: '\\\(\s*String\(describing:\s*error\s*\)'
+    message: "에러 로그는 Logger.failure(_:_:)로 남긴다 — 민감 정보를 지운 에러만 기록한다"
+    severity: error
   # SwiftUI 규칙 (docs/swiftui-style.md) — 위반 시 빌드 실패
   swiftui_view_helper:
     included: '/Danogotchi/(App|Feature|DesignSystem)/'

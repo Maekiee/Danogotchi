@@ -111,3 +111,11 @@ extension AlertState where Action == QuizFlowFeature.Action.StopAlert {
         }
     }
 }
+
+extension QuizFlowFeature.State {
+    var visibleScreen: VisibleScreen {
+        complete == nil
+            ? VisibleScreen(name: "QuizViewController", instance: quiz.session.id)
+            : VisibleScreen(name: "CompleteQuizViewController")
+    }
+}

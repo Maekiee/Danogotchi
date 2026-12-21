@@ -141,7 +141,7 @@ struct QuizFeature {
                     do {
                         try await client.refreshReminder()
                     } catch {
-                        AppLogger.database.error("학습 알림 갱신 실패: \(String(describing: error), privacy: .public)")
+                        AppLogger.database.failure("학습 알림 갱신 실패", error)
                         client.reportError(error)
                     }
                     await send(.delegate(.completed(result)))

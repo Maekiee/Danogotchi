@@ -1,14 +1,15 @@
 import Foundation
 
-struct PetSpriteSheet: Decodable {
+/// 스프라이트 시트 매니페스트(json), 클립마다 시트의 한 행을 쓴다
+struct SpriteSheetManifest: Decodable {
     struct Clip: Decodable {
         let name: String
         let row: Int
         let frameCount: Int
         let fps: Double
         let loop: Bool
-        let restFrames: Int?
-        let cycleSeconds: Double?
+        var restFrames: Int?
+        var cycleSeconds: Double?
 
         func playbackOrder(of frames: [CGRect]) -> [CGRect] {
             guard let rest = restFrames, rest > 0, rest < frames.count,
@@ -24,14 +25,17 @@ struct PetSpriteSheet: Decodable {
     let frameHeight: Int
     let clips: [Clip]
 
-    static let manifest: Self? = {
-        guard let url = Bundle.main.url(forResource: "pet", withExtension: "json"),
+    static let pet = load("pet")
+    static let weather = load("weather")
+
+    private static func load(_ resource: String) -> Self? {
+        guard let url = Bundle.main.url(forResource: resource, withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(Self.self, from: data)
-    }()
+    }
 
-    func clip(_ clip: PetSpriteClip) -> Clip? {
-        clips.first { $0.name == clip.rawValue }
+    func clip(named name: String) -> Clip? {
+        clips.first { $0.name == name }
     }
 
     func unitRects(of clip: Clip, sheetPixelSize: CGSize) -> [CGRect] {

@@ -148,21 +148,14 @@ struct PetView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        store.send(.closeButtonTapped)
-                    } label: {
-                        Image(systemName: "xmark")
-                    }
-                    .accessibilityIdentifier("pet.close")
+                    Button("펫 화면 닫기", systemImage: "xmark") { store.send(.closeButtonTapped) }
+                        .accessibilityIdentifier("pet.close")
                 }
             }
         }
         .toast(message: store.toast) { store.send(.toastDismissed) }
         .alert($store.scope(state: \.alert, action: \.alert))
-        .onAppear {
-            CrashReporter.screenDidAppear("PetViewController")
-            store.send(.refresh)
-        }
+        .onAppear { store.send(.refresh) }
         .onSceneActive { store.send(.refresh) }
     }
 }

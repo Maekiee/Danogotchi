@@ -48,7 +48,6 @@ struct EggSelectionView: View {
         .padding([.horizontal, .bottom], AppSpacing.space20)
         .background(AppColor.background)
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { CrashReporter.screenDidAppear("EggSelectionViewController") }
     }
 
     private func label(of egg: EggItem) -> String {

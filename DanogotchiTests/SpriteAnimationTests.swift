@@ -13,8 +13,8 @@ struct SpriteAnimationTests {
     }
 
     @Test("펫 애니메이션은 재생 순서를 칸 단위로 끊어 무한 반복한다") func petAnimationStepsByCellAndRepeatsForever() throws {
-        let manifest = try #require(PetSpriteSheet.manifest, "pet.json을 번들에서 읽지 못했다")
-        let idle = try #require(manifest.clip(.idle))
+        let manifest = try #require(SpriteSheetManifest.pet, "pet.json을 번들에서 읽지 못했다")
+        let idle = try #require(manifest.clip(named: PetSpriteClip.idle.rawValue))
         let playback = idle.playbackOrder(of: (0..<idle.frameCount).map { CGRect(x: $0, y: 0, width: 1, height: 1) })
         let animation = SpriteAnimation(key: "idle", startedAt: start)
         #expect(idle.loop)
@@ -28,8 +28,8 @@ struct SpriteAnimationTests {
     }
 
     @Test("날씨 애니메이션은 4칸을 1초에 한 바퀴 돌고 무한 반복한다") func weatherAnimationStepsByCellAndRepeatsForever() throws {
-        let manifest = try #require(WeatherSpriteSheet.manifest, "weather.json을 번들에서 읽지 못했다")
-        let rain = try #require(manifest.clip(.rain))
+        let manifest = try #require(SpriteSheetManifest.weather, "weather.json을 번들에서 읽지 못했다")
+        let rain = try #require(manifest.clip(named: WeatherType.rain.rawValue))
         let animation = SpriteAnimation(key: "rain", startedAt: start)
 
         let indexes = [0.1, 0.3, 0.6, 0.9, 1.1, 2.3].map {

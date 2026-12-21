@@ -12,14 +12,13 @@ struct QuizView: View {
                 .accessibilityIdentifier("quiz.progressTitle")
                 .frame(maxWidth: .infinity)
                 .overlay(alignment: .topLeading) {
-                    Button {
-                        store.send(.closeButtonTapped)
-                    } label: {
-                        Image(systemName: "xmark")
+                    Button { store.send(.closeButtonTapped) } label: {
+                        Label("학습 닫기", systemImage: "xmark")
+                            .labelStyle(.iconOnly)
                             .imageScale(.large)
                             .frame(width: 44, height: 44)
-                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     }
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .tint(AppColor.textPrimary)
                     .accessibilityIdentifier("quiz.close")
                     .padding(.leading, AppSpacing.space12)
@@ -58,10 +57,7 @@ struct QuizView: View {
             .id(store.word?.id)
         }
         .background(AppColor.background)
-        .onAppear {
-            CrashReporter.log("quiz: start")
-            CrashReporter.screenDidAppear("QuizViewController")
-        }
+        .onAppear { CrashReporter.log("quiz: start") }
         .alert($store.scope(state: \.alert, action: \.alert))
     }
 

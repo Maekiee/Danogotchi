@@ -62,3 +62,13 @@ struct LibraryFlowFeature {
 }
 
 extension LibraryFlowFeature.Path.State: Equatable {}
+
+extension LibraryFlowFeature.State {
+    var visibleScreen: VisibleScreen {
+        switch path.last {
+        case .bookDetail: VisibleScreen(name: "VocabBookDetailViewController")
+        case .addVocab: VisibleScreen(name: "AddVocabViewController")
+        case nil: VisibleScreen(name: "LibraryViewController")
+        }
+    }
+}

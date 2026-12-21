@@ -66,3 +66,16 @@ struct MainFeature {
 }
 
 extension MainFeature.Destination.State: Equatable {}
+
+extension MainFeature.State {
+    var visibleScreen: VisibleScreen {
+        switch destination {
+        case nil: VisibleScreen(name: "ExploreVocabViewController")
+        case let .library(state): state.visibleScreen
+        case let .setting(state): state.visibleScreen
+        case let .calendar(state): state.visibleScreen
+        case let .quiz(state): state.visibleScreen
+        case .pet: VisibleScreen(name: "PetViewController")
+        }
+    }
+}

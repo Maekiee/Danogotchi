@@ -115,6 +115,22 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
         }
     }
 
+    /// 단어 id와 정답 여부만 읽어 셈, 메모리 스토어는 GROUP BY를 지원하지 않음
+    func fetchStatsByVocab() async throws -> [UUID: LearningStats] {
+        try await readLatest { context in
+            let request = NSFetchRequest<NSDictionary>(entityName: "LearningHistoryEntity")
+            request.resultType = .dictionaryResultType
+            request.propertiesToFetch = ["vocabId", "isCorrect"]
+            var counts: [UUID: (correct: Int, total: Int)] = [:]
+            for row in try context.fetch(request) {
+                guard let vocabId = row["vocabId"] as? UUID else { throw StudyStatsDataError.invalidRecord }
+                counts[vocabId, default: (0, 0)].total += 1
+                if (row["isCorrect"] as? Bool) == true { counts[vocabId, default: (0, 0)].correct += 1 }
+            }
+            return counts.mapValues { LearningStats(correct: $0.correct, total: $0.total) }
+        }
+    }
+
     /// 읽을 때마다 context를 비워 다음 조회가 직전 저장까지 보게 함
     private func readLatest<Value: Sendable>(
         _ read: @escaping @Sendable (NSManagedObjectContext) throws -> Value
@@ -129,6 +145,7 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
     private static func historyRequest() -> NSFetchRequest<LearningHistoryEntity> {
         let request = LearningHistoryEntity.fetchRequest()
         request.sortDescriptors = [NSSortDescriptor(key: "createAt", ascending: true)]
+        request.relationshipKeyPathsForPrefetching = ["session"]
         return request
     }
 }

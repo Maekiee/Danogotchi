@@ -28,7 +28,7 @@ struct CalendarMonthPickerSheet: View {
     var body: some View {
         VStack(spacing: AppSpacing.space24) {
             Text("월 선택")
-                .font(AppFont.scaled(.title3, relativeTo: .headline))
+                .font(AppFont.title3)
                 .accessibilityAddTraits(.isHeader)
             HStack(spacing: AppSpacing.space16) {
                 CalendarWheelPicker(title: String(localized: "월"), selection: $month, values: months) { value in
@@ -43,7 +43,7 @@ struct CalendarMonthPickerSheet: View {
                     if let picked = date(year: year, month: month) { onSelect(picked) }
                 } label: {
                     Text("선택한 월 보기")
-                        .font(AppFont.scaled(.title3, relativeTo: .headline))
+                        .font(AppFont.title3)
                         .foregroundStyle(AppColor.onInverse)
                         .frame(maxWidth: .infinity, minHeight: 48)
                         .background(AppColor.inverse, in: RoundedRectangle(cornerRadius: AppRadius.radius20))

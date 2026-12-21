@@ -34,18 +34,11 @@ struct SettingView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    store.send(.closeButtonTapped)
-                } label: {
-                    Image(systemName: "xmark")
-                }
-                .accessibilityIdentifier("setting.close")
+                Button("설정 닫기", systemImage: "xmark") { store.send(.closeButtonTapped) }
+                    .accessibilityIdentifier("setting.close")
             }
         }
-        .onAppear {
-            CrashReporter.screenDidAppear("SettingTabViewController")
-            store.send(.appeared)
-        }
+        .onAppear { store.send(.appeared) }
         .alert($store.scope(state: \.alert, action: \.alert))
     }
 }

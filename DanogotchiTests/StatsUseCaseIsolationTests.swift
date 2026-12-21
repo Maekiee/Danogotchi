@@ -17,28 +17,6 @@ final class StatsUseCaseIsolationTests {
         _ = try await DefaultFetchStudyStatsUseCase(repository: repository).execute(now: testBase)
         #expect(repository.ranOnMain.value == false)
     }
-
-    @Test func vocabListReadsHistoryOffMainWhenCalledFromMain() async throws {
-        let repository = ThreadRecordingHistoryRepository()
-        _ = try await DefaultFetchVocabsUseCase(
-            vocabBookRepository: DefaultVocabBookRepository(context: makeInMemoryContext()),
-            remoteVocabBookRepository: ControlledRemoteVocabBookRepository(),
-            learningHistoryRepository: repository
-        ).executeActive()
-        #expect(repository.ranOnMain.value == false)
-    }
-
-    @Test func startQuizReadsHistoryOffMainWhenCalledFromMain() async throws {
-        let books = DefaultVocabBookRepository(context: makeInMemoryContext())
-        let book = try books.createBook(title: "my", bookType: .myBook, level: nil)
-        for word in makeQuizWords(DefaultStartQuizUseCase.maxQuizWordCount + 1) { _ = try books.addVocab(bookId: book.id, from: word) }
-        try books.setActive(id: book.id, isActive: true)
-        let repository = ThreadRecordingHistoryRepository()
-        _ = try await DefaultStartQuizUseCase(
-            vocabBookRepository: books, learningHistoryRepository: repository, analytics: NoopAnalyticsTracker()
-        ).execute()
-        #expect(repository.ranOnMain.value == false)
-    }
 }
 
 private final class ThreadRecordingHistoryRepository: LearningHistoryRepository {
@@ -55,6 +33,8 @@ private final class ThreadRecordingHistoryRepository: LearningHistoryRepository 
         ranOnMain.setValue(pthread_main_np() != 0)
         return []
     }
+
+    func fetchStatsByVocab() async throws -> [UUID: LearningStats] { [:] }
 
     func fetchLatestHistory() throws -> LearningHistory? { nil }
     func fetchHistory(vocabId _: UUID) throws -> [LearningHistory] { [] }

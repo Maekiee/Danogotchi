@@ -4,11 +4,14 @@ import Foundation
 /// 펫 화면: 상태 정산, 돌보기, 레벨업, 부활, 날씨 배경
 @Reducer
 struct PetFeature {
+    static let weatherRefreshInterval: TimeInterval = 30 * 60
+
     @ObservableState
     struct State: Equatable {
         var info: PetDisplayInfo?
         var weatherType: WeatherType?
         var isWeatherLoading = false
+        var weatherFetchedAt: Date?
         var toast: String?
         @Presents var alert: AlertState<Action.Alert>?
     }
@@ -38,6 +41,7 @@ struct PetFeature {
     }
 
     @Dependency(\.petClient) var client
+    @Dependency(\.date.now) var now
 
     var body: some ReducerOf<Self> {
         Reduce { state, action in
@@ -46,7 +50,8 @@ struct PetFeature {
                 let fetchInfo = Effect<Action>.run { [client] send in
                     await send(.infoResponse(Result { try await client.fetchInfo() }))
                 }
-                guard !state.isWeatherLoading else { return fetchInfo }
+                let isWeatherFresh = state.weatherFetchedAt.map { now.timeIntervalSince($0) < Self.weatherRefreshInterval } ?? false
+                guard !state.isWeatherLoading, !isWeatherFresh else { return fetchInfo }
                 state.isWeatherLoading = true
                 return .merge(fetchInfo, .run { [client] send in
                     do {
@@ -68,6 +73,7 @@ struct PetFeature {
             case let .weatherResponse(type):
                 state.isWeatherLoading = false
                 state.weatherType = type ?? state.weatherType
+                if type != nil { state.weatherFetchedAt = now }
                 return .none
 
             case let .careTapped(stat):

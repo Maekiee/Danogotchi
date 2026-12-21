@@ -79,8 +79,7 @@ struct SearchThemeFeature {
                     if state.submittedText == nil { state.query = nil }
                     state.submittedText = nil
                 }
-                let info = String(describing: CrashReporter.sanitized(error))
-                AppLogger.network.error("테마 조회 실패(page=\(page)): \(info, privacy: .public)")
+                AppLogger.network.failure("테마 조회 실패(page=\(page))", error)
                 return fail(&state, error)
 
             case let .imageTapped(image):
@@ -100,7 +99,7 @@ struct SearchThemeFeature {
 
             case let .saveResponse(.failure(error)):
                 state.isSaving = false
-                AppLogger.network.error("테마 이미지 저장 실패: \(String(describing: CrashReporter.sanitized(error)), privacy: .public)")
+                AppLogger.network.failure("테마 이미지 저장 실패", error)
                 return fail(&state, error)
 
             case .myPhotoButtonTapped:

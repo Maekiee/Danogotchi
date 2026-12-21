@@ -46,7 +46,6 @@ struct OnboardingInterestView: View {
         .padding([.horizontal, .bottom], AppSpacing.space20)
         .background(AppColor.background)
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { CrashReporter.screenDidAppear("OnboardingInterestViewController") }
         .alert($store.scope(state: \.alert, action: \.alert))
     }
 }

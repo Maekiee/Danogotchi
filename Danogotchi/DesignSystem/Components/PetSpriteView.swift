@@ -8,8 +8,8 @@ struct PetSpriteView: View {
     var stillFrameIndex: Int?
 
     var body: some View {
-        if let manifest = PetSpriteSheet.manifest,
-           let info = manifest.clip(clip),
+        if let manifest = SpriteSheetManifest.pet,
+           let info = manifest.clip(named: clip.rawValue),
            let sheet = SpriteSheetLoader.sheet(named: sheetName) {
             let rects = manifest.unitRects(of: info, sheetPixelSize: CGSize(width: sheet.width, height: sheet.height))
             let key = "\(sheetName)/\(clip.rawValue)"

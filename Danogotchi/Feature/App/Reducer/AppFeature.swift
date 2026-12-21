@@ -58,7 +58,7 @@ struct AppFeature {
                 return .none
 
             case let .startResponse(.failure(error)):
-                AppLogger.database.error("앱 시작 데이터 준비 실패: \(String(describing: error), privacy: .public)")
+                AppLogger.database.failure("앱 시작 데이터 준비 실패", error)
                 client.reportError(error)
                 state.phase = .failed
                 state.alert = .startFailed
@@ -97,6 +97,16 @@ extension AlertState where Action == AppFeature.Action.Alert {
             ButtonState(action: .retryTapped) { TextState("재시도") }
         } message: {
             TextState("데이터를 준비하지 못했어요. 다시 시도해주세요.")
+        }
+    }
+}
+
+extension AppFeature.State {
+    var visibleScreen: VisibleScreen? {
+        switch phase {
+        case .preparing, .failed: nil
+        case let .onboarding(state): state.visibleScreen
+        case let .main(state): state.visibleScreen
         }
     }
 }

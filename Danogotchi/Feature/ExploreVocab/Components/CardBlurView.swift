@@ -1,15 +1,15 @@
 import SwiftUI
 
 struct CardBlurView: View {
-    var title: String = ""
-    var subtitle: String = ""
-    var learningCount: Int = 0
-    var progress: Double = 0.0
-    var isSpeaking: Bool = false
-    var isSaved: Bool = false
-    var showsSaveButton: Bool = true
-    var onSpeakerTap: (() -> Void)?
-    var onSaveTap: (() -> Void)?
+    let title: String
+    let subtitle: String
+    let learningCount: Int
+    let progress: Double
+    let isSpeaking: Bool
+    let isSaved: Bool
+    let showsSaveButton: Bool
+    let onSpeakerTap: () -> Void
+    let onSaveTap: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -27,7 +27,7 @@ struct CardBlurView: View {
         let controls = HStack {
             if showsSaveButton {
                 Button {
-                    onSaveTap?()
+                    onSaveTap()
                 } label: {
                     Image(systemName: isSaved ? "bookmark.fill" : "bookmark")
                         .font(.title3)
@@ -41,7 +41,7 @@ struct CardBlurView: View {
             Spacer()
 
             Button {
-                onSpeakerTap?()
+                onSpeakerTap()
             } label: {
                 Image(systemName: "speaker.wave.2")
                     .font(.title3)
@@ -126,7 +126,12 @@ struct CardBlurView: View {
                     title: "apple",
                     subtitle: "사과",
                     learningCount: 12,
-                    progress: 0.65
+                    progress: 0.65,
+                    isSpeaking: false,
+                    isSaved: false,
+                    showsSaveButton: true,
+                    onSpeakerTap: {},
+                    onSaveTap: {}
                 )
 
                 CardBlurView(
@@ -135,7 +140,10 @@ struct CardBlurView: View {
                     learningCount: 3,
                     progress: 0.2,
                     isSpeaking: true,
-                    isSaved: true
+                    isSaved: true,
+                    showsSaveButton: true,
+                    onSpeakerTap: {},
+                    onSaveTap: {}
                 )
 
                 CardBlurView(
@@ -143,7 +151,11 @@ struct CardBlurView: View {
                     subtitle: "체리",
                     learningCount: 0,
                     progress: 0,
-                    showsSaveButton: false
+                    isSpeaking: false,
+                    isSaved: false,
+                    showsSaveButton: false,
+                    onSpeakerTap: {},
+                    onSaveTap: {}
                 )
             }
             .padding(.horizontal, 28)

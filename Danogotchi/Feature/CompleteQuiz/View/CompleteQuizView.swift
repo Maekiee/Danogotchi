@@ -12,10 +12,7 @@ struct CompleteQuizView: View {
         }
         .frame(maxWidth: .infinity)
         .background(AppColor.background)
-        .onAppear {
-            CrashReporter.log("quiz: complete")
-            CrashReporter.screenDidAppear("CompleteQuizViewController")
-        }
+        .onAppear { CrashReporter.log("quiz: complete") }
     }
 }
 

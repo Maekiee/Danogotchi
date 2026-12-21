@@ -23,7 +23,6 @@ struct CalendarHeatmap: View {
 
     var body: some View {
         let weeks = weeks
-        let selected = store.selectedDate
         let cal = calendar.calendar
         let symbols = CalendarStyle.weekdaySymbols(cal)
         let monthFormatter = CalendarStyle.formatter("MMM", calendar: cal)
@@ -37,7 +36,7 @@ struct CalendarHeatmap: View {
                         .frame(height: CalendarStyle.heatmapCell)
                 }
             }
-            .font(AppFont.scaled(.caption, relativeTo: .caption))
+            .font(AppFont.caption)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .foregroundStyle(AppColor.textSecondary)
             .frame(minWidth: 16, alignment: .leading)
@@ -55,7 +54,7 @@ struct CalendarHeatmap: View {
                         }
                     }
                     .frame(height: CalendarStyle.heatmapCell, alignment: .topLeading)
-                    .font(AppFont.scaled(.caption, relativeTo: .caption))
+                    .font(AppFont.caption)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .foregroundStyle(AppColor.textSecondary)
                     HStack(spacing: CalendarStyle.heatmapGap) {
@@ -66,8 +65,7 @@ struct CalendarHeatmap: View {
                                     CalendarHeatmapCell(
                                         store: store,
                                         date: date,
-                                        level: date.flatMap { calendar.days[$0]?.level } ?? 0,
-                                        isSelected: date != nil && date == selected
+                                        level: date.flatMap { calendar.days[$0]?.level } ?? 0
                                     )
                                 }
                             }

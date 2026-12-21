@@ -16,7 +16,6 @@ struct CalendarMonthDayCell: View {
     let kind: Kind
     let level: Int
     let wordCount: Int?
-    let isSelected: Bool
     let isToday: Bool
 
     private var color: Color {
@@ -33,9 +32,10 @@ struct CalendarMonthDayCell: View {
     }
 
     var body: some View {
+        let isSelected = kind != .adjacent && store.selectedDate == date
         let content = VStack(spacing: AppSpacing.space2) {
             Text("\(dayNumber)")
-                .font(AppFont.scaled(isSelected ? .bodyEmphasis : .body))
+                .font(isSelected ? AppFont.bodyEmphasis : AppFont.body)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)

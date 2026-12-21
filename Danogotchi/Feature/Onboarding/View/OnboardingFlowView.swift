@@ -3,8 +3,6 @@ import SwiftUI
 
 struct OnboardingFlowView: View {
     @Bindable var store: StoreOf<OnboardingFlowFeature>
-    let screenAspectRatio: CGFloat
-    var isActive: () -> Bool = { true }
 
     var body: some View {
         NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
@@ -16,18 +14,17 @@ struct OnboardingFlowView: View {
             switch store.case {
             case let .searchTheme(store): SearchThemeView(store: store)
             case let .eggSelection(store): EggSelectionView(store: store)
-            case let .petName(store): OnboardingPetNameView(store: store, isFlowActive: isActive)
+            case let .petName(store): OnboardingPetNameView(store: store)
             }
         }
         .fullScreenCover(
             item: $store.scope(state: \.photoTheme, action: \.photoTheme),
             onDismiss: {
-                CrashReporter.screenDidAppear("SearchThemeViewController")
                 store.send(.photoThemeDismissed)
             },
             content: { store in
                 NavigationStack {
-                    PhotoThemeView(store: store, targetAspectRatio: screenAspectRatio)
+                    PhotoThemeView(store: store)
                 }
             }
         )

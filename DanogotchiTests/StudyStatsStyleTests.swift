@@ -22,13 +22,13 @@ final class StudyStatsStyleTests {
     @Test func partTitleNamesEachPartOfSpeech() {
         let expected = ["noun": "명사", "verb": "동사", "adj": "형용사", "adv": "부사"]
         for (id, title) in expected {
-            #expect(StudyStatsStyle.partTitle(id) == String(localized: String.LocalizationValue(title)), "\(id)")
+            #expect(PartOfSpeech.title(id) == String(localized: String.LocalizationValue(title)), "\(id)")
         }
     }
 
     @Test func partTitleFallsBackToUnknown() {
         for id in ["unknown", "new-part", "", nil] {
-            #expect(StudyStatsStyle.partTitle(id) == unknown, "\(id)")
+            #expect(PartOfSpeech.title(id) == unknown, "\(id)")
         }
     }
 

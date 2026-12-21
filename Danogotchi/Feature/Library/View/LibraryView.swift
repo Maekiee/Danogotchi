@@ -19,18 +19,11 @@ struct LibraryView: View {
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    store.send(.closeButtonTapped)
-                } label: {
-                    Image(systemName: "xmark")
-                }
-                .accessibilityIdentifier("library.close")
+                Button("단어장 닫기", systemImage: "xmark") { store.send(.closeButtonTapped) }
+                    .accessibilityIdentifier("library.close")
             }
         }
-        .onAppear {
-            CrashReporter.screenDidAppear("LibraryViewController")
-            store.send(.appeared)
-        }
+        .onAppear { store.send(.appeared) }
         .alert($store.scope(state: \.alert, action: \.alert))
     }
 }

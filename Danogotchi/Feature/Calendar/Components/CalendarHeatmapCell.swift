@@ -6,10 +6,10 @@ struct CalendarHeatmapCell: View {
     let store: StoreOf<CalendarFeature>
     let date: Date?
     let level: Int
-    let isSelected: Bool
 
     var body: some View {
         if let date {
+            let isSelected = store.selectedDate == date
             RoundedRectangle(cornerRadius: 3)
                 .fill(level == 0 ? AppColor.gray45.opacity(0.15) : CalendarStyle.levelColor(level))
                 .overlay {

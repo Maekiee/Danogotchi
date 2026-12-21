@@ -2,13 +2,12 @@ import ComposableArchitecture
 import Foundation
 import OSLog
 
-/// Composition Root, 앱 스코프 인스턴스와 기능별 컨테이너 생성
+/// Composition Root, 앱 스코프 인스턴스 생성과 클라이언트 live 값 설치
 @MainActor
 final class AppDIContainer {
     private let dependencies: AppDependencies
     private let databasePreparer: DatabasePreparing
 
-    var reportError: @Sendable (Error) -> Void { dependencies.reportError }
     var screenSize: ScreenSize { dependencies.screenSize }
 
     init(
@@ -28,15 +27,32 @@ final class AppDIContainer {
                 }
             }
         )
+        let apiClient = DefaultApiClient()
+        var remoteVocabBookRepository: RemoteVocabBookRepository = FirestoreVocabBookRepository()
+        var searchThemeRepository: SearchThemeRepository = DefaultSearchThemeRepository(apiClient: apiClient)
+        var makeFetchCurrentWeatherUseCase: @MainActor @Sendable () -> FetchCurrentWeatherUseCase = { [apiClient] in
+            DefaultFetchCurrentWeatherUseCase(
+                locationProvider: DeviceLocationProvider(),
+                weatherRepository: DefaultWeatherRepository(apiClient: apiClient)
+            )
+        }
+        #if DEBUG
+            remoteVocabBookRepository = UITestingSupport.makeRemoteVocabBookRepositoryIfRequested() ?? remoteVocabBookRepository
+            searchThemeRepository = UITestingSupport.makeSearchThemeRepositoryIfRequested() ?? searchThemeRepository
+            if let useCase = UITestingSupport.makeFetchCurrentWeatherUseCaseIfRequested() { makeFetchCurrentWeatherUseCase = { useCase } }
+        #endif
         dependencies = AppDependencies(
             screenSize: ScreenSize(),
             coreDataStack: coreDataStack,
-            apiClient: DefaultApiClient(),
+            apiClient: apiClient,
             speechSynthesizer: SystemSpeechSynthesizer(),
             themeImageStorage: ImageFileStorage(directoryName: "ThemeImage"),
             userSettingsRepository: DefaultUserSettingsRepository(),
             vocabBookRepository: DefaultVocabBookRepository(context: coreDataStack.viewContext),
             petRepository: DefaultPetRepository(context: coreDataStack.viewContext),
+            remoteVocabBookRepository: remoteVocabBookRepository,
+            searchThemeRepository: searchThemeRepository,
+            makeFetchCurrentWeatherUseCase: makeFetchCurrentWeatherUseCase,
             appearanceApplier: WindowAppearanceApplier(),
             analytics: DefaultAnalyticsTracker(),
             reportError: reportError
@@ -52,7 +68,7 @@ final class AppDIContainer {
             let pet = try dependencies.petRepository.readPet()
             CrashReporter.setValue(CrashContext.petStage(pet, now: Date()), for: .petStage)
         } catch {
-            AppLogger.database.error("크래시 맥락 읽기 실패: \(String(describing: error), privacy: .public)")
+            AppLogger.database.failure("크래시 맥락 읽기 실패", error)
         }
     }
 
@@ -67,12 +83,8 @@ final class AppDIContainer {
             recordStoreContext: { [self] in recordStoreContextForCrashReports() },
             studyReminderUseCase: dependencies.makeStudyReminderUseCase(),
             onboardingProgressUseCase: dependencies.makeOnboardingProgressUseCase(),
-            reportError: reportError
+            reportError: dependencies.reportError
         )
-    }
-
-    func makeMainDIContainer() -> MainDIContainer {
-        MainDIContainer(dependencies: dependencies)
     }
 }
 

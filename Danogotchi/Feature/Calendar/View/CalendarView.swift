@@ -3,7 +3,6 @@ import SwiftUI
 
 struct CalendarView: View {
     @Bindable var store: StoreOf<CalendarFeature>
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -15,10 +14,10 @@ struct CalendarView: View {
                         CalendarHeatmap(store: store, calendar: calendar)
                     }
 
-                    let chipLayout = dynamicTypeSize.isAccessibilitySize
-                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.space8))
-                        : AnyLayout(HStackLayout(spacing: AppSpacing.space8))
-                    chipLayout {
+                    AdaptiveStack(
+                        horizontal: HStackLayout(spacing: AppSpacing.space8),
+                        vertical: VStackLayout(alignment: .leading, spacing: AppSpacing.space8)
+                    ) {
                         CalendarChip(systemImage: "flame", text: String(localized: "\(calendar.streak)일 연속"),
                                      accessibilityText: String(localized: "연속 학습 \(calendar.streak)일"))
                         CalendarChip(systemImage: "calendar",
@@ -30,14 +29,14 @@ struct CalendarView: View {
                         CalendarMonthGrid(store: store, calendar: calendar, month: month)
 
                         let isToday = month == calendar.currentMonth && store.selectedDate == calendar.today
-                        let controlLayout = dynamicTypeSize.isAccessibilitySize
-                            ? AnyLayout(VStackLayout(spacing: AppSpacing.space8))
-                            : AnyLayout(HStackLayout(spacing: AppSpacing.space8))
-                        controlLayout {
+                        AdaptiveStack(
+                            horizontal: HStackLayout(spacing: AppSpacing.space8),
+                            vertical: VStackLayout(spacing: AppSpacing.space8)
+                        ) {
                             Button { store.send(.monthPickerPresented(true)) } label: {
                                 HStack(spacing: AppSpacing.space4) {
                                     Text(CalendarStyle.date(month, calendar: calendar.calendar, template: "yMMM"))
-                                        .font(AppFont.scaled(.bodyEmphasis))
+                                        .font(AppFont.bodyEmphasis)
                                         .monospacedDigit()
                                     Image(systemName: "chevron.down")
                                         .font(.system(size: 12, weight: .semibold))
@@ -50,7 +49,7 @@ struct CalendarView: View {
                             HStack(spacing: AppSpacing.space8) {
                                 Button { store.send(.todayTapped) } label: {
                                     Text("오늘")
-                                        .font(AppFont.scaled(.label, relativeTo: .subheadline))
+                                        .font(AppFont.label)
                                         .padding(.horizontal, AppSpacing.space12)
                                         .frame(minHeight: 44)
                                 }
@@ -122,15 +121,12 @@ struct CalendarView: View {
         }
         .background(AppColor.background.ignoresSafeArea())
         .foregroundStyle(AppColor.textPrimary)
-        .font(AppFont.scaled(.body))
+        .font(AppFont.body)
         .navigationTitle("캘린더")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button { store.send(.closeButtonTapped) } label: {
-                    Image(systemName: "xmark").frame(minWidth: 44, minHeight: 44)
-                }
-                .accessibilityLabel("캘린더 닫기")
+                Button("캘린더 닫기", systemImage: "xmark") { store.send(.closeButtonTapped) }
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { store.send(.statsButtonTapped) } label: {
@@ -145,7 +141,6 @@ struct CalendarView: View {
             }
         }
         .task { store.send(.appeared) }
-        .onAppear { CrashReporter.screenDidAppear("CalendarView") }
         .onSceneActive { store.send(.refresh) }
         .onReceive(
             NotificationCenter.default.publisher(for: .NSCalendarDayChanged)

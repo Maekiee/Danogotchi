@@ -4,9 +4,8 @@ import SwiftUI
 
 struct PhotoThemeView: View {
     @Bindable var store: StoreOf<PhotoThemeFeature>
-    let targetAspectRatio: CGFloat
-
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.screenPixelSize) private var screenPixelSize
 
     var body: some View {
         ZStack {
@@ -16,7 +15,7 @@ struct PhotoThemeView: View {
                 PhotoCropView(image: image) { rect in
                     store.send(.cropChanged(rect, image))
                 }
-                .aspectRatio(targetAspectRatio, contentMode: .fit)
+                .aspectRatio(screenPixelSize.width / screenPixelSize.height, contentMode: .fit)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .clipped()
                 .ignoresSafeArea()
@@ -45,10 +44,7 @@ struct PhotoThemeView: View {
             }
         }
         .overlay(alignment: .bottom) { PhotoThemeBottomBar(store: store) }
-        .onAppear {
-            CrashReporter.screenDidAppear("PhotoThemeView")
-            store.send(.appeared)
-        }
+        .onAppear { store.send(.appeared) }
         .disabled(store.isSaving || store.isLoading)
         .photosPicker(
             isPresented: $store.isPickerPresented,
@@ -64,13 +60,9 @@ struct PhotoThemeView: View {
         .toolbar {
             if store.showsCloseButton {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        store.send(.closeButtonTapped)
-                    } label: {
-                        Image(systemName: "xmark")
-                    }
-                    .disabled(store.isSaving)
-                    .accessibilityIdentifier("photoTheme.close")
+                    Button("사진 선택 닫기", systemImage: "xmark") { store.send(.closeButtonTapped) }
+                        .disabled(store.isSaving)
+                        .accessibilityIdentifier("photoTheme.close")
                 }
             }
         }
@@ -88,8 +80,7 @@ struct PhotoThemeView: View {
                 $0.photoThemeClient.save = { _, _ in }
                 $0.photoThemeClient.reportError = { _ in }
                 $0.photoThemeClient.previewPixelSize = { 2556 }
-            },
-            targetAspectRatio: 1179 / 2556
+            }
         )
     }
 #endif

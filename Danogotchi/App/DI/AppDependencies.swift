@@ -1,6 +1,6 @@
 import Foundation
 
-/// 앱 스코프 공유 인스턴스, 상태를 가진 리포지토리만 공유
+/// 앱 스코프 공유 인스턴스, 상태를 가진 리포지토리와 외부 경계만 공유
 @MainActor
 struct AppDependencies {
     let screenSize: ScreenSize
@@ -11,6 +11,9 @@ struct AppDependencies {
     let userSettingsRepository: UserSettingsRepository
     let vocabBookRepository: VocabBookRepository
     let petRepository: PetRepository
+    let remoteVocabBookRepository: RemoteVocabBookRepository
+    let searchThemeRepository: SearchThemeRepository
+    let makeFetchCurrentWeatherUseCase: @MainActor @Sendable () -> FetchCurrentWeatherUseCase
     let appearanceApplier: AppearanceApplying
     let analytics: AnalyticsTracking
     let reportError: @Sendable (Error) -> Void
@@ -64,17 +67,10 @@ extension AppDependencies {
         )
     }
 
-    func makeRemoteVocabBookRepository() -> RemoteVocabBookRepository {
-        #if DEBUG
-            if let repository = UITestingSupport.makeRemoteVocabBookRepositoryIfRequested() { return repository }
-        #endif
-        return FirestoreVocabBookRepository()
-    }
-
     func makeSetActiveBookUseCase(analytics: AnalyticsTracking? = nil) -> SetActiveBookUseCase {
         DefaultSetActiveBookUseCase(
             vocabBookRepository: vocabBookRepository,
-            remoteVocabBookRepository: makeRemoteVocabBookRepository(),
+            remoteVocabBookRepository: remoteVocabBookRepository,
             analytics: analytics ?? self.analytics
         )
     }
@@ -82,7 +78,7 @@ extension AppDependencies {
     func makeFetchVocabsUseCase() -> FetchVocabsUseCase {
         DefaultFetchVocabsUseCase(
             vocabBookRepository: vocabBookRepository,
-            remoteVocabBookRepository: makeRemoteVocabBookRepository(),
+            remoteVocabBookRepository: remoteVocabBookRepository,
             learningHistoryRepository: makeLearningHistoryRepository()
         )
     }
@@ -95,17 +91,10 @@ extension AppDependencies {
         )
     }
 
-    private func makeSearchThemeRepository() -> SearchThemeRepository {
-        #if DEBUG
-            if let repository = UITestingSupport.makeSearchThemeRepositoryIfRequested() { return repository }
-        #endif
-        return DefaultSearchThemeRepository(apiClient: apiClient)
-    }
-
     /// 온보딩·설정 공용
     func makeSearchThemeClient() -> SearchThemeClient {
         .live(
-            searchThemeUseCase: DefaultSearchThemeUseCase(repository: makeSearchThemeRepository()),
+            searchThemeUseCase: DefaultSearchThemeUseCase(repository: searchThemeRepository),
             saveThemeUseCase: DefaultSaveThemeUseCase(themeImageRepository: makeThemeImageRepository(), analytics: analytics),
             reportError: reportError
         )

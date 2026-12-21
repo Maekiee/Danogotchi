@@ -77,7 +77,7 @@ struct LibraryFeature {
 
             case let .remoteBooksResponse(.failure(error)):
                 state.isFetchingRemoteBooks = false
-                AppLogger.network.error("서버 단어장 목록 조회 실패: \(String(describing: error), privacy: .public)")
+                AppLogger.network.failure("서버 단어장 목록 조회 실패", error)
                 client.reportError(error)
                 return .none
 

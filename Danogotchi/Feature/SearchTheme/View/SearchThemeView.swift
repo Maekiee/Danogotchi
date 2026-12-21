@@ -74,10 +74,7 @@ struct SearchThemeView: View {
                 ToolbarItem(placement: .topBarTrailing) { SearchThemeMyPhotoButton(store: store) }
             }
         }
-        .onAppear {
-            CrashReporter.screenDidAppear("SearchThemeViewController")
-            store.send(.appeared)
-        }
+        .onAppear { store.send(.appeared) }
         .alert($store.scope(state: \.alert, action: \.alert))
     }
 

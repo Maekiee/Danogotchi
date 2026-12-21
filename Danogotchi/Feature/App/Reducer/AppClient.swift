@@ -36,7 +36,7 @@ extension AppClient {
                 do {
                     try studyReminderUseCase.refresh()
                 } catch {
-                    AppLogger.push.error("학습 알림 재예약 실패: \(String(describing: error), privacy: .public)")
+                    AppLogger.push.failure("학습 알림 재예약 실패", error)
                     reportError(error)
                 }
 

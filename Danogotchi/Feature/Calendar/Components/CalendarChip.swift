@@ -11,7 +11,7 @@ struct CalendarChip: View {
             Image(systemName: systemImage)
             Text(text).monospacedDigit()
         }
-        .font(AppFont.scaled(.label, relativeTo: .subheadline))
+        .font(AppFont.label)
         .foregroundStyle(AppColor.grass)
         .padding(.horizontal, AppSpacing.space12)
         .frame(minHeight: 32)
