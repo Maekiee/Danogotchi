@@ -1,9 +1,9 @@
 import Foundation
-import UIKit
 
-/// 앱 스코프 공유 인스턴스, 상태를 가진 리포지토리만 공유
+/// 앱 스코프 공유 인스턴스, 상태를 가진 리포지토리와 외부 경계만 공유
+@MainActor
 struct AppDependencies {
-    let screenPixelSize: CGSize
+    let screenSize: ScreenSize
     let coreDataStack: CoreDataStack
     let apiClient: ApiClient
     let speechSynthesizer: SpeechSynthesizing
@@ -11,6 +11,9 @@ struct AppDependencies {
     let userSettingsRepository: UserSettingsRepository
     let vocabBookRepository: VocabBookRepository
     let petRepository: PetRepository
+    let remoteVocabBookRepository: RemoteVocabBookRepository
+    let searchThemeRepository: SearchThemeRepository
+    let makeFetchCurrentWeatherUseCase: @MainActor @Sendable () -> FetchCurrentWeatherUseCase
     let appearanceApplier: AppearanceApplying
     let analytics: AnalyticsTracking
     let reportError: @Sendable (Error) -> Void
@@ -32,7 +35,7 @@ extension AppDependencies {
             apiClient: apiClient,
             storage: themeImageStorage,
             userSettings: userSettingsRepository,
-            targetPixelSize: screenPixelSize
+            targetPixelSize: { [screenSize] in screenSize.pixels }
         )
     }
 
@@ -64,17 +67,10 @@ extension AppDependencies {
         )
     }
 
-    func makeRemoteVocabBookRepository() -> RemoteVocabBookRepository {
-        #if DEBUG
-            if let repository = UITestingSupport.makeRemoteVocabBookRepositoryIfRequested() { return repository }
-        #endif
-        return FirestoreVocabBookRepository()
-    }
-
     func makeSetActiveBookUseCase(analytics: AnalyticsTracking? = nil) -> SetActiveBookUseCase {
         DefaultSetActiveBookUseCase(
             vocabBookRepository: vocabBookRepository,
-            remoteVocabBookRepository: makeRemoteVocabBookRepository(),
+            remoteVocabBookRepository: remoteVocabBookRepository,
             analytics: analytics ?? self.analytics
         )
     }
@@ -82,7 +78,7 @@ extension AppDependencies {
     func makeFetchVocabsUseCase() -> FetchVocabsUseCase {
         DefaultFetchVocabsUseCase(
             vocabBookRepository: vocabBookRepository,
-            remoteVocabBookRepository: makeRemoteVocabBookRepository(),
+            remoteVocabBookRepository: remoteVocabBookRepository,
             learningHistoryRepository: makeLearningHistoryRepository()
         )
     }
@@ -95,34 +91,12 @@ extension AppDependencies {
         )
     }
 
-    private func makeSearchThemeRepository() -> SearchThemeRepository {
-        #if DEBUG
-            if let repository = UITestingSupport.makeSearchThemeRepositoryIfRequested() { return repository }
-        #endif
-        return DefaultSearchThemeRepository(apiClient: apiClient)
-    }
-
-    func makeSearchThemeViewModel() -> SearchThemeViewModel {
-        SearchThemeViewModel(
-            searchThemeUseCase: DefaultSearchThemeUseCase(repository: makeSearchThemeRepository()),
+    /// 온보딩·설정 공용
+    func makeSearchThemeClient() -> SearchThemeClient {
+        .live(
+            searchThemeUseCase: DefaultSearchThemeUseCase(repository: searchThemeRepository),
             saveThemeUseCase: DefaultSaveThemeUseCase(themeImageRepository: makeThemeImageRepository(), analytics: analytics),
             reportError: reportError
-        )
-    }
-
-    func makePhotoThemeFeature(
-        onThemeSaved: @escaping @MainActor @Sendable () -> Void,
-        onClose: @escaping @MainActor @Sendable () -> Void = {}
-    ) -> PhotoThemeFeature {
-        PhotoThemeFeature(
-            savePhotoThemeUseCase: DefaultSavePhotoThemeUseCase(
-                themeImageRepository: makeThemeImageRepository(),
-                analytics: analytics
-            ),
-            reportError: reportError,
-            previewPixelSize: Int(screenPixelSize.height),
-            onThemeSaved: onThemeSaved,
-            onClose: onClose
         )
     }
 }

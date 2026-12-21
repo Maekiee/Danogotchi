@@ -9,41 +9,46 @@ final class ExploreNavigationUITests: XCTestCase {
 
     func test_studyStatsOpensFromExploreAndCloseReturns() {
         let app = XCUIApplication.launchMainFlow()
-        app.buttons["explore.studyStats"].tap()
-        XCTAssertTrue(app.navigationBars["캘린더"].waitForExistence(timeout: 10))
-        app.buttons["calendar.stats"].tap()
-        XCTAssertTrue(app.navigationBars["학습 통계"].waitForExistence(timeout: 10))
+        let explore = ExploreVocabScreen(app: app)
+        let calendar = CalendarScreen(app: app)
+        let stats = StudyStatsScreen(app: app)
+        explore.studyStats.tap()
+        XCTAssertTrue(calendar.navigationBar.waitForExistence(timeout: 10))
+        calendar.stats.tap()
+        XCTAssertTrue(stats.navigationBar.waitForExistence(timeout: 10))
         // 학습 기록이 없는 첫 설치 상태
-        XCTAssertTrue(app.staticTexts["첫 학습을 기다리고 있어요"].waitForExistence(timeout: 5))
+        XCTAssertTrue(stats.text("첫 학습을 기다리고 있어요").waitForExistence(timeout: 5))
 
         // push된 화면의 ✕로 모달 전체가 닫힌다
-        app.buttons["학습 통계 닫기"].tap()
-        XCTAssertTrue(app.buttons["explore.library"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.navigationBars["캘린더"].exists)
+        stats.close.tap()
+        XCTAssertTrue(explore.library.waitForExistence(timeout: 5))
+        XCTAssertFalse(calendar.navigationBar.exists)
     }
 
     func test_statsBackReturnsToCalendarAndCalendarCloseReturns() {
         let app = XCUIApplication.launchMainFlow()
-        app.buttons["explore.studyStats"].tap()
-        XCTAssertTrue(app.navigationBars["캘린더"].waitForExistence(timeout: 10))
-        app.buttons["calendar.stats"].tap()
-        let stats = app.navigationBars["학습 통계"]
-        XCTAssertTrue(stats.waitForExistence(timeout: 10))
+        let explore = ExploreVocabScreen(app: app)
+        let calendar = CalendarScreen(app: app)
+        explore.studyStats.tap()
+        XCTAssertTrue(calendar.navigationBar.waitForExistence(timeout: 10))
+        calendar.stats.tap()
+        let stats = StudyStatsScreen(app: app)
+        XCTAssertTrue(stats.navigationBar.waitForExistence(timeout: 10))
 
         // 시스템 뒤로가기는 모달을 닫지 않고 캘린더로 돌아간다
-        stats.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(stats.waitForDisappearance())
-        XCTAssertTrue(app.navigationBars["캘린더"].exists)
+        stats.back.tap()
+        XCTAssertTrue(stats.navigationBar.waitForDisappearance())
+        XCTAssertTrue(calendar.navigationBar.exists)
 
-        app.buttons["학습 통계 닫기"].tap()
-        XCTAssertTrue(app.buttons["explore.library"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.navigationBars["캘린더"].exists)
+        calendar.close.tap()
+        XCTAssertTrue(explore.library.waitForExistence(timeout: 5))
+        XCTAssertFalse(calendar.navigationBar.exists)
     }
 
     func test_speakButtonOnVisibleCardIsTappable() throws {
         let app = XCUIApplication.launchMainFlow()
         let speak = try XCTUnwrap(
-            app.buttons.matching(identifier: "explore.speak").allElementsBoundByIndex.first { $0.isHittable }
+            ExploreVocabScreen(app: app).speakButtons.allElementsBoundByIndex.first { $0.isHittable }
         )
         XCTAssertEqual(speak.value as? String, "대기")
         speak.tap()
@@ -61,7 +66,7 @@ final class ExploreNavigationUITests: XCTestCase {
         ]
         app.launch()
         XCUIApplication.dismissSystemAlertIfNeeded()
-        XCTAssertTrue(app.buttons["explore.library"].waitForExistence(timeout: 10))
+        XCTAssertTrue(ExploreVocabScreen(app: app).library.waitForExistence(timeout: 10))
 
         chooseAppearance(["라이트"], in: app)
         let light = try cardBackgroundColor(in: app, name: "light")
@@ -74,19 +79,21 @@ final class ExploreNavigationUITests: XCTestCase {
     }
 
     private func chooseAppearance(_ labels: [String], in app: XCUIApplication) {
-        app.buttons["explore.setting"].tap()
-        let control = app.segmentedControls["setting.appearanceControl"]
+        let explore = ExploreVocabScreen(app: app)
+        let setting = SettingScreen(app: app)
+        explore.setting.tap()
+        let control = setting.appearanceControl
         XCTAssertTrue(control.waitForExistence(timeout: 5))
         labels.forEach { control.buttons[$0].tap() }
-        app.buttons["setting.close"].tap()
-        XCTAssertTrue(app.buttons["setting.close"].waitForDisappearance())
-        XCTAssertTrue(app.buttons["explore.library"].waitForExistence(timeout: 5))
+        setting.close.tap()
+        XCTAssertTrue(setting.close.waitForDisappearance())
+        XCTAssertTrue(explore.library.waitForExistence(timeout: 5))
     }
 
     /// 보이는 카드 윗줄에서 저장·발음 버튼 사이 빈 배경의 평균색(RGB, 0~1)
     private func cardBackgroundColor(in app: XCUIApplication, name: String) throws -> [CGFloat] {
         let speak = try XCTUnwrap(
-            app.buttons.matching(identifier: "explore.speak").allElementsBoundByIndex.first { $0.isHittable }
+            ExploreVocabScreen(app: app).speakButtons.allElementsBoundByIndex.first { $0.isHittable }
         )
         let screenshot = app.screenshot()
         let attachment = XCTAttachment(screenshot: screenshot)

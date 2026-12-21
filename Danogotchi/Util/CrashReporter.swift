@@ -1,6 +1,7 @@
 import CoreData
 import FirebaseCrashlytics
 import Foundation
+import OSLog
 
 enum CrashReporter {
     /// Crashlytics 전송을 허용하는 userInfo 키
@@ -30,7 +31,12 @@ enum CrashReporter {
         case petStage = "pet_stage"
     }
 
-    static var shouldRecord: (Error) -> Bool = { _ in true }
+    private static let recordRule = OSAllocatedUnfairLock<@Sendable (Error) -> Bool>(initialState: { _ in true })
+
+    static var shouldRecord: @Sendable (Error) -> Bool {
+        get { recordRule.withLock { $0 } }
+        set { recordRule.withLock { $0 = newValue } }
+    }
 
     /// 익명 설치 ID 설정, 기기 식별자·개인정보 사용 금지
     static func setUserID(_ id: String) {
@@ -42,8 +48,11 @@ enum CrashReporter {
     }
 
     /// 화면 breadcrumb와 current_screen 갱신, Amplitude 화면 조회 전송
-    static func screenDidAppear(_ name: String) {
+    @MainActor static func screenDidAppear(_ name: String) {
         log("screen: \(name)")
+        #if DEBUG
+            AppLogger.ui.debug("screen: \(name, privacy: .public)")
+        #endif
         setValue(name, for: .currentScreen)
         AnalyticsReporter.screenViewed(name)
     }
@@ -52,11 +61,6 @@ enum CrashReporter {
     static func record(_ error: Error) {
         guard shouldRecord(error) else { return }
         Crashlytics.crashlytics().record(error: sanitized(error))
-    }
-
-    /// 일어나면 안 되는 상태 기록, 이름별로 이슈 분리
-    static func recordInvariantViolation(_ name: StaticString) {
-        record(NSError(domain: "danogotchi.invariant.\(name)", code: 0))
     }
 
     /// breadcrumb용 맥락 로그, 단독 전송 없음

@@ -1,17 +1,45 @@
+import ComposableArchitecture
 @testable import Danogotchi
 import Foundation
 
 final class TestUserSettings: UserSettingsRepository {
-    var currentThemeUrl: String?
-    var isStudyReminderEnabled = true
-    var appearanceMode: AppearanceMode = .system
-    /// 파일명이 바뀐 직후, 구독자에게 알리기 전에 호출된다 — 저장 순서를 검사할 때 쓴다
-    var willPublishFileName: ((String?) -> Void)?
+    private struct Values {
+        var themeUrl: String?
+        var themeImageFileName: String?
+        var isStudyReminderEnabled = true
+        var appearanceMode: AppearanceMode = .system
+        var willPublishFileName: (@Sendable (String?) -> Void)?
+    }
+
+    private let values = LockIsolated(Values())
     private let fileNames = AsyncBroadcaster<String?>()
+
+    var currentThemeUrl: String? {
+        get { values.themeUrl }
+        set { values.withValue { $0.themeUrl = newValue } }
+    }
+
+    var isStudyReminderEnabled: Bool {
+        get { values.isStudyReminderEnabled }
+        set { values.withValue { $0.isStudyReminderEnabled = newValue } }
+    }
+
+    var appearanceMode: AppearanceMode {
+        get { values.appearanceMode }
+        set { values.withValue { $0.appearanceMode = newValue } }
+    }
+
+    var willPublishFileName: (@Sendable (String?) -> Void)? {
+        get { values.willPublishFileName }
+        set { values.withValue { $0.willPublishFileName = newValue } }
+    }
+
     var currentThemeImageFileName: String? {
-        didSet {
-            willPublishFileName?(currentThemeImageFileName)
-            fileNames.send(currentThemeImageFileName)
+        get { values.themeImageFileName }
+        set {
+            values.withValue { $0.themeImageFileName = newValue }
+            willPublishFileName?(newValue)
+            fileNames.send(newValue)
         }
     }
 

@@ -1,6 +1,7 @@
 import Foundation
 
-protocol CarePetUseCase {
+@MainActor
+protocol CarePetUseCase: Sendable {
     /// 정산 후 대상 수치 회복, 펫이 없으면 nil
     func execute(stat: PetCareStat) throws -> PetActionResult?
 }

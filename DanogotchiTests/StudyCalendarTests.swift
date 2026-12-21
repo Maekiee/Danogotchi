@@ -43,7 +43,6 @@ final class StudyCalendarTests {
         let rows = [beforeMidnight, afterMidnight].map { makeQuizAnswer(word, createAt: $0).history }
         let seoul = aggregate(rows)
         #expect(Set(seoul.days.keys) == [statsDate(2026, 9, 25, 0), statsDate(2026, 9, 26, 0)])
-        // 서울 자정 전후가 UTC로는 같은 날
         let utc = StudyCalendar(histories: rows, now: now, calendar: statsCalendar("UTC"))
         #expect(utc.days.count == 1)
         #expect(utc.days.values.first?.answerCount == 2)

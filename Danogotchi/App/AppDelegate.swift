@@ -1,11 +1,13 @@
+import ComposableArchitecture
 import FirebaseCore
 import FirebaseMessaging
-import IQKeyboardManagerSwift
 import OSLog
 import UIKit
 
-@main
 class AppDelegate: UIResponder, UIApplicationDelegate {
+    private(set) lazy var container = AppDIContainer()
+    private(set) lazy var store = Store(initialState: AppFeature.State()) { AppFeature() }
+
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?
@@ -22,50 +24,59 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         DeviceContextMonitor.start()
         HangDiagnosticsReporter.shared.start()
 
-        IQKeyboardManager.shared.isEnabled = true
-        
         UNUserNotificationCenter.current().delegate = self
         
         let authOptions: UNAuthorizationOptions = [.alert, .badge, .sound]
         UNUserNotificationCenter.current().requestAuthorization(
             options: authOptions,
-            completionHandler: { _, _ in }
+            completionHandler: { @Sendable _, _ in }
         )
         
         application.registerForRemoteNotifications()
         
         Messaging.messaging().delegate = self
         
-        Messaging.messaging().token { token, error in
+        Messaging.messaging().token { @Sendable token, error in
             if let error {
-                AppLogger.push.error("FCM 토큰 조회 실패: \(String(describing: error), privacy: .public)")
+                AppLogger.push.failure("FCM 토큰 조회 실패", error)
                 CrashReporter.record(error)
             } else if token != nil {
                 AppLogger.push.debug("FCM 토큰 조회 성공")
             }
         }
-        
+
+        prepareAppDependencies()
         return true
     }
-    
-    // MARK: UISceneSession Lifecycle
-    
-    func application(
-        _: UIApplication,
-        configurationForConnecting connectingSceneSession: UISceneSession,
-        options _: UIScene.ConnectionOptions
-    ) -> UISceneConfiguration {
-        UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+
+    /// 컨테이너를 만들고 클라이언트 live 값을 프로세스에 한 번 넣는다
+    private func prepareAppDependencies() {
+        #if DEBUG
+            UITestingSupport.resetIfRequested()
+            UITestingSupport.stubImageHostIfRequested()
+        #endif
+        let container = container
+        prepareDependencies {
+            container.installLiveClients(into: &$0)
+            #if DEBUG
+                UITestingSupport.installClientsIfRequested(into: &$0)
+            #endif
+        }
+        #if DEBUG
+            UITestingSupport.seedMainFlowIfRequested(container: container)
+            UITestingSupport.seedPetStateIfRequested(container: container)
+            UITestingSupport.seedThemeSelectedIfRequested(container: container)
+            UITestingSupport.seedSolidThemeIfRequested(container: container)
+        #endif
+        container.makeAppearanceModeUseCase().applySaved()
     }
-    
-    func application(_: UIApplication, didDiscardSceneSessions _: Set<UISceneSession>) {}
 }
 
 extension AppDelegate: UNUserNotificationCenterDelegate {}
 
 extension AppDelegate: MessagingDelegate {
     /// 디바이스 토큰 변경 수신
-    func messaging(_: Messaging, didReceiveRegistrationToken fcmToken: String?) {
+    nonisolated func messaging(_: Messaging, didReceiveRegistrationToken fcmToken: String?) {
         AppLogger.push.debug("FCM 등록 토큰 갱신 (수신: \(fcmToken != nil, privacy: .public))")
         
         let dataDict: [String: String] = ["token": fcmToken ?? ""]

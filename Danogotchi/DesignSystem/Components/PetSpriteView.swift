@@ -1,158 +1,47 @@
 import OSLog
-import UIKit
+import SwiftUI
 
-struct PetSpriteSheet: Decodable {
-    struct Clip: Decodable {
-        let name: String
-        let row: Int
-        let frameCount: Int
-        let fps: Double
-        let loop: Bool
-        let restFrames: Int?
-        let cycleSeconds: Double?
+/// 펫 스프라이트. `stillFrameIndex`를 주면 그 칸만 세우고 재생하지 않는다
+struct PetSpriteView: View {
+    let sheetName: String
+    let clip: PetSpriteClip
+    var stillFrameIndex: Int?
 
-        func playbackOrder(of frames: [CGRect]) -> [CGRect] {
-            guard let rest = restFrames, rest > 0, rest < frames.count,
-                  let cycle = cycleSeconds, cycle > 0, fps > 0 else { return frames }
-
-            let tail = frames.count - rest
-            let repeats = max(1, Int(((cycle * fps - Double(tail)) / Double(rest)).rounded()))
-            return (0..<repeats).flatMap { _ in frames.prefix(rest) } + frames.suffix(tail)
-        }
-    }
-
-    let frameWidth: Int
-    let frameHeight: Int
-    let clips: [Clip]
-
-    static let manifest: Self? = {
-        guard let url = Bundle.main.url(forResource: "pet", withExtension: "json"),
-              let data = try? Data(contentsOf: url) else { return nil }
-        return try? JSONDecoder().decode(Self.self, from: data)
-    }()
-
-    func clip(_ clip: PetSpriteClip) -> Clip? {
-        clips.first { $0.name == clip.rawValue }
-    }
-
-    func unitRects(of clip: Clip, sheetPixelSize: CGSize) -> [CGRect] {
-        guard frameWidth > 0, frameHeight > 0 else { return [] }
-
-        let columns = sheetPixelSize.width / CGFloat(frameWidth)
-        let rows = sheetPixelSize.height / CGFloat(frameHeight)
-        guard columns >= 1, rows >= 1,
-              clip.row >= 0, CGFloat(clip.row) < rows,
-              clip.frameCount > 0, CGFloat(clip.frameCount) <= columns else { return [] }
-
-        return (0..<clip.frameCount).map { column in
-            CGRect(x: CGFloat(column) / columns,
-                   y: CGFloat(clip.row) / rows,
-                   width: 1 / columns,
-                   height: 1 / rows)
-        }
-    }
-}
-
-enum PetSpriteClip: String, CaseIterable {
-    case idle
-    case sad
-    case sleep
-    case sick
-
-    init(mood: PetMood, isDead: Bool) {
-        guard !isDead else {
-            self = .sleep
-            return
-        }
-
-        switch mood {
-        case .happy, .satisfied, .refreshed:
-            self = .idle
-        case .hungry, .thirsty, .bored, .unpleasant, .sad:
-            self = .sad
-        case .depressed:
-            self = .sick
-        }
-    }
-}
-
-final class PetSpriteView: UIView {
-    static let animationKey = "petSprite"
-
-    private var current: (sheetName: String, clip: PetSpriteClip)?
-
-    init() {
-        super.init(frame: .zero)
-        layer.magnificationFilter = .nearest
-        layer.contentsGravity = .resizeAspect
-    }
-
-    @available(*, unavailable)
-    required init?(coder _: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    func render(sheetName: String, clip: PetSpriteClip) {
-        let isSameState = current?.sheetName == sheetName && current?.clip == clip
-        guard !isSameState || layer.animation(forKey: Self.animationKey) == nil,
-              let frames = frames(sheetName: sheetName, clip: clip),
-              let firstFrame = frames.rects.first else { return }
-
-        current = (sheetName, clip)
-        show(sheet: frames.sheet, rect: firstFrame)
-
-        guard frames.rects.count > 1, frames.info.fps > 0 else { return }
-        layer.add(
-            makeAnimation(rects: frames.info.playbackOrder(of: frames.rects), clip: frames.info),
-            forKey: Self.animationKey
-        )
-    }
-    
-    /// 애니메이션 없는 정적 이미지 표시
-    func renderStill(sheetName: String, clip: PetSpriteClip, frameIndex: Int) {
-        guard let frames = frames(sheetName: sheetName, clip: clip),
-              frames.rects.indices.contains(frameIndex) else { return }
-
-        show(sheet: frames.sheet, rect: frames.rects[frameIndex])
-    }
-
-    /// 시트와 클립을 유닛 사각형 목록으로 변환
-    private func frames(sheetName: String, clip: PetSpriteClip) -> (sheet: CGImage, rects: [CGRect], info: PetSpriteSheet.Clip)? {
-        guard let manifest = PetSpriteSheet.manifest,
-              let info = manifest.clip(clip),
-              let sheet = UIImage(named: sheetName)?.cgImage else {
-            AppLogger.ui.error(
+    var body: some View {
+        if let manifest = SpriteSheetManifest.pet,
+           let info = manifest.clip(named: clip.rawValue),
+           let sheet = SpriteSheetLoader.sheet(named: sheetName) {
+            let rects = manifest.unitRects(of: info, sheetPixelSize: CGSize(width: sheet.width, height: sheet.height))
+            let key = "\(sheetName)/\(clip.rawValue)"
+            if rects.isEmpty {
+                // swiftlint:disable:next redundant_discardable_let - 빌더 안에서는 `_ =`가 컴파일되지 않는다
+                let _ = AppLogger.ui.error("클립이 시트 격자를 벗어남 — clip: \(clip.rawValue, privacy: .public)")
+            } else if let stillFrameIndex {
+                if rects.indices.contains(stillFrameIndex) {
+                    SpriteSheetView(key: key, sheet: sheet, frames: [rects[stillFrameIndex]], fps: 0, loops: false)
+                }
+            } else {
+                SpriteSheetView(
+                    key: key, sheet: sheet, frames: info.playbackOrder(of: rects), fps: info.fps, loops: info.loop
+                )
+            }
+        } else {
+            // swiftlint:disable:next redundant_discardable_let - 빌더 안에서는 `_ =`가 컴파일되지 않는다
+            let _ = AppLogger.ui.error(
                 "스프라이트 로드 실패 — sheet: \(sheetName, privacy: .public), clip: \(clip.rawValue, privacy: .public)"
             )
-            return nil
         }
-
-        let rects = manifest.unitRects(
-            of: info,
-            sheetPixelSize: CGSize(width: sheet.width, height: sheet.height)
-        )
-        guard !rects.isEmpty else {
-            AppLogger.ui.error("클립이 시트 격자를 벗어남 — clip: \(clip.rawValue, privacy: .public)")
-            return nil
-        }
-        return (sheet, rects, info)
-    }
-
-    private func show(sheet: CGImage, rect: CGRect) {
-        layer.contents = sheet
-        layer.contentsRect = rect
-        layer.removeAnimation(forKey: Self.animationKey)
-    }
-
-    private func makeAnimation(rects: [CGRect], clip: PetSpriteSheet.Clip) -> CAKeyframeAnimation {
-        let animation = CAKeyframeAnimation(keyPath: "contentsRect")
-        animation.values = rects.map { NSValue(cgRect: $0) }
-        animation.keyTimes = (0...rects.count).map { NSNumber(value: Double($0) / Double(rects.count)) }
-        animation.calculationMode = .discrete
-        animation.duration = Double(rects.count) / clip.fps
-        animation.repeatCount = clip.loop ? .infinity : 1
-        animation.isRemovedOnCompletion = false
-        animation.fillMode = .forwards
-        return animation
     }
 }
+
+#if DEBUG
+    #Preview("PetSpriteView") {
+        HStack(spacing: AppSpacing.space16) {
+            PetSpriteView(sheetName: PetType.sprout.sheetName(level: 0), clip: .idle)
+            PetSpriteView(sheetName: PetType.sprout.sheetName(level: 0), clip: .idle, stillFrameIndex: 1)
+        }
+        .frame(height: 160)
+        .padding(AppSpacing.space20)
+        .background(AppColor.background)
+    }
+#endif

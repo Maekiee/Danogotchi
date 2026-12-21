@@ -1,21 +1,38 @@
-name: Package cache (develop push)
+name: Cache (develop push)
 
-# develop PR들이 base 브랜치 캐시를 쓸 수 있게 develop에 병합될 때 SPM 캐시를 채움
+# develop PR들이 base 브랜치 캐시를 쓸 수 있게 develop에 병합될 때 SPM 캐시와 컴파일 캐시를 채움
 on:
   push:
     branches: ["develop/**"]
 
+# 컴파일 캐시를 채우는 빌드(약 20분)를 새 push가 취소하지 않게 함, 기다린 실행은 저장된 캐시를 보고 빌드를 건너뜀
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+# ci-develop-pr.yml의 Build for testing과 같은 값이어야 컴파일 캐시가 맞음
+env:
+  XCODEBUILD: -project Danogotchi.xcodeproj -scheme Danogotchi-dev -skipMacroValidation -skipPackagePluginValidation -quiet
+  DESTINATION: platform=iOS Simulator,name=iPhone 17,OS=27.2
 
 jobs:
-  packages:
+  cache:
     runs-on: xcode-27
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
-      - uses: maxim-lobanov/setup-xcode@v1
+
+      - uses: ./.github/actions/setup
         with:
-          xcode-version: "27.2"
+          app-secrets: ${{ secrets.APP_SECRETS }}
+
       - uses: ./.github/actions/packages
+
+      - id: compilation-cache
+        uses: ./.github/actions/compilation-cache
+        with:
+          save: true
+
+      - name: Fill compilation cache
+        if: steps.compilation-cache.outputs.cache-hit != 'true'
+        run: xcodebuild $XCODEBUILD $COMPILATION_CACHE_ARGS build-for-testing -destination "$DESTINATION"

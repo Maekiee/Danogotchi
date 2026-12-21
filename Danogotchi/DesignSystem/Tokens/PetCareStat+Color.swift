@@ -1,7 +1,7 @@
-import UIKit
+import SwiftUI
 
 extension PetCareStat {
-    var color: UIColor {
+    var color: Color {
         switch self {
         case .satiety:
             AppColor.butter

@@ -14,7 +14,6 @@ final class PhotoThemeFeatureTests {
 
         #expect(fixture.save.datas.isEmpty)
         #expect(!fixture.store.state.canConfirm)
-        #expect(fixture.savedCount.value == 0)
     }
 
     @Test func validImageEnablesConfirmAndShowsPreview() async throws {
@@ -61,12 +60,9 @@ final class PhotoThemeFeatureTests {
         await fixture.store.send(.confirmTapped)
         await fixture.store.send(.confirmTapped)
 
-        // isSaving을 구독 이전에 세우므로 중복 탭이 두 번째 저장을 만들지 못한다
         #expect(fixture.save.datas.count == 1)
-        // 저장 중에는 크롭이 바뀌지 않는다 — 상태 변화가 없어야 통과한다
         await fixture.store.send(.cropChanged(CGRect(x: 0, y: 0, width: 1, height: 1), image))
         #expect(!fixture.store.state.canConfirm)
-        #expect(fixture.savedCount.value == 0)
         await fixture.store.skipInFlightEffects()
     }
 
@@ -81,7 +77,6 @@ final class PhotoThemeFeatureTests {
                             CGRect(x: CGFloat.nan, y: 0, width: 1, height: 1),
                             CGRect(x: 0, y: 0, width: CGFloat.infinity, height: 1)]
 
-        // 첫 무효 영역이 선택을 비우고, 이후 무효 영역은 상태를 바꾸지 않는다
         await fixture.store.send(.cropChanged(invalidCrops[0], image)) {
             $0.crop = nil
             $0.hasCrop = false
@@ -110,8 +105,8 @@ final class PhotoThemeFeatureTests {
         fixture.save.complete(.success(()))
 
         await fixture.store.receive(\.saveResponse) { $0.isSaving = false }
+        await fixture.store.receive(\.delegate.themeSaved)
         await fixture.store.finish()
-        #expect(fixture.savedCount.value == 1)
         #expect(fixture.reportedErrors.value.isEmpty, "성공은 보고하지 않는다")
     }
 
@@ -126,9 +121,8 @@ final class PhotoThemeFeatureTests {
 
         await fixture.store.receive(\.saveResponse) {
             $0.isSaving = false
-            $0.alertMessage = "잠시후 다시 시도해주세요"
+            $0.alert = .notice(TextState("잠시후 다시 시도해주세요"))
         }
-        #expect(fixture.savedCount.value == 0)
         #expect(fixture.reportedErrors.value.count == 1, "저장 실패는 한 번 보고한다")
         #expect(fixture.store.state.canConfirm, "실패해도 선택이 남아 같은 사진으로 다시 시도할 수 있다")
 
@@ -140,15 +134,15 @@ final class PhotoThemeFeatureTests {
         fixture.save.complete(.success(()))
 
         await fixture.store.receive(\.saveResponse) { $0.isSaving = false }
+        await fixture.store.receive(\.delegate.themeSaved)
         await fixture.store.finish()
-        #expect(fixture.savedCount.value == 1)
     }
 
     @Test func unsupportedFormatShowsFormatSpecificMessageAndBlocksConfirm() async {
         let fixture = Fixture()
 
         await fixture.store.send(.imageLoaded(data: Data("invalid".utf8), image: nil)) {
-            $0.alertMessage = "지원하지 않는 이미지 형식이에요. 다른 사진을 선택해주세요"
+            $0.alert = .notice(TextState("지원하지 않는 이미지 형식이에요. 다른 사진을 선택해주세요"))
         }
         #expect(!fixture.store.state.canConfirm)
         #expect(fixture.reportedErrors.value.isEmpty, "사용자가 고른 사진의 포맷 문제는 입력값이라 보고하지 않는다")
@@ -164,20 +158,13 @@ final class PhotoThemeFeatureTests {
 
         await fixture.store.send(.imageLoadFailed(PhotoThemeError.transferFailed)) {
             $0.isLoading = false
-            $0.alertMessage = "잠시후 다시 시도해주세요"
+            $0.alert = .notice(TextState("잠시후 다시 시도해주세요"))
         }
         #expect(fixture.reportedErrors.value.count == 1)
     }
 
     @Test func cropNotifiesOnlyWhenConfirmAvailabilityChanges() throws {
-        let store = Store(initialState: PhotoThemeFeature.State()) {
-            PhotoThemeFeature(
-                savePhotoThemeUseCase: ControlledSavePhotoThemeUseCase(),
-                reportError: { _ in },
-                previewPixelSize: 2556,
-                onThemeSaved: {}
-            )
-        }
+        let store = Store(initialState: PhotoThemeFeature.State()) { PhotoThemeFeature() }
         let (data, image) = try solidImage(color: .blue)
         store.send(.imageLoaded(data: data, image: image))
 
@@ -192,7 +179,6 @@ final class PhotoThemeFeatureTests {
         #expect(notifiesConfirm(Self.validCrop))
         #expect(store.canConfirm)
 
-        // 스크롤 중 값은 갱신되지만 화면 갱신은 일으키지 않는다
         let moved = CGRect(x: 0.3, y: 0, width: 0.5, height: 1)
         #expect(!notifiesConfirm(moved))
         #expect(store.crop?.rect == moved)
@@ -205,37 +191,46 @@ final class PhotoThemeFeatureTests {
         #expect(store.canConfirm)
     }
 
-    @Test func closeButtonTappedCallsOnClose() async {
+    @Test func closeButtonTappedSendsClose() async {
         let fixture = Fixture()
 
         await fixture.store.send(.closeButtonTapped)
 
-        #expect(fixture.closedCount.value == 1)
+        await fixture.store.receive(\.delegate.close)
+    }
+
+    @Test func firstAppearanceOpensPickerOnce() async {
+        let fixture = Fixture()
+
+        await fixture.store.send(.appeared) {
+            $0.hasAppeared = true
+            $0.isPickerPresented = true
+        }
+        await fixture.store.send(\.binding.isPickerPresented, false) { $0.isPickerPresented = false }
+        await fixture.store.send(.appeared)
     }
 
     @MainActor
     private final class Fixture {
         let save = ControlledSavePhotoThemeUseCase()
-        let savedCount = LockIsolated(0)
-        let closedCount = LockIsolated(0)
         let reportedErrors = LockIsolated<[Error]>([])
         let store: TestStoreOf<PhotoThemeFeature>
 
         init(initialState: PhotoThemeFeature.State = PhotoThemeFeature.State()) {
-            store = TestStore(initialState: initialState) { [save, savedCount, closedCount, reportedErrors] in
-                PhotoThemeFeature(
-                    savePhotoThemeUseCase: save,
+            store = TestStore(initialState: initialState) {
+                PhotoThemeFeature()
+            } withDependencies: { [save, reportedErrors] in
+                $0.photoThemeClient = PhotoThemeClient(
+                    save: { imageData, crop in try await save.execute(imageData: imageData, crop: crop) },
                     reportError: { error in reportedErrors.withValue { $0.append(error) } },
-                    previewPixelSize: 2556,
-                    onThemeSaved: { savedCount.withValue { $0 += 1 } },
-                    onClose: { closedCount.withValue { $0 += 1 } }
+                    previewPixelSize: { 2556 }
                 )
             }
         }
 
         /// 실제 화면에서는 이펙트가 백그라운드에서 디코딩한 뒤 imageLoaded를 보낸다
         @discardableResult
-        func selectValidImage() async throws -> UIImage {
+        func selectValidImage() async throws -> CGImage {
             let (data, image) = try solidImage(color: .blue)
             await store.send(.imageLoaded(data: data, image: image)) {
                 $0.imageData = data

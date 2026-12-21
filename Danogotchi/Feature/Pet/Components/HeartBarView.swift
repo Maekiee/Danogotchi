@@ -1,85 +1,40 @@
-import SnapKit
-import UIKit
+import SwiftUI
 
-final class HeartBarView: UIView {
+/// 하트 칸마다 채움 정도만큼만 색을 칠한다
+struct HeartBarView: View {
     private static let slotSize: CGFloat = 20
+    private static let glyphSize: CGFloat = 16
 
-    private let stackView: UIStackView = {
-        let stack = UIStackView()
-        stack.axis = .horizontal
-        stack.spacing = AppSpacing.space2
-        return stack
-    }()
+    let hearts: [PetHeartFill]
 
-    private var clipWidthConstraints: [Constraint] = []
-
-    init() {
-        super.init(frame: .zero)
-        configHierarchy()
-        configLayout()
-    }
-
-    @available(*, unavailable)
-    required init?(coder _: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    private func configHierarchy() {
-        addSubview(stackView)
-        for _ in 0..<PetState.heartCount {
-            stackView.addArrangedSubview(makeSlot())
+    var body: some View {
+        HStack(spacing: AppSpacing.space2) {
+            // swiftlint:disable:next swiftui_index_identity - 하트 칸 수는 상수라 자리가 곧 식별자
+            ForEach(0..<PetState.heartCount, id: \.self) { index in
+                heart
+                    .foregroundStyle(AppColor.gray30)
+                    .overlay(alignment: .leading) {
+                        heart
+                            .foregroundStyle(AppColor.error)
+                            .frame(width: Self.slotSize * widthRatio(at: index), alignment: .leading)
+                            .clipped()
+                    }
+            }
         }
     }
 
-    private func configLayout() {
-        stackView.snp.makeConstraints { make in
-            make.leading.top.bottom.equalToSuperview()
-        }
+    // swiftlint:disable:next swiftui_view_helper - 한 body에서 바탕과 채움 두 번 쓰는 같은 하트 조각
+    private var heart: some View {
+        Image(systemName: "heart.fill")
+            .resizable()
+            .scaledToFit()
+            .frame(width: Self.glyphSize, height: Self.glyphSize)
+            .frame(width: Self.slotSize, height: Self.slotSize)
     }
 
-    private func makeSlot() -> UIView {
-        let slot = UIView()
-        slot.snp.makeConstraints { make in
-            make.size.equalTo(Self.slotSize)
-        }
-
-        let emptyImage = UIImageView(image: UIImage(systemName: "heart.fill"))
-        emptyImage.tintColor = AppColor.gray30
-        slot.addSubview(emptyImage)
-        emptyImage.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
-        }
-
-        let clipView = UIView()
-        clipView.clipsToBounds = true
-        slot.addSubview(clipView)
-        clipView.snp.makeConstraints { make in
-            make.leading.top.bottom.equalToSuperview()
-            clipWidthConstraints.append(make.width.equalTo(0).constraint)
-        }
-
-        let fillImage = UIImageView(image: UIImage(systemName: "heart.fill"))
-        fillImage.tintColor = AppColor.error
-        clipView.addSubview(fillImage)
-        fillImage.snp.makeConstraints { make in
-            make.leading.top.equalToSuperview()
-            make.size.equalTo(Self.slotSize)
-        }
-
-        return slot
-    }
-
-    func setHearts(_ fills: [PetHeartFill]) {
-        for (index, constraint) in clipWidthConstraints.enumerated() {
-            let ratio = index < fills.count ? fills[index].widthRatio : 0
-            constraint.update(offset: Self.slotSize * ratio)
-        }
-    }
-}
-
-private extension PetHeartFill {
-    var widthRatio: CGFloat {
-        switch self {
+    private func widthRatio(at index: Int) -> CGFloat {
+        guard hearts.indices.contains(index) else { return 0 }
+        return switch hearts[index] {
         case .empty: 0
         case .oneThird: 1.0 / 3
         case .half: 1.0 / 2
@@ -88,3 +43,11 @@ private extension PetHeartFill {
         }
     }
 }
+
+#if DEBUG
+    #Preview("HeartBarView") {
+        HeartBarView(hearts: [.full, .full, .twoThirds, .half, .oneThird, .empty])
+            .padding(AppSpacing.space20)
+            .background(AppColor.background)
+    }
+#endif

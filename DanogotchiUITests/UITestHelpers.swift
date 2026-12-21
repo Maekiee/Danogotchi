@@ -10,7 +10,7 @@ extension XCUIApplication {
     /// 온보딩을 건너뛰고 여행 단어장을 학습 중인 탐색 화면으로 실행한다. 펫 상태 등 시드를 덧붙일 수 있다
     static func launchMainFlow(_ seeds: [String] = []) -> XCUIApplication {
         let app = launch(seeds: ["-uiTestingMainFlow"] + seeds, environment: [:])
-        XCTAssertTrue(app.buttons["explore.library"].waitForExistence(timeout: 10))
+        XCTAssertTrue(ExploreVocabScreen(app: app).library.waitForExistence(timeout: 10))
         return app
     }
 

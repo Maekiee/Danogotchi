@@ -26,10 +26,8 @@ final class PersistenceFailureTests {
         let first = try repository.createBook(title: "first", bookType: .travel, level: nil)
         let second = try repository.createBook(title: "second", bookType: .life, level: nil)
         try repository.setActive(id: first.id, isActive: true)
-        // 실패 전에 구독을 등록해야 신호가 없었음을 확인할 수 있다
         let changes = repository.activeBookChanged
-        let unexpected = TestExpectation(description: "failed activation must not publish")
-        unexpected.isInverted = true
+        let unexpected = TestExpectation(description: "failed activation must not publish", isInverted: true)
         let observation = Task { for await _ in changes { unexpected.fulfill() } }
         context.failsSave = true
 
@@ -44,7 +42,6 @@ final class PersistenceFailureTests {
         try repository.setActive(id: second.id, isActive: true)
         let received: Void? = await retryChanges.next()
         #expect(received != nil)
-        // 학습중은 여러 권 — 기존 단어장도 그대로 학습중이다
         #expect(try (repository.readActiveBooks().map(\.id)) == [first.id, second.id])
     }
 
@@ -89,7 +86,7 @@ extension PersistenceFailureTests {
         #expect(try (repository.readVocab(id: word.id)) == nil)
     }
 
-    @Test func failedHistoryRecordCanRetryWithoutChangingRewardOrDuplicatingHistory() throws {
+    @Test func failedHistoryRecordCanRetryWithoutChangingRewardOrDuplicatingHistory() async throws {
         let context = makeFailingSaveContext()
         let words = DefaultVocabRepository(context: context)
         let word = try words.createVocab(vocab: "apple", meaning: "사과")
@@ -101,7 +98,7 @@ extension PersistenceFailureTests {
         context.failsSave = true
         #expect(throws: Error.self) { try useCase.record(answer) }
         #expect(!context.hasChanges)
-        #expect(try history.fetchAllHistory().isEmpty)
+        #expect(try await history.fetchAllHistory().isEmpty)
         context.failsSave = false
         #expect(try (useCase.record(answer)) == 20)
         #expect(try (history.fetchHistory(vocabId: word.id).count) == 1)

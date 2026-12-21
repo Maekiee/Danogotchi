@@ -100,7 +100,6 @@ final class PetPersistenceTests {
 
         let info = try #require(try useCase.execute(), "조회 실패")
 
-        // 24시간 방치 — 포만감 100 - 24 × 0.8
         #expect(abs(info.pet.state.satiety - 80.8) <= 0.01)
         #expect(try abs((repository.readPet()?.state.satiety ?? 0) - 80.8) <= 0.01)
         #expect(try (repository.readPet()?.state.updatedAt) == testBase)
@@ -129,14 +128,12 @@ final class PetPersistenceTests {
 
         let result = try useCase.execute(stat: .satiety)
 
-        // 50 - 24 × 0.8 = 30.8 → +25
         #expect(result?.rejection == nil)
         #expect(try abs((repository.readPet()?.state.satiety ?? 0) - 55.8) <= 0.01)
         #expect(analytics.events == [.petCared(stat: .satiety)])
     }
 
     /// 감소가 계속 일어나므로 "이미 100"은 경과 시간이 `0` 이하일 때만 성립한다 —
-    /// 기기 시각을 미래로 옮겼다 되돌린 상황이다. 거절돼도 타임스탬프 재동기화는 저장돼야 한다.
     @Test("이미 100이면 거절하지만 정산분은 저장한다") func careAt100IsRejectedButSettlementIsSaved() throws {
         _ = try repository.createPet(makePet(stateUpdatedAt: testBase.addingTimeInterval(60)))
         let analytics = SpyAnalyticsTracker()
@@ -158,7 +155,6 @@ final class PetPersistenceTests {
         let result = try useCase.execute(stat: .satiety)
 
         #expect(result?.rejection == .dead)
-        // 회복분 25는 붙지 않고 감소분만 저장된다
         #expect(try abs((repository.readPet()?.state.satiety ?? 0) - 30.8) <= 0.01)
         #expect(try (repository.readPet()?.state.hp ?? -1) == 0)
         #expect(analytics.events.isEmpty)
@@ -187,7 +183,6 @@ final class PetPersistenceTests {
 
         #expect(result?.rejection == nil)
         #expect(try (repository.readPet()?.level) == 1)
-        // 요구량 1,000을 넘긴 1,500은 이월되지 않는다
         #expect(try (repository.readPet()?.experience) == 0)
         #expect(abs((result?.info.progress ?? -1) - 0) <= 0.001)
         #expect(result?.info.canLevelUp == false)
@@ -205,7 +200,6 @@ final class PetPersistenceTests {
 
         _ = try useCase.execute(delta: 1)
         #expect(try (repository.readPet()?.level) == 1)
-        // 요구 경험치를 건너뛰기만 하고 경험치 자체는 그대로 둔다
         #expect(try (repository.readPet()?.experience) == 500)
 
         _ = try useCase.execute(delta: Pet.maxLevel + 5)
@@ -235,7 +229,6 @@ final class PetPersistenceTests {
         for stat in PetCareStat.allCases {
             #expect(saved.state[keyPath: stat.keyPath] >= PetState.reviveFloor)
         }
-        // 레벨 1 요구량 2,105의 10%
         #expect(saved.experience == 790)
         #expect(saved.level == 1)
         #expect(analytics.events == [.petRevived])

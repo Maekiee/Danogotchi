@@ -1,4 +1,4 @@
-import UIKit
+import CoreGraphics
 
 enum AppRadius {
     static let radius8:  CGFloat = 8

@@ -1,6 +1,7 @@
 import Foundation
 
-protocol FetchPetStateUseCase {
+@MainActor
+protocol FetchPetStateUseCase: Sendable {
     /// 현재 시각까지 정산·저장 후 표시 정보 반환, 펫이 없으면 nil
     func execute() throws -> PetDisplayInfo?
 }

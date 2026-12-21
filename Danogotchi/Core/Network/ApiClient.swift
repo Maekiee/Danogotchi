@@ -1,7 +1,7 @@
 import Foundation
 
 protocol ApiClient: Sendable {
-    func request<T: Decodable>(_ endpoint: Endpoint, responseType: T.Type) async throws -> T
+    func request<T: Decodable & Sendable>(_ endpoint: Endpoint, responseType: T.Type) async throws -> T
 
     /// 절대 URL에서 원시 바이트 다운로드
     func data(from url: URL) async throws -> Data
@@ -14,7 +14,8 @@ final class DefaultApiClient: ApiClient {
         self.session = session
     }
     
-    func request<T: Decodable>(_ endpoint: Endpoint, responseType _: T.Type) async throws -> T {
+    /// 응답 디코딩까지 호출한 쪽 actor 밖에서 실행
+    @concurrent func request<T: Decodable & Sendable>(_ endpoint: Endpoint, responseType _: T.Type) async throws -> T {
         let url = try makeRequest(endpoint)
         let data: Data
         let response: URLResponse

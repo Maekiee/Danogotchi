@@ -1,4 +1,4 @@
-import UIKit
+import CoreGraphics
 
 enum AppBorder {
     static let thin: CGFloat = 1

@@ -1,11 +1,10 @@
 import SwiftUI
-import UIKit
 
-/// 캘린더 공통 스타일 (글꼴·퍼센트·날짜·농도 색·품사 이름)
+/// 캘린더 공통 스타일 (잔디 칸 크기·퍼센트·날짜·농도 색·품사 이름)
+@MainActor
 enum CalendarStyle {
-    static func font(_ font: UIFont, relativeTo style: Font.TextStyle = .body) -> Font {
-        .custom(font.fontName, size: font.pointSize, relativeTo: style)
-    }
+    static let heatmapCell: CGFloat = 12
+    static let heatmapGap: CGFloat = 3
 
     static func percentValue(_ numerator: Int, _ denominator: Int) -> Int {
         denominator > 0 ? Int((Double(numerator) / Double(denominator) * 100).rounded()) : 0
@@ -40,16 +39,6 @@ enum CalendarStyle {
 
     /// 농도 1~4단계 색
     static func levelColor(_ level: Int) -> Color {
-        Color(AppColor.grass).opacity([0, 0.25, 0.5, 0.75, 1][min(max(level, 0), 4)])
-    }
-
-    static func partTitle(_ rawValue: String?) -> String {
-        switch PartOfSpeech(rawValue: rawValue ?? "") {
-        case .noun: String(localized: "명사")
-        case .verb: String(localized: "동사")
-        case .adj: String(localized: "형용사")
-        case .adv: String(localized: "부사")
-        case nil: String(localized: "미분류")
-        }
+        AppColor.grass.opacity([0, 0.25, 0.5, 0.75, 1][min(max(level, 0), 4)])
     }
 }

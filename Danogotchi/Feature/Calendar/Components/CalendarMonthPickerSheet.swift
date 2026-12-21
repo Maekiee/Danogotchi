@@ -28,25 +28,25 @@ struct CalendarMonthPickerSheet: View {
     var body: some View {
         VStack(spacing: AppSpacing.space24) {
             Text("월 선택")
-                .font(CalendarStyle.font(AppFont.title3, relativeTo: .headline))
+                .font(AppFont.title3)
                 .accessibilityAddTraits(.isHeader)
             HStack(spacing: AppSpacing.space16) {
-                wheel(title: String(localized: "월"), selection: $month, values: months) { value in
+                CalendarWheelPicker(title: String(localized: "월"), selection: $month, values: months) { value in
                     date(year: year, month: value).map {
                         CalendarStyle.date($0, calendar: calendar.calendar, template: "MMM")
                     } ?? "\(value)"
                 }
-                wheel(title: String(localized: "연도"), selection: $year, values: years) { "\($0)" }
+                CalendarWheelPicker(title: String(localized: "연도"), selection: $year, values: years) { "\($0)" }
             }
             VStack(spacing: AppSpacing.space8) {
                 Button {
                     if let picked = date(year: year, month: month) { onSelect(picked) }
                 } label: {
                     Text("선택한 월 보기")
-                        .font(CalendarStyle.font(AppFont.title3, relativeTo: .headline))
-                        .foregroundStyle(Color(AppColor.onInverse))
+                        .font(AppFont.title3)
+                        .foregroundStyle(AppColor.onInverse)
                         .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Color(AppColor.inverse), in: RoundedRectangle(cornerRadius: AppRadius.radius20))
+                        .background(AppColor.inverse, in: RoundedRectangle(cornerRadius: AppRadius.radius20))
                 }
                 Button("취소", action: onCancel)
                     .frame(minHeight: 44)
@@ -55,24 +55,10 @@ struct CalendarMonthPickerSheet: View {
         .padding(AppSpacing.space20)
         .padding(.top, AppSpacing.space8)
         .frame(maxHeight: .infinity, alignment: .top)
-        .foregroundStyle(Color(AppColor.textPrimary))
-        .background(Color(AppColor.background).ignoresSafeArea())
+        .foregroundStyle(AppColor.textPrimary)
+        .background(AppColor.background.ignoresSafeArea())
         .onChange(of: year) { _, newYear in
             if newYear == currentYear, month > currentMonth { month = currentMonth }
         }
-    }
-
-    private func wheel(title: String, selection: Binding<Int>, values: [Int],
-                       label: @escaping (Int) -> String) -> some View {
-        VStack(spacing: AppSpacing.space4) {
-            Text(title)
-                .font(CalendarStyle.font(AppFont.footnote, relativeTo: .footnote))
-                .foregroundStyle(Color(AppColor.textSecondary))
-            Picker(title, selection: selection) {
-                ForEach(values, id: \.self) { Text(verbatim: label($0)).tag($0) }
-            }
-            .pickerStyle(.wheel)
-        }
-        .frame(maxWidth: .infinity)
     }
 }

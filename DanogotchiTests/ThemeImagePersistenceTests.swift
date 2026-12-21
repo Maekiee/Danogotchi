@@ -3,7 +3,9 @@ import ImageIO
 import Testing
 import UIKit
 
-private final class TemporaryImageFileManager: FileManager, @unchecked Sendable {
+private let screenPixelSize = CGSize(width: 1179, height: 2556)
+
+private final class TemporaryImageFileManager: FileManager {
     let root: URL
     var failsDirectoryLookup = false
     init(root: URL) { self.root = root; super.init() }
@@ -23,7 +25,7 @@ private actor ImageApiStub: ApiClient {
         self.requestReceived = requestReceived
     }
 
-    nonisolated func request<T: Decodable>(_: Endpoint, responseType _: T.Type) async throws -> T {
+    nonisolated func request<T: Decodable & Sendable>(_: Endpoint, responseType _: T.Type) async throws -> T {
         throw URLError(.unsupportedURL)
     }
 
@@ -50,10 +52,11 @@ final class ThemeImagePersistenceTests {
         let fixture = try Fixture(responses: [.success(data)])
         defer { fixture.cleanup() }
         let readable = TestExpectation(description: "new file is readable before the previous file is removed")
-        fixture.userInfo.willPublishFileName = { [weak fixture] _ in
-            guard let fixture, let file = fixture.repository.storedImageFileURL() else { return }
+        fixture.userInfo.willPublishFileName = { [previousFile = fixture.previousFile] fileName in
+            guard let fileName else { return }
+            let file = previousFile.deletingLastPathComponent().appendingPathComponent(fileName)
             #expect((try? Data(contentsOf: file)) == data)
-            #expect(FileManager.default.fileExists(atPath: fixture.previousFile.path))
+            #expect(FileManager.default.fileExists(atPath: previousFile.path))
             readable.fulfill()
         }
         let published = TestExpectation(description: "new file is published")
@@ -74,7 +77,7 @@ final class ThemeImagePersistenceTests {
         #expect(!FileManager.default.fileExists(atPath: fixture.previousFile.path))
         #expect(fixture.userInfo.currentThemeUrl == rawURL)
         let decoded = try #require(ImageDecoder.decode(fileURL: file, maxPixelSize: 4))
-        #expect(max(decoded.size.width, decoded.size.height) <= 4)
+        #expect(max(decoded.width, decoded.height) <= 4)
     }
 
     @Test func failedFirstFormatFallsBackAndPreservesOriginalQuery() async throws {
@@ -135,7 +138,7 @@ final class ThemeImagePersistenceTests {
         #expect(urls.count == 1)
         let url = try #require(urls.first)
         let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
-        let size = UIScreen.main.nativeBounds.size
+        let size = screenPixelSize
         let expected = ["w": String(Int(size.width)), "h": String(Int(size.height)),
                         "fit": "crop", "crop": "center", "fm": "heic", "q": "85", "ixid": "test"]
         for (name, value) in expected {
@@ -150,7 +153,7 @@ final class ThemeImagePersistenceTests {
         try await fixture.repository.replace(rawUrl: legacyURL)
         let urls = await fixture.api.urls
         #expect(urls.count == 2)
-        let size = UIScreen.main.nativeBounds.size
+        let size = screenPixelSize
         for (url, format) in zip(urls, ["heic", "webp"]) {
             let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
             let expected = ["w": String(Int(size.width)), "h": String(Int(size.height)),
@@ -190,8 +193,7 @@ final class ThemeImagePersistenceTests {
     }
 
     @Test func observingStoredImageReadsLocalBytesWithoutDownloading() async throws {
-        let request = TestExpectation(description: "stored image must not trigger a download")
-        request.isInverted = true
+        let request = TestExpectation(description: "stored image must not trigger a download", isInverted: true)
         let fixture = try Fixture(responses: [], requestReceived: request)
         defer { fixture.cleanup() }
         let loaded = TestExpectation(description: "initial local file")
@@ -211,8 +213,7 @@ final class ThemeImagePersistenceTests {
     }
 
     @Test func missingFileWithoutSavedURLDoesNotAttemptRecovery() async throws {
-        let request = TestExpectation(description: "no saved URL must not trigger a download")
-        request.isInverted = true
+        let request = TestExpectation(description: "no saved URL must not trigger a download", isInverted: true)
         let fixture = try Fixture(responses: [], requestReceived: request)
         defer { fixture.cleanup() }
         try FileManager.default.removeItem(at: fixture.previousFile)
@@ -262,8 +263,7 @@ final class ThemeImagePersistenceTests {
     }
 
     @Test func failedRecoveryPreservesSelectionAndObservationAcceptsLaterSave() async throws {
-        let attempts = TestExpectation(description: "HEIC and WebP recovery attempts")
-        attempts.expectedFulfillmentCount = 2
+        let attempts = TestExpectation(description: "HEIC and WebP recovery attempts", expectedFulfillmentCount: 2)
         let data = imageData(color: .blue)
         let fixture = try Fixture(responses: [.failure(URLError(.notConnectedToInternet)),
                                               .failure(URLError(.notConnectedToInternet)), .success(data)],
@@ -271,7 +271,6 @@ final class ThemeImagePersistenceTests {
         defer { fixture.cleanup() }
         try FileManager.default.removeItem(at: fixture.previousFile)
         let saved = TestExpectation(description: "observation stays active after failed recovery")
-        // 두 포맷이 모두 실패해야 한 번만 보고된다 — 포맷별 중간 실패는 UseCase 밖으로 나오지 않는다
         let reported = TestExpectation(description: "failed recovery is reported once")
         var reportedErrors: [Error] = []
         let useCase = DefaultObserveThemeUseCase(
@@ -311,10 +310,11 @@ final class ThemeImagePersistenceTests {
         let fixture = try Fixture(responses: [])
         defer { fixture.cleanup() }
         let readable = TestExpectation(description: "new file is readable before the previous file is removed")
-        fixture.userInfo.willPublishFileName = { [weak fixture] _ in
-            guard let fixture, let file = fixture.repository.storedImageFileURL() else { return }
+        fixture.userInfo.willPublishFileName = { [previousFile = fixture.previousFile] fileName in
+            guard let fileName else { return }
+            let file = previousFile.deletingLastPathComponent().appendingPathComponent(fileName)
             #expect(ImageDecoder.decode(fileURL: file, maxPixelSize: 80) != nil)
-            #expect(FileManager.default.fileExists(atPath: fixture.previousFile.path))
+            #expect(FileManager.default.fileExists(atPath: previousFile.path))
             readable.fulfill()
         }
         let published = TestExpectation(description: "new file is published")
@@ -335,7 +335,6 @@ final class ThemeImagePersistenceTests {
         #expect(["heic", "jpg"].contains(file.pathExtension))
         #expect(file != fixture.previousFile)
         #expect(!FileManager.default.fileExists(atPath: fixture.previousFile.path))
-        // 로컬 사진은 복구할 원본이 없으므로 URL을 비운다
         #expect(fixture.userInfo.currentThemeUrl == nil)
         let urls = await fixture.api.urls
         #expect(urls.isEmpty, "사진첩 저장은 네트워크를 쓰지 않는다")
@@ -357,14 +356,14 @@ final class ThemeImagePersistenceTests {
         #expect(ImageDecoder.validate(stored) == file.pathExtension)
         let source = try #require(CGImageSourceCreateWithData(stored as CFData, nil))
         let image = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
-        let screen = UIScreen.main.nativeBounds.size
+        let screen = screenPixelSize
         let scale = min(1, min(320 / screen.width, 160 / screen.height))
         #expect(abs(Double(image.width) - Double(floor(screen.width * scale))) <= 1)
         #expect(abs(Double(image.height) - Double(floor(screen.height * scale))) <= 1)
     }
 
     @Test func localPhotoStoresReducedPixelsAndBytes() async throws {
-        let screen = UIScreen.main.nativeBounds.size
+        let screen = screenPixelSize
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = true
@@ -408,7 +407,6 @@ final class ThemeImagePersistenceTests {
     @Test func unrenderableCropKeepsPreviousBytesAndSelection() async throws {
         let fixture = try Fixture(responses: [])
         defer { fixture.cleanup() }
-        // 저장할 수 없는 영역은 PhotoThemeCrop이 막으므로, 캔버스를 만들 수 없는 크기로 확인한다
         let unbounded = try #require(PhotoThemeCrop(CGRect(x: 0, y: 0, width: CGFloat.greatestFiniteMagnitude,
                                                            height: CGFloat.greatestFiniteMagnitude)))
         do {
@@ -428,15 +426,12 @@ final class ThemeImagePersistenceTests {
         do {
             try await fixture.repository.replace(imageData: imageData(color: .blue), crop: fullCrop())
             Issue.record("A failed file write must not replace the stored image")
-        } catch {
-            // 어떤 실패든 기존 배경과 복구 정보가 남아 있어야 한다
-        }
+        } catch {}
         try assertPreviousImage(fixture)
     }
 
     @Test func localThemeIsNotRecoveredAfterFileLoss() async throws {
-        let request = TestExpectation(description: "local theme must not trigger a download")
-        request.isInverted = true
+        let request = TestExpectation(description: "local theme must not trigger a download", isInverted: true)
         let fixture = try Fixture(responses: [], requestReceived: request)
         defer { fixture.cleanup() }
         try await fixture.repository.replace(imageData: imageData(color: .blue), crop: fullCrop())
@@ -511,7 +506,7 @@ final class ThemeImagePersistenceTests {
                 apiClient: api,
                 storage: storage,
                 userSettings: userInfo,
-                targetPixelSize: UIScreen.main.nativeBounds.size
+                targetPixelSize: { screenPixelSize }
             )
         }
 

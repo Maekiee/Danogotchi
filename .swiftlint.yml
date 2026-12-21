@@ -7,7 +7,7 @@ disabled_rules:
   - todo
   - nesting
   - function_parameter_count
-  - closure_parameter_position   # DiffableDataSource 클로저 매개변수를 줄마다 나누는 스타일 유지
+  - closure_parameter_position   # 여러 줄 캡처 목록 뒤에 매개변수를 두는 스타일 유지
 
 opt_in_rules:
   # 안전성
@@ -29,9 +29,6 @@ opt_in_rules:
   # UIKit·SwiftUI
   - overridden_super_call
   - prohibited_super_call
-  - prohibited_interface_builder
-  - private_action
-  - private_outlet
   - private_subject
   - private_swiftui_state
   - legacy_uigraphics_function
@@ -93,6 +90,8 @@ force_cast: error
 force_try: error
 force_unwrapping: error
 implicitly_unwrapped_optional: error
+blanket_disable_command:          # 파일 전체 끄기 차단
+  severity: error
 
 # 기준 조정
 line_length:
@@ -108,9 +107,21 @@ colon:
   flexible_right_spacing: true   # 토큰 값 정렬 허용
 trailing_whitespace:
   ignores_empty_lines: true      # Xcode가 남기는 빈 줄 들여쓰기 허용
+modifier_order:                   # nonisolated를 접근 제어 뒤에 두는 SwiftFormat 순서에 맞춤
+  preferred_modifier_order: [override, acl, setterACL, isolation, dynamic, mutators, lazy, final, required, convenience, typeMethods, owned]
 
-# 레이어 의존 방향 — 위반 시 빌드 실패
+# 레이어 의존 방향·동시성 탈출구 — 위반 시 빌드 실패
 custom_rules:
+  concurrency_escape_hatch:
+    regex: '@unchecked\b|\bnonisolated\s*\(\s*unsafe\s*\)|@preconcurrency\b|\bassumeIsolated\b|\.detached\b|\bwithLockUnchecked\b|\buncheckedState\b|\bUncheckedSendable\b|@diagnose\b'
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "동시성 검사를 끄지 않는다 — 격리·Sendable·@concurrent로 고치고, 꼭 필요하면 swiftlint:disable:next에 이유를 적는다"
+    severity: error
+  lint_suppression_reason:
+    regex: 'swiftlint:disable(?!:next\s+(?!all\b)\w+\s+-\s+\S)'
+    excluded_match_kinds: [string]
+    message: "린트 끄기는 '// swiftlint:disable:next <규칙> - <이유>' 형식만 쓴다"
+    severity: error
   domain_framework_import:
     included: '/Danogotchi/Domain/'
     regex: '^import\s+(?!Foundation\b|CoreGraphics\b)\w+'
@@ -118,13 +129,8 @@ custom_rules:
     severity: error
   ui_framework_in_domain_core:
     included: '/Danogotchi/(Domain|Core)/'
-    regex: '^import\s+(UIKit|SwiftUI|SnapKit|ComposableArchitecture)\b'
+    regex: '^import\s+(UIKit|SwiftUI|ComposableArchitecture)\b'
     message: "Domain·Core는 UI 프레임워크를 모른다"
-    severity: error
-  rx_below_presentation:
-    included: '/Danogotchi/(Domain|Data|Core|Util)/'
-    regex: '^import\s+(RxSwift|RxCocoa|RxRelay)\b'
-    message: "RxSwift는 Feature·DesignSystem에서만 — Domain·Data는 async로 노출한다"
     severity: error
   presentation_persistence_import:
     included: '/Danogotchi/(Feature|DesignSystem)/'
@@ -133,7 +139,7 @@ custom_rules:
     severity: error
   presentation_lib_below:
     included: '/Danogotchi/(Data|Util)/'
-    regex: '^import\s+(SwiftUI|SnapKit|ComposableArchitecture|Toast)\b'
+    regex: '^import\s+(SwiftUI|ComposableArchitecture)\b'
     message: "Data·Util은 화면 라이브러리를 import하지 않는다"
     severity: error
   data_types_outside_data:
@@ -160,7 +166,48 @@ custom_rules:
     match_kinds: [identifier, typeidentifier]
     message: "DesignSystem 토큰은 Feature·DesignSystem에서만 쓴다"
     severity: error
-  hosting_controller_subclass:
-    regex: '\bclass\s+\w+[^{\n]*:[^{\n]*\bUIHostingController\b'
-    message: "UIHostingController 서브클래스 금지 — Coordinator가 rootView로 감싼다"
+  uikit_in_presentation:
+    included: '/Danogotchi/(Feature|DesignSystem)/'
+    excluded:
+      - '/Danogotchi/Feature/Setting/Components/(MailComposeView|SafariView)\.swift'
+      - '/Danogotchi/Feature/PhotoTheme/View/PhotoCropView\.swift'
+    regex: '^import\s+UIKit\b'
+    message: "Feature·DesignSystem은 UIKit을 import하지 않는다 — 허용 목록은 spec 006 '남는 UIKit'"
+    severity: error
+  unsanitized_error_log:
+    included: '/Danogotchi/(App|Core|Data|DesignSystem|Domain|Feature|Util)/'
+    excluded: '/Danogotchi/Util/AppLogger\.swift'
+    regex: '\\\(\s*String\(describing:\s*error\s*\)'
+    message: "에러 로그는 Logger.failure(_:_:)로 남긴다 — 민감 정보를 지운 에러만 기록한다"
+    severity: error
+  # SwiftUI 규칙 (docs/swiftui-style.md) — 위반 시 빌드 실패
+  swiftui_view_helper:
+    included: '/Danogotchi/(App|Feature|DesignSystem)/'
+    regex: '\b(file)?private\s+(static\s+)?(var\s+\w+\s*:|func\s+\w+\s*(<[^>]*>)?\([^{]*\)\s*->)\s*some\s+View\b'
+    message: "뷰 조각은 private var·메서드가 아니라 View struct로 나눈다 — 같은 body에서 재사용하는 작은 조각만 swiftlint:disable:next에 이유를 적고 둔다"
+    severity: error
+  swiftui_closure_binding:
+    included: '/Danogotchi/(App|Feature|DesignSystem)/'
+    regex: '\bBinding(<[^>]+>)?\s*(\(\s*get\s*:|\{)'
+    message: "store 상태의 바인딩은 $store.field·$store.field.sending(\\.action)으로 만든다 — store가 없는 값·클로저 컴포넌트는 swiftlint:disable:next에 이유를 적고 둔다"
+    severity: error
+  swiftui_legacy_observation:
+    regex: '\bObservableObject\b|@Published\b|@StateObject\b|@ObservedObject\b|@EnvironmentObject\b|\bWithViewStore\b'
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "화면 상태는 @Reducer + @ObservableState에 둔다 — ObservableObject·WithViewStore를 쓰지 않는다"
+    severity: error
+  swiftui_conditional_modifier:
+    regex: 'func\s+`if`'
+    message: "조건부 .if modifier를 만들지 않는다 — modifier 인자에 삼항 연산자를 쓴다"
+    severity: error
+  swiftui_index_identity:
+    included: '/Danogotchi/(App|Feature|DesignSystem)/'
+    regex: 'ForEach\s*\([^)\n]*\.indices\b|\bid:\s*\\\.offset\b|ForEach\s*\(\s*0\s*\.\.<\s*(?!\d+\s*[,)])'
+    message: "인덱스를 id로 쓰지 않는다 — 요소와 함께 움직이는 값으로 식별한다"
+    severity: error
+  comment_placement:
+    included: '/Danogotchi(Tests)?/.*\.swift$'
+    excluded: '/DanogotchiUITests/'
+    regex: '(?m)^[ \t]*//(?!/?[ \t]*(swiftlint:|swiftformat:|MARK:|shortcut:|TODO:|FIXME:))[^\n]*\n(?![ \t]*(//+[ \t]*(swiftlint:|swiftformat:|shortcut:)|@|((public|private|fileprivate|internal|open|final|static|class|override|nonisolated(\(nonsending\))?|indirect|mutating|nonmutating|convenience|required)[ \t]+)*(class|struct|enum|protocol|extension|actor|func|init|subscript)\b))'
+    message: "주석은 타입·함수 선언 바로 위에 한 줄만 쓴다 — 속성·조건문·뷰 위의 설명 주석은 지운다"
     severity: error

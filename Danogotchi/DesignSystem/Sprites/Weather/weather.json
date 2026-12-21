@@ -10,42 +10,42 @@
         },
         {
             "name": "drizzle",
-            "row": 1,
+            "row": 0,
             "frameCount": 4,
             "fps": 4,
             "loop": true
         },
         {
             "name": "rain",
-            "row": 2,
+            "row": 0,
             "frameCount": 4,
             "fps": 4,
             "loop": true
         },
         {
             "name": "snow",
-            "row": 3,
+            "row": 0,
             "frameCount": 4,
             "fps": 4,
             "loop": true
         },
         {
             "name": "atmosphere",
-            "row": 4,
+            "row": 0,
             "frameCount": 4,
             "fps": 4,
             "loop": true
         },
         {
             "name": "clear",
-            "row": 5,
+            "row": 0,
             "frameCount": 4,
             "fps": 4,
             "loop": true
         },
         {
             "name": "clouds",
-            "row": 6,
+            "row": 0,
             "frameCount": 4,
             "fps": 4,
             "loop": true

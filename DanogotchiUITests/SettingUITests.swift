@@ -9,13 +9,15 @@ final class SettingUITests: XCTestCase {
 
     func test_settingListShowsSectionsAndReminderToggleSurvivesReopen() {
         let app = XCUIApplication.launchMainFlow()
+        let explore = ExploreVocabScreen(app: app)
+        let setting = SettingScreen(app: app)
         let close = openSetting(in: app)
         for header in ["일반", "지원 및 피드백", "앱 정보"] {
-            XCTAssertTrue(app.staticTexts[header].exists, header)
+            XCTAssertTrue(setting.header(header).exists, header)
         }
-        XCTAssertTrue(app.element("setting.menu.appVersion").exists)
+        XCTAssertTrue(setting.menu("appVersion").exists)
 
-        let toggle = app.switches["setting.reminderSwitch"]
+        let toggle = setting.reminderSwitch
         XCTAssertTrue(toggle.waitForExistence(timeout: 3))
         XCTAssertEqual(toggle.value as? String, "1")
         toggle.tap()
@@ -23,8 +25,8 @@ final class SettingUITests: XCTestCase {
 
         // 닫고 다시 들어와도 꺼진 상태가 남는다
         close.tap()
-        XCTAssertTrue(app.buttons["explore.library"].waitForExistence(timeout: 5))
-        app.buttons["explore.setting"].tap()
+        XCTAssertTrue(explore.library.waitForExistence(timeout: 5))
+        explore.setting.tap()
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         XCTAssertEqual(toggle.value as? String, "0")
     }
@@ -32,9 +34,10 @@ final class SettingUITests: XCTestCase {
     /// 시뮬레이터에는 메일 계정이 없어 안내 알림이 뜬다
     func test_inquiryWithoutMailAccountShowsGuidance() {
         let app = XCUIApplication.launchMainFlow()
+        let setting = SettingScreen(app: app)
         _ = openSetting(in: app)
-        app.element("setting.menu.inquiry").tap()
-        let mailAlert = app.alerts["메일 전송 실패"]
+        setting.menu("inquiry").tap()
+        let mailAlert = setting.mailAlert
         XCTAssertTrue(mailAlert.waitForExistence(timeout: 5))
         mailAlert.buttons["확인"].tap()
         XCTAssertTrue(mailAlert.waitForDisappearance())
@@ -42,27 +45,28 @@ final class SettingUITests: XCTestCase {
 
     func test_searchThemeMenuOpensThemeScreenAndBackReturns() {
         let app = XCUIApplication.launchMainFlow()
+        let searchTheme = SearchThemeScreen(app: app)
         let close = openSetting(in: app)
-        app.element("setting.menu.searchTheme").tap()
-        XCTAssertTrue(app.staticTexts["배경 테마를 골라주세요"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["searchTheme.submit"].isHittable)
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        SettingScreen(app: app).menu("searchTheme").tap()
+        XCTAssertTrue(searchTheme.title.waitForExistence(timeout: 5))
+        XCTAssertFalse(searchTheme.submit.isHittable)
+        searchTheme.back.tap()
 
         XCTAssertTrue(close.waitForExistence(timeout: 5))
         close.tap()
-        XCTAssertTrue(app.buttons["explore.library"].waitForExistence(timeout: 5))
+        XCTAssertTrue(ExploreVocabScreen(app: app).library.waitForExistence(timeout: 5))
     }
 
     /// 페이지 내용은 외부 서버라 보지 않고, 앱 안 브라우저가 뜨고 닫히는지만 본다
     func test_privacyPolicyOpensInAppBrowserAndCloseReturns() {
         let app = XCUIApplication.launchMainFlow()
+        let setting = SettingScreen(app: app)
         let close = openSetting(in: app)
-        let privacy = app.element("setting.menu.privacyPolicy")
+        let privacy = setting.menu("privacyPolicy")
         app.scroll(to: privacy)
         privacy.tap()
 
-        // iOS 버전에 따라 "완료"이거나 X("닫기")다
-        let done = app.buttons.matching(NSPredicate(format: "label IN %@", ["완료", "닫기", "Done", "Close"])).firstMatch
+        let done = setting.browserDone
         XCTAssertTrue(done.waitForExistence(timeout: 10))
         XCTAssertFalse(close.isHittable)
         // 별도 프로세스 화면이라 요소 탭이 전달되지 않는다 — 좌표로 누른다
@@ -71,8 +75,8 @@ final class SettingUITests: XCTestCase {
     }
 
     private func openSetting(in app: XCUIApplication) -> XCUIElement {
-        app.buttons["explore.setting"].tap()
-        let close = app.buttons["setting.close"]
+        ExploreVocabScreen(app: app).setting.tap()
+        let close = SettingScreen(app: app).close
         XCTAssertTrue(close.waitForExistence(timeout: 5))
         return close
     }
@@ -80,12 +84,14 @@ final class SettingUITests: XCTestCase {
     /// 화면 모드 세그먼트가 행 안에 다 보이고, 고른 모드가 다시 열어도 남는다
     func test_appearanceSegmentFitsInRowAndKeepsSelection() {
         let app = XCUIApplication.launchMainFlow()
-        app.buttons["explore.setting"].tap()
-        let close = app.buttons["setting.close"]
+        let explore = ExploreVocabScreen(app: app)
+        let setting = SettingScreen(app: app)
+        explore.setting.tap()
+        let close = setting.close
         XCTAssertTrue(close.waitForExistence(timeout: 5))
 
-        let row = app.element("setting.menu.appearanceMode")
-        let control = app.segmentedControls["setting.appearanceControl"]
+        let row = setting.menu("appearanceMode")
+        let control = setting.appearanceControl
         XCTAssertTrue(control.waitForExistence(timeout: 3))
         // 오른쪽 끝이 행 밖으로 나가면 마지막 세그먼트가 가려진다
         XCTAssertLessThanOrEqual(control.frame.maxX, row.frame.maxX)
@@ -99,8 +105,8 @@ final class SettingUITests: XCTestCase {
 
         // 닫고 다시 들어와도 다크가 남는다
         close.tap()
-        XCTAssertTrue(app.buttons["explore.library"].waitForExistence(timeout: 5))
-        app.buttons["explore.setting"].tap()
+        XCTAssertTrue(explore.library.waitForExistence(timeout: 5))
+        explore.setting.tap()
         XCTAssertTrue(control.waitForExistence(timeout: 5))
         XCTAssertTrue(control.buttons["다크"].isSelected)
     }

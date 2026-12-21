@@ -2,42 +2,115 @@ import ComposableArchitecture
 import SwiftUI
 
 struct CalendarView: View {
-    let store: StoreOf<CalendarFeature>
-    @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Bindable var store: StoreOf<CalendarFeature>
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isPickingMonth = false
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: AppSpacing.space16) {
                 if let calendar = store.calendar,
                    let month = store.displayedMonth {
-                    CalendarCard {
-                        CalendarHeatmap(calendar: calendar, selected: store.selectedDate) {
-                            store.send(.heatmapTapped($0))
+                    SectionContainer {
+                        CalendarHeatmap(store: store, calendar: calendar)
+                    }
+
+                    AdaptiveStack(
+                        horizontal: HStackLayout(spacing: AppSpacing.space8),
+                        vertical: VStackLayout(alignment: .leading, spacing: AppSpacing.space8)
+                    ) {
+                        CalendarChip(systemImage: "flame", text: String(localized: "\(calendar.streak)일 연속"),
+                                     accessibilityText: String(localized: "연속 학습 \(calendar.streak)일"))
+                        CalendarChip(systemImage: "calendar",
+                                     text: String(localized: "총 \(calendar.studiedDayCount)일 학습"),
+                                     accessibilityText: String(localized: "총 학습일 \(calendar.studiedDayCount)일"))
+                    }
+
+                    SectionContainer {
+                        CalendarMonthGrid(store: store, calendar: calendar, month: month)
+
+                        let isToday = month == calendar.currentMonth && store.selectedDate == calendar.today
+                        AdaptiveStack(
+                            horizontal: HStackLayout(spacing: AppSpacing.space8),
+                            vertical: VStackLayout(spacing: AppSpacing.space8)
+                        ) {
+                            Button { store.send(.monthPickerPresented(true)) } label: {
+                                HStack(spacing: AppSpacing.space4) {
+                                    Text(CalendarStyle.date(month, calendar: calendar.calendar, template: "yMMM"))
+                                        .font(AppFont.bodyEmphasis)
+                                        .monospacedDigit()
+                                    Image(systemName: "chevron.down")
+                                        .font(.system(size: 12, weight: .semibold))
+                                        .foregroundStyle(AppColor.textSecondary)
+                                }
+                                .padding(.horizontal, AppSpacing.space12)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                            }
+                            .accessibilityIdentifier("calendar.month")
+                            HStack(spacing: AppSpacing.space8) {
+                                Button { store.send(.todayTapped) } label: {
+                                    Text("오늘")
+                                        .font(AppFont.label)
+                                        .padding(.horizontal, AppSpacing.space12)
+                                        .frame(minHeight: 44)
+                                }
+                                .disabled(isToday)
+                                Button { slideMonth(-1) } label: {
+                                    Image(systemName: "chevron.left")
+                                        .font(.system(size: 16, weight: .semibold))
+                                        .frame(width: 44, height: 44)
+                                }
+                                .disabled(month <= calendar.oldestMonth)
+                                .accessibilityLabel("이전 달")
+                                Button { slideMonth(1) } label: {
+                                    Image(systemName: "chevron.right")
+                                        .font(.system(size: 16, weight: .semibold))
+                                        .frame(width: 44, height: 44)
+                                }
+                                .disabled(month >= calendar.currentMonth)
+                                .accessibilityLabel("다음 달")
+                            }
+                        }
+                        .buttonStyle(CalendarControlStyle())
+                        .sheet(isPresented: $store.isPickingMonth.sending(\.monthPickerPresented)) {
+                            CalendarMonthPickerSheet(
+                                calendar: calendar,
+                                month: month,
+                                onSelect: { store.send(.monthPicked($0)) },
+                                onCancel: { store.send(.monthPickerPresented(false)) }
+                            )
+                            .presentationDetents([.medium, .large])
+                            .presentationDragIndicator(.visible)
                         }
                     }
-                    
-                    chips(calendar)
-                    
-                    CalendarCard {
-                        CalendarMonthGrid(
-                            calendar: calendar,
-                            month: month,
-                            selected: store.selectedDate,
-                            onMonthChange: { store.send(.monthPicked($0)) },
-                            onSelect: { store.send(.dateTapped($0)) }
-                        )
-                        
-                        controls(calendar, month: month)
-                    }
-                    
+
                     if store.loadStatus == .failed {
                         CalendarStateCard(kind: .failed) { store.send(.refresh) }
                     }
-                    
-                    selection(calendar, month: month)
+
+                    if calendar.days.isEmpty {
+                        CalendarStateCard(kind: .empty)
+                    } else if let date = store.selectedDate {
+                        if let day = calendar.days[date] {
+                            let accuracy = CalendarStyle.percentValue(day.correctCount, day.answerCount)
+                            CalendarHeading(
+                                title: CalendarStyle.date(date, calendar: calendar.calendar, template: "MMMdE"),
+                                subtitle: String(
+                                    localized: "단어 \(day.words.count)개 · 정답률 \(accuracy)% · 퀴즈 \(day.quizCount)회"
+                                )
+                            )
+                            ForEach(day.words) { word in
+                                Button { store.send(.wordTapped(word.id)) } label: { CalendarWordCard(word: word) }
+                                    .buttonStyle(.plain)
+                                    .accessibilityElement(children: .combine)
+                            }
+                        } else {
+                            CalendarSelection(text: date == calendar.today
+                                ? String(localized: "오늘은 아직 학습 기록이 없어요")
+                                : String(localized: "이날은 학습 기록이 없어요"))
+                        }
+                    } else if !calendar.hasRecords(inMonth: month) {
+                        CalendarSelection(text: String(localized: "이 달에는 학습 기록이 없어요"))
+                    }
                 } else if store.loadStatus == .failed {
                     CalendarStateCard(kind: .failed) { store.send(.refresh) }
                 } else {
@@ -46,17 +119,14 @@ struct CalendarView: View {
             }
             .padding(AppSpacing.space20)
         }
-        .background(Color(AppColor.background).ignoresSafeArea())
-        .foregroundStyle(Color(AppColor.textPrimary))
-        .font(CalendarStyle.font(AppFont.body))
+        .background(AppColor.background.ignoresSafeArea())
+        .foregroundStyle(AppColor.textPrimary)
+        .font(AppFont.body)
         .navigationTitle("캘린더")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button { store.send(.closeButtonTapped) } label: {
-                    Image(systemName: "xmark").frame(minWidth: 44, minHeight: 44)
-                }
-                .accessibilityLabel("학습 통계 닫기")
+                Button("캘린더 닫기", systemImage: "xmark") { store.send(.closeButtonTapped) }
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { store.send(.statsButtonTapped) } label: {
@@ -71,11 +141,7 @@ struct CalendarView: View {
             }
         }
         .task { store.send(.appeared) }
-        .onAppear { CrashReporter.screenDidAppear("CalendarView") }
-        .onDisappear { store.send(.disappeared) }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { store.send(.refresh) }
-        }
+        .onSceneActive { store.send(.refresh) }
         .onReceive(
             NotificationCenter.default.publisher(for: .NSCalendarDayChanged)
                 .merge(with: NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange))
@@ -85,127 +151,19 @@ struct CalendarView: View {
         }
     }
 
-    private func chips(_ calendar: StudyCalendar) -> some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.space8))
-            : AnyLayout(HStackLayout(spacing: AppSpacing.space8))
-        return layout {
-            CalendarChip(systemImage: "flame", text: String(localized: "\(calendar.streak)일 연속"),
-                         accessibilityText: String(localized: "연속 학습 \(calendar.streak)일"))
-            CalendarChip(systemImage: "calendar", text: String(localized: "총 \(calendar.studiedDayCount)일 학습"),
-                         accessibilityText: String(localized: "총 학습일 \(calendar.studiedDayCount)일"))
-        }
-    }
-
-    /// 월 메뉴 · 오늘 · ‹ ›, 접근성 글자 크기에서는 두 줄
-    private func controls(_ calendar: StudyCalendar, month: Date) -> some View {
-        let isToday = month == calendar.currentMonth && store.selectedDate == calendar.today
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: AppSpacing.space8))
-            : AnyLayout(HStackLayout(spacing: AppSpacing.space8))
-        return layout {
-            Button { isPickingMonth = true } label: {
-                HStack(spacing: AppSpacing.space4) {
-                    Text(CalendarStyle.date(month, calendar: calendar.calendar, template: "yMMM"))
-                        .font(CalendarStyle.font(AppFont.bodyEmphasis))
-                        .monospacedDigit()
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Color(AppColor.textSecondary))
-                }
-                .padding(.horizontal, AppSpacing.space12)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background(Color(AppColor.gray45).opacity(0.12), in: Capsule())
-            }
-            .buttonStyle(CalendarControlStyle())
-            .accessibilityIdentifier("calendar.month")
-            .sheet(isPresented: $isPickingMonth) {
-                CalendarMonthPickerSheet(calendar: calendar, month: month, onSelect: { picked in
-                    store.send(.monthPicked(picked))
-                    isPickingMonth = false
-                }, onCancel: { isPickingMonth = false })
-                    .presentationDetents([.medium, .large])
-                    .presentationDragIndicator(.visible)
-            }
-            HStack(spacing: AppSpacing.space8) {
-                controlButton(disabled: isToday, label: Text("오늘")
-                    .font(CalendarStyle.font(AppFont.label, relativeTo: .subheadline))
-                    .padding(.horizontal, AppSpacing.space12)
-                    .frame(minHeight: 44)) {
-                        store.send(.todayTapped)
-                    }
-                controlButton(disabled: month <= calendar.oldestMonth, label: Image(systemName: "chevron.left")
-                    .font(.system(size: 16, weight: .semibold))
-                    .frame(width: 44, height: 44)) {
-                        slideMonth(-1)
-                    }
-                    .accessibilityLabel("이전 달")
-                controlButton(disabled: month >= calendar.currentMonth, label: Image(systemName: "chevron.right")
-                    .font(.system(size: 16, weight: .semibold))
-                    .frame(width: 44, height: 44)) {
-                        slideMonth(1)
-                    }
-                    .accessibilityLabel("다음 달")
-            }
-        }
-    }
-
-    private func controlButton(disabled: Bool, label: some View, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            label.background(Color(AppColor.gray45).opacity(0.12), in: Capsule())
-        }
-        .buttonStyle(CalendarControlStyle())
-        .disabled(disabled)
-    }
-
     /// 이전·다음 달로 페이지 이동, 동작 줄이기면 애니메이션 없음
     private func slideMonth(_ offset: Int) {
         store.send(.monthMoved(offset), animation: reduceMotion ? nil : .easeInOut(duration: 0.25))
-    }
-
-    @ViewBuilder
-    private func selection(_ calendar: StudyCalendar, month: Date) -> some View {
-        if calendar.days.isEmpty {
-            CalendarStateCard(kind: .empty)
-        } else if let date = store.selectedDate {
-            if let day = calendar.days[date] {
-                let accuracy = CalendarStyle.percentValue(day.correctCount, day.answerCount)
-                CalendarHeading(
-                    title: CalendarStyle.date(date, calendar: calendar.calendar, template: "MMMdE"),
-                    subtitle: String(localized: "단어 \(day.words.count)개 · 정답률 \(accuracy)% · 퀴즈 \(day.quizCount)회")
-                )
-                ForEach(day.words) { word in
-                    Button { store.send(.wordTapped(word.id)) } label: { CalendarWordCard(word: word) }
-                        .buttonStyle(.plain)
-                        .accessibilityElement(children: .combine)
-                }
-            } else {
-                CalendarSelection(text: date == calendar.today
-                    ? String(localized: "오늘은 아직 학습 기록이 없어요")
-                    : String(localized: "이날은 학습 기록이 없어요"))
-            }
-        } else if !calendar.hasRecords(inMonth: month) {
-            CalendarSelection(text: String(localized: "이 달에는 학습 기록이 없어요"))
-        }
-    }
-}
-
-/// 캘린더 조작 버튼 스타일, 비활성은 40% 투명도
-private struct CalendarControlStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label.opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
     }
 }
 
 #Preview {
     NavigationStack {
         CalendarView(store: Store(initialState: CalendarFeature.State()) {
-            CalendarFeature(
-                fetch: { now, calendar in StudyCalendar(histories: [], now: now, calendar: calendar) },
-                reportError: { _ in }, onClose: {}, onNavigate: { _ in }
-            )
+            CalendarFeature()
+        } withDependencies: {
+            $0.calendarClient.fetch = { StudyCalendar(histories: [], now: Date(), calendar: .current) }
+            $0.calendarClient.reportError = { _ in }
         })
     }
 }

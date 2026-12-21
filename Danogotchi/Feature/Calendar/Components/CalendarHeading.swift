@@ -7,11 +7,11 @@ struct CalendarHeading: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.space4) {
-            Text(title).font(CalendarStyle.font(AppFont.title3, relativeTo: .headline))
+            Text(title).font(AppFont.title3)
                 .accessibilityAddTraits(.isHeader)
             if let subtitle {
-                Text(subtitle).font(CalendarStyle.font(AppFont.footnote, relativeTo: .footnote))
-                    .foregroundStyle(Color(AppColor.textSecondary))
+                Text(subtitle).font(AppFont.footnote)
+                    .foregroundStyle(AppColor.textSecondary)
             }
         }
     }

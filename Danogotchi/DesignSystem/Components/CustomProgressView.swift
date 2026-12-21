@@ -1,82 +1,32 @@
-import RxCocoa
-import RxSwift
-import SnapKit
-import UIKit
+import SwiftUI
 
-final class CustomProgressView: UIView {
-    private let trackView: UIView = {
-        let view = UIView()
-        view.backgroundColor = AppColor.surface
-        view.applyBorder(width: AppBorder.thin, color: AppColor.outline)
-        return view
-    }()
+/// 캡슐 모양 진행 막대. 값이 바뀌면 0.25초 동안 움직인다
+struct CustomProgressView: View {
+    let progress: Double
+    var fillColor: Color = AppColor.inverse
 
-    private let progressFillView = UIView()
-    
-    private var progressWidthConstraint: Constraint?
-    private var currentProgress: Float = 0.0
-
-    /// 채움 색은 호출부에서 지정
-    init(fillColor: UIColor = AppColor.inverse) {
-        super.init(frame: .zero)
-        progressFillView.backgroundColor = fillColor
-        setupLayout()
-    }
-    
-    @available(*, unavailable)
-    required init?(coder _: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-    
-    private func setupLayout() {
-        backgroundColor = .clear
-        
-        addSubview(trackView)
-        trackView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
+    var body: some View {
+        GeometryReader { proxy in
+            Capsule()
+                .fill(fillColor)
+                .frame(width: proxy.size.width * min(max(progress, 0), 1))
         }
-        
-        trackView.addSubview(progressFillView)
-        progressFillView.snp.makeConstraints { make in
-            make.top.bottom.leading.equalToSuperview()
-            self.progressWidthConstraint = make.width.equalTo(0).constraint
-        }
-    }
-    
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        
-        let cornerRadius = bounds.height / 2
-        
-        trackView.layer.cornerRadius = cornerRadius
-        progressFillView.layer.cornerRadius = cornerRadius
-
-        trackView.clipsToBounds = true
-
-        progressWidthConstraint?.update(offset: trackView.bounds.width * CGFloat(currentProgress))
-    }
-
-    func setProgress(_ progress: Float, animated: Bool) {
-        currentProgress = max(0.0, min(1.0, progress))
-
-        let newWidth = trackView.bounds.width * CGFloat(currentProgress)
-
-        progressWidthConstraint?.update(offset: newWidth)
-        
-        if animated {
-            UIView.animate(withDuration: 0.25) {
-                self.trackView.layoutIfNeeded()
-            }
-        } else {
-            trackView.layoutIfNeeded()
-        }
+        .background(AppColor.surface)
+        .clipShape(Capsule())
+        .overlay(Capsule().strokeBorder(AppColor.outline, lineWidth: AppBorder.thin))
+        .animation(.easeInOut(duration: 0.25), value: progress)
     }
 }
 
-extension Reactive where Base: CustomProgressView {
-    var progress: Binder<Float> {
-        Binder(base) { view, progress in
-            view.setProgress(progress, animated: true)
+#if DEBUG
+    #Preview("CustomProgressView") {
+        VStack(spacing: AppSpacing.space16) {
+            CustomProgressView(progress: 0)
+            CustomProgressView(progress: 0.4)
+            CustomProgressView(progress: 1, fillColor: AppColor.sky)
         }
+        .frame(height: 68)
+        .padding(AppSpacing.space20)
+        .background(AppColor.background)
     }
-}
+#endif

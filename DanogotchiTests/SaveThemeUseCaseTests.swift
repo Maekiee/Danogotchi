@@ -2,6 +2,7 @@
 import Foundation
 import Testing
 
+@MainActor
 final class SaveThemeUseCaseTests {
     @Test func executePassesRawUrlToRepository() async throws {
         let repository = RecordingThemeImageRepository()

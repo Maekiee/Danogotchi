@@ -7,10 +7,10 @@ struct StudyStatsHeading: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.space4) {
-            Text(title).font(StudyStatsStyle.font(AppFont.title3, relativeTo: .headline))
+            Text(title).font(AppFont.title3)
                 .accessibilityAddTraits(.isHeader)
-            Text(subtitle).font(StudyStatsStyle.font(AppFont.footnote, relativeTo: .footnote))
-                .foregroundStyle(Color(AppColor.textSecondary))
+            Text(subtitle).font(AppFont.footnote)
+                .foregroundStyle(AppColor.textSecondary)
         }
     }
 }

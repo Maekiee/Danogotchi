@@ -22,7 +22,6 @@ final class StudyReminderTests {
         #expect(reminders.count == 2)
         #expect(reminders.map(\.dateComponents.hour) == [8, 18])
         #expect(reminders.allSatisfy { $0.repeats })
-        // 반복 알림이므로 날짜는 지정하지 않는다
         #expect(reminders.allSatisfy { $0.dateComponents.day == nil })
     }
 
@@ -44,7 +43,6 @@ final class StudyReminderTests {
     }
 
     @Test("마지막 학습이 오래 전이면 과거가 아닌 다음 13시에 예약한다") func schedulesNext13InsteadOfPastWhenLastStudyIsOld() {
-        // 발화 기준일(8/11)이 이미 지났다 — 지금(8/26 15시) 이후의 다음 13시인 8/27로 잡혀야 한다
         let reminders = StudyReminder.all(
             lastStudiedAt: date(2026, 8, 10, 9),
             now: date(2026, 8, 26, 15),

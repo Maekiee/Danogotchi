@@ -1,11 +1,12 @@
 import Foundation
 
-protocol FetchVocabsUseCase {
+@MainActor
+protocol FetchVocabsUseCase: Sendable {
     var activeBookChanged: AsyncStream<Void> { get }
     /// 단어 조회, CoreData → loaded → 서버 순
-    @MainActor func execute(key: VocabBookKey, loaded: [Vocab]) async throws -> [VocabDisplayInfo]
+    func execute(key: VocabBookKey, loaded: [Vocab]) async throws -> [VocabDisplayInfo]
     /// 학습중 단어장의 전체 단어, 없으면 빈 배열
-    func executeActive() throws -> [VocabDisplayInfo]
+    func executeActive() async throws -> [VocabDisplayInfo]
 }
 
 final class DefaultFetchVocabsUseCase: FetchVocabsUseCase {
@@ -27,8 +28,8 @@ final class DefaultFetchVocabsUseCase: FetchVocabsUseCase {
         vocabBookRepository.activeBookChanged
     }
     
-    @MainActor
     func execute(key: VocabBookKey, loaded: [Vocab]) async throws -> [VocabDisplayInfo] {
+        async let stats = learningHistoryRepository.fetchStatsByVocab()
         let vocabs: [Vocab]
         if let book = try vocabBookRepository.readBookSummary(key: key) {
             let local = try vocabBookRepository.fetchVocabs(inBookId: book.id)
@@ -38,11 +39,12 @@ final class DefaultFetchVocabsUseCase: FetchVocabsUseCase {
         } else {
             vocabs = try await remoteVocabBookRepository.fetchVocabs(key: key)
         }
-        return try joinWithHistory(vocabs, savedSourceIDs: key.topic == .myBook ? [] : savedSourceIDs())
+        return try await join(vocabs, stats: stats, savedSourceIDs: key.topic == .myBook ? [] : savedSourceIDs())
     }
 
-    func executeActive() throws -> [VocabDisplayInfo] {
-        try joinWithHistory(vocabBookRepository.readActiveBooks().learningVocabs, savedSourceIDs: savedSourceIDs())
+    func executeActive() async throws -> [VocabDisplayInfo] {
+        async let stats = learningHistoryRepository.fetchStatsByVocab()
+        return try await join(vocabBookRepository.readActiveBooks().learningVocabs, stats: stats, savedSourceIDs: savedSourceIDs())
     }
 
     /// 나의 단어장에 복사된 단어들의 원본 id 집합
@@ -52,9 +54,8 @@ final class DefaultFetchVocabsUseCase: FetchVocabsUseCase {
     }
 
     /// 단어에 학습 기록·저장 여부 결합
-    private func joinWithHistory(_ vocabs: [Vocab], savedSourceIDs: Set<UUID>) throws -> [VocabDisplayInfo] {
-        let stats = try learningHistoryRepository.fetchAllHistory().statsByVocab()
-        return vocabs.map { vocab in
+    private func join(_ vocabs: [Vocab], stats: [UUID: LearningStats], savedSourceIDs: Set<UUID>) -> [VocabDisplayInfo] {
+        vocabs.map { vocab in
             VocabDisplayInfo(
                 word: vocab,
                 stats: stats[vocab.id],

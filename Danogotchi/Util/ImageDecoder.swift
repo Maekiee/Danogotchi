@@ -1,20 +1,18 @@
+import Foundation
 import ImageIO
-import UIKit
 import UniformTypeIdentifiers
 
 /// ImageIO 기반 이미지 디코딩, 파일 내용으로 포맷 판별
 enum ImageDecoder {
-    static func decode(fileURL: URL, maxPixelSize: Int) -> UIImage? {
-        guard let source = CGImageSourceCreateWithURL(fileURL as CFURL, nil),
-              let cgImage = makeThumbnail(from: source, maxPixelSize: maxPixelSize) else { return nil }
-        return UIImage(cgImage: cgImage)
+    static func decode(fileURL: URL, maxPixelSize: Int) -> CGImage? {
+        guard let source = CGImageSourceCreateWithURL(fileURL as CFURL, nil) else { return nil }
+        return makeThumbnail(from: source, maxPixelSize: maxPixelSize)
     }
 
-    /// 메모리의 이미지 바이트를 바로 다운샘플
-    static func decode(data: Data, maxPixelSize: Int) -> UIImage? {
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-              let cgImage = makeThumbnail(from: source, maxPixelSize: maxPixelSize) else { return nil }
-        return UIImage(cgImage: cgImage)
+    /// 메모리의 이미지 바이트를 바로 다운샘플, maxPixelSize가 nil이면 원본 크기
+    static func decode(data: Data, maxPixelSize: Int?) -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        return makeThumbnail(from: source, maxPixelSize: maxPixelSize)
     }
 
     static func validate(_ data: Data) -> String? {
@@ -27,13 +25,13 @@ enum ImageDecoder {
     }
 
     /// 화면 표시·저장용 합성 공용 다운샘플
-    static func makeThumbnail(from source: CGImageSource, maxPixelSize: Int) -> CGImage? {
-        let options: [CFString: Any] = [
+    static func makeThumbnail(from source: CGImageSource, maxPixelSize: Int?) -> CGImage? {
+        var options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceShouldCacheImmediately: true,
-            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize
+            kCGImageSourceShouldCacheImmediately: true
         ]
+        options[kCGImageSourceThumbnailMaxPixelSize] = maxPixelSize
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 }

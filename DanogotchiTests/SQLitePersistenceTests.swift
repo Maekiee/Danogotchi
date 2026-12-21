@@ -42,7 +42,7 @@ final class SQLitePersistenceTests {
         #expect(persistedPet.experience == 35)
     }
 
-    @Test func wordDeletionPreservesHistoryAfterStoreReopening() throws {
+    @Test func wordDeletionPreservesHistoryAfterStoreReopening() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -57,10 +57,47 @@ final class SQLitePersistenceTests {
         let reopened = try openStore(url: url)
         defer { try? closeStore(reopened) }
         #expect(try (DefaultVocabRepository(context: reopened.viewContext).readVocab(id: word.id)) == nil)
-        let history = try DefaultLearningHistoryRepository(context: reopened.viewContext).fetchAllHistory()
+        let history = try await DefaultLearningHistoryRepository(context: reopened.viewContext).fetchAllHistory()
         #expect(history.count == 1)
         #expect(history.first?.vocabId == word.id)
         #expect(history.first?.wordSnapshot == "apple")
+    }
+
+    /// 읽기 context가 이전 시점에 묶이지 않는지 — 저장과 조회를 번갈아 되풀이한다
+    @Test func historySavedOnMainIsVisibleToNextRead() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let container = try openStore(url: directory.appendingPathComponent("test.sqlite"))
+        defer { try? closeStore(container) }
+        let context = container.viewContext
+        let books = DefaultVocabBookRepository(context: context)
+        let book = try books.createBook(title: "my", bookType: .myBook, level: nil)
+        let word = try books.addVocab(bookId: book.id, word: "apple", meaning: "사과",
+                                      bookType: .myBook, level: nil, partOfSpeech: .noun)
+        try books.setActive(id: book.id, isActive: true)
+        let histories = DefaultLearningHistoryRepository(context: context)
+        let fetchVocabs = DefaultFetchVocabsUseCase(
+            vocabBookRepository: books,
+            remoteVocabBookRepository: ControlledRemoteVocabBookRepository(),
+            learningHistoryRepository: DefaultLearningHistoryRepository(context: context)
+        )
+        #expect(try histories.fetchLatestHistory() == nil)
+
+        var saved: [LearningHistory] = []
+        for hour in [3.0, 2.0, 1.0] {
+            let answer = makeQuizAnswer(word, createAt: hoursAgo(hour))
+            try histories.addHistory(answer)
+            saved.append(answer.history)
+
+            #expect(try await histories.fetchAllHistory() == saved)
+            #expect(try await fetchVocabs.executeActive().map(\.learningCount) == [saved.count])
+            #expect(try histories.fetchLatestHistory() == answer.history)
+            #expect(try await histories.fetchStatsRecords().histories == saved)
+        }
+
+        try histories.addHistory(makeQuizAnswer(word, createAt: hoursAgo(5)))
+        #expect(try histories.fetchLatestHistory() == saved.last)
     }
 
     private func openStore(url: URL) throws -> NSPersistentContainer {

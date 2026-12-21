@@ -17,6 +17,16 @@ func storedImage(_ data: Data, sourceLocation: SourceLocation = #_sourceLocation
     return try #require(CGImageSourceCreateImageAtIndex(source, 0, nil), sourceLocation: sourceLocation)
 }
 
+/// EXIF 방향을 적은 JPEG로 인코딩한다
+func jpegData(_ image: CGImage, orientation: Int, sourceLocation: SourceLocation = #_sourceLocation) throws -> Data {
+    let data = NSMutableData()
+    let destination = try #require(CGImageDestinationCreateWithData(data, "public.jpeg" as CFString, 1, nil),
+                                   sourceLocation: sourceLocation)
+    CGImageDestinationAddImage(destination, image, [kCGImagePropertyOrientation: orientation] as CFDictionary)
+    #expect(CGImageDestinationFinalize(destination), sourceLocation: sourceLocation)
+    return data as Data
+}
+
 /// CGImage를 RGBA 바이트로 읽는다 — 1×1로 그리면 그 영역의 평균색이다
 func rgbaPixels(of image: CGImage, width: Int = 1, height: Int = 1,
                 sourceLocation: SourceLocation = #_sourceLocation) throws -> [UInt8] {

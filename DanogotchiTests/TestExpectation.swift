@@ -1,27 +1,32 @@
+import ComposableArchitecture
 import Foundation
 import Testing
 
 /// XCTestExpectation 대신 쓰는 기다림 — 테스트 본문 밖에서 오는 콜백을 시간 제한 안에서 기다린다
-final class TestExpectation: @unchecked Sendable {
+final class TestExpectation: Sendable {
     let description: String
-    /// 아래 세 값은 기다리기 전에만 바꾼다
-    var expectedFulfillmentCount = 1
-    var isInverted = false
-    var assertForOverFulfill = true
-    private let lock = NSLock()
-    private var count = 0
+    let expectedFulfillmentCount: Int
+    let isInverted: Bool
+    let assertForOverFulfill: Bool
+    private let count = LockIsolated(0)
 
-    init(description: String) {
+    init(
+        description: String,
+        expectedFulfillmentCount: Int = 1,
+        isInverted: Bool = false,
+        assertForOverFulfill: Bool = true
+    ) {
         self.description = description
+        self.expectedFulfillmentCount = expectedFulfillmentCount
+        self.isInverted = isInverted
+        self.assertForOverFulfill = assertForOverFulfill
     }
 
     func fulfill() {
-        lock.withLock { count += 1 }
+        count.withValue { $0 += 1 }
     }
 
-    var fulfillmentCount: Int {
-        lock.withLock { count }
-    }
+    var fulfillmentCount: Int { count.value }
 
     var isMet: Bool {
         fulfillmentCount >= expectedFulfillmentCount
@@ -29,7 +34,6 @@ final class TestExpectation: @unchecked Sendable {
 }
 
 /// XCTest fulfillment(of:timeout:)와 같은 조건으로 기다리고 실패를 남긴다
-/// - inverted가 있으면 시간 제한까지 기다리고, 없으면 모두 채워지는 즉시 끝난다
 /// shortcut: 초과 호출은 기다림이 끝날 때만 검사한다, 기다림 뒤 초과 호출까지 잡아야 하면 fulfill()에서 기록한다
 func fulfillment(of expectations: [TestExpectation], timeout: TimeInterval,
                  sourceLocation: SourceLocation = #_sourceLocation) async {

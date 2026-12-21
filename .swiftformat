@@ -1,6 +1,6 @@
 # SwiftFormat 설정, .swiftlint.yml과 충돌하지 않게 맞춤
 --swift-version 6.4
---language-mode 5
+--language-mode 6
 --exclude Danogotchi/Data/Local/*+CoreDataProperties.swift,Danogotchi/Data/Local/*+CoreDataClass.swift
 --max-width 140
 # Swift Testing 테스트 이름은 test_만 떼고 그대로 둔다 (기본값은 띄어쓰기 이름, standard-identifiers는 한글 표시 이름을 지움)
@@ -21,3 +21,12 @@
 --disable consecutiveSpaces
 # 여러 줄 선언의 { 를 다음 줄로 내리지 않음 (opening_brace)
 --disable wrapMultilineStatementBraces
+
+# SwiftUI 규칙 (docs/swiftui-style.md)
+# @ViewBuilder를 @ContentBuilder로 바꾸고, 없어도 되는 빌더 속성은 지움
+--prefer-content-builder true
+# private extension 대신 선언마다 접근 제어를 적음
+--extension-acl on-declarations
+# computed property의 속성은 윗줄, 저장 프로퍼티의 속성은 같은 줄
+--computed-var-attributes prev-line
+--stored-var-attributes same-line

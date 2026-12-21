@@ -1,41 +1,39 @@
+import ComposableArchitecture
 @testable import Danogotchi
 import Testing
 import UIKit
 
 @Suite(.tags(.integration))
+@MainActor
 final class RemoteImageLoaderTests {
-    private final class CallCounter: @unchecked Sendable {
-        private let lock = NSLock()
-        private var value = 0
-        var count: Int { lock.withLock { value } }
-        func increment() { lock.withLock { value += 1 } }
-    }
-
     private struct Fixture {
         let loader: RemoteImageLoader
         let url: URL
-        let calls: CallCounter
+        let calls: LockIsolated<Int>
         let cleanup: () -> Void
     }
 
-    private func makeFixture(status: Int, body: Data) throws -> Fixture {
+    private func makeFixture(
+        status: Int, body: Data,
+        makeLoader: (URLSession) -> RemoteImageLoader = { RemoteImageLoader(session: $0) }
+    ) throws -> Fixture {
         let host = UUID().uuidString.lowercased() + ".example.test"
         let url = try #require(URL(string: "https://\(host)/image.png"))
-        let calls = CallCounter()
+        let calls = LockIsolated(0)
         StubURLProtocol.register(host: host) { _ in
-            calls.increment()
+            calls.withValue { $0 += 1 }
             return (status, body)
         }
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StubURLProtocol.self]
         let session = URLSession(configuration: configuration)
-        return Fixture(loader: RemoteImageLoader(session: session), url: url, calls: calls) {
+        return Fixture(loader: makeLoader(session), url: url, calls: calls) {
             session.invalidateAndCancel()
             StubURLProtocol.remove(host: host)
         }
     }
 
-    /// scale 1로 그려야 UIImage(data:)가 돌려주는 크기가 2×2 포인트다
+    /// scale 1로 그려야 2×2 픽셀이다
     private func pngData() -> Data {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
@@ -51,12 +49,44 @@ final class RemoteImageLoaderTests {
         #expect(fixture.loader.cachedImage(for: fixture.url) == nil)
 
         let first = await fixture.loader.load(url: fixture.url)
-        #expect(first?.size == CGSize(width: 2, height: 2))
+        #expect(first?.width == 2)
+        #expect(first?.height == 2)
         #expect(fixture.loader.cachedImage(for: fixture.url) != nil)
 
         let second = await fixture.loader.load(url: fixture.url)
         #expect(second === first)
-        #expect(fixture.calls.count == 1)
+        #expect(fixture.calls.value == 1)
+    }
+
+    @Test func decodingRunsOffMainWhenLoadedFromMain() async throws {
+        let ranOnMain = LockIsolated<Bool?>(nil)
+        let fixture = try makeFixture(status: 200, body: pngData()) { session in
+            RemoteImageLoader(session: session) { data in
+                ranOnMain.setValue(pthread_main_np() != 0)
+                return ImageDecoder.decode(data: data, maxPixelSize: nil)
+            }
+        }
+        defer { fixture.cleanup() }
+
+        #expect(await fixture.loader.load(url: fixture.url) != nil)
+
+        #expect(ranOnMain.value == false)
+    }
+
+    @Test func loadedImageKeepsOrientationFullSizeAndColorSpace() async throws {
+        let pattern = try #require(ImageDecoder.decode(fileURL: themeFixtureURL("heic"), maxPixelSize: 320))
+        let displayP3 = try #require(CGColorSpace(name: CGColorSpace.displayP3))
+        let source = try #require(pattern.copy(colorSpace: displayP3))
+        let fixture = try makeFixture(status: 200, body: jpegData(source, orientation: 6))
+        defer { fixture.cleanup() }
+
+        let image = try #require(await fixture.loader.load(url: fixture.url))
+
+        #expect(image.width == 160)
+        #expect(image.height == 320)
+        #expect(image.colorSpace?.name == CGColorSpace.displayP3)
+        let topLeft = try #require(image.cropping(to: CGRect(x: 0, y: 0, width: 80, height: 160)))
+        #expect(try averageColor(topLeft) == [false, false, true])
     }
 
     @Test func httpFailureReturnsNilAndIsNotCached() async throws {
@@ -68,7 +98,7 @@ final class RemoteImageLoaderTests {
         #expect(image == nil)
         #expect(fixture.loader.cachedImage(for: fixture.url) == nil)
         _ = await fixture.loader.load(url: fixture.url)
-        #expect(fixture.calls.count == 2)
+        #expect(fixture.calls.value == 2)
     }
 
     @Test func nonImageBodyReturnsNil() async throws {

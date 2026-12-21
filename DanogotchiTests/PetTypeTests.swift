@@ -1,13 +1,13 @@
 @testable import Danogotchi
 import Testing
-import UIKit
 
+@MainActor
 final class PetTypeTests {
     @Test("시트 이름은 모든 레벨에서 번들의 실제 이미지로 로드된다") func sheetNamesLoadBundledImagesAtEveryLevel() {
         for type in PetType.allCases {
             for level in 0...Pet.maxLevel {
                 let name = type.sheetName(level: level)
-                #expect(UIImage(named: name) != nil, "\(name) 로드 실패")
+                #expect(SpriteSheetLoader.sheet(named: name) != nil, "\(name) 로드 실패")
             }
         }
     }

@@ -22,8 +22,9 @@ enum StudyStatsMigration {
         defer { try? coordinator.remove(store) }
         let context = NSManagedObjectContext(concurrencyType: .privateQueueConcurrencyType)
         context.persistentStoreCoordinator = coordinator
+        let names = ["LearningHistoryEntity", "QuizSessionEntity"].filter { sourceModel.entitiesByName[$0] != nil }
         try context.performAndWait {
-            for name in ["LearningHistoryEntity", "QuizSessionEntity"] where sourceModel.entitiesByName[name] != nil {
+            for name in names {
                 try validateIdentifiers(entityName: name, context: context)
             }
         }

@@ -1,6 +1,7 @@
 import CoreData
 import OSLog
 
+@MainActor
 final class CoreDataStack {
     private let container: NSPersistentContainer
     private var isPrepared = false
@@ -18,11 +19,7 @@ final class CoreDataStack {
         self.willLoadStore = willLoadStore
         self.didLoadStore = didLoadStore
         container.viewContext.automaticallyMergesChangesFromParent = true
-        container.viewContext.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
-    }
-
-    func newBackgroundContext() -> NSManagedObjectContext {
-        container.newBackgroundContext()
+        container.viewContext.mergePolicy = NSMergePolicy.mergeByPropertyObjectTrump
     }
 
     func prepareStore() throws {
@@ -53,7 +50,7 @@ extension NSManagedObjectContext {
             try save()
         } catch {
             rollback()
-            AppLogger.database.error("CoreData 저장 실패: \(String(describing: error), privacy: .public)")
+            AppLogger.database.failure("CoreData 저장 실패", error)
             CrashReporter.record(error)
             throw error
         }

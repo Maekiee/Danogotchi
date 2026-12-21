@@ -1,5 +1,6 @@
 #if DEBUG
-    import UIKit
+    import ComposableArchitecture
+    import Foundation
 
     /// UI 테스트용 단어별 학습 기록 예시
     private struct StudyStatsExample {
@@ -16,22 +17,13 @@
             ProcessInfo.processInfo.environment["STUDY_STATS_UI_TEST"]
         }
 
-        /// 저장소 변경 없이 실제 통계 Coordinator로 진입
-        @MainActor
-        static func startStudyStatsIfRequested(window: UIWindow, container: AppDIContainer) -> MainCoordinator? {
-            guard studyStatsScenario != nil else { return nil }
-            let navigation = UINavigationController(rootViewController: UIViewController())
-            let coordinator = MainCoordinator(container: container.makeMainDIContainer(), navigationController: navigation)
-            window.rootViewController = navigation
-            window.makeKeyAndVisible()
-            DispatchQueue.main.async { coordinator.didTapCalendarButton() }
-            return coordinator
+        static let studyStatsStore: StoreOf<StudyStatsFlowFeature>? = studyStatsScenario == nil ? nil : Store(
+            initialState: StudyStatsFlowFeature.State()
+        ) {
+            StudyStatsFlowFeature()
         }
 
-        static func makeStudyStatsFeatureIfRequested(
-            onClose: @escaping @MainActor @Sendable () -> Void,
-            onNavigate: @escaping @MainActor @Sendable (StudyStatsDestination) -> Void
-        ) -> StudyStatsFeature? {
+        static func makeStudyStatsClientIfRequested() -> StudyStatsClient? {
             guard let scenario = studyStatsScenario,
                   let timeZone = TimeZone(identifier: "Asia/Seoul") else { return nil }
             var calendar = Calendar(identifier: .gregorian)
@@ -56,13 +48,12 @@
                 }
             }
             let records = StudyStatsRecords(histories: scenario == "empty" ? [] : histories, sessions: [])
-            return StudyStatsFeature(
-                fetch: { now in
+            return StudyStatsClient(
+                fetch: {
                     if scenario == "error" { throw CocoaError(.fileReadUnknown) }
                     return StudyStats(records: records, now: now)
                 },
-                reportError: { _ in }, onClose: onClose, onNavigate: onNavigate,
-                now: { now }
+                reportError: { _ in }
             )
         }
     }

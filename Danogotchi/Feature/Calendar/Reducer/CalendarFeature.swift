@@ -15,6 +15,7 @@ struct CalendarFeature {
         var displayedMonth: Date?
         var selectedDate: Date?
         var loadStatus: LoadStatus = .idle
+        var isPickingMonth = false
 
         var isLoading: Bool {
             if case .loading = loadStatus { return true }
@@ -30,22 +31,25 @@ struct CalendarFeature {
         case disappeared
         case monthMoved(Int)
         case monthPicked(Date)
+        case monthScrolled(Date?)
+        case monthPickerPresented(Bool)
         case todayTapped
         case dateTapped(Date)
         case heatmapTapped(Date)
         case wordTapped(UUID)
         case statsButtonTapped
         case closeButtonTapped
+        case delegate(Delegate)
+
+        enum Delegate: Equatable {
+            case close
+            case navigate(StudyStatsDestination)
+        }
     }
 
     private enum CancelID { case load }
 
-    let fetch: @Sendable (Date, Calendar) async throws -> StudyCalendar
-    let reportError: @Sendable (Error) -> Void
-    let onClose: @MainActor @Sendable () -> Void
-    let onNavigate: @MainActor @Sendable (StudyStatsDestination) -> Void
-    var now: @Sendable () -> Date = { Date() }
-    var calendar: @Sendable () -> Calendar = { Calendar.current }
+    @Dependency(\.calendarClient) var client
     @Dependency(\.uuid) var uuid
 
     var body: some ReducerOf<Self> {
@@ -85,7 +89,15 @@ struct CalendarFeature {
                 show(month: target, in: &state)
                 return .none
             case let .monthPicked(month):
+                state.isPickingMonth = false
                 show(month: month, in: &state)
+                return .none
+            case let .monthScrolled(page):
+                guard let page, page != state.displayedMonth else { return .none }
+                show(month: page, in: &state)
+                return .none
+            case let .monthPickerPresented(isPresented):
+                state.isPickingMonth = isPresented
                 return .none
             case .todayTapped:
                 guard let calendar = state.calendar else { return .none }
@@ -100,12 +112,14 @@ struct CalendarFeature {
             case let .wordTapped(id):
                 guard let date = state.selectedDate,
                       let word = state.calendar?.days[date]?.words.first(where: { $0.id == id }) else { return .none }
-                return .run { _ in await onNavigate(.word(word, isDaily: true)) }
+                return .send(.delegate(.navigate(.word(word, isDaily: true))))
             case .statsButtonTapped:
-                return .run { _ in await onNavigate(.stats) }
+                return .send(.delegate(.navigate(.stats)))
             case .closeButtonTapped:
                 if state.isLoading { state.loadStatus = .idle }
-                return .concatenate(.cancel(id: CancelID.load), .run { _ in await onClose() })
+                return .concatenate(.cancel(id: CancelID.load), .send(.delegate(.close)))
+            case .delegate:
+                return .none
             }
         }
     }
@@ -121,19 +135,17 @@ struct CalendarFeature {
 
     private func load(_ state: inout State) -> Effect<Action> {
         let id = uuid()
-        let date = now()
-        let calendar = calendar()
         state.loadStatus = .loading(id)
-        return .run { send in
+        return .run { [client] send in
             do {
-                let result = try await fetch(date, calendar)
+                let result = try await client.fetch()
                 try Task.checkCancellation()
                 await send(.loaded(id, result))
             } catch is CancellationError {
                 return
             } catch {
                 guard !Task.isCancelled else { return }
-                reportError(error)
+                client.reportError(error)
                 await send(.loadFailed(id))
             }
         }

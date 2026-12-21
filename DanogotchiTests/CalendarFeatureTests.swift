@@ -12,7 +12,7 @@ final class CalendarFeatureTests {
 
     @Test func appearedLoadsCurrentMonthAndSelectsToday() async {
         let calendar = makeCalendar()
-        let store = makeStore(fetch: { _, _ in calendar })
+        let store = makeStore(fetch: { calendar })
         await store.send(.appeared) { $0.loadStatus = .loading(self.firstID) }
         await store.receive(.loaded(firstID, calendar)) {
             $0.loadStatus = .idle
@@ -20,8 +20,30 @@ final class CalendarFeatureTests {
             $0.displayedMonth = self.september
             $0.selectedDate = self.today
         }
-        // 이미 읽었으면 다시 들어와도 읽지 않는다
         await store.send(.appeared)
+    }
+
+    @Test func monthPickerOpensAndPickingMonthClosesIt() async {
+        let store = makeStore(state: loadedState())
+        await store.send(.monthPickerPresented(true)) { $0.isPickingMonth = true }
+        await store.send(.monthPickerPresented(false)) { $0.isPickingMonth = false }
+        await store.send(.monthPickerPresented(true)) { $0.isPickingMonth = true }
+        await store.send(.monthPicked(statsDate(2026, 8, 1, 0))) {
+            $0.isPickingMonth = false
+            $0.displayedMonth = statsDate(2026, 8, 1, 0)
+            $0.selectedDate = nil
+        }
+    }
+
+    /// 페이지 스크롤은 다른 달일 때만 이동
+    @Test func monthScrollMovesOnlyToDifferentMonth() async {
+        let store = makeStore(state: loadedState())
+        await store.send(.monthScrolled(nil))
+        await store.send(.monthScrolled(september))
+        await store.send(.monthScrolled(statsDate(2026, 8, 1, 0))) {
+            $0.displayedMonth = statsDate(2026, 8, 1, 0)
+            $0.selectedDate = nil
+        }
     }
 
     /// 범위는 2022년 1월(현재 연도 포함 5개 연도)~현재 달
@@ -59,7 +81,6 @@ final class CalendarFeatureTests {
             $0.displayedMonth = statsDate(2026, 7, 1, 0)
         }
         await store.send(.heatmapTapped(statsDate(2026, 9, 27, 0)))
-        // 첫 기록 달 이전 칸도 이동
         await store.send(.heatmapTapped(statsDate(2026, 6, 30))) {
             $0.selectedDate = statsDate(2026, 6, 30, 0)
             $0.displayedMonth = statsDate(2026, 6, 1, 0)
@@ -82,7 +103,7 @@ final class CalendarFeatureTests {
 
     @Test func dayChangeMovesTodaySelectionButKeepsOtherDates() async {
         let tomorrow = makeCalendar(now: statsDate(2026, 10, 1))
-        let store = makeStore(state: loadedState(), fetch: { _, _ in tomorrow })
+        let store = makeStore(state: loadedState(), fetch: { tomorrow })
         await store.send(.refresh) { $0.loadStatus = .loading(self.firstID) }
         await store.receive(.loaded(firstID, tomorrow)) {
             $0.loadStatus = .idle
@@ -93,7 +114,7 @@ final class CalendarFeatureTests {
 
         var state = loadedState()
         state.selectedDate = statsDate(2026, 9, 24, 0)
-        let other = makeStore(state: state, fetch: { _, _ in tomorrow })
+        let other = makeStore(state: state, fetch: { tomorrow })
         await other.send(.refresh) { $0.loadStatus = .loading(self.firstID) }
         await other.receive(.loaded(firstID, tomorrow)) {
             $0.loadStatus = .idle
@@ -107,7 +128,7 @@ final class CalendarFeatureTests {
         let moved = StudyCalendar(histories: [], now: statsDate(), calendar: utc)
         var state = loadedState()
         state.selectedDate = statsDate(2026, 9, 24, 0)
-        let store = makeStore(state: state, fetch: { _, _ in moved })
+        let store = makeStore(state: state, fetch: { moved })
         await store.send(.refresh) { $0.loadStatus = .loading(self.firstID) }
         await store.receive(.loaded(firstID, moved)) {
             $0.loadStatus = .idle
@@ -119,7 +140,7 @@ final class CalendarFeatureTests {
 
     @Test func refreshFailureKeepsExistingCalendar() async {
         let errors = LockIsolated(0)
-        let store = makeStore(state: loadedState(), fetch: { _, _ in throw CocoaError(.fileReadUnknown) },
+        let store = makeStore(state: loadedState(), fetch: { throw CocoaError(.fileReadUnknown) },
                               reportError: { _ in errors.withValue { $0 += 1 } })
         await store.send(.refresh) { $0.loadStatus = .loading(self.firstID) }
         await store.receive(.loadFailed(firstID)) { $0.loadStatus = .failed }
@@ -130,42 +151,33 @@ final class CalendarFeatureTests {
     @Test func disappearedCancelsLoadingAndStatsButtonWorksWhileLoading() async {
         let calendar = makeCalendar()
         let errors = LockIsolated(0)
-        let destinations = LockIsolated<[StudyStatsDestination]>([])
-        let store = makeStore(fetch: { _, _ in
+        let store = makeStore(fetch: {
             try await Task.sleep(for: .seconds(3600))
             return calendar
-        }, reportError: { _ in errors.withValue { $0 += 1 } },
-        onNavigate: { route in destinations.withValue { $0.append(route) } })
+        }, reportError: { _ in errors.withValue { $0 += 1 } })
         await store.send(.appeared) { $0.loadStatus = .loading(self.firstID) }
         await store.send(.statsButtonTapped)
+        await store.receive(.delegate(.navigate(.stats)))
         await store.send(.disappeared) { $0.loadStatus = .idle }
         await store.finish()
-        #expect(destinations.value == [.stats])
         #expect(errors.value == 0)
         #expect(store.state.calendar == nil)
     }
 
     @Test func wordTappedOpensDailyDetailOfSelectedDate() async throws {
-        let destinations = LockIsolated<[StudyStatsDestination]>([])
         var state = loadedState()
         state.selectedDate = statsDate(2026, 9, 24, 0)
-        let store = makeStore(state: state, onNavigate: { route in destinations.withValue { $0.append(route) } })
+        let store = makeStore(state: state)
         let word = try #require(state.calendar?.days[statsDate(2026, 9, 24, 0)]?.words.first)
         await store.send(.wordTapped(UUID()))
         await store.send(.wordTapped(word.id))
-        await store.finish()
-        #expect(destinations.value == [.word(word, isDaily: true)])
+        await store.receive(.delegate(.navigate(.word(word, isDaily: true))))
     }
 
-    @Test func closeButtonCallsOnCloseWithoutNavigating() async {
-        let closeCount = LockIsolated(0)
-        let destinations = LockIsolated<[StudyStatsDestination]>([])
-        let store = makeStore(onClose: { closeCount.withValue { $0 += 1 } },
-                              onNavigate: { route in destinations.withValue { $0.append(route) } })
+    @Test func closeButtonSendsCloseWithoutNavigating() async {
+        let store = makeStore()
         await store.send(.closeButtonTapped)
-        await store.finish()
-        #expect(closeCount.value == 1)
-        #expect(destinations.value.isEmpty)
+        await store.receive(.delegate(.close))
     }
 
     /// 첫 기록 7월, 9월 24일 기록, 기준 시각 9월 26일 12시
@@ -181,14 +193,14 @@ final class CalendarFeatureTests {
 
     private func makeStore(
         state: CalendarFeature.State = CalendarFeature.State(),
-        fetch: @escaping @Sendable (Date, Calendar) async throws -> StudyCalendar = { _, _ in throw CancellationError() },
-        reportError: @escaping @Sendable (Error) -> Void = { _ in },
-        onClose: @escaping @MainActor @Sendable () -> Void = {},
-        onNavigate: @escaping @MainActor @Sendable (StudyStatsDestination) -> Void = { _ in }
+        fetch: @escaping @Sendable () async throws -> StudyCalendar = { throw CancellationError() },
+        reportError: @escaping @Sendable (Error) -> Void = { _ in }
     ) -> TestStoreOf<CalendarFeature> {
         TestStore(initialState: state) {
-            CalendarFeature(fetch: fetch, reportError: reportError, onClose: onClose, onNavigate: onNavigate,
-                            now: { statsDate() }, calendar: { statsCalendar() })
-        } withDependencies: { $0.uuid = .incrementing }
+            CalendarFeature()
+        } withDependencies: {
+            $0.calendarClient = CalendarClient(fetch: fetch, reportError: reportError)
+            $0.uuid = .incrementing
+        }
     }
 }

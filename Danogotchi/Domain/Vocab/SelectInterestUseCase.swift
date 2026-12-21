@@ -1,8 +1,9 @@
 import Foundation
 
-protocol SelectInterestUseCase {
+@MainActor
+protocol SelectInterestUseCase: Sendable {
     /// 선택한 주제의 A1만 학습중으로 설정
-    @MainActor func execute(topic: BookTopic) async throws
+    func execute(topic: BookTopic) async throws
 }
 
 final class DefaultSelectInterestUseCase: SelectInterestUseCase {
@@ -20,7 +21,6 @@ final class DefaultSelectInterestUseCase: SelectInterestUseCase {
         self.analytics = analytics
     }
 
-    @MainActor
     func execute(topic: BookTopic) async throws {
         let key = VocabBookKey(topic: topic, level: .a1)
         try await setActiveBookUseCase.execute(key: key, isActive: true, loaded: [])

@@ -1,6 +1,6 @@
 import Foundation
 
-struct ExperienceGain {
+struct ExperienceGain: Equatable {
     let earned: Int
     let perfectBonus: Int
     var total: Int { earned + perfectBonus }

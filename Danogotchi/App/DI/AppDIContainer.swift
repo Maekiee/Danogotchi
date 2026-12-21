@@ -1,18 +1,16 @@
+import ComposableArchitecture
 import Foundation
 import OSLog
-import UIKit
 
-/// Composition Root, 앱 스코프 인스턴스와 기능별 컨테이너 생성
+/// Composition Root, 앱 스코프 인스턴스 생성과 클라이언트 live 값 설치
+@MainActor
 final class AppDIContainer {
     private let dependencies: AppDependencies
     private let databasePreparer: DatabasePreparing
 
-    var reportError: @Sendable (Error) -> Void { dependencies.reportError }
+    var screenSize: ScreenSize { dependencies.screenSize }
 
-    /// databasePreparer·reportError는 시작 실패 경로 테스트용
     init(
-        screenPixelSize: CGSize,
-        window: UIWindow,
         databasePreparer: DatabasePreparing? = nil,
         reportError: @escaping @Sendable (Error) -> Void = { CrashReporter.record($0) }
     ) {
@@ -29,56 +27,64 @@ final class AppDIContainer {
                 }
             }
         )
+        let apiClient = DefaultApiClient()
+        var remoteVocabBookRepository: RemoteVocabBookRepository = FirestoreVocabBookRepository()
+        var searchThemeRepository: SearchThemeRepository = DefaultSearchThemeRepository(apiClient: apiClient)
+        var makeFetchCurrentWeatherUseCase: @MainActor @Sendable () -> FetchCurrentWeatherUseCase = { [apiClient] in
+            DefaultFetchCurrentWeatherUseCase(
+                locationProvider: DeviceLocationProvider(),
+                weatherRepository: DefaultWeatherRepository(apiClient: apiClient)
+            )
+        }
+        #if DEBUG
+            remoteVocabBookRepository = UITestingSupport.makeRemoteVocabBookRepositoryIfRequested() ?? remoteVocabBookRepository
+            searchThemeRepository = UITestingSupport.makeSearchThemeRepositoryIfRequested() ?? searchThemeRepository
+            if let useCase = UITestingSupport.makeFetchCurrentWeatherUseCaseIfRequested() { makeFetchCurrentWeatherUseCase = { useCase } }
+        #endif
         dependencies = AppDependencies(
-            screenPixelSize: screenPixelSize,
+            screenSize: ScreenSize(),
             coreDataStack: coreDataStack,
-            apiClient: DefaultApiClient(),
+            apiClient: apiClient,
             speechSynthesizer: SystemSpeechSynthesizer(),
             themeImageStorage: ImageFileStorage(directoryName: "ThemeImage"),
             userSettingsRepository: DefaultUserSettingsRepository(),
             vocabBookRepository: DefaultVocabBookRepository(context: coreDataStack.viewContext),
             petRepository: DefaultPetRepository(context: coreDataStack.viewContext),
-            appearanceApplier: WindowAppearanceApplier(window: window),
+            remoteVocabBookRepository: remoteVocabBookRepository,
+            searchThemeRepository: searchThemeRepository,
+            makeFetchCurrentWeatherUseCase: makeFetchCurrentWeatherUseCase,
+            appearanceApplier: WindowAppearanceApplier(),
             analytics: DefaultAnalyticsTracker(),
             reportError: reportError
         )
         self.databasePreparer = databasePreparer ?? CoreDataPreparer(stack: coreDataStack)
     }
 
-    func makeDatabasePreparer() -> DatabasePreparing {
-        databasePreparer
-    }
-
     /// shortcut: DB 준비 직후 한 번만 설정, 세션 중 단어 수·펫 변화 미반영, 필요 시 저장 지점에서 갱신
-    func recordStoreContextForCrashReports() {
+    private func recordStoreContextForCrashReports() {
         do {
             let vocabCount = try dependencies.makeVocabRepository().countAllVocabs()
             CrashReporter.setValue(CrashContext.vocabCountBucket(vocabCount), for: .vocabCountBucket)
             let pet = try dependencies.petRepository.readPet()
             CrashReporter.setValue(CrashContext.petStage(pet, now: Date()), for: .petStage)
         } catch {
-            AppLogger.database.error("크래시 맥락 읽기 실패: \(String(describing: error), privacy: .public)")
+            AppLogger.database.failure("크래시 맥락 읽기 실패", error)
         }
-    }
-
-    func makeStudyReminderUseCase() -> StudyReminderUseCase {
-        dependencies.makeStudyReminderUseCase()
-    }
-
-    func makeOnboardingProgressUseCase() -> OnboardingProgressUseCase {
-        dependencies.makeOnboardingProgressUseCase()
     }
 
     func makeAppearanceModeUseCase() -> AppearanceModeUseCase {
         dependencies.makeAppearanceModeUseCase()
     }
 
-    func makeOnboardingDIContainer() -> OnboardingDIContainer {
-        OnboardingDIContainer(dependencies: dependencies)
-    }
-
-    func makeMainDIContainer() -> MainDIContainer {
-        MainDIContainer(dependencies: dependencies)
+    func installLiveClients(into values: inout DependencyValues) {
+        dependencies.installLiveClients(into: &values)
+        values.appClient = .live(
+            databasePreparer: databasePreparer,
+            recordStoreContext: { [self] in recordStoreContextForCrashReports() },
+            studyReminderUseCase: dependencies.makeStudyReminderUseCase(),
+            onboardingProgressUseCase: dependencies.makeOnboardingProgressUseCase(),
+            reportError: dependencies.reportError
+        )
     }
 }
 
@@ -95,7 +101,7 @@ final class AppDIContainer {
 
         /// UI 테스트 전용, 관심사·테마만 고른 상태 생성(펫 없음)
         func seedThemeSelectedForUITesting() throws {
-            try makeDatabasePreparer().prepareIfNeeded()
+            try databasePreparer.prepareIfNeeded()
             let travel = VocabBookKey(topic: .travel, level: .a1)
             _ = try dependencies.vocabBookRepository.importBook(
                 key: travel, vocabs: UITestingSupport.vocabs(key: travel), isActive: true

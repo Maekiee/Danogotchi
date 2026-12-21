@@ -63,7 +63,6 @@ final class PhotoCropScrollViewTests {
         #expect(abs(view.zoomScale - view.maximumZoomScale) <= 0.0001)
         for _ in 0..<30 { view.accessibilityDecrement() }
         #expect(abs(view.zoomScale - view.minimumZoomScale) <= 0.0001)
-        // 최소 배율에선 contentOffset 1픽셀(1/3pt)이 이미지 폭의 1/60이라 원점만 느슨하게 본다
         try assertCrop(#require(view.cropRect), CGRect(x: -1.5, y: -7.5, width: 4, height: 16),
                        originAccuracy: 0.1)
         for direction in [UIAccessibilityScrollDirection.left, .right, .up, .down] {
@@ -141,7 +140,6 @@ final class PhotoCropScrollViewTests {
 
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
-        // CALayer.render(in:)은 레이어 bounds 원점(contentOffset)을 적용하지 않는다
         let preview = try #require(UIGraphicsImageRenderer(size: view.bounds.size, format: format).image { context in
             context.cgContext.translateBy(x: -view.contentOffset.x, y: -view.contentOffset.y)
             view.layer.render(in: context.cgContext)
@@ -169,7 +167,7 @@ final class PhotoCropScrollViewTests {
         return view
     }
 
-    private func fixtureImage() throws -> UIImage {
+    private func fixtureImage() throws -> CGImage {
         try #require(ImageDecoder.decode(fileURL: themeFixtureURL("heic"), maxPixelSize: 320))
     }
 

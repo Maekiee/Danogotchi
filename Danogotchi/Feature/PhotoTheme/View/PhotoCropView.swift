@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 struct PhotoCropView: UIViewRepresentable {
-    let image: UIImage
+    let image: CGImage
     let onCropChanged: (CGRect) -> Void
 
     func makeUIView(context _: Context) -> PhotoCropScrollView {
@@ -66,9 +66,9 @@ final class PhotoCropScrollView: UIScrollView, UIScrollViewDelegate {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func setImage(_ image: UIImage) {
-        guard imageView.image !== image else { return }
-        imageView.image = image
+    func setImage(_ image: CGImage) {
+        guard imageView.image?.cgImage !== image else { return }
+        imageView.image = UIImage(cgImage: image)
         needsImageReset = true
         cropRect = nil
         setNeedsLayout()

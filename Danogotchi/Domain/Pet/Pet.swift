@@ -1,6 +1,6 @@
 import Foundation
 
-struct Pet {
+struct Pet: Equatable {
     let id: UUID
     let type: PetType
     let name: String

@@ -3,9 +3,9 @@ import PhotosUI
 import SwiftUI
 
 struct PhotoThemeView: View {
-    @Bindable
-    var store: StoreOf<PhotoThemeFeature>
-    let targetAspectRatio: CGFloat
+    @Bindable var store: StoreOf<PhotoThemeFeature>
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.screenPixelSize) private var screenPixelSize
 
     var body: some View {
         ZStack {
@@ -15,12 +15,25 @@ struct PhotoThemeView: View {
                 PhotoCropView(image: image) { rect in
                     store.send(.cropChanged(rect, image))
                 }
-                .aspectRatio(targetAspectRatio, contentMode: .fit)
+                .aspectRatio(screenPixelSize.width / screenPixelSize.height, contentMode: .fit)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .clipped()
                 .ignoresSafeArea()
             } else {
-                emptyState
+                VStack(spacing: AppSpacing.space12) {
+                    Image(systemName: "photo.on.rectangle")
+                        .font(.system(size: 44))
+                        .foregroundColor(AppColor.gray45)
+                    Text("배경으로 쓸 사진을 골라주세요")
+                        .font(AppFont.body)
+                        .foregroundColor(AppColor.textSecondary)
+                        .centeredLinesWhenEnlarged()
+                }
+                .padding(.horizontal, AppSpacing.space20)
+                .frame(maxHeight: .infinity)
+                .safeAreaInset(edge: .bottom) {
+                    if dynamicTypeSize.isAccessibilitySize { PhotoThemeBottomBar(store: store).hidden() }
+                }
             }
 
             if store.isLoading || store.isSaving {
@@ -30,114 +43,44 @@ struct PhotoThemeView: View {
                 }
             }
         }
-        .overlay(alignment: .bottom) { bottomBar }
-        .onAppear { CrashReporter.screenDidAppear("PhotoThemeView") }
+        .overlay(alignment: .bottom) { PhotoThemeBottomBar(store: store) }
+        .onAppear { store.send(.appeared) }
         .disabled(store.isSaving || store.isLoading)
         .photosPicker(
             isPresented: $store.isPickerPresented,
             selection: $store.pickedItem,
             matching: .images
         )
-        .alert("알림", isPresented: isAlertPresented) {
-            Button("확인", role: .cancel) {}
-        } message: {
-            Text(store.alertMessage ?? "")
-        }
+        .alert($store.scope(state: \.alert, action: \.alert))
         .navigationTitle("내 사진으로 지정")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .navigationBarBackButtonHidden(store.isSaving)
         .toolbar {
             if store.showsCloseButton {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        store.send(.closeButtonTapped)
-                    } label: {
-                        Image(systemName: "xmark")
-                    }
-                    .disabled(store.isSaving)
-                    .accessibilityIdentifier("photoTheme.close")
+                    Button("사진 선택 닫기", systemImage: "xmark") { store.send(.closeButtonTapped) }
+                        .disabled(store.isSaving)
+                        .accessibilityIdentifier("photoTheme.close")
                 }
             }
         }
     }
 }
 
-private extension PhotoThemeView {
-    var isAlertPresented: Binding<Bool> {
-        Binding(
-            get: { store.alertMessage != nil },
-            set: { if !$0 { store.alertMessage = nil } }
-        )
-    }
-
-    var emptyState: some View {
-        VStack(spacing: AppSpacing.space12) {
-            Image(systemName: "photo.on.rectangle")
-                .font(.system(size: 44))
-                .foregroundColor(Color(AppColor.gray45))
-            Text("배경으로 쓸 사진을 골라주세요")
-                .font(Font(AppFont.body))
-                .foregroundColor(Color(AppColor.textSecondary))
-        }
-    }
-
-    var bottomBar: some View {
-        VStack(spacing: AppSpacing.space12) {
-            PhotosPicker(selection: $store.pickedItem, matching: .images) {
-                capsuleLabel(
-                    store.previewImage == nil ? String(localized: "사진첩에서 사진 고르기") : String(localized: "다른 사진 고르기"),
-                    foreground: AppColor.white,
-                    background: AppColor.black.withAlphaComponent(0.55)
-                )
-            }
-            .buttonStyle(.plain)
-
-            Button {
-                store.send(.confirmTapped)
-            } label: {
-                capsuleLabel(
-                    String(localized: "이미지 테마로 지정"),
-                    foreground: store.canConfirm ? AppColor.white : AppColor.gray45,
-                    background: store.canConfirm ? AppColor.black : AppColor.gray30
-                )
-            }
-            .disabled(!store.canConfirm)
-            .buttonStyle(.plain)
-        }
-        .padding(.horizontal, AppSpacing.space20)
-        .padding(.bottom, AppSpacing.space20)
-    }
-
-    func capsuleLabel(_ title: String, foreground: UIColor, background: UIColor) -> some View {
-        Text(title)
-            .font(Font(AppFont.title3))
-            .frame(maxWidth: .infinity, minHeight: 48)
-            .foregroundColor(Color(foreground))
-            .background(Color(background))
-            .clipShape(RoundedRectangle(cornerRadius: AppRadius.radius20))
-            .contentShape(RoundedRectangle(cornerRadius: AppRadius.radius20))
-    }
-}
-
 // MARK: - Preview
 
 #if DEBUG
-    private struct PreviewSavePhotoThemeUseCase: SavePhotoThemeUseCase {
-        func execute(imageData _: Data, crop _: PhotoThemeCrop) async throws {}
-    }
-
     #Preview("PhotoThemeView") {
         PhotoThemeView(
             store: Store(initialState: PhotoThemeFeature.State()) {
-                PhotoThemeFeature(
-                    savePhotoThemeUseCase: PreviewSavePhotoThemeUseCase(),
-                    reportError: { _ in },
-                    previewPixelSize: 2556,
-                    onThemeSaved: {}
-                )
-            },
-            targetAspectRatio: 1179 / 2556
+                PhotoThemeFeature()
+            } withDependencies: {
+                $0.photoThemeClient.save = { _, _ in }
+                $0.photoThemeClient.reportError = { _ in }
+                $0.photoThemeClient.previewPixelSize = { 2556 }
+            }
         )
     }
 #endif

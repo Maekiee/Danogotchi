@@ -2,17 +2,18 @@ import CoreData
 
 final class DefaultLearningHistoryRepository: LearningHistoryRepository {
     private let context: NSManagedObjectContext
-    private let statsContext: NSManagedObjectContext
+    private let readContext: NSManagedObjectContext
 
-    init(context: NSManagedObjectContext, statsContext: NSManagedObjectContext? = nil) {
+    init(context: NSManagedObjectContext) {
         self.context = context
-        self.statsContext = statsContext ?? context
+        readContext = NSManagedObjectContext(concurrencyType: .privateQueueConcurrencyType)
+        readContext.persistentStoreCoordinator = context.persistentStoreCoordinator
     }
 
     func addHistory(_ answer: QuizAnswer) throws {
         try context.performAndWait {
             let previousPolicy = context.mergePolicy
-            context.mergePolicy = NSErrorMergePolicy
+            context.mergePolicy = NSMergePolicy.error
             defer { context.mergePolicy = previousPolicy }
             do {
                 let value = answer.history
@@ -75,9 +76,18 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
         }
     }
 
-    func fetchAllHistory() throws -> [LearningHistory] {
-        try context.performAndWait {
+    func fetchAllHistory() async throws -> [LearningHistory] {
+        try await readLatest { context in
             try context.fetch(Self.historyRequest()).map { try $0.toDomain() }
+        }
+    }
+
+    func fetchLatestHistory() throws -> LearningHistory? {
+        try context.performAndWait {
+            let request = LearningHistoryEntity.fetchRequest()
+            request.sortDescriptors = [NSSortDescriptor(key: "createAt", ascending: false)]
+            request.fetchLimit = 1
+            return try context.fetch(request).first?.toDomain()
         }
     }
 
@@ -96,22 +106,46 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
     }
 
     func fetchStatsRecords() async throws -> StudyStatsRecords {
-        let context = statsContext
-        return try await context.perform {
+        try await readLatest { context in
             try Task.checkCancellation()
-            if context.concurrencyType == .privateQueueConcurrencyType {
-                context.reset()
-                try context.setQueryGenerationFrom(.current)
-            }
+            try context.setQueryGenerationFrom(.current)
             let histories = try context.fetch(Self.historyRequest()).map { try $0.toDomain() }
             let sessions = try context.fetch(QuizSessionEntity.fetchRequest()).map { try $0.toDomain() }
             return StudyStatsRecords(histories: histories, sessions: sessions)
         }
     }
 
+    /// 단어 id와 정답 여부만 읽어 셈, 메모리 스토어는 GROUP BY를 지원하지 않음
+    func fetchStatsByVocab() async throws -> [UUID: LearningStats] {
+        try await readLatest { context in
+            let request = NSFetchRequest<NSDictionary>(entityName: "LearningHistoryEntity")
+            request.resultType = .dictionaryResultType
+            request.propertiesToFetch = ["vocabId", "isCorrect"]
+            var counts: [UUID: (correct: Int, total: Int)] = [:]
+            for row in try context.fetch(request) {
+                guard let vocabId = row["vocabId"] as? UUID else { throw StudyStatsDataError.invalidRecord }
+                counts[vocabId, default: (0, 0)].total += 1
+                if (row["isCorrect"] as? Bool) == true { counts[vocabId, default: (0, 0)].correct += 1 }
+            }
+            return counts.mapValues { LearningStats(correct: $0.correct, total: $0.total) }
+        }
+    }
+
+    /// 읽을 때마다 context를 비워 다음 조회가 직전 저장까지 보게 함
+    private func readLatest<Value: Sendable>(
+        _ read: @escaping @Sendable (NSManagedObjectContext) throws -> Value
+    ) async throws -> Value {
+        let context = readContext
+        return try await context.perform {
+            defer { context.reset() }
+            return try read(context)
+        }
+    }
+
     private static func historyRequest() -> NSFetchRequest<LearningHistoryEntity> {
         let request = LearningHistoryEntity.fetchRequest()
         request.sortDescriptors = [NSSortDescriptor(key: "createAt", ascending: true)]
+        request.relationshipKeyPathsForPrefetching = ["session"]
         return request
     }
 }

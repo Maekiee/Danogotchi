@@ -1,6 +1,6 @@
-import UIKit
+import Foundation
 
-protocol AppEnvProvider {
+protocol AppEnvProvider: Sendable {
     var appVersion: String { get }
     var appVersionDisplay: String { get }
     var deviceModel: String { get }
@@ -19,8 +19,24 @@ struct DefaultAppEnvProvider: AppEnvProvider {
         let rawVersion = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "N/A"
         appVersion = rawVersion
         appVersionDisplay = rawVersion == "N/A" ? "N/A" : "v \(rawVersion)"
-        deviceModel = UIDevice.current.model
-        systemVersion = UIDevice.current.systemVersion
+        deviceModel = Self.machineIdentifier
+        systemVersion = Self.versionText(ProcessInfo.processInfo.operatingSystemVersion)
         self.installationID = installationID
+    }
+
+    /// UIDevice.systemVersion과 같은 모양, 패치가 0이면 생략
+    static func versionText(_ version: OperatingSystemVersion) -> String {
+        let text = "\(version.majorVersion).\(version.minorVersion)"
+        return version.patchVersion == 0 ? text : "\(text).\(version.patchVersion)"
+    }
+
+    private static var machineIdentifier: String {
+        #if targetEnvironment(simulator)
+            return ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? "Simulator"
+        #else
+            var info = utsname()
+            uname(&info)
+            return withUnsafeBytes(of: info.machine) { String(bytes: $0.prefix { $0 != 0 }, encoding: .utf8) } ?? "Unknown"
+        #endif
     }
 }

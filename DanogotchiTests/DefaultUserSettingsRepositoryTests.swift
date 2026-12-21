@@ -33,7 +33,6 @@ final class DefaultUserSettingsRepositoryTests {
         writer.isStudyReminderEnabled = false
         writer.appearanceMode = .dark
 
-        // 기존 사용자 데이터와 호환되려면 키 문자열이 바뀌면 안 된다
         #expect(defaults.string(forKey: "themeUrl") == "https://images.example.test/a")
         #expect(defaults.string(forKey: "themeImageFileName") == "a.heic")
         #expect(defaults.object(forKey: "studyReminderEnabled") as? Bool == false)
@@ -72,7 +71,6 @@ final class DefaultUserSettingsRepositoryTests {
         repository.currentThemeUrl = "https://images.example.test/b"
         repository.currentThemeImageFileName = "b.heic"
 
-        // URL 변경은 스트림 대상이 아니므로 다음 값은 파일명이다
         let next = await iterator.next()
         #expect(next == .some("b.heic"))
     }

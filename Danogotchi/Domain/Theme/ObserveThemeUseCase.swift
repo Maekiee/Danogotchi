@@ -1,6 +1,7 @@
 import Foundation
 
-protocol ObserveThemeUseCase {
+@MainActor
+protocol ObserveThemeUseCase: Sendable {
     /// 배경 이미지 파일 URL과 변경분 방출, 저장된 이미지가 없으면 nil
     func execute() -> AsyncStream<URL?>
 }

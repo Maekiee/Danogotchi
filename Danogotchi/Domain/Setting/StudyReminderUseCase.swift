@@ -1,7 +1,8 @@
 import Foundation
 
-protocol StudyReminderUseCase {
-    var isEnabled: Bool { get }
+@MainActor
+protocol StudyReminderUseCase: Sendable {
+    nonisolated var isEnabled: Bool { get }
     /// 설정 저장 후 즉시 재예약
     func setEnabled(_ isEnabled: Bool) throws
     /// 현재 설정·마지막 학습 시각 기준 재예약
@@ -29,19 +30,19 @@ final class DefaultStudyReminderUseCase: StudyReminderUseCase {
         self.now = now
     }
 
-    var isEnabled: Bool {
+    nonisolated var isEnabled: Bool {
         userSettings.isStudyReminderEnabled
     }
 
     func setEnabled(_ isEnabled: Bool) throws {
-        let lastStudiedAt = isEnabled ? try learningHistoryRepository.fetchAllHistory().last?.createAt : nil
+        let lastStudiedAt = isEnabled ? try learningHistoryRepository.fetchLatestHistory()?.createAt : nil
         userSettings.isStudyReminderEnabled = isEnabled
         schedule(lastStudiedAt: lastStudiedAt)
         analytics.track(.studyReminderToggled(isEnabled: isEnabled))
     }
 
     func refresh() throws {
-        let lastStudiedAt = userSettings.isStudyReminderEnabled ? try learningHistoryRepository.fetchAllHistory().last?.createAt : nil
+        let lastStudiedAt = userSettings.isStudyReminderEnabled ? try learningHistoryRepository.fetchLatestHistory()?.createAt : nil
         schedule(lastStudiedAt: lastStudiedAt)
     }
 

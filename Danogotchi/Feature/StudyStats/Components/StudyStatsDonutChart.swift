@@ -3,11 +3,11 @@ import SwiftUI
 
 /// 주제·품사 비율 도넛 차트 UI
 struct StudyStatsDonutChart: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let categories: [StudyStats.Category]
     let kind: StudyStatsCategoryKind
     let selected: String?
     let onSelect: (String?) -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var selectedAngle: Double?
 
     var body: some View {
@@ -25,9 +25,9 @@ struct StudyStatsDonutChart: View {
             .chartAngleSelection(value: $selectedAngle)
             .chartBackground { _ in
                 VStack(spacing: 2) {
-                    Text("\(total)").font(StudyStatsStyle.font(AppFont.title2, relativeTo: .title2))
+                    Text("\(total)").font(AppFont.title2)
                     Text(kind == .topic ? String(localized: "회 풀이") : String(localized: "고유 단어"))
-                        .font(StudyStatsStyle.font(AppFont.caption, relativeTo: .caption))
+                        .font(AppFont.caption)
                 }.accessibilityHidden(true)
             }
             .frame(width: 126, height: 126)
@@ -48,7 +48,7 @@ struct StudyStatsDonutChart: View {
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .font(StudyStatsStyle.font(AppFont.label, relativeTo: .subheadline))
+                        .font(AppFont.label)
                         .fontWeight(selected == category.id ? .bold : .regular)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
@@ -81,10 +81,10 @@ struct StudyStatsDonutChart: View {
     }
 
     private func title(_ id: String) -> String {
-        kind == .topic ? StudyStatsStyle.topicTitle(id) : StudyStatsStyle.partTitle(id)
+        kind == .topic ? StudyStatsStyle.topicTitle(id) : PartOfSpeech.title(id)
     }
 
     private func color(_ index: Int, _ id: String) -> Color {
-        kind == .topic ? Color(BookTopic(rawValue: id)?.color ?? AppColor.gray45) : StudyStatsStyle.color(index)
+        kind == .topic ? (BookTopic(rawValue: id)?.color ?? AppColor.gray45) : StudyStatsStyle.color(index)
     }
 }

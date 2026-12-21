@@ -1,6 +1,7 @@
 import Foundation
 
-protocol SavePhotoThemeUseCase {
+@MainActor
+protocol SavePhotoThemeUseCase: Sendable {
     /// 사진첩 이미지의 선택 영역을 배경 테마로 저장
     func execute(imageData: Data, crop: PhotoThemeCrop) async throws
 }
