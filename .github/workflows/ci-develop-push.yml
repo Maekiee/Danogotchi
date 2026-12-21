@@ -1,6 +1,6 @@
-name: Package cache (develop push)
+name: Cache (develop push)
 
-# develop PR들이 base 브랜치 캐시를 쓸 수 있게 develop에 병합될 때 SPM 캐시를 채움
+# develop PR들이 base 브랜치 캐시를 쓸 수 있게 develop에 병합될 때 SPM 캐시와 컴파일 캐시를 채움
 on:
   push:
     branches: ["develop/**"]
@@ -10,12 +10,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  packages:
+  cache:
     runs-on: xcode-27
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
-      - uses: maxim-lobanov/setup-xcode@v1
+
+      - uses: ./.github/actions/setup
         with:
-          xcode-version: "27.2"
+          app-secrets: ${{ secrets.APP_SECRETS }}
+
       - uses: ./.github/actions/packages
+
+      # 컴파일 캐시가 이미 있으면 받지 않고 넘어감, 없으면 아래에서 빌드해 채우고 job 끝에 저장
+      # 키는 ci-develop-pr.yml의 복원 단계와 같아야 함
+      - id: compilation-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/Library/Caches/XcodeCompilationCache
+          key: xcode-cas-${{ runner.os }}-27.2-${{ hashFiles('Danogotchi.xcodeproj/project.pbxproj', 'Danogotchi.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          lookup-only: true
+
+      # ci-develop-pr.yml의 Build for testing과 같은 명령이어야 캐시가 맞음
+      - name: Fill compilation cache
+        if: steps.compilation-cache.outputs.cache-hit != 'true'
+        run: >-
+          xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -skipMacroValidation -skipPackagePluginValidation -quiet
+          build-for-testing -destination "platform=iOS Simulator,name=iPhone 17,OS=27.2"
+          COMPILATION_CACHE_ENABLE_CACHING=YES
+          COMPILATION_CACHE_CAS_PATH="$HOME/Library/Caches/XcodeCompilationCache"
