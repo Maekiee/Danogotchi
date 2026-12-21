@@ -50,6 +50,57 @@ xcode-27, Xcode 27.2. 단위 테스트를 Swift Testing으로 옮기고 테스�
 - 테스트와 상관없는 빌드도 두 번 모두 "새 CI" 기준(11분 24초~18분)보다 길었다.
 - 로컬에서 같은 직렬 조건으로 잰 전후는 비슷했다(`docs/swift-testing-migration.md`). CI에서만 길어진 원인은 모른다. 같은 날 같은 러너에서 마이그레이션 전 코드를 재야 판단할 수 있다.
 
+## 정리: develop PR 빌드가 느린 문제 (2026-12-20)
+
+아래 두 절("기준: 컴파일 캐시 전", "시험: 컴파일 캐시")의 측정값을 문제, 원인, 해결 순서로 묶은 요약이다.
+
+### 문제
+
+develop PR 하나의 CI가 평균 41.5분(중앙값 38.3분) 걸린다. `test` job만 보면 중앙값 33.7분이다.
+
+느리다고 판단한 근거는 외부 기준이다. 검색 요약으로 확인했고 원문을 하나씩 대조하지는 않았다.
+
+| 출처 | 기준 |
+|---|---|
+| [DORA](https://dora.dev/capabilities/continuous-integration/), [XP "Ten-Minute Build"](https://www.jamesshore.com/v2/books/aoad1/ten_minute_build) | 빌드와 테스트를 합쳐 약 10분 |
+| [Graphite](https://graphite.dev/blog/how-long-should-ci-take) | 약 10분이 이상적, CI가 5분 늘면 평균 머지 시간이 1시간 넘게 늘어남 |
+| [CircleCI State of Software Delivery 요약](https://www.helpnetsecurity.com/2022/03/21/state-of-software-delivery/) | 워크플로 평균 5~10분 권장 |
+| [GitHub iOS 팀](https://github.blog/engineering/infrastructure/how-github-reduced-testing-time-for-ios-apps-with-new-runner-features/) | 빌드와 테스트를 한 job으로 돌린 38분을 줄일 대상으로 봄 |
+| [NewsBlur PR #2171](https://github.com/samuelclay/NewsBlur/pull/2171) | iOS job 약 49분 → 11~27분 |
+| [mail-calendar PR #314](https://github.com/allodia-eu/mail-calendar/pull/314) | iOS CI 17~19분 → 약 10분 |
+
+iOS는 macOS 러너, 시뮬레이터, UI 테스트 때문에 10분을 맞추기 어렵다. 공개 사례가 대체로 10~30분이라 30분을 넘으면 느린 편으로 봤다. 이 구간은 위 사례에서 잡은 판단이지 발표된 통계가 아니다.
+
+### 어디서 오래 걸리나
+
+| 단계 | 중앙값 | `test` job에서 차지하는 몫 |
+|---|---|---|
+| 빌드 | 21.0분 | 약 60% |
+| 테스트(Unit + Integration + UI Smoke) | 약 10분 | 약 30% |
+| 패키지 받기 | 1.4분 | 약 4% |
+
+테스트 실행은 공개 사례와 비슷한 수준이고, 시간을 끄는 쪽은 빌드다.
+
+### 왜 오래 걸리나
+
+1. **매번 전부 다시 컴파일한다.** 러너는 실행마다 새로 만들어져 DerivedData가 비어 있다. 캐시는 SPM 소스뿐이라, PR에서 바뀌지 않는 의존성(Swift 컴파일 작업 수의 약 80%)을 매번 컴파일한다.
+2. **swift-syntax가 가장 큰 덩어리다.** TCA 매크로 때문에 들어오고, Swift 컴파일 작업 수의 약 3분의 1이다. 매크로는 빌드하는 Mac에서 돌아 arm64와 x86_64로 두 번 빌드된다.
+3. **러너가 느리다.** 표준 macOS 러너는 M1 3코어에 메모리 7GB다. 같은 동시 작업 3개 조건에서 로컬(M5 Pro)은 약 2분, CI는 약 21분이다. 빌드하는 동안 시뮬레이터 부팅도 함께 돈다.
+4. **코드 커버리지가 켜져 있다.** 영향은 작다(로컬 -3%).
+
+확인하지 못한 것:
+
+- 러너 사양과 시뮬레이터 동시 부팅이 각각 얼마를 차지하는지
+- CI(Xcode 27.2)에서 swift-syntax 사전 빌드본이 쓰이는지. `-quiet`라 로그에 남지 않는다
+- 캐시가 모두 맞아도 빌드가 9분 남는 이유
+
+### 해결
+
+- **고른 방법:** Xcode 컴파일 캐시. 컴파일 결과를 입력 내용 해시로 찾아, 체크아웃으로 파일 수정 시각이 바뀌어도 맞는다.
+- **고르지 않은 방법:** DerivedData를 통째로 캐시하는 방식. 수정 시각이 달라지면 다시 빌드하고, Xcode 26에서 전체 재빌드가 된다는 보고가 있다([Swift Forums](https://forums.swift.org/t/how-to-make-incremental-builds-work-on-a-mac-mini-ci-with-xcode-26/83653), [Apple Developer Forums](https://developer.apple.com/forums/thread/810306)). 더 큰 러너는 공개 저장소에서도 유료다.
+- **시험 결과:** 캐시 복원과 빌드를 합쳐 21.0분 → 14~15분, `test` job 33.7분 → 23.5~24.7분. 조건마다 한 번씩 잰 값이다.
+- **상태:** 시험만 했고 `develop`에는 적용하지 않았다. 적용한 뒤 여러 번 돌린 중앙값으로 다시 잰다.
+
 ## 기준: 컴파일 캐시 전 (Smoke 플랜, 2026-12-12~18)
 
 #48 뒤 `ci-develop-pr.yml`에서 첫 시도에 성공한 run 27개(48955939445~50229816625)의 `test` job이다. 빌드는 매번 빈 DerivedData에서 시작하고, 캐시는 SPM 소스뿐이다.
