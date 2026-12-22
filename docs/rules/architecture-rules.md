@@ -6,7 +6,7 @@
 - 이 문서는 SwiftLint 규칙, SwiftFormat 설정, `CLAUDE.md`의 규칙을 쓸 때 기준으로 삼는다.
 - 규칙을 지키게 하는 방법
   - SwiftLint와 SwiftFormat으로 설정할 수 있는 규칙은 최대한 설정한다.
-  - 도구로 설정하지 못하는 애매한 규칙은 `CLAUDE.md`에 적는다.
+  - 도구로 설정하지 못하는 규칙은 `docs/rules/`에 적고, 매번 필요한 것만 `CLAUDE.md`에 적는다.
   - 코드 리뷰에서도 검사한다.
 - 규칙 구분
   - **권장 패턴(P)**: 조사 결과에서 온 규칙
@@ -51,7 +51,8 @@
   - Client는 `@DependencyClient` 구조체로 만든다.
 - **P12. Client의 `live`는 전달만 한다**
   - 분기, 여러 호출의 순서, 값 조립을 넣지 않는다.
-  - 로그 남기기, 현재 시각 주입, 결과에서 필드 하나 꺼내기는 허용한다.
+  - 디버그 로그(`AppLogger`, `CrashReporter.log`), 현재 시각·UUID·난수 생성기 주입, 결과에서 필드 하나 꺼내기는 허용한다.
+  - 분석 이벤트는 여기서 보내지 않는다. UseCase가 `AnalyticsTracking`으로 보낸다.
 
 ### TCA와 SwiftUI
 
@@ -84,15 +85,19 @@
 - **A8. 이름이 모호한 거대한 `Shared`/`Common` 모듈이나 폴더**
   - 폴더 이름은 하는 일로 붙인다.
   - 지금 있는 `Domain/Common`, `Feature/Common`도 하는 일에 맞는 폴더로 옮긴다.
+    - 여러 화면이 쓰는 뷰와 modifier, 환경 값: `DesignSystem/Components/`
+    - Domain 타입의 표시 이름: `DesignSystem/Tokens/`
+    - 알림(`AlertState+Notice`, `Duration+AlertDismissal`): `Feature/Alert/`
+    - 화면 이동(`VisibleScreen`): `Feature/Navigation/`
+  - `Core`와 `Util`은 레이어 이름이라 대상이 아니다.
 
 ### TCA 사용 실수
 
-- **A9. `liveValue`를 `fatalError()`로 두는 것**
 - **A10. 레거시 TCA API로 신규 코드를 쓰는 것**
-  - `WithViewStore`, `ViewStore`, `Environment`, `ReducerProtocol` 직접 채택
+  - 쓰지 않을 API 목록은 `tca-rules.md` 8-2를 따른다.
 - **A11. 테스트 더블에서 `fatalError`나 `XCTFail`로 실패를 처리하는 것**
   - `fatalError`는 테스트와 Preview를 크래시시킨다.
-  - `XCTFail`은 Swift Testing에서 실패로 잡히지 않고, 앱 타깃에서 쓸 수 없다.
+  - `XCTFail`은 XCTest API라 Swift Testing에서 교체 경고가 나오고, 앱 타깃에서 쓸 수 없다.
   - 대신 `reportIssue`를 쓴다.
 
 ---
@@ -131,11 +136,13 @@
 
 - **D10. Mock 타입은 `#if DEBUG`로 감싼다**
   - Tuist로 Testing 타깃을 분리하기 전까지 쓰는 격리 방법이다.
-  - Mock과 Fake는 `Danogotchi/Testing/`에 둔다.
-  - `Testing`은 Domain만 쓰고, App과 테스트만 `Testing`을 쓴다.
+  - Mock, Fake, Entity의 예시 값(`.mock`)은 `Danogotchi/Testing/`에 `#if DEBUG`로 둔다.
+  - `Testing`은 Domain과 테스트 지원 라이브러리(`IssueReporting`, `ConcurrencyExtras`)만 쓴다.
+  - `Testing`은 App, 테스트, `#Preview`에서만 쓴다.
 - **D11. 테스트 더블은 protocol마다 closure 설정형 Mock 하나로 통일한다**
   - 메서드마다 `메서드명 + Handler` closure 프로퍼티를 둔다.
   - closure의 기본값은 `reportIssue`를 호출한 뒤 `UnimplementedError`를 던지는 것이다.
+  - 던지지 않는 메서드는 `reportIssue`만 호출하고, 반환값이 있으면 빈 값(`[]`, `.finished`)을 돌려준다.
   - 아무것도 설정하지 않은 `MockXxx()`가 Unimplemented 역할을 하므로, Unimplemented 타입은 따로 만들지 않는다.
   - 상황별 Mock 타입도 만들지 않는다.
 - **D12. Fake는 "저장 후 조회" 흐름을 테스트해야 하는 Repository에만 둔다**
@@ -148,6 +155,7 @@
   - 계층 사이 연결은 소수의 통합 테스트로 보완한다.
 - **D14. Spy는 생성 도구 없이 Mock 안에 직접 작성한다**
   - 호출 검증이 필요할 때만 호출 기록 프로퍼티를 추가한다.
+  - 호출 기록은 `let saveCalls = LockIsolated<[Order]>([])`처럼 둔다. Mock이 struct라 `var`는 메서드 안에서 바꿀 수 없다.
   - Mockable, Spyable 같은 매크로 도구는 쓰지 않는다. 생성 도구가 필요해지면 Mockolo를 검토한다.
 
 ---
@@ -173,7 +181,9 @@
 - **U6. 입력과 출력은 Entity나 도메인 타입만 쓴다**
   - DTO나 UI 타입은 들어오지도 나가지도 않는다.
 - **U7. 던지는 에러는 도메인 에러로 정의한다**
-  - 기술 실패(네트워크, 저장)는 공통 `DomainError`로 둔다.
+  - 기술 실패(네트워크, 저장)는 공통 `DomainError`로 두고, 원래 에러를 함께 담는다.
+    - 예: `DomainError.network(underlying: error)`
+    - 담은 에러는 오류 보고에만 쓴다. 그래야 오프라인이나 권한 거부를 보고에서 걸러 낼 수 있다. 화면 분기나 문구에는 쓰지 않는다.
   - 업무 실패는 기능별 에러로 둔다.
     - 예: `TransferError.insufficientBalance`
   - Data 쪽 에러는 Repository 구현에서 `DomainError`로 바꾼다. HTTP 상태 코드 같은 Data 쪽 에러를 그대로 노출하지 않는다.
@@ -186,6 +196,9 @@
   - 공통 로직을 재사용할 때 쓴다.
 - **U10. Repository가 없는 UseCase도 같은 형태로 만든다**
   - protocol과 Default 구현을 똑같이 둔다.
+- **U11. 시각, UUID, 난수는 밖에서 받는다**
+  - UseCase와 Entity 안에서 `Date()`, `UUID()`, `shuffled()`를 직접 부르지 않는다. 테스트에서 결과를 고정할 수 없다.
+  - UseCase는 인자나 `init`의 클로저로, Entity는 인자로 받는다. 실제 값은 `App/DI`나 Client의 `live`가 넣는다.
 
 ### 안티 패턴
 
@@ -207,7 +220,8 @@
 - **조회·저장 조율:** Repository를 호출하고, 여러 Repository의 결과를 합친다.
 - **검증:** 요청 전에 정책을 확인한다.
   - 예: 잔액 확인, 비밀번호 정책
-- **계산:** 정책으로 정해진 금액, 할인, 수수료 계산
+- **계산:** 여러 Entity의 값이 있어야 나오는 계산. Entity 하나로 되는 계산은 Entity에 둔다.
+  - 예: 장바구니와 회원 등급으로 정하는 배송비
 - **순서 제어:** 여러 단계를 정해진 순서로 실행한다.
   - 예: 세션 확인 → 결제 → 영수증 저장
 - **공통 부수 효과:** 작업마다 반드시 따라붙는 일
@@ -236,10 +250,15 @@
 ## 표준 형태
 
 - 예시 코드는 형태를 보여 주려고 간단히 쓴 것이다.
-- 실제 코드에서는 `any` 타입을 최대한 피한다.
+- 주입받는 프로토콜은 `any` 없이 이름만 쓴다. `any`를 피하려고 제네릭으로 바꾸지 않는다.
 
 ```swift
 // Domain
+enum DomainError: Error {
+  case network(underlying: any Error)
+  case storage(underlying: any Error)
+}
+
 protocol AccountRepository: Sendable {
   func fetchMine() async throws -> Account
 }
@@ -261,12 +280,18 @@ struct DefaultTransferMoneyUseCase: TransferMoneyUseCase {
 
 // Data
 struct DefaultAccountRepository: AccountRepository {
+  let api: AccountAPI
+
   func fetchMine() async throws -> Account {
-    let dto = try await api.myAccount()
-    return dto.toDomain()
+    do {
+      return try await api.myAccount().toDomain()
+    } catch {
+      throw DomainError.network(underlying: error)
+    }
   }
 }
 
+// Testing
 #if DEBUG
 struct MockAccountRepository: AccountRepository {
   var fetchMineHandler: @Sendable () async throws -> Account = {
@@ -303,7 +328,7 @@ extension DependencyValues {
 // App/DI (앱 시작 때 한 번)
 values.transferClient = .live(
   transferMoneyUseCase: DefaultTransferMoneyUseCase(
-    accountRepository: DefaultAccountRepository(),
+    accountRepository: DefaultAccountRepository(api: api),
     transferRepository: DefaultTransferRepository()
   )
 )
@@ -314,12 +339,12 @@ values.transferClient = .live(
 ```swift
 // Domain
 protocol CalculateShippingFeeUseCase: Sendable {
-  func execute(cart: Cart) -> Money
+  func execute(cart: Cart, membership: Membership) -> Money
 }
 
 struct DefaultCalculateShippingFeeUseCase: CalculateShippingFeeUseCase {
-  func execute(cart: Cart) -> Money {
-    cart.total >= 50_000 ? .zero : 3_000
+  func execute(cart: Cart, membership: Membership) -> Money {
+    cart.isFreeShipping || membership.hasFreeShipping ? .zero : .standardFee
   }
 }
 ```
@@ -340,6 +365,31 @@ let useCase = DefaultTransferMoneyUseCase(
 ```swift
 $0.transferClient.transfer = { _, _ in .mock }
 ```
+
+---
+
+## 도구가 검사하는 규칙
+
+| 규칙 | SwiftLint 규칙 이름 |
+|---|---|
+| 레이어 의존 방향을 지킨다 (P1, A1, A3) | `data_types_outside_data`, `core_types_in_presentation`, `presentation_types_below`, `design_tokens_below`, `util_types_in_domain`, `app_types_outside_app`, `repository_outside_domain_data` |
+| 레이어마다 쓸 수 있는 프레임워크만 import한다 (P3, A4) | `domain_framework_import`, `ui_framework_in_domain_core`, `presentation_persistence_import`, `presentation_lib_below`, `uikit_in_presentation` |
+| 저장·파일·네트워크 접근은 Data·Core에 둔다 (UA2) | `system_io_outside_data` |
+| Domain 타입으로 바꾸는 메서드 이름은 `toDomain`이다 (P5) | `data_mapper_naming` |
+| Domain 프로토콜은 `Sendable`을 상속한다 (P6) | `domain_protocol_sendable` |
+| Client에 `liveValue`·`previewValue`를 두지 않는다 (P8) | `client_live_value` |
+| 분석 이벤트는 UseCase가 보낸다 (P12) | `analytics_outside_domain` |
+| `Common`·`Shared` 폴더를 쓰지 않는다 (A8) | `ambiguous_folder` |
+| 테스트 더블에서 `fatalError`·`XCTFail`을 쓰지 않는다 (A11) | `test_double_crash` |
+| 실제 구현의 이름은 `Default`로 시작한다 (D9) | `implementation_naming` |
+| 테스트 더블은 `Danogotchi/Testing/`의 `#if DEBUG` 안에 두고 Domain만 쓴다 (D10, D14) | `test_double_location`, `testing_debug_only`, `testing_import` |
+| UseCase용 Mock과 `Unimplemented` 타입을 만들지 않는다 (D11, D13) | `redundant_test_double` |
+| UseCase는 `execute` 하나만 공개하는 struct다 (U2, U5) | `usecase_single_execute`, `usecase_value_type` |
+| Domain은 시각·UUID·난수를 직접 만들지 않는다 (U11) | `domain_uncontrolled_dependency` |
+| 주입받는 프로토콜은 `any` 없이 이름만 쓴다 (표준 형태) | `injected_any` |
+
+- 모두 error라 위반하면 빌드가 실패한다.
+- 린트는 이름과 폴더로 찾는다. 계산이 맞는 계층에 있는지(P4, A6, U8), UseCase가 작업 하나만 맡는지(U1), 에러를 `DomainError`로 바꿨는지(U7)는 리뷰에서 확인한다.
 
 ---
 
@@ -370,16 +420,14 @@ $0.transferClient.transfer = { _, _ in .mock }
 
 - **P11.** Reducer는 Feature Client를 거쳐 UseCase를 부른다.
 - **P12.** Client의 `live`는 전달만 한다.
-
-### 기존 프로젝트 규칙에서 바뀌는 것
-
-- `docs/rules/test-types.md`의 "Reducer·UseCase 테스트는 실제 Repository를 인메모리 저장소에 올려 써도 Unit이다"는 D13과 충돌한다. D13을 따른다.
+- **U11.** 시각, UUID, 난수는 밖에서 받는다.
 
 ---
 
 ## 뒤로 미룬 것
 
 - P6: `Sendable`이 아닌 Domain 프로토콜 2개(`LocalNotificationScheduling`, `InstallationIDRepository`)에 `Sendable` 추가
+- U11: `StartQuizUseCase`의 난수, `CreatePetUseCase`의 `UUID()`, `QuizAnswer` 기본값의 `UUID()`·`Date()`를 밖에서 받게 바꾸기
 
 ---
 

@@ -30,6 +30,8 @@
 # computed property의 속성은 윗줄, 저장 프로퍼티의 속성은 같은 줄
 --computed-var-attributes prev-line
 --stored-var-attributes same-line
+# 뷰의 입력 프로퍼티는 internal로 두고 자동 생성 init을 씀
+--prefer-synthesized-init-for-internal-structs View,ViewModifier,ButtonStyle
 
 # TCA 규칙 (docs/rules/tca-rules.md)
 # 여러 줄짜리 case 뒤에 빈 줄을 둠

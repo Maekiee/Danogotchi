@@ -35,11 +35,11 @@ return .run { [client, id = state.id] send in
 }
 ```
 
-바로 돌아오는 읽기(`client.appVersion()`)와 `client.reportError`는 Effect 없이 Reducer에서 부른다.
+바로 돌아오는 읽기(`client.appVersion()`)와 `client.reportError`는 Effect 없이 Reducer에서 부른다. `@MainActor`를 붙인 클로저(4-4)는 Reducer에서 부르면 컴파일되지 않으므로 Effect에서 부른다.
 
 ### 1-3. Reducer에서 무거운 계산을 하지 않는다 [필수]
 
-Reducer는 메인 스레드에서 실행된다. CPU를 많이 쓰는 작업은 Effect로 옮긴다.
+Reducer는 메인 스레드에서 실행된다. CPU를 많이 쓰는 작업은 Effect로 옮기고, 계산 함수에 `@concurrent`를 붙인다. `@concurrent`가 없으면 메인에서 부른 `async` 함수는 그대로 메인에서 돈다.
 
 ### 1-4. Action 처리 중에 다른 Action을 동기적으로 보내지 않는다 [필수]
 
@@ -48,12 +48,14 @@ Reducer는 메인 스레드에서 실행된다. CPU를 많이 쓰는 작업은 E
 ### 1-5. debounce는 `clock`과 `cancellable`로 구현한다 [필수]
 
 ```swift
-return .run { send in
+return .run { [client, clock, query = state.query] send in
   try await clock.sleep(for: .milliseconds(300))
-  await send(.search)
+  await send(.searchResponse(Result { try await client.search(query) }))
 }
 .cancellable(id: CancelID.search, cancelInFlight: true)
 ```
+
+기다린 뒤의 요청까지 같은 `.run`에 넣는다. 다른 Action으로 나누면 이전 검색이 취소되지 않아 늦게 온 결과가 화면을 덮는다.
 
 ### 1-6. 진행 상태는 enum으로 표현한다 [확정]
 
@@ -74,6 +76,8 @@ var loadStatus: LoadStatus = .idle
 - 한 번 읽고 끝나는 일: `onAppear`
 - 화면이 사라지면 끊어야 하는 구독: `.task`와 `finish()`. `finish()`까지 기다려야 화면이 사라질 때 Effect도 취소된다.
 - 앱 복귀와 날짜·시간대 변경은 예외로, 공통 View modifier로 받아 Action 하나를 보낸다.
+- `onAppear`는 다른 화면에서 돌아올 때도 불린다. 이미 읽은 내용이 있으면 로딩 화면으로 바꾸지 않고 다시 읽는다.
+- 구독은 화면이 가려지면 끊길 수 있다. 다시 시작할 때 현재 값부터 보내게 만든다.
 
 ```swift
 // Bad
@@ -110,7 +114,10 @@ return .run { [client] send in
 
 - `.failure`를 받은 곳에서 `client.reportError`로 한 번만 보고한다. Client의 `live`에서는 보고하지 않는다.
 - 결과를 State에 쓰지 않는 작업은 Effect 안에서 보고한다.
-- 로컬 저장 실패는 `saveOrRollback()`이 이미 보고하므로 다시 보고하지 않는다.
+- 로컬 저장 실패도 같다. `saveOrRollback()`은 로그만 남기고 보고하지 않는다.
+- Reducer를 거치지 않는 저장은 실패를 받는 쪽에서 보고한다.
+
+`.run`의 `catch:`를 쓰지 않는다. 실패가 `Result`와 `catch:` 두 길로 나뉜다.
 
 새 요청이 이전 요청을 대신하면 `.cancellable(id:cancelInFlight: true)`를 붙인다. 취소된 작업이 보낸 Action은 TCA가 버리므로, 늦게 온 응답을 거르려고 요청 ID를 State에 두지 않는다.
 
@@ -130,7 +137,9 @@ var books: [VocabBook] = []
 
 - 고정된 문구: View
 - 값을 정해진 형식에 넣기만 하는 문구: View
-- `if`, `switch`, `?:`에 따라 달라지는 문구: State의 computed property. 테스트에서 조건마다 확인한다.
+- 화면에 하나뿐이고 `if`, `switch`, `?:`에 따라 달라지는 문구: State의 computed property. 테스트에서 조건마다 확인한다.
+- 목록의 행과 `store`가 없는 컴포넌트의 문구, 접근성 값: 조건이 있어도 그 뷰에서 만든다.
+- Domain 타입의 표시 이름: `DesignSystem/Tokens/<타입>+Title.swift`
 
 ```swift
 // State
@@ -151,7 +160,7 @@ Text("\(store.result.correct)개")
 
 ### 2-1. 자식은 `delegate` Action으로 결과를 알린다 [확정]
 
-부모는 `delegate`만 처리하고, 자식의 내부 Action에는 반응하지 않는다. 예외를 두지 않는다.
+부모는 `delegate`만 처리하고, 자식의 내부 Action에는 반응하지 않는다. 예외를 두지 않는다. `.destination(.dismiss)`와 `.path(.popFrom)`은 부모 자신의 Action이라 처리해도 된다.
 
 ```swift
 // Bad
@@ -212,7 +221,7 @@ Toggle("알림", isOn: $store.isReminderOn.sending(\.reminderToggled))
 
 ### 3-1. 고빈도 Action을 보내지 않는다 [필수]
 
-연속 입력은 View의 `@State`로 받고, 의미 있는 시점에만 Action을 보낸다. 드래그 중인 값처럼 Reducer가 알 필요 없는 값만 `@State`에 두므로 P10과 충돌하지 않는다.
+연속 입력은 View의 `@State`로 받고, 손을 뗄 때 확정한 값만 Action으로 보낸다. 같은 값이 잠시 두 곳에 있으므로 이 경우만 P10의 예외로 둔다. State가 밖에서 바뀔 수 있으면 `onChange`로 `@State`를 맞춘다.
 
 ```swift
 // Bad
@@ -276,7 +285,8 @@ UseCase를 항상 작성하고(D1), Reducer는 `@DependencyClient`로 만든 Cli
 
 ### 6-1. 이동 형태에 따라 방식을 고른다 [확정]
 
-- sheet, alert, 얕은 이동: tree 기반(`@Presents` + enum `Destination`)
+- 시트와 얕은 이동: tree 기반(`@Presents` + enum `Destination`)
+- 알림과 확인 대화상자: `Destination`에 넣지 않고 `@Presents var alert: AlertState<Action.Alert>?`로 따로 둔다. `.alert($store.scope(\.$alert, action: \.alert))`로 연결한다.
 - 깊거나 재귀적인 이동: stack 기반(`StackState` + enum `Path`, 탭마다 분리)
 - `Path`와 `Destination`은 `@Reducer enum`으로 만들고, `State: Equatable`은 파일 아래 `extension`에 적는다.
 
@@ -298,11 +308,17 @@ destination 전체를 `$` key path로 scope한 뒤 case를 고른다. `scope`와
 
 ### 6-3. 화면은 `delegate(.close)`로 닫는다 [확정]
 
-자식이 `@Dependency(\.dismiss)`로 스스로 닫지 않는다. 부모가 `delegate`를 받아 닫고, 이어서 할 일(다시 읽기 등)을 한다.
+자식이 `@Dependency(\.dismiss)`로 스스로 닫지 않는다. 부모가 `delegate`를 받아 닫는다.
+
+시트를 끌어내리거나 뒤로 스와이프하면 `delegate(.close)`가 오지 않는다. 그래서 이어서 할 일은 닫힘에 묶지 않는다.
+
+- 값이 바뀌어 다시 읽어야 하는 일: 바뀐 때 `delegate(.didSave)`를 보내 처리한다.
+- 닫힐 때마다 해야 하는 일: `.destination(.dismiss)`나 `.path(.popFrom)`에서도 처리한다.
 
 ### 6-4. 로직이 없는 화면은 Reducer 없이 값으로 띄운다 [확정]
 
-push는 `Path`의 `@ReducerCaseIgnored` case로, 시트는 옵셔널 상태로 띄운다.
+- push: `Path`의 `@ReducerCaseIgnored` case
+- 시트: 옵셔널 상태. Reducer가 있는 시트도 띄우는 화면이면 `Destination`의 `@ReducerCaseIgnored` case
 
 ### 6-5. 여러 화면을 묶는 기능은 `<이름>FlowFeature`로 짓는다 [확정]
 
@@ -363,13 +379,15 @@ await store.finish()
 - `TaskResult`: `Result`로 대체
 - `AnyCasePath` API: `@CasePathable` key path로 대체
 - `Store.withState`: `@ObservableState`로 대체
-- `Reducer.reduce` 직접 호출: `Effect.send`로 대체
+- `Reducer.reduce` 직접 호출: `Effect.send`로 대체. 컴파일러가 경고하지 않으므로 리뷰에서 확인한다.
 - enum state용 `Scope`: `@Reducer enum` 또는 `ifCaseLet`으로 대체
 - `scope(state:action:)`, `Scope(state:action:)`: `scope(_:action:)`, `Scope(_:action:)`로 대체
 - `Effect.debounce`, `Effect.throttle`: `.run` 안의 `clock`으로 대체
 - `Effect.animation`, `Effect.transaction`: `.run` 안의 `send(_:animation:)`, `send(_:transaction:)`으로 대체
 - `Effect.map`, `Effect.concatenate`: `.run` 안에서 직접 구성
-- `StorePublisher`: `observe` 또는 `Observations`로 대체
+- `store.send(_:animation:)`, `store.send(_:transaction:)`: `withAnimation`, `withTransaction` 안의 `store.send`로 대체
+- reducer를 만들어 돌려주는 예전 `onChange`: `Effect`를 바로 돌려주는 `onChange`로 대체
+- `StorePublisher`: `observe`로 대체. `Observations`는 iOS 26부터라 쓸 수 없다.
 
 ### 8-3. TCA 버전은 `Up to Next Major`로 지정한다 [확정]
 
@@ -387,9 +405,24 @@ await store.finish()
 | `.run`의 `catch:`를 쓰지 않는다 (1-8) | SwiftLint | `tca_run_catch` |
 | `Reducer/`에서 `Date()`·`UUID()`·`Task.sleep`·무작위 함수를 직접 부르지 않는다 | SwiftLint | `tca_uncontrolled_dependency` |
 | `.task`에서 액션을 보내면 `finish()`까지 기다린다 (1-7) | SwiftLint | `tca_task_without_finish` |
+| 진행 상태를 `Bool`로 두지 않는다 (1-6) | SwiftLint | `tca_bool_progress` |
+| `~ViewData` 타입을 만들지 않고 State에 Domain 타입을 담는다 (1-9) | SwiftLint | `tca_view_data` |
+| 부모가 자식 State에 직접 대입하지 않는다 (2-2) | SwiftLint | `tca_child_state_write` |
+| `$store`를 쓰는 뷰만 `@Bindable`로 받는다 (2-6) | SwiftLint | `tca_unused_bindable` |
+| 연속 입력을 그대로 Action으로 보내지 않는다 (3-1) | SwiftLint | `tca_high_frequency_action` |
+| computed property로 Store를 scope하지 않는다 (3-2) | SwiftLint | `tca_computed_scope` |
+| Client 안에 Store나 Reducer를 넣지 않는다 (4-3) | SwiftLint | `tca_store_in_client` |
+| Client를 받는 프로퍼티 이름은 `client`다 (4-4) | SwiftLint | `tca_client_name` |
+| `@Shared`를 쓰지 않는다 (5-1) | SwiftLint | `tca_shared` |
+| 알림을 `Destination`에 넣지 않는다 (6-1) | SwiftLint | `tca_alert_in_destination` |
+| 화면이 `dismiss`로 스스로 닫지 않는다 (6-3) | SwiftLint | `tca_self_dismiss` |
+| 자식 Reducer의 `reduce`를 직접 부르지 않는다 (8-2) | SwiftLint | `tca_direct_reduce` |
 | 여러 줄짜리 `case` 뒤에 빈 줄을 둔다 | SwiftFormat | `blankLineAfterSwitchCase` |
 
 - SwiftLint의 `tca_*` 규칙은 모두 error라 위반하면 빌드가 실패한다.
+- 다음 규칙은 일부만 잡으므로 나머지는 리뷰에서 확인한다.
+  - `tca_bool_progress`: `isLoading`, `isSaving`처럼 규칙에 적힌 단어가 든 이름
+  - `tca_child_state_write`: `state.path[...]`를 거친 대입
 - `WithViewStore`는 `swiftui_legacy_observation`이 잡는다. `IfLetStore`, `ForEachStore`, `TaskResult` 같은 예전 API는 컴파일러가 경고하므로 규칙을 따로 두지 않는다.
 
 ## 10. 논의가 필요한 항목
@@ -418,7 +451,7 @@ await store.finish()
 
 - 1-6: 진행 상태를 `Bool`로 두는 12곳(AddVocab, ExploreVocab, Library, OnboardingInterest, OnboardingPetName, Pet, PhotoTheme 2곳, QuizFlow, SearchTheme 2곳, VocabBookDetail)을 enum으로 바꾼다. Calendar와 StudyStats의 `loading(UUID)`에서는 요청 ID를 뺀다(1-8).
 - 1-7: App, Calendar, StudyStats 화면의 `.task { store.send(...) }`를 `onAppear`로 바꾼다.
-- 1-8: Calendar, StudyStats, PhotoTheme의 사진 읽기, Pet의 날씨, Setting의 알림 설정을 `~Response(Result)`로 바꾼다. PhotoTheme가 지원하지 않는 사진 형식을 오류로 보고하지 않는 동작은 유지한다.
+- 1-8: Calendar, StudyStats, PhotoTheme의 사진 읽기, Pet의 날씨, Setting의 알림 설정을 `~Response(Result)`로 바꾼다. PhotoTheme가 지원하지 않는 사진 형식을 오류로 보고하지 않는 동작은 유지한다. `saveOrRollback()`의 보고를 지우고, `CrashReportPolicy`가 `DomainError`에 담긴 원래 에러로 판단하게 한다(U7).
 - 1-9: `ThemeImageViewData`를 없애고 State에 Domain 타입을 담는다. 내용은 도메인 값인데 이름이 화면용인 `PetDisplayInfo`, `VocabDisplayInfo`, `VocabBookCardInfo`는 Domain에 두고 이름을 바꾼다.
 - 1-10
   - State로 옮긴다: Calendar의 "오늘은 아직 / 이날은 학습 기록이 없어요", SearchTheme의 "시작하기 / 수정하기"
@@ -427,7 +460,7 @@ await store.finish()
 - 2-2: `LibraryFlow`가 상세 화면의 `toast`에 직접 대입하는 것을 `mutating` 메서드 호출로 바꾼다.
 - 2-4: 버튼인데 이름이 `~Tapped`인 Action을 찾아 `~ButtonTapped`로 바꾼다.
 - 2-5: PhotoTheme의 `pickedItem`, Setting의 `isReminderOn`과 `appearanceMode`를 개별 Action으로 바꾼다.
-- 6-2, 8-2: `scope(state:action:)` 31곳, `Scope(state:action:)` 7곳, `Effect.concatenate` 2곳을 바꾼다.
+- 6-2, 8-2: `scope(state:action:)` 31곳, `Scope(state:action:)` 7곳, `Effect.concatenate` 2곳, `store.send(_:animation:)` 1곳(Calendar)을 바꾼다.
 
 ## 13. 출처
 

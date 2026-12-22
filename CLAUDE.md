@@ -9,7 +9,7 @@ xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination 'pl
 ```
 
 - 빌드: `build`
-- 단위 테스트 전체: `test -only-testing:DanogotchiTests`
+- Unit: `test -testPlan Unit`, Integration: `test -testPlan Integration`, 둘 다: `test -only-testing:DanogotchiTests`
 - 단위 테스트 하나: `test -only-testing:DanogotchiTests/PetTests` (테스트 하나는 `-only-testing:'DanogotchiTests/PetTests/이름()'`, 괄호가 없으면 0개가 돌고 실패로 보이지 않음)
 - 스모크 UI 테스트: `test -testPlan Smoke`
 - UI 테스트 전체: `test -only-testing:DanogotchiUITests`
@@ -23,8 +23,8 @@ xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination 'pl
 - 화면을 수정했으면 MobileBuildMCP로 그 화면을 직접 조작하고 스크린샷으로 확인한다.
 - 단계별 실행 시점은 `docs/rules/test-types.md`를 따른다.
 - UI 테스트에는 `-retry-tests-on-failure -test-iterations 2`를 붙여 한 번만 재시도한다. 그래도 실패하면 실패로 판단한다.
-- UI 테스트 파일은 수정하지 않는다. 테스트가 틀렸다고 판단되면 이유를 보고하고 멈춘다.
-- `v*.*.*` 태그를 push하면 바로 TestFlight에 배포된다. push하기 전에 UI 테스트 전체를 실행한다.
+- 기존 UI 테스트의 순서와 검증 내용은 수정하지 않는다. 테스트가 틀렸다고 판단되면 이유를 보고하고 멈춘다. 화면의 이름이나 식별자를 바꿨을 때 `DanogotchiUITests/Screens/`의 요소 찾기를 고치는 것과 새 시나리오를 추가하는 것은 할 수 있고, 무엇을 바꿨는지 보고한다.
+- `v*.*.*` 태그를 push하면 바로 TestFlight에 배포된다. push하기 전에 태그할 커밋이 들어온 `main` PR의 CI에서 UI 테스트 전체가 통과했는지 확인한다.
 
 ## 기능 문서 (SDD)
 
@@ -42,19 +42,40 @@ xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination 'pl
 - PR 본문은 문제, 결과 동작, 검증 순서로 쓴다.
 - PR은 사람이 직접 머지한다. Claude는 머지하거나 자동 머지를 걸지 않는다.
 - 유스케이스는 한 줄 전달이거나 저장소가 없어도 만든다. Domain 프로토콜로 표현한 기기 기능(발음 등)도 유스케이스로 감싼다. Domain 프로토콜이 없는 시스템 호출(메일 전송 가능 여부 등)만 클라이언트의 클로저로 둔다. 자세한 기준은 `docs/rules/architecture-rules.md`를 따른다.
-- 계산 규칙은 엔티티에 둔다. 엔티티의 값을 정하거나 바꾸거나 검사하는 규칙(초기 수치, 레벨업, 단어 복사, 답안 유효성)은 Domain 엔티티나 그 확장에 쓴다. 유스케이스는 읽기 → 엔티티 규칙 → 저장 순서만, 저장소 구현은 저장과 변환만 맡는다.
+- 계산 규칙은 엔티티에 둔다. 엔티티의 값을 정하거나 바꾸거나 검사하는 규칙(초기 수치, 레벨업, 단어 복사, 답안 유효성)은 Domain 엔티티나 그 확장에 쓴다. 유스케이스는 읽기 → 엔티티 규칙 → 저장 순서를 조율하고, 여러 엔티티가 필요한 계산만 직접 한다. 저장소 구현은 저장과 변환만 맡는다.
 - 외부 API의 코드와 필드 모양(날씨 코드, 아이콘 코드)은 `Data/Remote`의 DTO에서 Domain 타입으로 바꾼다. Domain에는 앱이 쓰는 값만 둔다.
 - 저장소 프로토콜에는 앱 코드가 부르는 메서드만 선언한다. 테스트 준비에만 쓰는 메서드는 구현 타입에만 둔다.
-- 새 파일에는 최상위 타입을 하나만 둔다. 프로토콜과 기본 구현, 뷰 컨트롤러와 Delegate, `private` 타입, 테스트 더블은 함께 둘 수 있다.
+- 새 파일에는 최상위 타입을 하나만 둔다. 프로토콜과 기본 구현, 뷰 컨트롤러와 Delegate, `private` 타입은 함께 둘 수 있다. Mock과 Fake는 `Danogotchi/Testing/`에 둔다.
 - 주석은 타입과 함수 선언 바로 위에만 개조식 한 줄로 쓴다. 속성, 조건문, `body` 안의 뷰 위에는 쓰지 않는다(SwiftLint `comment_placement`). `swiftlint:`, `MARK:`, `shortcut:` 줄은 예외다.
-- 동시성 에러는 격리(`@MainActor`·`actor`)·`Sendable`·`@concurrent`로 고친다. `@unchecked Sendable` 같은 탈출구를 쓰거나 언어 모드를 낮추지 않는다.
+- 동시성 에러는 격리(`@MainActor`·`actor`)·`Sendable`·`@concurrent`로 고친다. `@unchecked Sendable` 같은 탈출구를 쓰거나 언어 모드를 낮추지 않는다. SDK 타입을 상속할 때처럼 피할 수 없으면 `swiftlint:disable:next`에 이유를 적는다.
 - 화면 문구를 추가하면 `Localizable.xcstrings`에 일본어 번역도 넣는다.
+- Domain·Data·`App/DI`·Mock을 쓰거나 고칠 때는 `docs/rules/architecture-rules.md`를 따른다.
 - SwiftUI 뷰를 쓰거나 고칠 때는 `docs/rules/swiftui-style.md`를 따른다.
 - Reducer·Client와 그 테스트를 쓰거나 고칠 때는 `docs/rules/tca-rules.md`를 따른다.
 
+## 애매할 때 정하는 기준
+
+린트가 정하지 못하는 것만 적는다. 괄호는 `docs/rules/`의 규칙 번호이고, 번호가 없으면 `swiftui-style.md`의 규칙이다. 여기에도 없으면 추측하지 말고 묻는다.
+
+- `Bool` State: 작업의 진행이면 enum으로 둔다. 시트 표시, 편집 모드, 토글 값은 `Bool`로 둔다. 린트는 `isLoading` 같은 이름만 잡는다(1-6).
+- 문구 위치: 화면에 하나뿐이고 조건에 따라 달라지면 State의 computed property, 고정 문구·형식만 바꾸는 문구·목록 행의 문구는 View에 둔다(1-10).
+- 화면 시작: 한 번 읽으면 `onAppear`, 화면이 사라질 때 끊을 구독이면 `.task`와 `finish()`를 쓴다(1-7).
+- 오류 보고: `.failure`를 받은 Reducer에서 한 번만 한다. 결과를 State에 쓰지 않는 작업만 Effect 안에서 한다. 오류가 아닌 "없음"은 옵셔널로 보낸다(1-8, U7).
+- Action 이름: 셀·카드 전체를 누르면 `~Tapped`, 버튼을 누르면 `~ButtonTapped`(2-4).
+- 바인딩: 저장만 하면 `BindableAction`, 바뀔 때 로직이 실행되면 개별 Action과 `.sending`을 쓴다(2-5).
+- 닫은 뒤 할 일: 스와이프로 닫으면 `delegate(.close)`가 오지 않는다. 값이 바뀐 때 `delegate(.didSave)`를 보내고, 닫힐 때마다 할 일은 `.dismiss`·`.popFrom`에서도 처리한다(6-3).
+- `@State`와 State: 스크롤 위치, 드래그 중인 값처럼 reducer가 알 필요 없는 값만 `@State`에 둔다.
+- 뷰 분리: 길이로 나누지 않는다. 자주 바뀌는 값을 읽는 부분은 작아도 나눈다. 두 화면 이상이 쓰면 `DesignSystem/Components/`에 둔다.
+- 흰색·검은색: 다크 모드에서도 바뀌지 않는 배경(파스텔 카드, 사진) 위에서만 `AppColor.white`·`AppColor.black`을 쓴다. 그 밖에는 의미 토큰을 쓴다.
+- 토큰에 없는 숫자: 한 파일에서만 쓰면 숫자로 두고, 두 파일 이상이면 토큰과 `.swiftlint.yml`의 `swiftui_token_literal` 목록에 추가한다.
+- 이미지 접근성: 뜻이 있으면 `accessibilityLabel`, 장식이면 `accessibilityHidden(true)`를 붙인다.
+- 모양이 섞인 글자: 문장이면 `Text` 보간, 숫자와 단위처럼 줄이 바뀌지 않는 짧은 조합이면 `HStack`을 쓴다.
+- `integration` 태그: Repository·ApiClient·영속화를 확인하거나 두 계층 이상을 실제 구현으로 이으면 붙인다(`test-types.md`).
+- 린트가 틀렸다고 판단되면 규칙을 고치거나 끄지 말고 `// swiftlint:disable:next <규칙> - <이유>`를 붙이고 보고한다.
+
 ## 주의할 점
 
-- 레이어가 쓸 수 있는 대상: `App`은 전부, `Feature`는 `Domain`·`DesignSystem`·`Util`, `DesignSystem`은 `Domain`·`Util`, `Data`는 `Domain`·`Core`·`Util`, `Core`는 `Util`, `Domain`과 `Util`은 없음.
+- 레이어가 쓸 수 있는 대상: `App`은 전부, `Feature`는 `Domain`·`DesignSystem`·`Util`, `DesignSystem`은 `Domain`·`Util`, `Data`는 `Domain`·`Core`·`Util`, `Core`는 `Util`, `Domain`과 `Util`은 없음. `Testing`은 `Domain`만 쓰고, `App`·테스트·`#Preview`에서만 쓴다.
 - SwiftLint가 잡지 못하는 의존 방향도 지킨다: `Core`와 `Util`은 `Domain`을, `DesignSystem`은 `Feature`를 쓰지 않는다.
 - SwiftLint의 의존 방향 규칙은 타입 이름 목록으로 검사한다. `App`, `Data`, `Core`, `Util`에 타입을 추가하면 `.swiftlint.yml`의 목록에도 넣는다.
 - Xcode 프로젝트가 폴더와 자동 동기화되므로 파일을 추가할 때 `project.pbxproj`를 고치지 않는다.

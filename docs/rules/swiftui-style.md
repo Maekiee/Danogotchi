@@ -1,6 +1,6 @@
 # SwiftUI 작성 규칙
 
-SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 규칙은 표로만 적고, 도구로 검사하기 어려운 규칙은 "리뷰에서 확인하는 규칙"에 풀어 적는다. 화면 상태는 `@Reducer`의 `@ObservableState`에 두는 것을 전제로 한다.
+SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 규칙은 표에 적고, 도구가 잡지 못하거나 일부만 잡는 규칙은 "리뷰에서 확인하는 규칙"에 풀어 적는다. 화면 상태는 `@Reducer`의 `@ObservableState`에 두는 것을 전제로 한다.
 
 뷰와 Reducer가 맞닿는 다음 규칙은 `tca-rules.md`를 따른다.
 
@@ -20,7 +20,19 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 | `ForEach`에서 인덱스(`.indices`, `\.offset`)를 id로 쓰지 않는다 | SwiftLint | `swiftui_index_identity` |
 | `foregroundColor`·`cornerRadius`·`NavigationView`·`Text + Text`처럼 컴파일러가 경고하지 않는 예전 API를 쓰지 않는다 | SwiftLint | `swiftui_legacy_modifier` |
 | `#Preview`는 `#if DEBUG` 안에 둔다 | SwiftLint | `swiftui_preview_debug_only` |
-| `@State`는 `private`으로 둔다 | SwiftLint | `private_swiftui_state` |
+| 화면에서 `.onReceive`를 쓰지 않는다 | SwiftLint | `swiftui_on_receive` |
+| `body` 안에서 로그를 남기거나 값을 바꾸지 않는다 | SwiftLint | `swiftui_body_side_effect` |
+| 화면 body에 `#available` 분기를 쓰지 않는다 | SwiftLint | `swiftui_available_in_view` |
+| 색은 `AppColor`만 쓴다 | SwiftLint | `swiftui_system_color` |
+| 토큰이 있는 여백·간격·모서리 값은 숫자로 쓰지 않는다 | SwiftLint | `swiftui_token_literal` |
+| 글자에는 `AppFont`만 쓴다 | SwiftLint | `swiftui_text_system_font` |
+| 컴포넌트는 문구를 `LocalizedStringKey`로 받지 않는다 | SwiftLint | `swiftui_localized_string_key` |
+| 고정된 문구를 넘길 때는 `String(localized:)`를 쓴다 | SwiftLint | `swiftui_unlocalized_argument` |
+| `accessibilityIdentifier`는 `화면.요소` 형식으로 짓는다 | SwiftLint | `swiftui_accessibility_identifier` |
+| Feature 밖의 `@Observable` 클래스에는 `@MainActor`를 붙인다 | SwiftLint | `observable_main_actor` |
+| `@State`는 `private`으로 둔다 | SwiftLint | `private_swiftui_state` (warning) |
+| 뜻이 있는 이미지에는 `accessibilityLabel`을, 장식 이미지에는 `accessibilityHidden(true)`를 붙인다 | SwiftLint | `accessibility_label_for_image` (warning) |
+| 뷰의 입력 프로퍼티는 `internal`로 두고 자동 생성 `init`을 쓴다 | SwiftFormat | `--prefer-synthesized-init-for-internal-structs View,ViewModifier,ButtonStyle` |
 | `@ViewBuilder` 대신 `@ContentBuilder`를 쓰고, 없어도 되는 빌더 속성은 지운다 | SwiftFormat | `contentBuilder`, `--prefer-content-builder true` |
 | 내용을 감싸기만 하는 `Group`을 지운다 | SwiftFormat | `redundantSwiftUIGroup` |
 | `else { EmptyView() }`를 지운다 | SwiftFormat | `redundantEmptyView` |
@@ -32,6 +44,13 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 - `swiftui_view_helper`의 예외는 같은 body 안에서 두세 번 재사용하고 따로 무효화될 일이 없는 작은 조각이다. `// swiftlint:disable:next swiftui_view_helper - <이유>`를 붙인다.
 - `swiftui_index_identity`의 예외는 고정 열, 선택지 번호처럼 자리가 곧 식별자인 경우다. `// swiftlint:disable:next swiftui_index_identity - <이유>`를 붙인다.
 - `swiftui_closure_binding`의 예외는 `store` 없이 값과 클로저만 받는 컴포넌트다. `// swiftlint:disable:next swiftui_closure_binding - <이유>`를 붙인다.
+- `swiftui_system_color`와 `swiftui_unlocalized_argument`는 `#if DEBUG`로 감싼 `#Preview` 안을 잡지 않는다.
+- 다음 규칙은 일부만 잡으므로 나머지는 리뷰에서 확인한다.
+  - `swiftui_body_side_effect`: `let _ =`로 쓴 줄
+  - `swiftui_text_system_font`: `Text(...)` 바로 뒤의 `.font(.…)`
+  - `swiftui_unlocalized_argument`: `title:`, `message:`, `~Text:` 같은 인자에 바로 쓴 한글
+  - `swiftui_token_literal`: 규칙에 적힌 숫자. 토큰을 추가하면 `.swiftlint.yml`의 숫자 목록에도 넣는다.
+- SwiftFormat의 `privateSwiftUIDynamicProperties`는 켜지 않는다. `@Bindable var store`까지 `private`으로 바꿔 화면을 만들 수 없게 된다.
 - `swiftui_view_helper`는 `private`·`fileprivate`이 붙은 선언만 잡는다. 접근 제어 없이 뷰 조각을 나눈 경우는 리뷰에서 확인한다.
 
 ## 리뷰에서 확인하는 규칙
@@ -57,9 +76,9 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 - 같은 Feature 안의 섹션 struct는 `store`를 받아 필요한 필드를 직접 읽는다. 부모가 `store.x`를 읽어 넘기면 부모 body도 `x`에 의존한다.
 - 부모가 옵셔널을 풀어 분기하느라 이미 읽은 값은 `store`와 함께 넘겨도 된다.
 - 공통 컴포넌트(`DesignSystem/Components/`)는 `store`가 아니라 값을 받는다.
-- 값 타입 입력은 엔티티 전체가 아니라 뷰가 실제로 쓰는 필드만 받는다.
+- 목록의 행은 요소 하나를 통째로 받는다. 인덱스를 받아 컬렉션을 다시 조회하지 않는다.
+- 그 밖에 값을 받는 뷰는 엔티티 전체가 아니라 실제로 쓰는 필드만 받는다.
 - 이미지·`Data` 같은 큰 값은 뷰 입력으로 여러 단계 넘기지 않는다. reducer가 그 값을 쓰면 State에, 그리기만 하면 그리는 뷰의 `@State`에 둔다.
-- row에는 요소를 직접 넘긴다. row가 인덱스로 컬렉션을 다시 조회하지 않는다.
 
 ### 상태와 모델
 
@@ -68,16 +87,17 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 - State와 그 프로퍼티 타입은 `Equatable`로 둔다.
 - 일반 입력 프로퍼티는 `internal`로 두고 자동 생성 `init`을 쓴다.
 - Feature 밖의 `@Observable` 클래스에는 `@MainActor`를 붙인다. 프로젝트 기본 격리가 MainActor가 아니기 때문이다.
-- store 상태가 바뀔 때 상태를 바꾸거나 effect를 실행하는 일은 뷰의 `onChange`가 아니라 reducer에서 처리한다. `ScrollViewProxy`, 포커스처럼 뷰만 할 수 있는 반응은 뷰에 둔다.
-- `scenePhase`처럼 렌더링에는 쓰지 않고 `onChange`에서만 읽는 환경 값은, body가 무거운 뷰라면 `ViewModifier`로 빼낸다.
+- store 상태가 바뀔 때 상태를 바꾸거나 effect를 실행하는 일은 뷰의 `onChange`가 아니라 reducer에서 처리한다. `ScrollViewProxy`, 포커스, 드래그용 `@State` 맞추기처럼 뷰만 할 수 있는 반응은 뷰에 둔다.
+- 렌더링에는 쓰지 않고 `onChange`에서만 읽는 환경 값은, body가 무거운 뷰라면 `ViewModifier`로 빼낸다.
 - 뷰는 의존성을 주입받지 않는다. reducer가 `@Dependency`로 Feature의 `*Client`를 받는다.
 
 ### 부수 효과
 
 - `body` 안에서 로그를 남기거나 값을 바꾸지 않는다. `body`는 몇 번 불릴지 정해져 있지 않다.
-- 화면이 나타났다는 로그 한 줄은 `onAppear`나 `onChange`에서 `CrashReporter`로 바로 남길 수 있다. 로그만을 위한 Action은 만들지 않는다.
+- 화면 이름은 `AppView`가 `visibleScreen`으로 남긴다(`tca-rules.md` 6-5). 그 밖의 로그 한 줄은 `onAppear`에서 `CrashReporter`로 바로 남길 수 있다. 로그만을 위한 Action은 만들지 않는다.
 - 앱 복귀와 날짜·시간대 변경은 공통 modifier로 받아 Action 하나를 보낸다. 화면마다 `.onReceive`를 쓰지 않는다.
-- 그리기만 하는 이미지는 `.task(id:)`로 읽고, `@State`에 넣기 전에 `Task.isCancelled`를 확인한다.
+- 그리기만 하는 이미지는 뷰가 `Util`의 `RemoteImageLoader`, `ImageDecoder`로 직접 읽는다. Client를 거치지 않는다.
+- 이미지는 `.task(id:)`로 읽고, `@State`에 넣기 전에 `Task.isCancelled`를 확인한다.
 
 ### Group
 
@@ -102,8 +122,9 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 ### 문구
 
 - 컴포넌트는 문구를 `String`으로 받는다. `LocalizedStringKey`로 받지 않는다.
-- 고정된 문구를 넘길 때는 `String(localized:)`를 쓴다. 빠뜨려도 컴파일되고 번역만 되지 않으므로 리뷰에서 확인한다.
-- 모양이 다른 글자를 나란히 놓을 때는 `HStack(alignment: .firstTextBaseline, spacing: 0)`을 쓴다.
+- 고정된 문구를 넘길 때는 `String(localized:)`를 쓴다. 빠뜨려도 컴파일되고 번역만 되지 않으므로 린트가 못 잡는 인자는 리뷰에서 확인한다.
+- 한 문장 안에서 글자 모양이 다르면 `Text("\(Text(word).bold()) \(Text(meaning))")`처럼 보간한다.
+- 숫자와 단위처럼 줄이 바뀌지 않는 짧은 조합만 `HStack(alignment: .firstTextBaseline, spacing: 0)`을 쓴다.
 
 ### 접근성
 
@@ -120,6 +141,7 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 ### Preview
 
 - 화면과 `DesignSystem/Components/`의 뷰에는 `#Preview`를 둔다. Preview만 모은 파일에 두어도 된다.
+- 보여 줄 Entity 값은 `Danogotchi/Testing/`의 예시 값을 쓴다(D10).
 - 다른 화면을 담기만 하는 뷰(`*FlowView`, `AppView`, `MainView`)와 Feature의 `Components/`에는 두지 않아도 된다.
 
 ### 리스트
@@ -135,7 +157,7 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 
 - 뷰 분리
   - `CalendarHeading`·`StudyStatsHeading`, `CalendarSelection`·`StudyStatsSelection`을 하나씩으로 합쳐 `DesignSystem/Components/`로 옮긴다.
-  - `Feature/Common`의 `View+OnSceneActive`, `View+MinimalBackButton`, `WordAccuracyCard+VocabStats`를 `DesignSystem/Components/`로 옮긴다.
+  - `Feature/Common`의 `View+OnSceneActive`, `View+MinimalBackButton`, `WordAccuracyCard+VocabStats`, `EnvironmentValues+ScreenPixelSize`를 `DesignSystem/Components/`로, `PartOfSpeech+Title`을 `DesignSystem/Tokens/`로 옮긴다.
 - 부수 효과
   - `PetSpriteView`와 `WeatherSpriteView`의 `body` 안 로그를 `body` 밖으로 옮긴다.
   - `CalendarView`와 `StudyStatsView`의 `.onReceive`를 공통 modifier 하나로 바꾼다.
