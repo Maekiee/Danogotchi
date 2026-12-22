@@ -41,7 +41,10 @@ xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination 'pl
 - PR은 구현을 마친 뒤 `/request-review`로 시작한다. 리뷰 세션 리뷰(최대 3회) → `/simplify` → `swift-simplifier` → `/verify pr` → PR 생성까지 이어진다. `develop/vX.Y.Z`를 `main`으로 보내는 PR도 같다.
 - PR 본문은 문제, 결과 동작, 검증 순서로 쓴다.
 - PR은 사람이 직접 머지한다. Claude는 머지하거나 자동 머지를 걸지 않는다.
-- 유스케이스는 저장소 접근이 있을 때만 만든다. 계산 규칙은 엔티티에 둔다.
+- 유스케이스는 저장소 접근이 있을 때만 만든다. 한 줄 전달이어도 Feature가 저장소를 직접 받지 않게 유스케이스로 감싼다. 저장소가 필요 없는 기기 기능(발음 등)은 Domain 프로토콜을 클라이언트에 바로 넘긴다.
+- 계산 규칙은 엔티티에 둔다. 엔티티의 값을 정하거나 바꾸거나 검사하는 규칙(초기 수치, 레벨업, 단어 복사, 답안 유효성)은 Domain 엔티티나 그 확장에 쓴다. 유스케이스는 읽기 → 엔티티 규칙 → 저장 순서만, 저장소 구현은 저장과 변환만 맡는다.
+- 외부 API의 코드와 필드 모양(날씨 코드, 아이콘 코드)은 `Data/Remote`의 DTO에서 Domain 타입으로 바꾼다. Domain에는 앱이 쓰는 값만 둔다.
+- 저장소 프로토콜에는 앱 코드가 부르는 메서드만 선언한다. 테스트 준비에만 쓰는 메서드는 구현 타입에만 둔다.
 - 새 파일에는 최상위 타입을 하나만 둔다. 프로토콜과 기본 구현, 뷰 컨트롤러와 Delegate, `private` 타입, 테스트 더블은 함께 둘 수 있다.
 - 주석은 타입과 함수 선언 바로 위에만 개조식 한 줄로 쓴다. 속성, 조건문, `body` 안의 뷰 위에는 쓰지 않는다(SwiftLint `comment_placement`). `swiftlint:`, `MARK:`, `shortcut:` 줄은 예외다.
 - 동시성 에러는 격리(`@MainActor`·`actor`)·`Sendable`·`@concurrent`로 고친다. `@unchecked Sendable` 같은 탈출구를 쓰거나 언어 모드를 낮추지 않는다.
@@ -50,7 +53,9 @@ xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination 'pl
 
 ## 주의할 점
 
-- SwiftLint가 잡지 못하는 의존 방향도 지킨다: `Domain`은 `Util`을, `Core`와 `Util`은 `Domain`을, `DesignSystem`은 `Feature`를 쓰지 않는다.
+- 레이어가 쓸 수 있는 대상: `App`은 전부, `Feature`는 `Domain`·`DesignSystem`·`Util`, `DesignSystem`은 `Domain`·`Util`, `Data`는 `Domain`·`Core`·`Util`, `Core`는 `Util`, `Domain`과 `Util`은 없음.
+- SwiftLint가 잡지 못하는 의존 방향도 지킨다: `Core`와 `Util`은 `Domain`을, `DesignSystem`은 `Feature`를 쓰지 않는다.
+- SwiftLint의 의존 방향 규칙은 타입 이름 목록으로 검사한다. `App`, `Data`, `Core`, `Util`에 타입을 추가하면 `.swiftlint.yml`의 목록에도 넣는다.
 - Xcode 프로젝트가 폴더와 자동 동기화되므로 파일을 추가할 때 `project.pbxproj`를 고치지 않는다.
 - `Danogotchi/App/Secret/`은 Git에 없다. 새 worktree에는 기존 작업 폴더의 로컬 훅 `.git/hooks/post-checkout`이 복사해 준다. 훅이 없거나 훅보다 먼저 만든 worktree는 사람이 직접 복사해야 빌드된다. Claude는 이 폴더를 읽거나 복사하지 않는다.
 - `Secret/`의 파일을 바꾸면 GitHub secret `APP_SECRETS`도 갱신해야 CI와 배포에 반영된다.
