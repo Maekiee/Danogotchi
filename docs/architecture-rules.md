@@ -373,7 +373,6 @@ $0.transferClient.transfer = { _, _ in .mock }
 
 ### 기존 프로젝트 규칙에서 바뀌는 것
 
-- `CLAUDE.md`의 "유스케이스는 저장소 접근이 있을 때만 만든다"는 D1, U10과 충돌한다. D1, U10을 따른다.
 - `docs/test-types.md`의 "Reducer·UseCase 테스트는 실제 Repository를 인메모리 저장소에 올려 써도 Unit이다"는 D13과 충돌한다. D13을 따른다.
 
 ---
