@@ -251,7 +251,7 @@ custom_rules:
     regex: '^#Preview\b'
     message: "#Preview는 #if DEBUG 안에 둔다"
     severity: error
-  # TCA 규칙 (docs/tca-style.md) — 위반 시 빌드 실패
+  # TCA 규칙 (docs/tca-rules.md) — 위반 시 빌드 실패
   tca_action_equatable:
     included: '/Danogotchi/Feature/\w+/Reducer/'
     regex: '\benum\s+Action\s*:[^{]*\bEquatable\b'

@@ -406,5 +406,4 @@ $0.transferClient.transfer = { _, _ in .mock }
 ## 남은 결정 사항
 
 - TCA 2.0 정식 출시 후 전환 시점
-- `ComposableArchitecture2Deprecations` trait을 켤지
-- TCA 업데이트 주기와 SPM 버전 지정 방식(`Up to Next Major` 또는 `Exact`)
+- TCA 업데이트 주기

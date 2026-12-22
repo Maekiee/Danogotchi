@@ -50,7 +50,7 @@ xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination 'pl
 - 동시성 에러는 격리(`@MainActor`·`actor`)·`Sendable`·`@concurrent`로 고친다. `@unchecked Sendable` 같은 탈출구를 쓰거나 언어 모드를 낮추지 않는다.
 - 화면 문구를 추가하면 `Localizable.xcstrings`에 일본어 번역도 넣는다.
 - SwiftUI 뷰를 쓰거나 고칠 때는 `docs/swiftui-style.md`를 따른다.
-- Reducer·Client와 그 테스트를 쓰거나 고칠 때는 `docs/tca-style.md`를 따른다.
+- Reducer·Client와 그 테스트를 쓰거나 고칠 때는 `docs/tca-rules.md`를 따른다.
 
 ## 주의할 점
 
