@@ -11,6 +11,8 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 | `ObservableObject`·`@Published`·`@StateObject`·`@ObservedObject`·`@EnvironmentObject`·`WithViewStore`를 쓰지 않는다 | SwiftLint | `swiftui_legacy_observation` |
 | 조건부 `.if` modifier를 만들지 않는다 | SwiftLint | `swiftui_conditional_modifier` |
 | `ForEach`에서 인덱스(`.indices`, `\.offset`)를 id로 쓰지 않는다 | SwiftLint | `swiftui_index_identity` |
+| `foregroundColor`·`cornerRadius`·`NavigationView`처럼 컴파일러가 경고하지 않는 예전 API를 쓰지 않는다 | SwiftLint | `swiftui_legacy_modifier` |
+| `#Preview`는 `#if DEBUG` 안에 둔다 | SwiftLint | `swiftui_preview_debug_only` |
 | `@State`는 `private`으로 둔다 | SwiftLint | `private_swiftui_state` |
 | `@ViewBuilder` 대신 `@ContentBuilder`를 쓰고, 없어도 되는 빌더 속성은 지운다 | SwiftFormat | `contentBuilder`, `--prefer-content-builder true` |
 | 내용을 감싸기만 하는 `Group`을 지운다 | SwiftFormat | `redundantSwiftUIGroup` |

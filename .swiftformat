@@ -30,3 +30,7 @@
 # computed property의 속성은 윗줄, 저장 프로퍼티의 속성은 같은 줄
 --computed-var-attributes prev-line
 --stored-var-attributes same-line
+
+# TCA 규칙 (docs/tca-style.md)
+# 여러 줄짜리 case 뒤에 빈 줄을 둠
+--enable blankLineAfterSwitchCase

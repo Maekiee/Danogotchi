@@ -240,6 +240,49 @@ custom_rules:
     regex: 'ForEach\s*\([^)\n]*\.indices\b|\bid:\s*\\\.offset\b|ForEach\s*\(\s*0\s*\.\.<\s*(?!\d+\s*[,)])'
     message: "인덱스를 id로 쓰지 않는다 — 요소와 함께 움직이는 값으로 식별한다"
     severity: error
+  swiftui_legacy_modifier:
+    included: '/Danogotchi/(App|Feature|DesignSystem)/'
+    regex: '\.(foregroundColor|cornerRadius|edgesIgnoringSafeArea|accentColor|navigationBarTitle|navigationBarItems)\(|\bNavigationView\b'
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "컴파일러가 경고하지 않는 예전 API를 쓰지 않는다 — foregroundStyle·clipShape·ignoresSafeArea·tint·navigationTitle·toolbar·NavigationStack을 쓴다"
+    severity: error
+  swiftui_preview_debug_only:
+    included: '/Danogotchi/(App|Feature|DesignSystem)/'
+    regex: '^#Preview\b'
+    message: "#Preview는 #if DEBUG 안에 둔다"
+    severity: error
+  # TCA 규칙 (docs/tca-style.md) — 위반 시 빌드 실패
+  tca_action_equatable:
+    included: '/Danogotchi/Feature/\w+/Reducer/'
+    regex: '\benum\s+Action\s*:[^{]*\bEquatable\b'
+    message: "Action에 Equatable을 붙이지 않는다 — 결과는 Result로 받고 테스트는 key path로 확인한다"
+    severity: error
+  tca_delegate_conformance:
+    included: '/Danogotchi/Feature/\w+/Reducer/'
+    regex: '(?<!@CasePathable\s{1,60})\benum\s+Delegate\b|\benum\s+Delegate\s*(:(?![^{]*\bEquatable\b)[^{]*)?\{'
+    message: "Delegate는 @CasePathable enum Delegate: Equatable로 선언한다"
+    severity: error
+  tca_private_cancel_id:
+    included: '/Danogotchi/Feature/\w+/Reducer/'
+    regex: '^[ \t]*enum\s+CancelID\b'
+    message: "CancelID는 private enum으로 둔다"
+    severity: error
+  tca_run_catch:
+    included: '/Danogotchi/Feature/\w+/Reducer/'
+    regex: '\}\s*catch\s*:\s*\{'
+    message: ".run의 catch: 대신 Result { try await ... }를 Response 액션으로 보낸다"
+    severity: error
+  tca_uncontrolled_dependency:
+    included: '/Danogotchi/Feature/\w+/Reducer/'
+    regex: '\bDate(\(\)|\.now\b)|\bUUID\(\)|\bTask\.sleep\b|\.(shuffled|randomElement)\(\)|\.random\(in:(?![^)\n]*\busing:)'
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "시각·ID·지연·무작위는 @Dependency(\\.date·\\.uuid·\\.continuousClock·\\.withRandomNumberGenerator)로 받는다"
+    severity: error
+  tca_task_without_finish:
+    included: '/Danogotchi/Feature/'
+    regex: '\.task\s*\{\s*store\.send\b'
+    message: ".task는 await store.send(.task).finish()로 쓴다 — 한 번 보내는 액션은 onAppear에서 보낸다"
+    severity: error
   comment_placement:
     included: '/Danogotchi(Tests)?/.*\.swift$'
     excluded: '/DanogotchiUITests/'
