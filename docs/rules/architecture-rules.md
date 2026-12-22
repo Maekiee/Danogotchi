@@ -59,7 +59,7 @@
   - `@Reducer`, `@ObservableState`, `@Dependency`
 - **P10. Store의 State가 유일한 source of truth다**
   - 같은 값을 View의 `@State`로 복제하지 않는다.
-  - 세부 규칙은 `docs/swiftui-style.md`를 따른다.
+  - 세부 규칙은 `docs/rules/swiftui-style.md`를 따른다.
 
 ---
 
@@ -373,7 +373,7 @@ $0.transferClient.transfer = { _, _ in .mock }
 
 ### 기존 프로젝트 규칙에서 바뀌는 것
 
-- `docs/test-types.md`의 "Reducer·UseCase 테스트는 실제 Repository를 인메모리 저장소에 올려 써도 Unit이다"는 D13과 충돌한다. D13을 따른다.
+- `docs/rules/test-types.md`의 "Reducer·UseCase 테스트는 실제 Repository를 인메모리 저장소에 올려 써도 Unit이다"는 D13과 충돌한다. D13을 따른다.
 
 ---
 

@@ -3,11 +3,11 @@
 - 기준: TCA 1.27.1, Swift 6, iOS 17+, Xcode 27 (2026-12-22 확인)
   - 프로젝트는 아직 TCA 1.26.2를 쓴다. 이 규칙을 적용할 때 1.27.1로 올린다.
 - 전제: Clean Architecture + TCA, SwiftUI
-- 레이어, UseCase, Client, 테스트 더블은 `docs/architecture-rules.md`를, 뷰 작성은 `docs/swiftui-style.md`를 따른다. P·A·D·U로 시작하는 번호는 `docs/architecture-rules.md`의 규칙 번호다.
+- 레이어, UseCase, Client, 테스트 더블은 `docs/rules/architecture-rules.md`를, 뷰 작성은 `docs/rules/swiftui-style.md`를 따른다. P·A·D·U로 시작하는 번호는 `docs/rules/architecture-rules.md`의 규칙 번호다.
 - 상태 표시
   - **[필수]**: 공식 문서나 메인테이너의 근거가 있는 규칙
   - **[제안]**: 관행이나 팀 판단이 섞여 있어 합의가 필요한 규칙
-  - **[확정]**: `docs/architecture-rules.md`나 이 문서를 만들며 정한 규칙
+  - **[확정]**: `docs/rules/architecture-rules.md`나 이 문서를 만들며 정한 규칙
 
 ## 1. Reducer와 Effect
 

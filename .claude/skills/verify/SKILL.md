@@ -5,7 +5,7 @@ description: 변경을 실제로 빌드·테스트·실행해 확인하고 근�
 
 # verify
 
-변경을 실제로 실행해 확인한다. 명령은 CLAUDE.md "명령어"를 쓰고, 실행 시점은 `docs/test-types.md`의 실행 시점표를 따른다.
+변경을 실제로 실행해 확인한다. 명령은 CLAUDE.md "명령어"를 쓰고, 실행 시점은 `docs/rules/test-types.md`의 실행 시점표를 따른다.
 
 ## 범위
 

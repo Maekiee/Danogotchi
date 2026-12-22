@@ -1,6 +1,6 @@
 name: CI (main PR)
 
-# docs/test-types.md 실행 시점표 5열
+# docs/rules/test-types.md 실행 시점표 5열
 on:
   pull_request:
     branches: [main]

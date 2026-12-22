@@ -13,7 +13,7 @@ Status: approved
 - RxSwift·RxCocoa, SnapKit, Toast, IQKeyboardManager가 프로젝트에 없다.
 - `import UIKit`은 허용 목록에 적은 파일에만 남는다(설계 "남는 UIKit").
 - 사용자가 쓰는 기능의 동작은 지금과 같다. 화면 진입 기록의 이름과 시점도 같다.
-- 전후 비교 자료가 `docs/swiftui-migration.md`에 남는다.
+- 전후 비교 자료가 `docs/records/swiftui-migration.md`에 남는다.
 
 ## 사용자 시나리오와 인수 조건 (User stories & acceptance criteria)
 
@@ -118,8 +118,8 @@ Status: approved
   - `.swiftlint.yml`에서 RxSwift 위치 규칙, `UIHostingController` 서브클래스 금지 규칙, UIKit 전용 opt-in 규칙을 지운다.
   - Feature·DesignSystem에서 허용 목록 밖의 `import UIKit`을 막는 규칙을 더한다.
 - **문서:**
-  - 전후 비교 자료 `docs/swiftui-migration.md`를 쓴다.
-  - `docs/test-types.md`에 화면 객체 규칙을 한 줄 더한다.
+  - 전후 비교 자료 `docs/records/swiftui-migration.md`를 쓴다.
+  - `docs/rules/test-types.md`에 화면 객체 규칙을 한 줄 더한다.
 - **죽은 코드:** 실행되지 않는 코드는 옮기지 않는다. 예: `myBookDetailDidTapBack`, `presentationControllerDidDismiss`, 아무도 보내지 않는 `ActionType.dismiss`, 화면에 붙지 않은 라벨.
 
 ## 설계 (Design)
@@ -256,7 +256,7 @@ DanogotchiApp (@main App, @UIApplicationDelegateAdaptor(AppDelegate))
   - 이름이나 위치로 찾던 것에는 식별자를 붙여 바꾼다. 예: 내비게이션 바 첫 버튼, 제목 텍스트로 찾던 버튼
 - **식별자와 접근성 값:** 지금 붙어 있는 접근성 식별자·라벨·값은 모두 같은 문자열로 옮긴다.
 - **숨김과 없음:** 지금 숨겨서 접근성 트리에 없던 요소는 SwiftUI에서도 그리지 않는다(`if`). 예: 틀린 문제가 없을 때의 "학습 끝내기"
-- **먼저 확인할 것:** SwiftUI 요소가 XCUITest에서 어떤 종류로 보이는지 plan의 첫 단계에서 확인하고 `docs/swiftui-migration.md`에 표로 남긴다.
+- **먼저 확인할 것:** SwiftUI 요소가 XCUITest에서 어떤 종류로 보이는지 plan의 첫 단계에서 확인하고 `docs/records/swiftui-migration.md`에 표로 남긴다.
   - 예: `List`와 셀, `LazyVStack`, `Toggle`, 세그먼트 `Picker`, 빈 `TextField`의 값, `confirmationDialog`, 내비게이션 뒤로 버튼
 
 ### 단위 테스트
@@ -284,7 +284,7 @@ DanogotchiApp (@main App, @UIApplicationDelegateAdaptor(AppDelegate))
 
 ### 비교 자료
 
-`docs/swiftui-migration.md`에 `docs/swift-testing-migration.md`와 같은 형식(측정 조건, 전후 표)으로 아래를 남긴다.
+`docs/records/swiftui-migration.md`에 `docs/records/swift-testing-migration.md`와 같은 형식(측정 조건, 전후 표)으로 아래를 남긴다.
 
 | 항목 | 기준 |
 |---|---|
@@ -362,7 +362,7 @@ DanogotchiApp (@main App, @UIApplicationDelegateAdaptor(AppDelegate))
 - **린트·포맷:** SwiftLint, `swiftformat --lint`가 통과한다. 허용 목록 밖 Feature 파일에 `import UIKit`을 넣으면 SwiftLint 오류가 난다.
 - **직접 확인:** MobileBuildMCP로 A1~A19를 직접 조작해 확인하고 스크린샷을 남긴다.
 - **화면 진입 기록:** 같은 조작에서 DEBUG 로그 `screen: <이름>`의 순서가 마이그레이션 전에 남긴 기록과 같다.
-- **비교 자료:** `docs/swiftui-migration.md`에 비교 자료 표의 항목이 모두 있다.
+- **비교 자료:** `docs/records/swiftui-migration.md`에 비교 자료 표의 항목이 모두 있다.
 
 ## 우려사항 (Areas of concern)
 
@@ -413,7 +413,7 @@ DanogotchiApp (@main App, @UIApplicationDelegateAdaptor(AppDelegate))
 11. **이미 SwiftUI인 기능도 바뀐다:** 캘린더, 학습 통계, 내 사진 테마도 의존성과 화면 전환 방식이 바뀐다. 이 기능들의 기존 테스트(`TestStore`)도 같이 고쳐야 한다.
 12. **CLAUDE.md 규칙과의 충돌:**
     - CLAUDE.md는 UI 테스트 파일 수정을 막는다. 이 spec은 이 작업에 한해 예외로 둔다(사용자 결정 2026-12-14).
-    - 작업 뒤에도 CLAUDE.md 규칙은 그대로 두고, 화면 객체 규칙만 `docs/test-types.md`에 더한다.
+    - 작업 뒤에도 CLAUDE.md 규칙은 그대로 두고, 화면 객체 규칙만 `docs/rules/test-types.md`에 더한다.
 13. **바뀌는 모습:** 단어장 목록 제목, 단어 카드 블러, 세그먼트·스위치·리스트 셀처럼 SwiftUI 기본 컴포넌트로 바뀌는 부분의 모습이 조금 달라진다.
 14. **클라이언트 클로저가 UseCase를 캡처한다:**
     - 클라이언트는 `Sendable`이어야 하고(`TestDependencyKey`의 `Value: Sendable`), live 클로저는 UseCase를 캡처한다.
@@ -459,7 +459,7 @@ DanogotchiApp (@main App, @UIApplicationDelegateAdaptor(AppDelegate))
 - 기존 문제 → 확정:
   - 단어 카드 배경색은 지금처럼 둔다(사용자 결정 2026-12-14).
   - 실행되지 않는 코드는 옮기지 않는다.
-- 비교 자료 → 확정: 설계 "비교 자료" 표의 항목을 `docs/swiftui-migration.md`에 남긴다.
+- 비교 자료 → 확정: 설계 "비교 자료" 표의 항목을 `docs/records/swiftui-migration.md`에 남긴다.
 - (추가 결정) LaunchScreen 배경색 → 확정: `backgroundColor` 에셋이다. 모든 화면의 기본 배경색이라, 나중에 스플래시를 넣어도 화면이 끊기지 않는다.
 
 ## 승인 (Sign-off)

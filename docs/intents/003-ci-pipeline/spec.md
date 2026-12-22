@@ -4,7 +4,7 @@ Status: approved
 
 ## 목표 (Objective)
 
-PR을 올리고 배포하는 개발자를 위한 작업이다. CI가 `docs/test-types.md` 실행 시점표의 3·5·6열과 태그 CD 칸대로 돌게 하고, 단계마다 설정 파일을 나눈다. 성공하면 단계별 워크플로 파일 하나만 읽어도 그 단계에서 무엇이 도는지 알 수 있다. 또 태그 커밋의 CI가 통과하지 않으면 TestFlight에 배포되지 않는다.
+PR을 올리고 배포하는 개발자를 위한 작업이다. CI가 `docs/rules/test-types.md` 실행 시점표의 3·5·6열과 태그 CD 칸대로 돌게 하고, 단계마다 설정 파일을 나눈다. 성공하면 단계별 워크플로 파일 하나만 읽어도 그 단계에서 무엇이 도는지 알 수 있다. 또 태그 커밋의 CI가 통과하지 않으면 TestFlight에 배포되지 않는다.
 
 ## 사용자 시나리오와 인수 조건 (User stories & acceptance criteria)
 
@@ -89,7 +89,7 @@ PR을 올리고 배포하는 개발자를 위한 작업이다. CI가 `docs/test-
   - 배포는 취소하지 않고 순서대로 기다린다.
   - 태그 커밋이 main에 있는지 확인한다.
   - 실패한 배포의 dSYM을 보관한다.
-- R10. `docs/test-types.md` 첫 줄의 CI 파일 이름을 새 파일 이름으로 고친다.
+- R10. `docs/rules/test-types.md` 첫 줄의 CI 파일 이름을 새 파일 이름으로 고친다.
 
 ## 설계 (Design)
 
