@@ -73,6 +73,7 @@ var loadStatus: LoadStatus = .idle
 
 - 한 번 읽고 끝나는 일: `onAppear`
 - 화면이 사라지면 끊어야 하는 구독: `.task`와 `finish()`. `finish()`까지 기다려야 화면이 사라질 때 Effect도 취소된다.
+- 앱 복귀와 날짜·시간대 변경은 예외로, 공통 View modifier로 받아 Action 하나를 보낸다.
 
 ```swift
 // Bad

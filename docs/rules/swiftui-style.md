@@ -2,6 +2,13 @@
 
 SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 규칙은 표로만 적고, 도구로 검사하기 어려운 규칙은 "리뷰에서 확인하는 규칙"에 풀어 적는다. 화면 상태는 `@Reducer`의 `@ObservableState`에 두는 것을 전제로 한다.
 
+뷰와 Reducer가 맞닿는 다음 규칙은 `tca-rules.md`를 따른다.
+
+- 화면 시작 이벤트(`onAppear`, `.task`): 1-7
+- 문구를 만드는 위치(State, View): 1-10
+- 바인딩과 `@Bindable`: 2-5, 2-6
+- 드래그처럼 연속으로 들어오는 입력: 3-1
+
 ## 도구가 검사하는 규칙
 
 | 규칙 | 도구 | 설정 |
@@ -11,7 +18,7 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 | `ObservableObject`·`@Published`·`@StateObject`·`@ObservedObject`·`@EnvironmentObject`·`WithViewStore`를 쓰지 않는다 | SwiftLint | `swiftui_legacy_observation` |
 | 조건부 `.if` modifier를 만들지 않는다 | SwiftLint | `swiftui_conditional_modifier` |
 | `ForEach`에서 인덱스(`.indices`, `\.offset`)를 id로 쓰지 않는다 | SwiftLint | `swiftui_index_identity` |
-| `foregroundColor`·`cornerRadius`·`NavigationView`처럼 컴파일러가 경고하지 않는 예전 API를 쓰지 않는다 | SwiftLint | `swiftui_legacy_modifier` |
+| `foregroundColor`·`cornerRadius`·`NavigationView`·`Text + Text`처럼 컴파일러가 경고하지 않는 예전 API를 쓰지 않는다 | SwiftLint | `swiftui_legacy_modifier` |
 | `#Preview`는 `#if DEBUG` 안에 둔다 | SwiftLint | `swiftui_preview_debug_only` |
 | `@State`는 `private`으로 둔다 | SwiftLint | `private_swiftui_state` |
 | `@ViewBuilder` 대신 `@ContentBuilder`를 쓰고, 없어도 되는 빌더 속성은 지운다 | SwiftFormat | `contentBuilder`, `--prefer-content-builder true` |
@@ -38,18 +45,18 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 ### 뷰 분리
 
 - body가 길다는 이유만으로 컴포넌트를 나누지 않는다.
-- 한 화면 안에서 같은 UI가 두 번 이상 나오면 그 Feature만 쓰는 컴포넌트로 나눈다.
-- 두 개 이상의 화면이 같은 UI를 쓰면 공통 컴포넌트로 나눈다. 공통 컴포넌트는 여러 화면에서 쓸 수 있게 만든다.
-- 의존하는 값이 다르면 크기와 상관없이 나눈다.
+- 한 화면에서만 반복되는 UI는 그 Feature의 `Components/`에 둔다.
+- 두 개 이상의 화면이 쓰는 UI는 `DesignSystem/Components/`에 공통 컴포넌트로 둔다. 여러 화면이 쓰는 `ViewModifier`와 `extension View`도 같다.
+- 입력 글자, 진행률, 재생 상태처럼 자주 바뀌는 값을 읽는 부분은 크기와 상관없이 나눈다. 가끔 바뀌는 값은 한 body에서 함께 읽어도 된다.
 - `init`에서는 입력을 저장 프로퍼티에 복사하는 일만 한다. 디코딩, 파일 접근, 날짜 포맷, 큰 할당을 넣지 않는다.
-- 한 화면만 쓰는 컴포넌트는 그 Feature의 `Components/`에 struct마다 파일 하나로 둔다. 그 파일 안에서만 쓰는 보조 타입(라벨 모양, `ButtonStyle`, `ViewModifier`)은 같은 파일의 `private` 타입으로 둔다.
+- 컴포넌트는 struct마다 파일 하나로 둔다. 그 파일 안에서만 쓰는 보조 타입(라벨 모양, `ButtonStyle`, `ViewModifier`)은 같은 파일의 `private` 타입으로 둔다.
 - 한 body 안에서만 두세 번 쓰는 조각은 그 body의 지역 `let`으로 둘 수 있다.
 
 ### 데이터 전달
 
 - 같은 Feature 안의 섹션 struct는 `store`를 받아 필요한 필드를 직접 읽는다. 부모가 `store.x`를 읽어 넘기면 부모 body도 `x`에 의존한다.
 - 부모가 옵셔널을 풀어 분기하느라 이미 읽은 값은 `store`와 함께 넘겨도 된다.
-- 재사용 컴포넌트(`DesignSystem`, 여러 화면이 쓰는 `Components`)는 `store`가 아니라 값을 받는다.
+- 공통 컴포넌트(`DesignSystem/Components/`)는 `store`가 아니라 값을 받는다.
 - 값 타입 입력은 엔티티 전체가 아니라 뷰가 실제로 쓰는 필드만 받는다.
 - 이미지·`Data` 같은 큰 값은 뷰 입력으로 여러 단계 넘기지 않는다. reducer가 그 값을 쓰면 State에, 그리기만 하면 그리는 뷰의 `@State`에 둔다.
 - row에는 요소를 직접 넘긴다. row가 인덱스로 컬렉션을 다시 조회하지 않는다.
@@ -65,6 +72,13 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 - `scenePhase`처럼 렌더링에는 쓰지 않고 `onChange`에서만 읽는 환경 값은, body가 무거운 뷰라면 `ViewModifier`로 빼낸다.
 - 뷰는 의존성을 주입받지 않는다. reducer가 `@Dependency`로 Feature의 `*Client`를 받는다.
 
+### 부수 효과
+
+- `body` 안에서 로그를 남기거나 값을 바꾸지 않는다. `body`는 몇 번 불릴지 정해져 있지 않다.
+- 화면이 나타났다는 로그 한 줄은 `onAppear`나 `onChange`에서 `CrashReporter`로 바로 남길 수 있다. 로그만을 위한 Action은 만들지 않는다.
+- 앱 복귀와 날짜·시간대 변경은 공통 modifier로 받아 Action 하나를 보낸다. 화면마다 `.onReceive`를 쓰지 않는다.
+- 그리기만 하는 이미지는 `.task(id:)`로 읽고, `@State`에 넣기 전에 `Task.isCancelled`를 확인한다.
+
 ### Group
 
 - 뷰 하나만 감싼 `Group`을 쓰지 않는다. SwiftFormat이 지우지 못하는 경우(modifier가 붙은 경우)는 리뷰에서 확인한다.
@@ -75,6 +89,38 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 - 조건에 따라 modifier를 붙였다 떼지 않는다. modifier 인자에 삼항 연산자를 쓴다.
 - 여러 곳에서 반복되는 modifier 묶음은 커스텀 `ViewModifier`로 만든다.
 - 컨트롤을 감싼 커스텀 뷰 대신 `ButtonStyle` 같은 Style 프로토콜을 쓴다.
+- `#available` 분기는 `ViewModifier`나 `extension View` 안에 둔다. 화면 body에 쓰지 않는다.
+
+### 색, 글꼴, 크기
+
+- 색은 `AppColor`만 쓴다. `Color.black`, `.white`, `Color.primary` 같은 시스템 색을 직접 쓰지 않는다.
+- `AppColor.black`과 `AppColor.white`는 다크 모드에서도 바뀌지 않는 배경(파스텔 카드, 사진) 위에서만 쓴다. 그 밖에는 `textPrimary` 같은 의미 토큰을 쓴다.
+- 글자에는 `AppFont`만 쓴다. SF Symbol에는 `.font(.system(size:))`와 `.font(.title3)` 같은 시스템 글꼴을 쓸 수 있다.
+- 여백, 간격, 모서리에는 `AppSpacing`과 `AppRadius`를 쓴다. 토큰에 없는 값을 두 파일 이상에서 쓰면 토큰을 추가하고, 한 파일에서만 쓰면 숫자로 둔다.
+- `frame`의 크기는 숫자로 쓸 수 있다.
+
+### 문구
+
+- 컴포넌트는 문구를 `String`으로 받는다. `LocalizedStringKey`로 받지 않는다.
+- 고정된 문구를 넘길 때는 `String(localized:)`를 쓴다. 빠뜨려도 컴파일되고 번역만 되지 않으므로 리뷰에서 확인한다.
+- 모양이 다른 글자를 나란히 놓을 때는 `HStack(alignment: .firstTextBaseline, spacing: 0)`을 쓴다.
+
+### 접근성
+
+- 아이콘만 보이는 버튼에는 이름을 준다. `Button("닫기", systemImage: "xmark")`나 `Label`처럼 제목이 있는 형태를 먼저 쓰고, 그럴 수 없으면 `accessibilityLabel`을 붙인다.
+- 누를 수 있는 영역은 가로와 세로 모두 44 이상으로 둔다. 그림이 작으면 그림은 그대로 두고 영역만 넓힌다.
+- 토스트처럼 저절로 사라지는 문구는 `AccessibilityNotification.Announcement`로도 알린다.
+- `accessibilityIdentifier`는 `화면.요소` 형식으로 짓는다. 예: `addVocab.word`
+
+### 애니메이션
+
+- 위치나 크기가 움직이는 애니메이션과 반복 재생은 `accessibilityReduceMotion`이 켜져 있으면 멈춘다. 반복 재생은 첫 장면만 보여 준다.
+- 투명도만 바뀌는 전환은 설정과 상관없이 둔다.
+
+### Preview
+
+- 화면과 `DesignSystem/Components/`의 뷰에는 `#Preview`를 둔다. Preview만 모은 파일에 두어도 된다.
+- 다른 화면을 담기만 하는 뷰(`*FlowView`, `AppView`, `MainView`)와 Feature의 `Components/`에는 두지 않아도 된다.
 
 ### 리스트
 
@@ -84,3 +130,27 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 ### 선언 형식
 
 - `@State`, `@Environment`, `@Binding`은 한데 모으고 종류별로 묶는다.
+
+## 규칙에 맞춰 고칠 기존 코드
+
+- 뷰 분리
+  - `CalendarHeading`·`StudyStatsHeading`, `CalendarSelection`·`StudyStatsSelection`을 하나씩으로 합쳐 `DesignSystem/Components/`로 옮긴다.
+  - `Feature/Common`의 `View+OnSceneActive`, `View+MinimalBackButton`, `WordAccuracyCard+VocabStats`를 `DesignSystem/Components/`로 옮긴다.
+- 부수 효과
+  - `PetSpriteView`와 `WeatherSpriteView`의 `body` 안 로그를 `body` 밖으로 옮긴다.
+  - `CalendarView`와 `StudyStatsView`의 `.onReceive`를 공통 modifier 하나로 바꾼다.
+- 색, 글꼴, 크기
+  - 여러 파일이 쓰는 값으로 `space6`, `space18`, `radius30`을 추가하고 숫자를 바꾼다. 토큰이 이미 있는 2와 20도 바꾼다.
+  - 직접 쓴 `.white`, `.black`, `Color.black`, `Color.primary`를 `AppColor`로 바꾼다.
+  - `AppColor`의 "컴포넌트는 이 레이어만 사용" 주석을 이 규칙에 맞춘다.
+- 문구
+  - `StudyStatsChartSection`, `StudyStatsSummary`, `WordAccuracyCard`, `WordAccuracyCard+VocabStats`가 `String`을 받게 한다.
+  - `CalendarWordCard`의 `Text + Text`를 `HStack`으로 바꾼다.
+- 접근성
+  - 이름이 없는 버튼 6개에 이름을 준다: `ExploreVocabView`의 원형 버튼 4개, `VocabBookDetailView`의 추가, `VocabBookDetailCard`의 더보기
+  - 누를 수 있는 영역을 44로 넓힌다: `VocabBookDetailCard`의 더보기와 저장, `CardBlurView`의 저장과 발음, `VocabTopicCard`의 화살표
+  - `ToastModifier`가 문구를 음성으로도 알리게 한다.
+- 애니메이션: `SpriteSheetView`와 `CustomProgressView`가 동작 줄이기 설정을 따르게 한다.
+- Preview
+  - 화면: `CalendarWordDetailView`, `ExploreVocabView`, `StudyStatsWordListView`에 추가한다.
+  - 공통 컴포넌트: `AdaptiveStack`, `SectionContainer`, `SpriteSheetView`, `WordAccuracyCard`에 추가한다.

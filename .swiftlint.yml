@@ -242,9 +242,9 @@ custom_rules:
     severity: error
   swiftui_legacy_modifier:
     included: '/Danogotchi/(App|Feature|DesignSystem)/'
-    regex: '\.(foregroundColor|cornerRadius|edgesIgnoringSafeArea|accentColor|navigationBarTitle|navigationBarItems)\(|\bNavigationView\b'
+    regex: '\.(foregroundColor|cornerRadius|edgesIgnoringSafeArea|accentColor|navigationBarTitle|navigationBarItems)\(|\bNavigationView\b|\+\s*Text\('
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
-    message: "컴파일러가 경고하지 않는 예전 API를 쓰지 않는다 — foregroundStyle·clipShape·ignoresSafeArea·tint·navigationTitle·toolbar·NavigationStack을 쓴다"
+    message: "컴파일러가 경고하지 않는 예전 API를 쓰지 않는다 — foregroundStyle·clipShape·ignoresSafeArea·tint·navigationTitle·toolbar·NavigationStack을 쓰고, Text + Text는 HStack으로 바꾼다"
     severity: error
   swiftui_preview_debug_only:
     included: '/Danogotchi/(App|Feature|DesignSystem)/'
