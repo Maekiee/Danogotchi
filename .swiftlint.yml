@@ -145,7 +145,7 @@ custom_rules:
     severity: error
   data_types_outside_data:
     included: '/Danogotchi/(Feature|DesignSystem|Domain|Core|Util|Testing)/'
-    regex: '\b(Default\w+Repository|Firestore\w+Repository|\w+DTO|\w+ApiRouter|APIConfig|[A-Z]\w*Entity|CoreDataPreparer|DatabaseSeeder|StudyStatsMigration|DatabasePreparationError|DefaultAnalyticsTracker|SystemSpeechSynthesizer|LocalNotificationScheduler|DeviceLocationProvider|ThemeImageRenderer)\b'
+    regex: '\b(Default\w+Repository|\w+DTO|\w+ApiRouter|APIConfig|[A-Z]\w*Entity|DefaultDatabasePreparer|DatabaseSeeder|StudyStatsMigration|DatabasePreparationError|DefaultAnalyticsTracker|DefaultSpeechSynthesizer|DefaultLocalNotificationScheduler|DefaultLocationProvider|ThemeImageRenderer)\b'
     match_kinds: [identifier, typeidentifier]
     message: "Data 구현 타입은 Data·App에서만 — 프로토콜로 주입한다. *Entity는 Core Data 타입에만 쓰는 이름이다"
     severity: error
@@ -175,7 +175,7 @@ custom_rules:
     severity: error
   app_types_outside_app:
     included: '/Danogotchi/(Feature|DesignSystem|Domain|Data|Core|Util|Testing)/'
-    regex: '\b(AppDIContainer|AppDependencies|AppDelegate|AppRootView|(Default)?AppEnvProvider|ScreenSize|ScreenSizeReader|CrashReportPolicy|CrashContext|WindowAppearanceApplier|SceneLifecycleLogger|UITestingSupport)\b'
+    regex: '\b(AppDIContainer|AppDependencies|AppDelegate|AppRootView|DefaultAppEnvProvider|ScreenSize|ScreenSizeReader|CrashReportPolicy|CrashContext|DefaultAppearanceApplier|SceneLifecycleLogger|UITestingSupport)\b'
     match_kinds: [identifier, typeidentifier]
     message: "App 타입은 App에서만 쓴다 — 다른 레이어가 필요하면 Domain 프로토콜로 옮긴다"
     severity: error

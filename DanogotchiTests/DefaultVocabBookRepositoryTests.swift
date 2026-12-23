@@ -24,4 +24,21 @@ final class DefaultVocabBookRepositoryTests {
 
         #expect(travel.title == "Travel")
     }
+
+    @Test func activeStateTogglesIndependentlyAndPublishesChange() async throws {
+        let books = DefaultVocabBookRepository(context: makeInMemoryContext())
+        let travel = try books.createBook(title: "travel", bookType: .travel, level: .a1)
+        let emotion = try books.createBook(title: "emotion", bookType: .emotion, level: .a1)
+        var changes = books.activeBookChanged.makeAsyncIterator()
+
+        try books.setActive(id: travel.id, isActive: true)
+        let received: Void? = await changes.next()
+        #expect(received != nil)
+
+        try books.setActive(id: emotion.id, isActive: true)
+        #expect(try books.readActiveBooks().map(\.id) == [travel.id, emotion.id])
+
+        try books.setActive(id: travel.id, isActive: false)
+        #expect(try books.readActiveBooks().map(\.id) == [emotion.id])
+    }
 }

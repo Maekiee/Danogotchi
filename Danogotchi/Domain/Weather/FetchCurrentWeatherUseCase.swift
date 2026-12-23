@@ -2,22 +2,15 @@ import Foundation
 
 @MainActor
 protocol FetchCurrentWeatherUseCase: Sendable {
-    func getWeather() async throws -> CurrentWeather
+    /// 현재 위치의 날씨 조회
+    func execute() async throws -> CurrentWeather
 }
 
-final class DefaultFetchCurrentWeatherUseCase: FetchCurrentWeatherUseCase {
-    private let locationProvider: LocationProviding
-    private let weatherRepository: WeatherRepository
-    
-    init(
-        locationProvider: LocationProviding,
-        weatherRepository: WeatherRepository
-    ) {
-        self.locationProvider = locationProvider
-        self.weatherRepository = weatherRepository
-    }
-    
-    func getWeather() async throws -> CurrentWeather {
+struct DefaultFetchCurrentWeatherUseCase: FetchCurrentWeatherUseCase {
+    let locationProvider: LocationProviding
+    let weatherRepository: WeatherRepository
+
+    func execute() async throws -> CurrentWeather {
         let coordinate = try await locationProvider.currentCoordinate()
         return try await weatherRepository.fetchCurrentWeather(
             lat: coordinate.latitude,

@@ -6,20 +6,10 @@ protocol SetActiveBookUseCase: Sendable {
     func execute(key: VocabBookKey, isActive: Bool, loaded: [Vocab]) async throws
 }
 
-final class DefaultSetActiveBookUseCase: SetActiveBookUseCase {
-    private let vocabBookRepository: VocabBookRepository
-    private let remoteVocabBookRepository: RemoteVocabBookRepository
-    private let analytics: AnalyticsTracking
-
-    init(
-        vocabBookRepository: VocabBookRepository,
-        remoteVocabBookRepository: RemoteVocabBookRepository,
-        analytics: AnalyticsTracking
-    ) {
-        self.vocabBookRepository = vocabBookRepository
-        self.remoteVocabBookRepository = remoteVocabBookRepository
-        self.analytics = analytics
-    }
+struct DefaultSetActiveBookUseCase: SetActiveBookUseCase {
+    let vocabBookRepository: VocabBookRepository
+    let remoteVocabBookRepository: RemoteVocabBookRepository
+    let analytics: AnalyticsTracking
 
     func execute(key: VocabBookKey, isActive: Bool, loaded: [Vocab]) async throws {
         if let book = try vocabBookRepository.readBookSummary(key: key) {

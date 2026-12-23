@@ -30,13 +30,8 @@ struct ExploreVocabView: View {
                 .animation(.easeInOut(duration: 0.3), value: themeImage)
             WordCardPager(items: store.items, id: \.word.id) { item in
                 CardBlurView(
-                    title: item.cardTitle,
-                    subtitle: item.cardSubtitle,
-                    learningCount: item.learningCount,
-                    progress: item.accuracy,
+                    item: item,
                     isSpeaking: store.speakingText == item.cardTitle,
-                    isSaved: item.isSaved,
-                    showsSaveButton: item.word.isSaveable,
                     onSpeakerTap: { store.send(.speakButtonTapped(item.cardTitle)) },
                     onSaveTap: { store.send(.saveButtonTapped(item)) }
                 )
@@ -46,20 +41,28 @@ struct ExploreVocabView: View {
             .accessibilityHidden(isCovered)
             VStack {
                 HStack {
-                    CircularIconButton(systemName: "gearshape") { store.send(.menuButtonTapped(.setting)) }
-                        .accessibilityIdentifier("explore.setting")
+                    CircularIconButton(String(localized: "설정"), systemName: "gearshape") {
+                        store.send(.menuButtonTapped(.setting))
+                    }
+                    .accessibilityIdentifier("explore.setting")
                     Spacer()
-                    CircularIconButton(systemName: "calendar") { store.send(.menuButtonTapped(.calendar)) }
-                        .accessibilityIdentifier("explore.studyStats")
+                    CircularIconButton(String(localized: "캘린더"), systemName: "calendar") {
+                        store.send(.menuButtonTapped(.calendar))
+                    }
+                    .accessibilityIdentifier("explore.studyStats")
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { topBarBottom = $0 }
                 Spacer()
                 HStack {
-                    CircularIconButton(systemName: "square.grid.2x2") { store.send(.menuButtonTapped(.library)) }
-                        .accessibilityIdentifier("explore.library")
+                    CircularIconButton(String(localized: "단어장"), systemName: "square.grid.2x2") {
+                        store.send(.menuButtonTapped(.library))
+                    }
+                    .accessibilityIdentifier("explore.library")
                     Spacer()
-                    CircularIconButton(assetNamed: "pet-icon") { store.send(.menuButtonTapped(.pet)) }
-                        .accessibilityIdentifier("explore.pet")
+                    CircularIconButton(String(localized: "펫"), assetNamed: "pet-icon") {
+                        store.send(.menuButtonTapped(.pet))
+                    }
+                    .accessibilityIdentifier("explore.pet")
                 }
                 .overlay {
                     Button {
@@ -98,7 +101,7 @@ struct ExploreVocabView: View {
         .onAppear { store.send(.refresh) }
         .task { await store.send(.task).finish() }
         .task(id: store.themeImageFileURL) { await loadThemeImage() }
-        .alert($store.scope(state: \.alert, action: \.alert))
+        .alert($store.scope(\.$alert, action: \.alert))
     }
 
     /// 메인 스레드 밖에서 디코드한 뒤 교차 전환으로 바꾼다
@@ -116,3 +119,18 @@ struct ExploreVocabView: View {
         ImageDecoder.decode(fileURL: fileURL, maxPixelSize: maxPixelSize)
     }
 }
+
+#if DEBUG
+    #Preview("ExploreVocabView") {
+        ExploreVocabView(store: Store(initialState: ExploreVocabFeature.State()) {
+            ExploreVocabFeature()
+        } withDependencies: {
+            $0.exploreVocabClient.fetchActive = {
+                [
+                    LearningVocab(word: .mock(bookType: .travel), learningCount: 12, accuracy: 0.65),
+                    LearningVocab(word: .mock(word: "banana", meaning: "바나나"), learningCount: 3, accuracy: 0.2)
+                ]
+            }
+        }, isCovered: false)
+    }
+#endif

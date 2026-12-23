@@ -6,16 +6,10 @@ protocol RevivePetUseCase: Sendable {
     func execute() throws -> PetActionResult?
 }
 
-final class DefaultRevivePetUseCase: RevivePetUseCase {
-    private let petRepository: PetRepository
-    private let analytics: AnalyticsTracking
-    private let now: () -> Date
-
-    init(petRepository: PetRepository, analytics: AnalyticsTracking, now: @escaping () -> Date = Date.init) {
-        self.petRepository = petRepository
-        self.analytics = analytics
-        self.now = now
-    }
+struct DefaultRevivePetUseCase: RevivePetUseCase {
+    let petRepository: PetRepository
+    let analytics: AnalyticsTracking
+    let now: @Sendable () -> Date
 
     /// 복구와 페널티를 한 번에 저장
     func execute() throws -> PetActionResult? {
@@ -27,6 +21,7 @@ final class DefaultRevivePetUseCase: RevivePetUseCase {
         case let .success(updated):
             settled = updated
             rejection = nil
+
         case let .alive(updated):
             settled = updated
             rejection = .alive
@@ -37,6 +32,6 @@ final class DefaultRevivePetUseCase: RevivePetUseCase {
             analytics.track(.petRevived)
         }
 
-        return PetActionResult(info: PetDisplayInfo(pet: settled), rejection: rejection)
+        return PetActionResult(info: PetStatus(pet: settled), rejection: rejection)
     }
 }

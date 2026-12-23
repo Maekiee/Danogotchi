@@ -68,7 +68,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             UITestingSupport.seedThemeSelectedIfRequested(container: container)
             UITestingSupport.seedSolidThemeIfRequested(container: container)
         #endif
-        container.makeAppearanceModeUseCase().applySaved()
+        container.makeApplySavedAppearanceModeUseCase().execute()
     }
 }
 

@@ -33,6 +33,13 @@ final class VocabStatsTests {
         #expect(words(list, .highAccuracy) == ["b", "a"])
     }
 
+    @Test func accuracyPercentRoundsAndIsZeroWithoutAnswers() {
+        #expect(LearningStats(correct: 0, total: 0).accuracyPercent == 0)
+        #expect(LearningStats(correct: 1, total: 3).accuracyPercent == 33)
+        #expect(LearningStats(correct: 2, total: 3).accuracyPercent == 67)
+        #expect(LearningStats(correct: 3, total: 3).accuracyPercent == 100)
+    }
+
     @Test func accuracyComparesDisplayedRoundedPercent() {
         let list = [stats("a", correct: 1, total: 3), stats("b", correct: 167, total: 500)]
         #expect(words(list, .lowAccuracy) == ["b", "a"])

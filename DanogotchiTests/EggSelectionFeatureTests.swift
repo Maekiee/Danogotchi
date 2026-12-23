@@ -23,6 +23,7 @@ final class EggSelectionFeatureTests {
         await store.send(.nextButtonTapped)
         #expect(!store.state.eggs.contains { $0.isSelected })
         #expect(!store.state.isNextEnabled)
+        await store.finish()
     }
 
     @Test func selectingEggMarksOnlyThatSlotAndEnablesNext() async throws {
@@ -33,6 +34,7 @@ final class EggSelectionFeatureTests {
         }
         #expect(store.state.eggs.filter(\.isSelected).map(\.petType) == [.sprout])
         #expect(store.state.isNextEnabled)
+        await store.finish()
     }
 
     @Test func nextEmitsSelectedTypeOnlyAfterSelection() async throws {
@@ -43,5 +45,6 @@ final class EggSelectionFeatureTests {
         }
         await store.send(.nextButtonTapped)
         await store.receive(\.delegate.selected, .sprout)
+        await store.finish()
     }
 }

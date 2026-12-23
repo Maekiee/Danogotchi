@@ -9,7 +9,7 @@ struct StudyStatsView: View {
             LazyVStack(alignment: .leading, spacing: AppSpacing.space16) {
                 if let stats = store.stats, stats.totalAnswers > 0 {
                     VStack(alignment: .trailing, spacing: AppSpacing.space8) {
-                        Button { store.send(.wordsTapped) } label: {
+                        Button { store.send(.wordsButtonTapped) } label: {
                             Text("더보기 >")
                                 .font(AppFont.label)
                                 .foregroundStyle(AppColor.textSecondary)
@@ -24,11 +24,12 @@ struct StudyStatsView: View {
                                 vertical: VStackLayout(alignment: .leading, spacing: AppSpacing.space20)
                             ) {
                                 StudyStatsSummary(
-                                    title: "누적 학습 단어", value: String(localized: "\(stats.words.count)개")
+                                    title: String(localized: "누적 학습 단어"),
+                                    value: String(localized: "\(stats.words.count)개")
                                 )
                                 StudyStatsSummary(
-                                    title: "총 정답률",
-                                    value: StudyStatsStyle.percent(stats.totalCorrect, stats.totalAnswers)
+                                    title: String(localized: "총 정답률"),
+                                    value: "\(stats.accuracyPercent)%"
                                 )
                             }
                         }
@@ -45,34 +46,28 @@ struct StudyStatsView: View {
                                 .accessibilityHidden(true)
                         }
                     }.frame(maxWidth: .infinity)
+
                 case .failed:
-                    SectionContainer {
-                        Image(systemName: "exclamationmark.circle").font(.largeTitle)
-                        StudyStatsHeading(
-                            title: String(localized: "기록을 불러오지 못했어요"),
-                            subtitle: String(localized: "잠시 후 다시 시도해 주세요. 저장된 학습 기록은 그대로 남아 있어요.")
-                        )
-                        Button("다시 시도") { store.send(.refresh) }
-                            .buttonStyle(.borderedProminent).tint(AppColor.primary)
-                            .frame(minHeight: 44)
-                    }
+                    LoadFailureCard { store.send(.refresh) }
+
                 case .idle, .loading:
                     if let stats = store.stats {
                         if stats.totalAnswers == 0 {
                             SectionContainer {
                                 Image(systemName: "book.closed").font(.largeTitle).foregroundStyle(AppColor.primary)
-                                StudyStatsHeading(
+                                    .accessibilityHidden(true)
+                                SectionHeading(
                                     title: String(localized: "첫 학습을 기다리고 있어요"),
                                     subtitle: String(localized: "퀴즈에서 답변을 저장하면 학습량과 정답률을 확인할 수 있어요.")
                                 )
                             }
                         } else {
-                            StudyStatsChartSection(title: "주제별 학습 비중") {
+                            StudyStatsChartSection(title: String(localized: "주제별 학습 비중")) {
                                 StudyStatsDonutChart(categories: stats.topics, kind: .topic, selected: store.selectedTopic) {
                                     store.send(.topicSelected($0))
                                 }
                             }
-                            StudyStatsChartSection(title: "학습 단어의 품사") {
+                            StudyStatsChartSection(title: String(localized: "학습 단어의 품사")) {
                                 StudyStatsDonutChart(categories: stats.parts, kind: .partOfSpeech, selected: store.selectedPart) {
                                     store.send(.partSelected($0))
                                 }
@@ -93,14 +88,7 @@ struct StudyStatsView: View {
                 Button("학습 통계 닫기", systemImage: "xmark") { store.send(.closeButtonTapped) }
             }
         }
-        .task { store.send(.appeared) }
-        .onSceneActive { store.send(.refresh) }
-        .onReceive(
-            NotificationCenter.default.publisher(for: .NSCalendarDayChanged)
-                .merge(with: NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange))
-                .receive(on: DispatchQueue.main)
-        ) { _ in
-            store.send(.refresh)
-        }
+        .onAppear { store.send(.appeared) }
+        .onDateChange { store.send(.refresh) }
     }
 }

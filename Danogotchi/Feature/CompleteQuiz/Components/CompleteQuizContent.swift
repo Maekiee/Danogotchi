@@ -13,12 +13,8 @@ struct CompleteQuizContent: View {
                 .accessibilityIdentifier("completeQuiz.title")
                 .padding(.top, AppSpacing.space32)
 
-            QuizResultCard(
-                scoreText: store.scoreText, summaryText: store.summaryText,
-                correctText: store.correctCountText, incorrectText: store.incorrectCountText,
-                experienceText: store.experienceText
-            )
-            .padding(.top, AppSpacing.space32)
+            QuizResultCard(store: store)
+                .padding(.top, AppSpacing.space32)
 
             Spacer(minLength: AppSpacing.space32)
 

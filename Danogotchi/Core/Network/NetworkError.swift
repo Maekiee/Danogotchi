@@ -51,16 +51,20 @@ extension NetworkError: CustomNSError {
         switch self {
         case let .transport(error):
             return [CrashReporter.InfoKey.urlErrorCode: error.code.rawValue, NSUnderlyingErrorKey: error]
+
         case let .serviceUnavailable(statusCode):
             return [CrashReporter.InfoKey.httpStatus: statusCode]
+
         case let .decoding(error):
             let (kind, path) = Self.describe(error)
             return [
                 CrashReporter.InfoKey.decodingKind: kind,
                 CrashReporter.InfoKey.codingPath: path.map(\.stringValue).joined(separator: ".")
             ]
+
         case let .unknown(error):
             return [NSUnderlyingErrorKey: error]
+
         case .invalidURL, .unauthorized, .badRequest, .forbidden, .notFound:
             return [:]
         }

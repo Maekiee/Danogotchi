@@ -30,7 +30,7 @@ struct OnboardingPetNameView: View {
         .padding([.horizontal, .bottom], AppSpacing.space20)
         .background(AppColor.background)
         .toolbar(.hidden, for: .navigationBar)
-        .alert($store.scope(state: \.alert, action: \.alert))
+        .alert($store.scope(\.$alert, action: \.alert))
     }
 }
 

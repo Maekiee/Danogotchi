@@ -8,14 +8,14 @@ final class StudyStatsStyleTests {
     @Test func topicTitleNamesEachRecommendedBook() {
         let expected = ["travel": "여행", "business": "비즈니스", "emotion": "감정", "life": "일상"]
         for (id, title) in expected {
-            #expect(StudyStatsStyle.topicTitle(id) == String(localized: String.LocalizationValue(title)), "\(id)")
+            #expect(BookTopic.title(id) == String(localized: String.LocalizationValue(title)), "\(id)")
         }
     }
 
     /// 나의 단어장은 주제 통계에서 미분류로 묶인다
     @Test func topicTitleFallsBackToUnknownForMyBookAndUnknownValues() {
         for id in ["myBook", "unknown", "new-topic", "", nil] {
-            #expect(StudyStatsStyle.topicTitle(id) == unknown, "\(id)")
+            #expect(BookTopic.title(id) == unknown, "\(id)")
         }
     }
 

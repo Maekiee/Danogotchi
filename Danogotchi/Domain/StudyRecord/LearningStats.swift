@@ -7,6 +7,8 @@ struct LearningStats {
     var accuracy: Double {
         total > 0 ? Double(correct) / Double(total) : 0
     }
+
+    var accuracyPercent: Int { Int((accuracy * 100).rounded()) }
 }
 
 extension [LearningHistory] {

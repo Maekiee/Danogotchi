@@ -7,22 +7,14 @@ protocol AdjustPetLevelUseCase: Sendable {
 }
 
 /// dev 빌드 테스트 버튼 전용, 경험치는 유지
-final class DefaultAdjustPetLevelUseCase: AdjustPetLevelUseCase {
-    private let petRepository: PetRepository
-    private let now: () -> Date
-
-    init(petRepository: PetRepository, now: @escaping () -> Date = Date.init) {
-        self.petRepository = petRepository
-        self.now = now
-    }
+struct DefaultAdjustPetLevelUseCase: AdjustPetLevelUseCase {
+    let petRepository: PetRepository
+    let now: @Sendable () -> Date
 
     func execute(delta: Int) throws -> PetActionResult? {
-        guard var pet = try petRepository.readPet() else { return nil }
-
-        pet.state = pet.state.settled(now: now())
-        pet.level = min(max(0, pet.level + delta), Pet.maxLevel)
+        guard let pet = try petRepository.readPet()?.adjustedLevel(by: delta, now: now()) else { return nil }
         try petRepository.updatePet(pet)
 
-        return PetActionResult(info: PetDisplayInfo(pet: pet), rejection: nil)
+        return PetActionResult(info: PetStatus(pet: pet), rejection: nil)
     }
 }

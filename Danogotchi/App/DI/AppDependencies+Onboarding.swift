@@ -12,9 +12,11 @@ extension AppDependencies {
             ),
             createPetUseCase: DefaultCreatePetUseCase(
                 petRepository: petRepository,
-                analytics: analytics
+                analytics: analytics,
+                makeID: UUID.init,
+                now: Date.init
             ),
-            progressUseCase: makeOnboardingProgressUseCase(),
+            fetchOnboardingProgressUseCase: makeFetchOnboardingProgressUseCase(),
             reportError: reportError
         )
     }

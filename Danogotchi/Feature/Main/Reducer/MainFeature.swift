@@ -24,7 +24,7 @@ struct MainFeature {
     }
 
     var body: some ReducerOf<Self> {
-        Scope(state: \.explore, action: \.explore) {
+        Scope(\.explore, action: \.explore) {
             ExploreVocabFeature()
         }
         Reduce { state, action in

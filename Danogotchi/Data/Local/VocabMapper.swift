@@ -20,4 +20,16 @@ extension VocabEntity {
             originalTopic: originalTopic
         )
     }
+
+    func apply(_ vocab: Vocab) {
+        id = vocab.id
+        word = vocab.word
+        meaning = vocab.meaning
+        bookType = vocab.bookType.rawValue
+        level = vocab.level?.rawValue
+        partOfSpeech = vocab.partOfSpeech?.rawValue
+        sourceWordId = vocab.sourceWordId
+        originalTopic = vocab.originalTopic
+        createAt = vocab.createAt
+    }
 }

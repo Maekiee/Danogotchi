@@ -2,7 +2,7 @@ import SwiftUI
 
 /// SwiftUI 색 토큰 (Assets 컬러셋을 읽음)
 enum AppColor {
-    // MARK: - Palette (Assets 컬러셋과 1:1, 원시 토큰)
+    // MARK: - Palette (Assets 컬러셋과 1:1, white·black은 다크 모드에서도 바뀌지 않는 배경 위에서만)
 
     static let coral = Color(ColorResource.coral)
     static let sage = Color(ColorResource.sage)
@@ -21,7 +21,7 @@ enum AppColor {
     static let gray75 = Color(ColorResource.gray75)
     static let gray90 = Color(ColorResource.gray90)
 
-    // MARK: - Semantic (의미 토큰 — 컴포넌트는 이 레이어만 사용)
+    // MARK: - Semantic (의미 토큰, 팔레트보다 먼저 사용)
 
     static let background = Color(ColorResource.background)
     static let textPrimary = Color(ColorResource.text)

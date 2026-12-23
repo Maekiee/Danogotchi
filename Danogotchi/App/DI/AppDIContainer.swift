@@ -1,6 +1,5 @@
 import ComposableArchitecture
 import Foundation
-import OSLog
 
 /// Composition Root, 앱 스코프 인스턴스 생성과 클라이언트 live 값 설치
 @MainActor
@@ -12,7 +11,7 @@ final class AppDIContainer {
 
     init(
         databasePreparer: DatabasePreparing? = nil,
-        reportError: @escaping @Sendable (Error) -> Void = { CrashReporter.record($0) }
+        reportError: @escaping @Sendable (Error) -> Void = { CrashReporter.record(CrashReportPolicy.unwrapped($0)) }
     ) {
         let coreDataStack = CoreDataStack(
             modelName: "Model",
@@ -28,61 +27,52 @@ final class AppDIContainer {
             }
         )
         let apiClient = DefaultApiClient()
-        var remoteVocabBookRepository: RemoteVocabBookRepository = FirestoreVocabBookRepository()
+        var remoteVocabBookRepository: RemoteVocabBookRepository = DefaultRemoteVocabBookRepository()
         var searchThemeRepository: SearchThemeRepository = DefaultSearchThemeRepository(apiClient: apiClient)
-        var makeFetchCurrentWeatherUseCase: @MainActor @Sendable () -> FetchCurrentWeatherUseCase = { [apiClient] in
-            DefaultFetchCurrentWeatherUseCase(
-                locationProvider: DeviceLocationProvider(),
-                weatherRepository: DefaultWeatherRepository(apiClient: apiClient)
-            )
-        }
         #if DEBUG
             remoteVocabBookRepository = UITestingSupport.makeRemoteVocabBookRepositoryIfRequested() ?? remoteVocabBookRepository
             searchThemeRepository = UITestingSupport.makeSearchThemeRepositoryIfRequested() ?? searchThemeRepository
-            if let useCase = UITestingSupport.makeFetchCurrentWeatherUseCaseIfRequested() { makeFetchCurrentWeatherUseCase = { useCase } }
         #endif
         dependencies = AppDependencies(
             screenSize: ScreenSize(),
             coreDataStack: coreDataStack,
             apiClient: apiClient,
-            speechSynthesizer: SystemSpeechSynthesizer(),
+            speechSynthesizer: DefaultSpeechSynthesizer(),
             themeImageStorage: ImageFileStorage(directoryName: "ThemeImage"),
             userSettingsRepository: DefaultUserSettingsRepository(),
             vocabBookRepository: DefaultVocabBookRepository(context: coreDataStack.viewContext),
             petRepository: DefaultPetRepository(context: coreDataStack.viewContext),
             remoteVocabBookRepository: remoteVocabBookRepository,
             searchThemeRepository: searchThemeRepository,
-            makeFetchCurrentWeatherUseCase: makeFetchCurrentWeatherUseCase,
-            appearanceApplier: WindowAppearanceApplier(),
+            appearanceApplier: DefaultAppearanceApplier(),
             analytics: DefaultAnalyticsTracker(),
             reportError: reportError
         )
-        self.databasePreparer = databasePreparer ?? CoreDataPreparer(stack: coreDataStack)
+        self.databasePreparer = databasePreparer ?? DefaultDatabasePreparer(stack: coreDataStack)
     }
 
     /// shortcut: DB 준비 직후 한 번만 설정, 세션 중 단어 수·펫 변화 미반영, 필요 시 저장 지점에서 갱신
-    private func recordStoreContextForCrashReports() {
-        do {
-            let vocabCount = try dependencies.makeVocabRepository().countAllVocabs()
-            CrashReporter.setValue(CrashContext.vocabCountBucket(vocabCount), for: .vocabCountBucket)
-            let pet = try dependencies.petRepository.readPet()
-            CrashReporter.setValue(CrashContext.petStage(pet, now: Date()), for: .petStage)
-        } catch {
-            AppLogger.database.failure("크래시 맥락 읽기 실패", error)
-        }
+    private func recordStoreContextForCrashReports() throws {
+        let vocabCount = try dependencies.makeVocabRepository().countAllVocabs()
+        CrashReporter.setValue(CrashContext.vocabCountBucket(vocabCount), for: .vocabCountBucket)
+        let pet = try dependencies.petRepository.readPet()
+        CrashReporter.setValue(CrashContext.petStage(pet, now: Date()), for: .petStage)
     }
 
-    func makeAppearanceModeUseCase() -> AppearanceModeUseCase {
-        dependencies.makeAppearanceModeUseCase()
+    func makeApplySavedAppearanceModeUseCase() -> ApplySavedAppearanceModeUseCase {
+        DefaultApplySavedAppearanceModeUseCase(
+            userSettings: dependencies.userSettingsRepository,
+            applier: dependencies.appearanceApplier
+        )
     }
 
     func installLiveClients(into values: inout DependencyValues) {
         dependencies.installLiveClients(into: &values)
         values.appClient = .live(
-            databasePreparer: databasePreparer,
-            recordStoreContext: { [self] in recordStoreContextForCrashReports() },
-            studyReminderUseCase: dependencies.makeStudyReminderUseCase(),
-            onboardingProgressUseCase: dependencies.makeOnboardingProgressUseCase(),
+            prepareDatabaseUseCase: DefaultPrepareDatabaseUseCase(databasePreparer: databasePreparer),
+            fetchOnboardingProgressUseCase: dependencies.makeFetchOnboardingProgressUseCase(),
+            refreshStudyReminderUseCase: dependencies.makeRefreshStudyReminderUseCase(),
+            recordStoreContext: { [self] in try recordStoreContextForCrashReports() },
             reportError: dependencies.reportError
         )
     }
@@ -93,10 +83,7 @@ final class AppDIContainer {
         /// UI 테스트 전용, 여행 단어장 학습 중인 메인 화면 상태 생성
         func seedMainFlowForUITesting() throws {
             try seedThemeSelectedForUITesting()
-            _ = try DefaultCreatePetUseCase(petRepository: dependencies.petRepository, analytics: NoopAnalyticsTracker()).execute(
-                type: .sprout,
-                name: "테스트"
-            )
+            _ = try dependencies.petRepository.createPet(.newborn(id: UUID(), type: .sprout, name: "테스트", now: Date()))
         }
 
         /// UI 테스트 전용, 관심사·테마만 고른 상태 생성(펫 없음)
@@ -120,7 +107,7 @@ final class AppDIContainer {
         func seedPetLevelUpReadyForUITesting() throws {
             let repository = dependencies.petRepository
             guard let pet = try repository.readPet() else { throw CocoaError(.coderValueNotFound) }
-            _ = try repository.addExperience(Pet.requiredExperience(level: pet.level) - pet.experience)
+            try repository.addExperience(Pet.requiredExperience(level: pet.level) - pet.experience)
         }
 
         /// UI 테스트 전용, 펫 사망 상태 생성

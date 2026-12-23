@@ -5,7 +5,7 @@ struct StudyStatsWordDetailView: View {
 
     var body: some View {
         ScrollView {
-            WordAccuracyCard(word: word, countText: "정답 \(word.correct) / \(word.total)회")
+            WordAccuracyCard(word: word, countText: String(localized: "정답 \(word.correct) / \(word.total)회"))
                 .accessibilityIdentifier("studyStats.detailCard")
                 .padding(AppSpacing.space20)
         }

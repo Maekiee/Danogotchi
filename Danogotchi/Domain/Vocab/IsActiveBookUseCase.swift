@@ -6,12 +6,8 @@ protocol IsActiveBookUseCase: Sendable {
     func execute(key: VocabBookKey) throws -> Bool?
 }
 
-final class DefaultIsActiveBookUseCase: IsActiveBookUseCase {
-    private let vocabBookRepository: VocabBookRepository
-
-    init(vocabBookRepository: VocabBookRepository) {
-        self.vocabBookRepository = vocabBookRepository
-    }
+struct DefaultIsActiveBookUseCase: IsActiveBookUseCase {
+    let vocabBookRepository: VocabBookRepository
 
     func execute(key: VocabBookKey) throws -> Bool? {
         try vocabBookRepository.readBookSummary(key: key)?.isActive

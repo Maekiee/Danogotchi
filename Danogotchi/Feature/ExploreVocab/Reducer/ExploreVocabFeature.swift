@@ -14,20 +14,22 @@ struct ExploreVocabFeature {
 
     @ObservableState
     struct State: Equatable {
-        var items: [VocabDisplayInfo] = []
+        enum StartQuizStatus: Equatable { case idle, starting }
+
+        var items: [LearningVocab] = []
         var themeImageFileURL: URL?
         var speakingText: String?
-        var isStartingQuiz = false
+        var startQuizStatus = StartQuizStatus.idle
         @Presents var alert: AlertState<Never>?
     }
 
     enum Action {
         case task
         case refresh
-        case itemsResponse(Result<[VocabDisplayInfo], Error>)
+        case itemsResponse(Result<[LearningVocab], Error>)
         case themeChanged(URL?)
         case speakingTextChanged(String?)
-        case saveButtonTapped(VocabDisplayInfo)
+        case saveButtonTapped(LearningVocab)
         case saveResponse(Vocab.ID, Result<Bool, Error>)
         case speakButtonTapped(String)
         case startLearningButtonTapped
@@ -37,7 +39,7 @@ struct ExploreVocabFeature {
         case delegate(Delegate)
 
         @CasePathable
-        enum Delegate {
+        enum Delegate: Equatable {
             case menuTapped(Menu)
             case quizStarted(QuizData)
         }
@@ -100,7 +102,8 @@ struct ExploreVocabFeature {
                 state.items[index].isSaved = isSaved
                 return .none
 
-            case .saveResponse(_, .failure):
+            case let .saveResponse(_, .failure(error)):
+                client.reportError(error)
                 state.alert = .notice(TextState("저장하지 못했어요. 다시 시도해주세요."))
                 return .none
 
@@ -108,14 +111,14 @@ struct ExploreVocabFeature {
                 return .run { [client] _ in await client.speak(text) }
 
             case .startLearningButtonTapped:
-                guard !state.isStartingQuiz else { return .none }
-                state.isStartingQuiz = true
+                guard state.startQuizStatus == .idle else { return .none }
+                state.startQuizStatus = .starting
                 return .run { [client] send in
                     await send(.startQuizResponse(Result { try await client.startQuiz() }))
                 }
 
             case let .startQuizResponse(result):
-                state.isStartingQuiz = false
+                state.startQuizStatus = .idle
                 switch result {
                 case let .success(.success(quizData)):
                     return .send(.delegate(.quizStarted(quizData)))
@@ -130,7 +133,7 @@ struct ExploreVocabFeature {
                 return .none
 
             case let .menuButtonTapped(menu):
-                guard !state.isStartingQuiz else { return .none }
+                guard state.startQuizStatus == .idle else { return .none }
                 return .send(.delegate(.menuTapped(menu)))
 
             case .alert, .delegate:
@@ -141,7 +144,7 @@ struct ExploreVocabFeature {
     }
 
     /// 단어 무작위 섞기, 단어 구성이 같으면 기존 순서 유지
-    private func shuffled(_ items: [VocabDisplayInfo], keeping current: [VocabDisplayInfo]) -> [VocabDisplayInfo] {
+    private func shuffled(_ items: [LearningVocab], keeping current: [LearningVocab]) -> [LearningVocab] {
         if current.count == items.count {
             let itemsByID = Dictionary(uniqueKeysWithValues: items.map { ($0.word.id, $0) })
             let kept = current.compactMap { itemsByID[$0.word.id] }

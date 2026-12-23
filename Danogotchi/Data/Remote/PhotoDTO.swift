@@ -8,12 +8,7 @@ struct PhotoDTO: Decodable {
 }
 
 extension PhotoDTO {
-    func toEntity() -> PhotoEntity {
-        PhotoEntity(
-            id: id,
-            width: width,
-            height: height,
-            urls: urls.toEntity()
-        )
+    func toDomain() -> ThemePhoto {
+        ThemePhoto(id: id, width: width, height: height, rawURL: urls.raw, smallURL: urls.small)
     }
 }

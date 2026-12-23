@@ -5,17 +5,4 @@ enum PartOfSpeech: String, CaseIterable {
     case noun
     case adj
     case adv
-
-    var title: String {
-        switch self {
-        case .verb:
-            "Verb"
-        case .noun:
-            "Noun"
-        case .adj:
-            "Adj."
-        case .adv:
-            "Adv."
-        }
-    }
 }

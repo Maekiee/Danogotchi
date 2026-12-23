@@ -1,52 +1,46 @@
+import ConcurrencyExtras
 @testable import Danogotchi
 import Foundation
 import Testing
 
 @MainActor
 final class SelectInterestUseCaseTests {
-    @Test func downloadFailureKeepsPreviousActiveBooks() async throws {
-        let books = DefaultVocabBookRepository(context: makeInMemoryContext())
-        let remote = ControlledRemoteVocabBookRepository()
-        _ = try books.importBook(key: travelA1, vocabs: makeServerVocabs(travelA1, words: ["airport"]), isActive: true)
-        remote.vocabsError = URLError(.notConnectedToInternet)
-        let analytics = SpyAnalyticsTracker()
-        let useCase = DefaultSelectInterestUseCase(
-            setActiveBookUseCase: DefaultSetActiveBookUseCase(
-                vocabBookRepository: books,
-                remoteVocabBookRepository: remote,
-                analytics: NoopAnalyticsTracker()
-            ),
-            vocabBookRepository: books,
-            analytics: analytics
-        )
+    private let travel = VocabBookSummary(id: UUID(), key: travelA1, isActive: true)
+    private let life = VocabBookSummary(id: UUID(), key: lifeA1, isActive: false)
+    private let activeChanges = LockIsolated<[UUID: Bool]>([:])
+    private let analytics = MockAnalyticsTracking(trackHandler: { _ in })
 
-        do {
-            try await useCase.execute(topic: .life)
-            Issue.record("받기 실패를 전달해야 한다")
-        } catch {
-            #expect((error as? URLError)?.code == .notConnectedToInternet)
-        }
-        #expect(try (books.readBookSummaries().map(\.key)) == [travelA1])
-        #expect(try (books.readActiveBooks().map(\.key)) == [travelA1])
-        #expect(analytics.events.isEmpty)
+    @Test func downloadFailureKeepsPreviousActiveBooks() async {
+        let useCase = makeUseCase(books: [travel], remote: MockRemoteVocabBookRepository(
+            fetchVocabsHandler: { _ in throw URLError(.notConnectedToInternet) }
+        ))
+
+        await #expect(throws: URLError(.notConnectedToInternet)) { try await useCase.execute(topic: .life) }
+        #expect(activeChanges.value.isEmpty)
+        #expect(analytics.trackCalls.value.isEmpty)
     }
 
-    @Test func successTracksInterestSelectedOnce() async throws {
-        let books = DefaultVocabBookRepository(context: makeInMemoryContext())
-        _ = try books.importBook(key: travelA1, vocabs: makeServerVocabs(travelA1, words: ["airport"]), isActive: false)
-        let analytics = SpyAnalyticsTracker()
-        let useCase = DefaultSelectInterestUseCase(
+    @Test func successLeavesOnlySelectedBookActiveAndTracksInterestOnce() async throws {
+        try await makeUseCase(books: [travel, life]).execute(topic: .life)
+
+        #expect(activeChanges.value == [life.id: true, travel.id: false])
+        #expect(analytics.trackCalls.value == [.interestSelected(topic: .life)])
+    }
+
+    /// 앱처럼 단어장 켜기는 따로 기록하지 않음
+    private func makeUseCase(
+        books: [VocabBookSummary], remote: MockRemoteVocabBookRepository = MockRemoteVocabBookRepository()
+    ) -> DefaultSelectInterestUseCase {
+        let repository = MockVocabBookRepository(
+            setActiveHandler: { [activeChanges] id, isActive in activeChanges.withValue { $0[id] = isActive } },
+            readBookSummariesHandler: { books }
+        )
+        return DefaultSelectInterestUseCase(
             setActiveBookUseCase: DefaultSetActiveBookUseCase(
-                vocabBookRepository: books,
-                remoteVocabBookRepository: ControlledRemoteVocabBookRepository(),
-                analytics: NoopAnalyticsTracker()
+                vocabBookRepository: repository, remoteVocabBookRepository: remote, analytics: NoopAnalyticsTracker()
             ),
-            vocabBookRepository: books,
+            vocabBookRepository: repository,
             analytics: analytics
         )
-
-        try await useCase.execute(topic: .travel)
-
-        #expect(analytics.events == [.interestSelected(topic: .travel)])
     }
 }

@@ -5,14 +5,14 @@ struct VocabBookDetailView: View {
     @Bindable var store: StoreOf<VocabBookDetailFeature>
 
     var body: some View {
-        let menu = $store.scope(state: \.menu, action: \.menu)
+        let menu = $store.scope(\.$menu, action: \.menu)
         ScrollView {
             LazyVStack(spacing: AppSpacing.space16) {
                 ForEach(store.words, id: \.word.id) { item in
                     VocabBookDetailCard(
                         item: item, isMyBook: store.isMyBook,
-                        onMore: { store.send(.moreTapped(item.word)) },
-                        onSave: { store.send(.saveTapped(item.word)) }
+                        onMore: { store.send(.moreButtonTapped(item.word)) },
+                        onSave: { store.send(.saveButtonTapped(item.word)) }
                     )
                     .confirmationDialog(store.menuVocabID == item.word.id ? menu : .constant(nil))
                 }
@@ -23,7 +23,7 @@ struct VocabBookDetailView: View {
         .scrollIndicators(.hidden)
         .background(AppColor.background)
         .overlay {
-            if store.isLoadingWords {
+            if store.showsSpinner {
                 ProgressView()
                     .controlSize(.large)
                     .tint(AppColor.textPrimary)
@@ -44,6 +44,7 @@ struct VocabBookDetailView: View {
                         .foregroundStyle(AppColor.onInverse)
                         .frame(width: 48, height: 48)
                         .background(AppColor.inverse, in: Circle())
+                        .accessibilityLabel("단어 추가")
                 }
                 .accessibilityIdentifier("bookDetail.add")
                 .padding(.trailing, AppSpacing.space20)
@@ -55,14 +56,14 @@ struct VocabBookDetailView: View {
         .minimalBackButton()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(store.isActive ? "학습중" : "학습하기") { store.send(.startLearningTapped) }
-                    .disabled(store.isChangingActive)
+                Button(store.learningButtonTitle) { store.send(.startLearningButtonTapped) }
+                    .disabled(store.activeChangeStatus == .changing)
                     .accessibilityIdentifier("bookDetail.startLearning")
             }
         }
         .toast(message: store.toast) { store.send(.toastDismissed) }
         .onAppear { store.send(.appeared) }
-        .alert($store.scope(state: \.alert, action: \.alert))
+        .alert($store.scope(\.$alert, action: \.alert))
     }
 }
 
@@ -75,11 +76,7 @@ struct VocabBookDetailView: View {
                 VocabBookDetailFeature()
             } withDependencies: {
                 $0.vocabBookDetailClient.fetchWords = { _, _ in
-                    [VocabDisplayInfo(
-                        word: Vocab(id: UUID(), word: "apple", meaning: "사과", bookType: .myBook, level: nil,
-                                    partOfSpeech: .noun, sourceWordId: nil, createAt: Date()),
-                        learningCount: 3, accuracy: 0.66
-                    )]
+                    [LearningVocab(word: .mock(), learningCount: 3, accuracy: 0.66)]
                 }
                 $0.vocabBookDetailClient.isActive = { _ in true }
                 $0.vocabBookDetailClient.reportError = { _ in }

@@ -1,140 +1,98 @@
+import ConcurrencyExtras
 @testable import Danogotchi
 import Foundation
 import Testing
 
 @MainActor
 final class StartQuizUseCaseTests {
-    @Test func startWithoutActiveBookHasNoWords() async throws {
-        guard case .noWords = try await startQuiz(wordCount: nil) else {
-            Issue.record("No active book")
-            return
-        }
-    }
+    private let analytics = MockAnalyticsTracking(trackHandler: { _ in })
 
-    @Test func startWithEmptyActiveBookHasNoWords() async throws {
-        guard case .noWords = try await startQuiz(wordCount: 0) else {
-            Issue.record("Empty book")
+    @Test(arguments: [true, false])
+    func startWithoutWordsHasNoWords(hasEmptyBook: Bool) async throws {
+        guard case .noWords = try await makeUseCase(books: hasEmptyBook ? [makeBook([])] : []).execute() else {
+            Issue.record("단어가 없으면 시작할 수 없다")
             return
         }
+        #expect(analytics.trackCalls.value.isEmpty)
     }
 
     @Test func startWithThreeWordsIsNotEnough() async throws {
-        guard case .notEnoughWords = try await startQuiz(wordCount: 3) else {
-            Issue.record("Three words cannot start")
+        guard case .notEnoughWords = try await makeUseCase(books: [makeBook(makeQuizWords(3))]).execute() else {
+            Issue.record("단어 3개로는 시작할 수 없다")
             return
         }
+        #expect(analytics.trackCalls.value.isEmpty)
     }
 
-    @Test func startWithFourWordsBuildsQuizOfDistinctWords() async throws {
-        guard case let .success(quiz) = try await startQuiz(wordCount: 4) else {
-            Issue.record("Four words must start")
-            return
-        }
+    /// 고를 필요가 없으면 학습 기록을 읽지 않는다
+    @Test func startWithFourWordsUsesAllAndTracksWordCount() async throws {
+        let words = makeQuizWords(4)
+        let quiz = try await start(books: [makeBook(words)])
+
         #expect(quiz.words.count == 4)
-        #expect(Set(quiz.words.map(\.id)).count == 4)
+        #expect(Set(quiz.words) == Set(words))
+        #expect(analytics.trackCalls.value == [.quizStarted(wordCount: 4)])
     }
 
-    @Test func successTracksQuizStartedWithWordCount() async throws {
-        let analytics = SpyAnalyticsTracker()
-        _ = try await startQuiz(wordCount: 4, analytics: analytics)
-        #expect(analytics.events == [.quizStarted(wordCount: 4)])
-    }
+    @Test func startCombinesEveryLearningBookWithoutSavedCopies() async throws {
+        let travel = makeServerVocabs(travelA1, words: ["airport", "depart"])
+        let copy = travel[0].copiedToMyBook(id: UUID(), createAt: testBase)
+        let own = makeQuizWords(2)
 
-    @Test func notEnoughWordsDoesNotTrack() async throws {
-        let analytics = SpyAnalyticsTracker()
-        _ = try await startQuiz(wordCount: 3, analytics: analytics)
-        #expect(analytics.events.isEmpty)
-    }
-
-    /// wordCount가 nil이면 활성 단어장 없이 시작
-    private func startQuiz(wordCount: Int?, analytics: AnalyticsTracking = NoopAnalyticsTracker()) async throws -> StartQuizResult {
-        let context = makeInMemoryContext()
-        let books = DefaultVocabBookRepository(context: context)
-        if let wordCount {
-            let book = try books.createBook(title: "my", bookType: .myBook, level: nil)
-            try books.setActive(id: book.id, isActive: true)
-            for word in makeQuizWords(wordCount) { _ = try books.addVocab(bookId: book.id, from: word) }
-        }
-        return try await DefaultStartQuizUseCase(vocabBookRepository: books,
-                                                 learningHistoryRepository: DefaultLearningHistoryRepository(context: context),
-                                                 analytics: analytics).execute()
-    }
-
-    @Test func startCombinesEveryLearningBookAndCountsWithoutSavedCopies() async throws {
-        let context = makeInMemoryContext()
-        let books = DefaultVocabBookRepository(context: context)
-        let travel = try books.createBook(title: "travel", bookType: .travel, level: .a1)
-        let myBook = try books.createBook(title: "my", bookType: .myBook, level: nil)
-        _ = try books.createBook(title: "life", bookType: .life, level: .a1)
-        let travelWords = try (0..<2).map {
-            try books.addVocab(bookId: travel.id, word: "travel\($0)", meaning: "여행\($0)",
-                               bookType: .travel, level: .a1, partOfSpeech: .noun)
-        }
-        _ = try books.addVocab(bookId: myBook.id, from: travelWords[0])
-        let ownWord = try books.addVocab(bookId: myBook.id, word: "own", meaning: "내 단어",
-                                         bookType: .myBook, level: nil, partOfSpeech: .noun)
-        try books.setActive(id: travel.id, isActive: true)
-        try books.setActive(id: myBook.id, isActive: true)
-        let useCase = DefaultStartQuizUseCase(vocabBookRepository: books,
-                                              learningHistoryRepository: DefaultLearningHistoryRepository(context: context),
-                                              analytics: NoopAnalyticsTracker())
-
-        guard case .notEnoughWords = try await useCase.execute() else {
-            Issue.record("Copies must not count")
+        guard case .notEnoughWords = try await makeUseCase(books: [makeBook(travel), makeBook([copy, own[0]])]).execute() else {
+            Issue.record("저장 복사본은 세지 않는다")
             return
         }
 
-        _ = try books.addVocab(bookId: myBook.id, word: "more", meaning: "더", bookType: .myBook, level: nil, partOfSpeech: .noun)
-        guard case let .success(quiz) = try await useCase.execute() else {
-            Issue.record("Four combined words must start")
-            return
-        }
-        #expect(quiz.words.count == 4)
-        #expect(Set(quiz.words.map(\.id)).isSuperset(of: Set(travelWords.map(\.id) + [ownWord.id])))
+        let quiz = try await start(books: [makeBook(travel), makeBook([copy] + own)])
+        #expect(Set(quiz.words) == Set(travel + own))
     }
 
     @Test func startCapsAtTwentyWithoutRepeatingWordsAndRetainsDistractorPool() async throws {
-        let context = makeInMemoryContext()
-        let books = DefaultVocabBookRepository(context: context)
-        let book = try books.createBook(title: "my", bookType: .myBook, level: nil)
-        for word in makeQuizWords(30) { _ = try books.addVocab(bookId: book.id, from: word) }
-        try books.setActive(id: book.id, isActive: true)
-        let useCase = DefaultStartQuizUseCase(vocabBookRepository: books,
-                                              learningHistoryRepository: DefaultLearningHistoryRepository(context: context),
-                                              analytics: NoopAnalyticsTracker())
-        guard case let .success(quiz) = try await useCase.execute() else {
-            Issue.record("Expected quiz")
-            return
-        }
+        let words = makeQuizWords(30)
+        let quiz = try await start(books: [makeBook(words)], stats: [:])
+
         #expect(quiz.words.count == 20)
-        #expect(Set(quiz.words.map(\.id)).count == 20)
-        #expect(quiz.allWord.count == 30)
-        #expect(Set(quiz.words.map(\.id)).isSubset(of: Set(quiz.allWord.map(\.id))))
+        #expect(Set(quiz.words).count == 20)
+        #expect(Set(quiz.words).isSubset(of: Set(words)))
+        #expect(quiz.allWord == words)
+        #expect(analytics.trackCalls.value == [.quizStarted(wordCount: 20)])
     }
 
     /// 학습 이력이 선택에 쓰이는지: 21개 중 혼자 이력이 있는 단어는 어떤 후보에게도 져서 뽑히지 않는다
     @Test func startAboveTwentyLeavesOutTheOnlyStudiedWord() async throws {
-        let context = makeInMemoryContext()
-        let books = DefaultVocabBookRepository(context: context)
-        let book = try books.createBook(title: "my", bookType: .myBook, level: nil)
-        for word in makeQuizWords(21) { _ = try books.addVocab(bookId: book.id, from: word) }
-        try books.setActive(id: book.id, isActive: true)
-        let studied = try #require(books.readActiveBooks().learningVocabs.first)
-        let history = DefaultLearningHistoryRepository(context: context)
-        try history.addHistory(makeQuizAnswer(studied))
-        let useCase = DefaultStartQuizUseCase(
-            vocabBookRepository: books,
-            learningHistoryRepository: history,
-            analytics: NoopAnalyticsTracker()
-        )
-
+        let words = makeQuizWords(21)
         for _ in 0..<10 {
-            guard case let .success(quiz) = try await useCase.execute() else {
-                Issue.record("Expected quiz")
-                return
-            }
-            #expect(quiz.words.count == 20)
-            #expect(!quiz.words.contains { $0.id == studied.id })
+            let quiz = try await start(books: [makeBook(words)], stats: [words[0].id: LearningStats(correct: 1, total: 1)])
+            #expect(Set(quiz.words) == Set(words.dropFirst()))
         }
+    }
+
+    private func makeBook(_ words: [Vocab]) -> VocabBook {
+        VocabBook(
+            id: UUID(), title: "book", bookType: .myBook, level: nil,
+            vocabList: words, isActive: true, createAt: testBase
+        )
+    }
+
+    private func start(books: [VocabBook], stats: [UUID: LearningStats]? = nil) async throws -> QuizData {
+        let result = try await makeUseCase(books: books, stats: stats).execute()
+        guard case let .success(quiz) = result else {
+            Issue.record("퀴즈를 시작해야 한다: \(result)")
+            return QuizData(words: [], allWord: [])
+        }
+        return quiz
+    }
+
+    /// `stats`가 nil이면 학습 기록을 읽을 때 실패로 기록
+    private func makeUseCase(books: [VocabBook], stats: [UUID: LearningStats]? = nil) -> DefaultStartQuizUseCase {
+        var histories = MockLearningHistoryRepository()
+        if let stats { histories.fetchStatsByVocabHandler = { stats } }
+        return DefaultStartQuizUseCase(
+            vocabBookRepository: MockVocabBookRepository(readActiveBooksHandler: { books }),
+            learningHistoryRepository: histories,
+            analytics: analytics,
+            makeRandomNumberGenerator: { SystemRandomNumberGenerator() }
+        )
     }
 }

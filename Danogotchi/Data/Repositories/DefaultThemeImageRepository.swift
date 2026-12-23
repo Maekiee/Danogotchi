@@ -70,7 +70,7 @@ extension DefaultThemeImageRepository {
         let (data, fileExtension) = try await fetchImageData(rawUrl: rawUrl)
 
         let fileName = UUID().uuidString + "." + fileExtension
-        try storage.save(data, fileName: fileName)
+        try DomainError.wrappingStorage { try storage.save(data, fileName: fileName) }
 
         userSettings.currentThemeImageFileName = fileName
         userSettings.currentThemeUrl = rawUrl
@@ -83,7 +83,7 @@ extension DefaultThemeImageRepository {
         let (data, fileExtension) = try await Self.render(imageData, crop: crop, targetPixelSize: targetPixelSize())
 
         let fileName = UUID().uuidString + "." + fileExtension
-        try storage.save(data, fileName: fileName)
+        try DomainError.wrappingStorage { try storage.save(data, fileName: fileName) }
 
         userSettings.currentThemeImageFileName = fileName
         userSettings.currentThemeUrl = nil
@@ -116,7 +116,7 @@ extension DefaultThemeImageRepository {
             }
         }
 
-        throw lastError
+        throw DomainError.network(underlying: lastError)
     }
 
     /// 이미지 합성은 무거워 메인 밖에서 실행

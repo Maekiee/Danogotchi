@@ -21,6 +21,6 @@ struct InterestChip: View {
         .frame(minHeight: 36)
         .background(isSelected ? topic.color : AppColor.card, in: Capsule())
         .overlay(Capsule().strokeBorder(isSelected ? AppColor.textPrimary : AppColor.gray30, lineWidth: AppBorder.regular))
-        .contentShape(Capsule())
+        .contentShape(Rectangle().inset(by: -AppSpacing.space4))
     }
 }

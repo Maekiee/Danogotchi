@@ -7,7 +7,7 @@ struct PrimaryFillButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(AppFont.title3)
-            .foregroundStyle(isEnabled ? AnyShapeStyle(AppColor.onInverse) : AnyShapeStyle(Color.primary.tertiary))
+            .foregroundStyle(isEnabled ? AnyShapeStyle(AppColor.onInverse) : AnyShapeStyle(AppColor.textPrimary.tertiary))
             .centeredLinesWhenEnlarged()
             .padding(AppSpacing.space8)
             .frame(maxWidth: .infinity, minHeight: 48)

@@ -4,12 +4,8 @@ protocol FetchStudyStatsUseCase: Sendable {
     func execute(now: Date) async throws -> StudyStats
 }
 
-final class DefaultFetchStudyStatsUseCase: FetchStudyStatsUseCase {
-    private let repository: LearningHistoryRepository
-
-    init(repository: LearningHistoryRepository) {
-        self.repository = repository
-    }
+struct DefaultFetchStudyStatsUseCase: FetchStudyStatsUseCase {
+    let repository: LearningHistoryRepository
 
     @concurrent func execute(now: Date) async throws -> StudyStats {
         let records = try await repository.fetchStatsRecords()

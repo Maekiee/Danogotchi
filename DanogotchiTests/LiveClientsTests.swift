@@ -10,7 +10,7 @@ import Testing
 final class LiveClientsTests {
     @Test func everyClientHasLiveValue() async {
         let app = AppDIContainer(
-            databasePreparer: FailingDatabasePreparer(error: CocoaError(.fileReadUnknown)),
+            databasePreparer: MockDatabasePreparing(prepareIfNeededHandler: { throw CocoaError(.fileReadUnknown) }),
             reportError: { _ in }
         )
 
@@ -39,11 +39,11 @@ final class LiveClientsTests {
             _ = try? addVocab.update(UUID(), "", "", .noun)
             _ = try? await searchTheme.save("")
             _ = try? await photoTheme.save(Data(), #require(PhotoThemeCrop(CGRect(x: 0, y: 0, width: 1, height: 1))))
-            _ = try? onboarding.isComplete()
+            _ = try? onboarding.fetchProgress()
             _ = setting.isReminderEnabled()
             _ = try? pet.fetchInfo()
             _ = try? await exploreVocab.fetchActive()
-            _ = try? appClient.start()
+            _ = try? appClient.prepareDatabase()
             app.screenSize.pixels = CGSize(width: 1179, height: 2556)
             #expect(photoTheme.previewPixelSize() == 2556)
         }

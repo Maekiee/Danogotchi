@@ -8,6 +8,7 @@ struct AddVocabClient {
     var update: @MainActor @Sendable (
         _ id: UUID, _ word: String, _ meaning: String, _ partOfSpeech: PartOfSpeech
     ) throws -> Void
+    var reportError: @Sendable (_ error: Error) -> Void
 }
 
 extension AddVocabClient: TestDependencyKey {
@@ -15,10 +16,15 @@ extension AddVocabClient: TestDependencyKey {
 }
 
 extension AddVocabClient {
-    static func live(addVocabUseCase: AddVocabUseCase, updateVocabUseCase: UpdateVocabUseCase) -> Self {
+    static func live(
+        addVocabUseCase: AddVocabUseCase,
+        updateVocabUseCase: UpdateVocabUseCase,
+        reportError: @escaping @Sendable (Error) -> Void
+    ) -> Self {
         Self(
             add: { _ = try addVocabUseCase.execute(word: $0, meaning: $1, partOfSpeech: $2) },
-            update: { try updateVocabUseCase.execute(id: $0, word: $1, meaning: $2, partOfSpeech: $3) }
+            update: { try updateVocabUseCase.execute(id: $0, word: $1, meaning: $2, partOfSpeech: $3) },
+            reportError: reportError
         )
     }
 }

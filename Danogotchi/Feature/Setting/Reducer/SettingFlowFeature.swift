@@ -19,7 +19,7 @@ struct SettingFlowFeature {
     struct State: Equatable {
         var setting = SettingFeature.State()
         var path = StackState<Path.State>()
-        var mailBody: String?
+        var inquiryInfo: AppInfo?
         var isMailSent = false
         var isPrivacyPolicyPresented = false
         @Presents var alert: AlertState<Never>?
@@ -29,7 +29,7 @@ struct SettingFlowFeature {
         case setting(SettingFeature.Action)
         case path(StackActionOf<Path>)
         case binding(BindingAction<State>)
-        case inquiryResponse(mailBody: String?)
+        case inquiryResponse(AppInfo?)
         case mailFinished(Result<Bool, Error>)
         case mailDismissed
         case alert(PresentationAction<Never>)
@@ -46,7 +46,7 @@ struct SettingFlowFeature {
 
     var body: some ReducerOf<Self> {
         BindingReducer()
-        Scope(state: \.setting, action: \.setting) { SettingFeature() }
+        Scope(\.setting, action: \.setting) { SettingFeature() }
         Reduce { state, action in
             switch action {
             case .setting(.delegate(.close)):
@@ -55,9 +55,9 @@ struct SettingFlowFeature {
             case let .setting(.delegate(.menuTapped(menu))):
                 return open(menu, state: &state)
 
-            case let .inquiryResponse(mailBody):
-                state.mailBody = mailBody
-                if mailBody == nil {
+            case let .inquiryResponse(info):
+                state.inquiryInfo = info
+                if info == nil {
                     state.alert = .notice(
                         title: TextState("메일 전송 실패"),
                         TextState("기기에 메일 계정이 설정되어 있지 않습니다. 아이폰 '설정' 앱에서 메일 계정을 추가해주세요.")
@@ -66,7 +66,7 @@ struct SettingFlowFeature {
                 return .none
 
             case let .mailFinished(result):
-                state.mailBody = nil
+                state.inquiryInfo = nil
                 switch result {
                 case let .success(isSent): state.isMailSent = isSent
                 case let .failure(error): client.reportError(error)
@@ -104,16 +104,20 @@ struct SettingFlowFeature {
         case .searchTheme:
             state.path.append(.searchTheme(SearchThemeFeature.State(mode: .settings)))
             return .none
+
         case .inquiry:
             return .run { [client] send in
-                await send(.inquiryResponse(mailBody: client.canSendMail() ? client.mailBody() : nil))
+                await send(.inquiryResponse(client.canSendMail() ? client.appInfo() : nil))
             }
+
         case .appStore:
             guard let url = Self.appStoreURL else { return .none }
             return .run { [openURL] _ in await openURL(url) }
+
         case .privacyPolicy:
             state.isPrivacyPolicyPresented = true
             return .none
+
         case .studyReminder, .appearanceMode, .appVersion:
             return .none
         }

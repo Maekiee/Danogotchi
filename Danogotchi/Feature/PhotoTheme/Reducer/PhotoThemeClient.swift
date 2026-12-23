@@ -12,6 +12,20 @@ extension PhotoThemeClient: TestDependencyKey {
     static let testValue = Self()
 }
 
+extension PhotoThemeClient {
+    static func live(
+        savePhotoThemeUseCase: SavePhotoThemeUseCase,
+        previewPixelSize: @escaping @MainActor @Sendable () -> Int,
+        reportError: @escaping @Sendable (Error) -> Void
+    ) -> Self {
+        Self(
+            save: { try await savePhotoThemeUseCase.execute(imageData: $0, crop: $1) },
+            reportError: reportError,
+            previewPixelSize: previewPixelSize
+        )
+    }
+}
+
 extension DependencyValues {
     var photoThemeClient: PhotoThemeClient {
         get { self[PhotoThemeClient.self] }

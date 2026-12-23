@@ -15,33 +15,36 @@ final class OnboardingFlowFeatureTests {
         await store.send(.root(.interest(.delegate(.finished)))) {
             $0.path.append(.searchTheme(SearchThemeFeature.State(mode: .onboarding)))
         }
+        await store.finish()
     }
 
     @Test func savedThemeWithoutPetPushesEggSelection() async throws {
-        let store = makeStore { $0.onboardingClient.isComplete = { false } }
+        let store = makeStore { $0.onboardingClient.fetchProgress = { .needsPet } }
         let themeID = try await pushThemeSearch(store)
         await store.send(.path(.element(id: themeID, action: .searchTheme(.delegate(.themeSaved)))))
         await store.receive(\.progressResponse.success) {
             $0.path[id: 1] = .eggSelection(EggSelectionFeature.State())
         }
+        await store.finish()
     }
 
     @Test func savedThemeWithPetCompletesOnboarding() async throws {
-        let store = makeStore { $0.onboardingClient.isComplete = { true } }
+        let store = makeStore { $0.onboardingClient.fetchProgress = { .completed } }
         let themeID = try await pushThemeSearch(store)
         await store.send(.path(.element(id: themeID, action: .searchTheme(.delegate(.themeSaved)))))
         await store.receive(\.progressResponse.success)
         await store.receive(\.delegate.completed)
         #expect(store.state.path.count == 1)
+        await store.finish()
     }
 
     @Test func progressFailureAlertsAndRetryChecksAgain() async throws {
         let fails = LockIsolated(true)
         let reportCount = LockIsolated(0)
         let store = makeStore {
-            $0.onboardingClient.isComplete = {
+            $0.onboardingClient.fetchProgress = {
                 if fails.value { throw CocoaError(.fileReadUnknown) }
-                return false
+                return .needsPet
             }
             $0.onboardingClient.reportError = { _ in reportCount.withValue { $0 += 1 } }
             $0.continuousClock = ImmediateClock()
@@ -52,7 +55,7 @@ final class OnboardingFlowFeatureTests {
             $0.alert = AlertState {
                 TextState("데이터 조회 실패")
             } actions: {
-                ButtonState(action: .retryTapped) { TextState("재시도") }
+                ButtonState(action: .retryButtonTapped) { TextState("재시도") }
             } message: {
                 TextState("데이터를 불러오지 못했어요. 다시 시도해주세요.")
             }
@@ -61,12 +64,13 @@ final class OnboardingFlowFeatureTests {
         #expect(store.state.path.count == 1)
 
         fails.setValue(false)
-        await store.send(.alert(.presented(.retryTapped))) {
+        await store.send(.alert(.presented(.retryButtonTapped))) {
             $0.alert = nil
         }
         await store.receive(\.progressResponse.success) {
             $0.path[id: 1] = .eggSelection(EggSelectionFeature.State())
         }
+        await store.finish()
     }
 
     @Test func myPhotoOpensCoverAndCloseReturnsToThemeSearch() async throws {
@@ -81,10 +85,11 @@ final class OnboardingFlowFeatureTests {
         }
         await store.send(.photoThemeDismissed)
         #expect(store.state.path.count == 1)
+        await store.finish()
     }
 
     @Test func savedPhotoThemeContinuesAfterCoverIsDismissed() async throws {
-        let store = makeStore { $0.onboardingClient.isComplete = { false } }
+        let store = makeStore { $0.onboardingClient.fetchProgress = { .needsPet } }
         let themeID = try await pushThemeSearch(store)
         await store.send(.path(.element(id: themeID, action: .searchTheme(.delegate(.myPhotoTapped))))) {
             $0.photoTheme = PhotoThemeFeature.State(showsCloseButton: true)
@@ -101,6 +106,7 @@ final class OnboardingFlowFeatureTests {
         await store.receive(\.progressResponse.success) {
             $0.path[id: 1] = .eggSelection(EggSelectionFeature.State())
         }
+        await store.finish()
     }
 
     @Test func selectedEggPushesPetNameAndFinishedNameCompletes() async throws {
@@ -112,10 +118,11 @@ final class OnboardingFlowFeatureTests {
         let nameID = try #require(store.state.path.ids.last)
         await store.send(.path(.element(id: nameID, action: .petName(.delegate(.finished)))))
         await store.receive(\.delegate.completed)
+        await store.finish()
     }
 
     @Test func eggSelectedAfterThemeSearchPushesPetName() async throws {
-        let store = makeStore { $0.onboardingClient.isComplete = { false } }
+        let store = makeStore { $0.onboardingClient.fetchProgress = { .needsPet } }
         let themeID = try await pushThemeSearch(store)
         await store.send(.path(.element(id: themeID, action: .searchTheme(.delegate(.themeSaved)))))
         await store.receive(\.progressResponse.success) {
@@ -126,6 +133,7 @@ final class OnboardingFlowFeatureTests {
         await store.send(.path(.element(id: eggID, action: .eggSelection(.delegate(.selected(.sprout)))))) {
             $0.path.append(.petName(OnboardingPetNameFeature.State(petType: .sprout)))
         }
+        await store.finish()
     }
 
     @Test func leavingThemeSearchCancelsItsPendingRequest() async throws {
@@ -141,7 +149,7 @@ final class OnboardingFlowFeatureTests {
         }
         let themeID = try await pushThemeSearch(store)
         await store.send(.path(.element(id: themeID, action: .searchTheme(.appeared)))) {
-            $0.path[id: themeID, case: \.searchTheme]?.isLoading = true
+            $0.path[id: themeID, case: \.searchTheme]?.loadStatus = .loading
             $0.path[id: themeID, case: \.searchTheme]?.query = "library"
         }
         #expect(!isCancelled.value)
@@ -151,6 +159,7 @@ final class OnboardingFlowFeatureTests {
         }
         await waitUntil { isCancelled.value }
         #expect(store.state.path.isEmpty)
+        await store.finish()
     }
 
     private func pushThemeSearch(_ store: TestStoreOf<OnboardingFlowFeature>) async throws -> StackElementID {

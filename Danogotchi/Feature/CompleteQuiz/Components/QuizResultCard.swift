@@ -1,20 +1,18 @@
+import ComposableArchitecture
 import SwiftUI
 
 /// 점수·정답/오답 개수·획득 경험치 요약 카드
 struct QuizResultCard: View {
-    let scoreText: String
-    let summaryText: String
-    let correctText: String
-    let incorrectText: String
-    let experienceText: String
+    let store: StoreOf<CompleteQuizFeature>
 
     var body: some View {
+        let result = store.result
         VStack(spacing: 0) {
-            Text(scoreText)
+            Text(verbatim: "\(result.correct) / \(result.total)")
                 .font(AppFont.largeDisplay)
                 .foregroundStyle(AppColor.textPrimary)
                 .padding(.top, AppSpacing.space32)
-            Text(summaryText)
+            Text(store.summaryText)
                 .font(AppFont.label)
                 .foregroundStyle(AppColor.textSecondary)
                 .padding(.top, AppSpacing.space8)
@@ -23,23 +21,35 @@ struct QuizResultCard: View {
                 .frame(height: AppBorder.thin)
                 .padding(.top, AppSpacing.space24)
             HStack(spacing: AppSpacing.space16) {
-                QuizResultCountItem(caption: String(localized: "정답"), count: correctText, dot: AppColor.appGreen)
+                QuizResultCountItem(
+                    caption: String(localized: "정답"),
+                    count: String(localized: "\(result.correct)개"),
+                    dot: AppColor.appGreen
+                )
                 divider.frame(width: AppBorder.thin, height: 40)
-                QuizResultCountItem(caption: String(localized: "오답"), count: incorrectText, dot: AppColor.appRed)
+                QuizResultCountItem(
+                    caption: String(localized: "오답"),
+                    count: String(localized: "\(result.total - result.correct)개"),
+                    dot: AppColor.appRed
+                )
             }
             .padding(.top, AppSpacing.space20)
 
             divider
                 .frame(height: AppBorder.thin)
                 .padding(.top, AppSpacing.space20)
-            QuizResultCountItem(caption: String(localized: "획득 경험치"), count: experienceText, dot: AppColor.butter)
-                .padding(.top, AppSpacing.space20)
-                .padding(.bottom, AppSpacing.space32)
+            QuizResultCountItem(
+                caption: String(localized: "획득 경험치"),
+                count: "+\(result.experience.total) EXP",
+                dot: AppColor.butter
+            )
+            .padding(.top, AppSpacing.space20)
+            .padding(.bottom, AppSpacing.space32)
         }
         .centeredLinesWhenEnlarged()
         .padding(.horizontal, AppSpacing.space24)
-        .background(AppColor.surface, in: RoundedRectangle(cornerRadius: 30))
-        .roundedBorder(AppColor.outline, width: AppBorder.regular, radius: 30)
+        .background(AppColor.surface, in: RoundedRectangle(cornerRadius: AppRadius.radius30))
+        .roundedBorder(AppColor.outline, width: AppBorder.regular, radius: AppRadius.radius30)
     }
 
     private var divider: Color {
@@ -49,9 +59,12 @@ struct QuizResultCard: View {
 
 #if DEBUG
     #Preview("QuizResultCard") {
-        QuizResultCard(scoreText: "17 / 20", summaryText: "20개를 학습했어요",
-                       correctText: "17개", incorrectText: "3개", experienceText: "+340 EXP")
-            .padding(AppSpacing.space24)
-            .background(AppColor.background)
+        QuizResultCard(store: Store(initialState: CompleteQuizFeature.State(result: QuizResult(
+            correct: 17, total: 20, incorrectWords: [], experience: ExperienceGain(earned: 340, perfectBonus: 0)
+        ))) {
+            CompleteQuizFeature()
+        })
+        .padding(AppSpacing.space24)
+        .background(AppColor.background)
     }
 #endif

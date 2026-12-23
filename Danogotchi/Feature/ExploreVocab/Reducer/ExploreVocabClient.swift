@@ -4,7 +4,7 @@ import Foundation
 /// viewContext 저장소와 발음 합성기를 쓰므로 모두 메인에서 실행
 @DependencyClient
 struct ExploreVocabClient {
-    var fetchActive: @MainActor @Sendable () async throws -> [VocabDisplayInfo]
+    var fetchActive: @MainActor @Sendable () async throws -> [LearningVocab]
     var activeBookChanges: @MainActor @Sendable () -> AsyncStream<Void> = { .finished }
     var startQuiz: @MainActor @Sendable () async throws -> StartQuizResult
     var toggleSave: @MainActor @Sendable (_ vocab: Vocab) throws -> Bool
@@ -20,21 +20,23 @@ extension ExploreVocabClient: TestDependencyKey {
 
 extension ExploreVocabClient {
     static func live(
-        fetchVocabsUseCase: FetchVocabsUseCase,
+        fetchActiveVocabsUseCase: FetchActiveVocabsUseCase,
+        observeActiveBookUseCase: ObserveActiveBookUseCase,
         startQuizUseCase: StartQuizUseCase,
         toggleSaveVocabUseCase: ToggleSaveVocabUseCase,
         observeThemeUseCase: ObserveThemeUseCase,
-        speechSynthesizer: SpeechSynthesizing,
+        speakTextUseCase: SpeakTextUseCase,
+        observeSpeakingTextUseCase: ObserveSpeakingTextUseCase,
         reportError: @escaping @Sendable (Error) -> Void
     ) -> Self {
         Self(
-            fetchActive: { try await fetchVocabsUseCase.executeActive() },
-            activeBookChanges: { fetchVocabsUseCase.activeBookChanged },
+            fetchActive: { try await fetchActiveVocabsUseCase.execute() },
+            activeBookChanges: { observeActiveBookUseCase.execute() },
             startQuiz: { try await startQuizUseCase.execute() },
             toggleSave: { try toggleSaveVocabUseCase.execute(vocab: $0) },
             themeImageFileURLs: { observeThemeUseCase.execute() },
-            speak: { speechSynthesizer.speak($0) },
-            speakingTexts: { speechSynthesizer.speakingText },
+            speak: { speakTextUseCase.execute(text: $0) },
+            speakingTexts: { observeSpeakingTextUseCase.execute() },
             reportError: reportError
         )
     }

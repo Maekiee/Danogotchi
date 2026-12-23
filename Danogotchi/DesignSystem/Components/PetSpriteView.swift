@@ -14,8 +14,9 @@ struct PetSpriteView: View {
             let rects = manifest.unitRects(of: info, sheetPixelSize: CGSize(width: sheet.width, height: sheet.height))
             let key = "\(sheetName)/\(clip.rawValue)"
             if rects.isEmpty {
-                // swiftlint:disable:next redundant_discardable_let - 빌더 안에서는 `_ =`가 컴파일되지 않는다
-                let _ = AppLogger.ui.error("클립이 시트 격자를 벗어남 — clip: \(clip.rawValue, privacy: .public)")
+                Color.clear.onAppear {
+                    AppLogger.ui.error("클립이 시트 격자를 벗어남 — clip: \(clip.rawValue, privacy: .public)")
+                }
             } else if let stillFrameIndex {
                 if rects.indices.contains(stillFrameIndex) {
                     SpriteSheetView(key: key, sheet: sheet, frames: [rects[stillFrameIndex]], fps: 0, loops: false)
@@ -26,10 +27,11 @@ struct PetSpriteView: View {
                 )
             }
         } else {
-            // swiftlint:disable:next redundant_discardable_let - 빌더 안에서는 `_ =`가 컴파일되지 않는다
-            let _ = AppLogger.ui.error(
-                "스프라이트 로드 실패 — sheet: \(sheetName, privacy: .public), clip: \(clip.rawValue, privacy: .public)"
-            )
+            Color.clear.onAppear {
+                AppLogger.ui.error(
+                    "스프라이트 로드 실패 — sheet: \(sheetName, privacy: .public), clip: \(clip.rawValue, privacy: .public)"
+                )
+            }
         }
     }
 }

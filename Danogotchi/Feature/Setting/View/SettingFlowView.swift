@@ -7,19 +7,19 @@ struct SettingFlowView: View {
     @Bindable var store: StoreOf<SettingFlowFeature>
 
     var body: some View {
-        NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
-            SettingView(store: store.scope(state: \.setting, action: \.setting))
+        NavigationStack(path: $store.scope(\.path, action: \.path)) {
+            SettingView(store: store.scope(\.setting, action: \.setting))
         } destination: { store in
             switch store.case {
             case let .searchTheme(store): SearchThemeView(store: store)
             case let .photoTheme(store): PhotoThemeView(store: store)
             }
         }
-        .sheet(isPresented: Binding($store.mailBody), onDismiss: { store.send(.mailDismissed) }, content: {
+        .sheet(isPresented: Binding($store.inquiryInfo), onDismiss: { store.send(.mailDismissed) }, content: {
             MailComposeView(
                 recipient: Self.inquiryRecipient,
                 subject: String(localized: "앱 문의하기"),
-                messageBody: store.mailBody ?? ""
+                messageBody: store.inquiryInfo.map(inquiryBody) ?? ""
             ) { store.send(.mailFinished($0)) }
                 .ignoresSafeArea()
         })
@@ -32,6 +32,22 @@ struct SettingFlowView: View {
                 }
             }
         )
-        .alert($store.scope(state: \.alert, action: \.alert))
+        .alert($store.scope(\.$alert, action: \.alert))
+    }
+
+    private func inquiryBody(_ info: AppInfo) -> String {
+        String(localized: """
+        궁금하신 점이나 불편 사항을 편하게 남겨주세요.
+        
+        
+        
+        
+        -------------------
+        앱 버전: \(info.versionTitle)
+        기기: \(info.deviceModel)
+        OS 버전: \(info.systemVersion)
+        문의 ID: \(info.installationID)
+        -------------------
+        """)
     }
 }

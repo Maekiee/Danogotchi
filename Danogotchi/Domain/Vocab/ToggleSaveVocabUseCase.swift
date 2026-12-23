@@ -6,20 +6,12 @@ protocol ToggleSaveVocabUseCase: Sendable {
     func execute(vocab: Vocab) throws -> Bool
 }
 
-final class DefaultToggleSaveVocabUseCase: ToggleSaveVocabUseCase {
-    private let vocabBookRepository: VocabBookRepository
-    private let vocabRepository: VocabRepository
-    private let analytics: AnalyticsTracking
-
-    init(
-        vocabBookRepository: VocabBookRepository,
-        vocabRepository: VocabRepository,
-        analytics: AnalyticsTracking
-    ) {
-        self.vocabBookRepository = vocabBookRepository
-        self.vocabRepository = vocabRepository
-        self.analytics = analytics
-    }
+struct DefaultToggleSaveVocabUseCase: ToggleSaveVocabUseCase {
+    let vocabBookRepository: VocabBookRepository
+    let vocabRepository: VocabRepository
+    let analytics: AnalyticsTracking
+    let makeID: @Sendable () -> UUID
+    let now: @Sendable () -> Date
 
     func execute(vocab: Vocab) throws -> Bool {
         guard let myBook = try vocabBookRepository.readAllBooks(bookType: .myBook).first else {
@@ -30,7 +22,8 @@ final class DefaultToggleSaveVocabUseCase: ToggleSaveVocabUseCase {
             analytics.track(.recommendedVocabToggled(isSaved: false))
             return false
         }
-        _ = try vocabBookRepository.addVocab(bookId: myBook.id, from: vocab)
+        let copy = vocab.copiedToMyBook(id: makeID(), createAt: now())
+        _ = try vocabBookRepository.addVocab(copy, toBookId: myBook.id)
         analytics.track(.recommendedVocabToggled(isSaved: true))
         return true
     }

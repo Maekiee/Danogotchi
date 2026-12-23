@@ -3,7 +3,7 @@ import Foundation
 
 @DependencyClient
 struct SearchThemeClient {
-    var search: @Sendable (_ query: String, _ page: Int) async throws -> SearchPhotoEntity
+    var search: @Sendable (_ query: String, _ page: Int) async throws -> ThemePhotoPage
     var save: @Sendable (_ rawURL: String) async throws -> Void
     var reportError: @Sendable (Error) -> Void
 }

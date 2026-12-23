@@ -5,49 +5,51 @@ import OSLog
 extension AppDependencies {
     /// 메인 화면(탐색·펫·캘린더·학습 통계)의 클라이언트 live 값 설치
     func installMainClients(into values: inout DependencyValues) {
-        let reportError = reportError
         values.exploreVocabClient = .live(
-            fetchVocabsUseCase: makeFetchVocabsUseCase(),
+            fetchActiveVocabsUseCase: DefaultFetchActiveVocabsUseCase(
+                vocabBookRepository: vocabBookRepository,
+                learningHistoryRepository: makeLearningHistoryRepository()
+            ),
+            observeActiveBookUseCase: makeObserveActiveBookUseCase(),
             startQuizUseCase: makeStartQuizUseCase(),
             toggleSaveVocabUseCase: makeToggleSaveVocabUseCase(),
             observeThemeUseCase: DefaultObserveThemeUseCase(
                 themeImageRepository: makeThemeImageRepository(),
-                onRestoreFailed: { error in
+                onRestoreFailed: { [reportError] error in
                     AppLogger.network.failure("테마 이미지 복구 실패", error)
+                    reportError(error)
                 }
             ),
-            speechSynthesizer: speechSynthesizer,
+            speakTextUseCase: DefaultSpeakTextUseCase(speechSynthesizer: speechSynthesizer),
+            observeSpeakingTextUseCase: DefaultObserveSpeakingTextUseCase(speechSynthesizer: speechSynthesizer),
             reportError: reportError
         )
         values.petClient = .live(
-            fetchPetStateUseCase: DefaultFetchPetStateUseCase(petRepository: petRepository),
-            carePetUseCase: DefaultCarePetUseCase(petRepository: petRepository, analytics: analytics),
-            levelUpPetUseCase: DefaultLevelUpPetUseCase(petRepository: petRepository, analytics: analytics),
-            adjustPetLevelUseCase: DefaultAdjustPetLevelUseCase(petRepository: petRepository),
-            revivePetUseCase: DefaultRevivePetUseCase(petRepository: petRepository, analytics: analytics),
-            makeFetchCurrentWeatherUseCase: makeFetchCurrentWeatherUseCase,
-            reportError: { error in
-                AppLogger.network.failure("현재 날씨 조회 실패", error)
-                reportError(error)
-            }
+            fetchPetStateUseCase: DefaultFetchPetStateUseCase(petRepository: petRepository, now: Date.init),
+            carePetUseCase: DefaultCarePetUseCase(petRepository: petRepository, analytics: analytics, now: Date.init),
+            levelUpPetUseCase: DefaultLevelUpPetUseCase(petRepository: petRepository, analytics: analytics, now: Date.init),
+            adjustPetLevelUseCase: DefaultAdjustPetLevelUseCase(petRepository: petRepository, now: Date.init),
+            revivePetUseCase: DefaultRevivePetUseCase(petRepository: petRepository, analytics: analytics, now: Date.init),
+            makeFetchCurrentWeatherUseCase: { makeFetchCurrentWeatherUseCase() },
+            reportError: reportError
         )
-        let calendarUseCase: FetchCalendarUseCase = DefaultFetchCalendarUseCase(repository: makeLearningHistoryRepository())
-        values.calendarClient = CalendarClient(
-            fetch: { try await calendarUseCase.execute(now: Date(), calendar: .current) },
-            reportError: { error in
-                AppLogger.database.failure("캘린더 조회 실패", error)
-                reportError(error)
-            }
+        values.calendarClient = .live(
+            fetchCalendarUseCase: DefaultFetchCalendarUseCase(repository: makeLearningHistoryRepository()),
+            now: Date.init,
+            reportError: reportError
         )
-        let statsUseCase: FetchStudyStatsUseCase = DefaultFetchStudyStatsUseCase(
-            repository: makeLearningHistoryRepository()
+        values.studyStatsClient = .live(
+            fetchStudyStatsUseCase: DefaultFetchStudyStatsUseCase(repository: makeLearningHistoryRepository()),
+            now: Date.init,
+            reportError: reportError
         )
-        values.studyStatsClient = StudyStatsClient(
-            fetch: { try await statsUseCase.execute(now: Date()) },
-            reportError: { error in
-                AppLogger.database.failure("학습 통계 조회 실패", error)
-                reportError(error)
-            }
+    }
+
+    /// 위치 제공자는 요청을 한 번에 하나만 받으므로 부를 때마다 새로 만듦
+    private func makeFetchCurrentWeatherUseCase() -> FetchCurrentWeatherUseCase {
+        DefaultFetchCurrentWeatherUseCase(
+            locationProvider: DefaultLocationProvider(),
+            weatherRepository: DefaultWeatherRepository(apiClient: apiClient)
         )
     }
 }

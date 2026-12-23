@@ -6,7 +6,7 @@ struct CalendarWordDetailView: View {
 
     var body: some View {
         ScrollView {
-            WordAccuracyCard(word: word, countText: "이날 정답 \(word.correct) / \(word.total)회")
+            WordAccuracyCard(word: word, countText: String(localized: "이날 정답 \(word.correct) / \(word.total)회"))
                 .accessibilityIdentifier("calendar.detailCard")
                 .padding(AppSpacing.space20)
         }
@@ -15,3 +15,9 @@ struct CalendarWordDetailView: View {
         .background(AppColor.background.ignoresSafeArea())
     }
 }
+
+#if DEBUG
+    #Preview("CalendarWordDetailView") {
+        CalendarWordDetailView(word: .mock)
+    }
+#endif

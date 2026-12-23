@@ -6,7 +6,7 @@ import Foundation
 struct OnboardingClient {
     var selectInterest: @MainActor @Sendable (_ topic: BookTopic) async throws -> Void
     var createPet: @MainActor @Sendable (_ type: PetType, _ name: String) throws -> Void
-    var isComplete: @MainActor @Sendable () throws -> Bool
+    var fetchProgress: @MainActor @Sendable () throws -> OnboardingProgress
     var reportError: @Sendable (Error) -> Void
 }
 
@@ -18,17 +18,13 @@ extension OnboardingClient {
     static func live(
         selectInterestUseCase: SelectInterestUseCase,
         createPetUseCase: CreatePetUseCase,
-        progressUseCase: OnboardingProgressUseCase,
+        fetchOnboardingProgressUseCase: FetchOnboardingProgressUseCase,
         reportError: @escaping @Sendable (Error) -> Void
     ) -> Self {
         Self(
             selectInterest: { try await selectInterestUseCase.execute(topic: $0) },
-            createPet: { type, name in
-                guard try createPetUseCase.execute(type: type, name: name) != nil else {
-                    throw PersistenceError.entityNotFound
-                }
-            },
-            isComplete: { try progressUseCase.isComplete() },
+            createPet: { _ = try createPetUseCase.execute(type: $0, name: $1) },
+            fetchProgress: { try fetchOnboardingProgressUseCase.execute() },
             reportError: reportError
         )
     }

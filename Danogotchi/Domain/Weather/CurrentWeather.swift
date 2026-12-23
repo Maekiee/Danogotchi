@@ -7,5 +7,4 @@ struct CurrentWeather {
     let humidity: Int
     let weatherType: WeatherType
     let description: String
-    let iconCode: String
 }

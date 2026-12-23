@@ -15,7 +15,7 @@ struct ChoiceButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(AppFont.title2)
-            .foregroundStyle(kind == .idle ? AppColor.textPrimary : .white)
+            .foregroundStyle(kind == .idle ? AppColor.textPrimary : AppColor.white)
             .centeredLinesWhenEnlarged()
             .padding(dynamicTypeSize > .large ? AppSpacing.space8 : 0)
             .frame(maxWidth: .infinity, minHeight: 48)

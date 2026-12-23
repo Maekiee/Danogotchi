@@ -4,13 +4,13 @@ import SwiftUI
 struct CareStatRowView: View {
     let stat: PetCareStat
     let value: Double
+    let isInDanger: Bool
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .subheadline) private var titleWidth = 52
     @ScaledMetric(relativeTo: .footnote) private var valueWidth = 32
 
     var body: some View {
-        let isDanger = value <= PetState.dangerThreshold
         let displayValue = Int(value.rounded())
 
         let title = Text(stat.title)
@@ -20,7 +20,7 @@ struct CareStatRowView: View {
             .frame(height: 12)
         let number = Text(verbatim: "\(displayValue)")
             .font(AppFont.footnote)
-            .foregroundStyle(isDanger ? AppColor.error : AppColor.textSecondary)
+            .foregroundStyle(isInDanger ? AppColor.error : AppColor.textSecondary)
 
         Group {
             if dynamicTypeSize.isAccessibilitySize {
@@ -43,7 +43,7 @@ struct CareStatRowView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(stat.title)
-        .accessibilityValue(isDanger ? String(localized: "\(displayValue)퍼센트, 위험") : String(localized: "\(displayValue)퍼센트"))
+        .accessibilityValue(isInDanger ? String(localized: "\(displayValue)퍼센트, 위험") : String(localized: "\(displayValue)퍼센트"))
         .accessibilityIdentifier("pet.stat.\(stat.rawValue)")
     }
 }
@@ -51,8 +51,8 @@ struct CareStatRowView: View {
 #if DEBUG
     #Preview("CareStatRowView") {
         VStack(spacing: AppSpacing.space12) {
-            CareStatRowView(stat: .satiety, value: 70)
-            CareStatRowView(stat: .hydration, value: 15)
+            CareStatRowView(stat: .satiety, value: 70, isInDanger: false)
+            CareStatRowView(stat: .hydration, value: 15, isInDanger: true)
         }
         .padding(AppSpacing.space20)
         .background(AppColor.background)

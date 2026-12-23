@@ -6,11 +6,11 @@ struct MainView: View {
 
     var body: some View {
         ExploreVocabView(
-            store: store.scope(state: \.explore, action: \.explore),
+            store: store.scope(\.explore, action: \.explore),
             isCovered: store.destination != nil
         )
         .fullScreenCover(
-            item: $store.scope(state: \.destination, action: \.destination),
+            item: $store.scope(\.$destination, action: \.destination),
             content: { store in
                 switch store.case {
                 case let .library(store):

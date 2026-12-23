@@ -51,7 +51,6 @@ extension NSManagedObjectContext {
         } catch {
             rollback()
             AppLogger.database.failure("CoreData 저장 실패", error)
-            CrashReporter.record(error)
             throw error
         }
     }

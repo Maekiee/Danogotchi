@@ -25,6 +25,7 @@ struct SettingMenu: Hashable {
                     SettingMenu(icon: "🎨", title: String(localized: "배경 테마 변경하기"),
                                 category: self, action: .searchTheme)
                 ]
+
             case .support:
                 [
                     SettingMenu(icon: "✉️", title: String(localized: "문의하기"),
@@ -32,6 +33,7 @@ struct SettingMenu: Hashable {
                     SettingMenu(icon: "⭐️", title: String(localized: "앱스토어 리뷰"),
                                 category: self, action: .appStore)
                 ]
+
             case .info:
                 [
                     SettingMenu(icon: "🔒", title: String(localized: "개인정보 처리방침"),

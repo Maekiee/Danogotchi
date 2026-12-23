@@ -1,3 +1,4 @@
+import ConcurrencyExtras
 import CoreData
 @testable import Danogotchi
 import Testing
@@ -9,15 +10,13 @@ final class StudyStatsPersistenceTests {
         let context = makeInMemoryContext()
         let word = try DefaultVocabRepository(context: context).createVocab(vocab: "apple", meaning: "사과")
         let repository = DefaultLearningHistoryRepository(context: context)
+        let useCase = DefaultRecordQuizAnswerUseCase(learningHistoryRepository: repository)
         let date = Date()
         for (count, index) in [(0, 0), (2, -1), (2, 2)] {
             let session = QuizSession(id: UUID(), startedAt: date, questionCount: count)
-            #expect(throws: Error.self) { try repository.addHistory(makeQuizAnswer(
-                word,
-                createAt: date,
-                session: session,
-                questionIndex: index
-            )) }
+            #expect(throws: StudyStatsDataError.invalidRecord) {
+                try useCase.execute(answer: makeQuizAnswer(word, createAt: date, session: session, questionIndex: index))
+            }
         }
         #expect(try await repository.fetchAllHistory().isEmpty)
         #expect(try (context.count(for: QuizSessionEntity.fetchRequest())) == 0)
@@ -42,14 +41,10 @@ final class StudyStatsPersistenceTests {
         let context = makeInMemoryContext()
         let word = try DefaultVocabRepository(context: context).createVocab(vocab: "apple", meaning: "사과")
         let repository = DefaultLearningHistoryRepository(context: context)
-        let useCase = DefaultEarnExperienceUseCase(
-            learningHistoryRepository: repository,
-            petRepository: DefaultPetRepository(context: context),
-            analytics: NoopAnalyticsTracker()
-        )
+        let useCase = DefaultRecordQuizAnswerUseCase(learningHistoryRepository: repository)
         let answer = makeQuizAnswer(word)
-        #expect(try (useCase.record(answer)) == 20)
-        #expect(try (useCase.record(answer)) == 20)
+        #expect(try useCase.execute(answer: answer) == 20)
+        #expect(try useCase.execute(answer: answer) == 20)
         #expect(try await (repository.fetchAllHistory()) == [answer.history])
         #expect(try (context.count(for: QuizSessionEntity.fetchRequest())) == 1)
     }
@@ -92,9 +87,12 @@ final class StudyStatsPersistenceTests {
         let books = DefaultVocabBookRepository(context: context)
         let originalBook = try books.createBook(title: "Travel", bookType: .travel, level: nil)
         let personalBook = try books.createBook(title: "My", bookType: .myBook, level: nil)
-        let original = try books.addVocab(bookId: originalBook.id, word: "journey", meaning: "여행",
-                                          bookType: .travel, level: nil, partOfSpeech: .noun)
-        let copy = try books.addVocab(bookId: personalBook.id, from: original)
+        let original = try books.addVocab(
+            .mock(word: "journey", meaning: "여행", bookType: .travel), toBookId: originalBook.id
+        )
+        let copy = try books.addVocab(
+            original.copiedToMyBook(id: UUID(), createAt: testBase), toBookId: personalBook.id
+        )
         #expect(copy.originalTopic == "travel")
         let histories = DefaultLearningHistoryRepository(context: context)
         let originalAnswer = makeQuizAnswer(original)
@@ -141,16 +139,16 @@ final class StudyStatsPersistenceTests {
         _ = try pets.createPet(makePet())
         let word = try DefaultVocabRepository(context: context).createVocab(vocab: "apple", meaning: "사과")
         let history = DefaultLearningHistoryRepository(context: context)
-        let analytics = SpyAnalyticsTracker()
-        let useCase = DefaultEarnExperienceUseCase(learningHistoryRepository: history, petRepository: pets, analytics: analytics)
-        let earned = try useCase.record(makeQuizAnswer(word))
+        let analytics = MockAnalyticsTracking(trackHandler: { _ in })
+        let useCase = DefaultEarnExperienceUseCase(petRepository: pets, analytics: analytics)
+        let earned = try DefaultRecordQuizAnswerUseCase(learningHistoryRepository: history).execute(answer: makeQuizAnswer(word))
         context.failsSave = true
-        #expect(throws: Error.self) { try useCase.commit(earned: earned, correct: 1, total: 1) }
-        #expect(analytics.events.isEmpty, "저장 실패면 퀴즈 완료를 기록하지 않는다")
+        #expect(throws: Error.self) { try useCase.execute(earned: earned, correct: 1, total: 1) }
+        #expect(analytics.trackCalls.value.isEmpty, "저장 실패면 퀴즈 완료를 기록하지 않는다")
         #expect(try (context.count(for: QuizSessionEntity.fetchRequest())) == 1)
         #expect(try await (history.fetchAllHistory().count) == 1)
         context.failsSave = false
-        _ = try useCase.commit(earned: earned, correct: 1, total: 1)
+        _ = try useCase.execute(earned: earned, correct: 1, total: 1)
         #expect(try await (history.fetchAllHistory().count) == 1)
     }
 }

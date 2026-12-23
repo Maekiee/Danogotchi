@@ -50,6 +50,16 @@
         }
       }
     },
+    "%@ 더보기" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のメニュー"
+          }
+        }
+      }
+    },
     "%@ 발음" : {
       "localizations" : {
         "ja" : {
@@ -514,6 +524,16 @@
         }
       }
     },
+    "단어 추가" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語を追加"
+          }
+        }
+      }
+    },
     "단어 학습" : {
       "localizations" : {
         "ja" : {
@@ -550,6 +570,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "単語を読み込めませんでした。もう一度お試しください。"
+          }
+        }
+      }
+    },
+    "단어장" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語帳"
           }
         }
       }
@@ -836,6 +866,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ごはん"
+          }
+        }
+      }
+    },
+    "배경 사진" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背景写真"
           }
         }
       }
@@ -1862,6 +1902,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "間違えた問題を解き直す"
+          }
+        }
+      }
+    },
+    "펫" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペット"
           }
         }
       }

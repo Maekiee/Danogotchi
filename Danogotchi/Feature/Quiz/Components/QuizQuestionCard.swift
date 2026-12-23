@@ -17,12 +17,12 @@ struct QuizQuestionCard: View {
             .overlay(alignment: .topLeading) {
                 Circle()
                     .fill(AppColor.background)
-                    .overlay(Circle().strokeBorder(.black, lineWidth: AppBorder.regular))
+                    .overlay(Circle().strokeBorder(AppColor.black, lineWidth: AppBorder.regular))
                     .frame(width: 24, height: 24)
                     .padding(AppSpacing.space16)
             }
-            .background(AppColor.pastel(for: text), in: RoundedRectangle(cornerRadius: 30))
-            .roundedBorder(.black, width: AppBorder.regular, radius: 30)
+            .background(AppColor.pastel(for: text), in: RoundedRectangle(cornerRadius: AppRadius.radius30))
+            .roundedBorder(AppColor.black, width: AppBorder.regular, radius: AppRadius.radius30)
     }
 }
 

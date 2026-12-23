@@ -48,8 +48,11 @@ struct CalendarMonthPickerSheet: View {
                         .frame(maxWidth: .infinity, minHeight: 48)
                         .background(AppColor.inverse, in: RoundedRectangle(cornerRadius: AppRadius.radius20))
                 }
-                Button("취소", action: onCancel)
-                    .frame(minHeight: 44)
+                Button(action: onCancel) {
+                    Text("취소")
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
             }
         }
         .padding(AppSpacing.space20)

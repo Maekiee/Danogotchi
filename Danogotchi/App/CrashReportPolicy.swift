@@ -9,6 +9,11 @@ enum CrashReportPolicy {
         .cancelled, .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff
     ]
 
+    /// 기술 실패는 담긴 원래 에러로 보고, 이슈 묶음과 기록 여부 판단을 유지
+    static func unwrapped(_ error: Error) -> Error {
+        (error as? DomainError)?.underlying ?? error
+    }
+
     static func shouldRecord(_ error: Error) -> Bool {
         switch error {
         case is CancellationError, LocationError.permissionDenied:

@@ -5,12 +5,15 @@ import Foundation
 struct VocabBookDetailFeature {
     @ObservableState
     struct State: Equatable {
+        enum LoadStatus: Equatable { case idle, loading }
+        enum ActiveChangeStatus: Equatable { case idle, changing }
+
         let key: VocabBookKey
-        var words: [VocabDisplayInfo] = []
+        var words: [LearningVocab] = []
         var isActive = false
         var isDownloaded = false
-        var isLoadingWords = false
-        var isChangingActive = false
+        var loadStatus = LoadStatus.idle
+        var activeChangeStatus = ActiveChangeStatus.idle
         var pendingActive: Bool?
         var toast: String?
         @Presents var alert: AlertState<Never>?
@@ -18,17 +21,23 @@ struct VocabBookDetailFeature {
         var menuVocabID: Vocab.ID?
 
         var isMyBook: Bool { key.topic == .myBook }
+        var showsSpinner: Bool { loadStatus == .loading && words.isEmpty }
+        var learningButtonTitle: String { isActive ? String(localized: "학습중") : String(localized: "학습하기") }
+
+        mutating func showEditCompleted() {
+            toast = String(localized: "단어가 수정 되었습니다.")
+        }
     }
 
     enum Action {
         case appeared
-        case wordsResponse(Result<[VocabDisplayInfo], Error>)
+        case wordsResponse(Result<[LearningVocab], Error>)
         case activeResponse(Result<Bool?, Error>)
-        case startLearningTapped
+        case startLearningButtonTapped
         case setActiveResponse(Result<Bool, Error>)
-        case saveTapped(Vocab)
+        case saveButtonTapped(Vocab)
         case saveResponse(Vocab.ID, Result<Bool, Error>)
-        case moreTapped(Vocab)
+        case moreButtonTapped(Vocab)
         case menu(PresentationAction<Menu>)
         case deleteResponse(Vocab.ID, Result<Void, Error>)
         case addButtonTapped
@@ -37,8 +46,8 @@ struct VocabBookDetailFeature {
         case delegate(Delegate)
 
         enum Menu: Equatable {
-            case editTapped(Vocab)
-            case deleteTapped(Vocab)
+            case editButtonTapped(Vocab)
+            case deleteButtonTapped(Vocab)
         }
 
         @CasePathable
@@ -56,7 +65,7 @@ struct VocabBookDetailFeature {
         Reduce { state, action in
             switch action {
             case .appeared:
-                state.isLoadingWords = true
+                state.loadStatus = .loading
                 return .merge(
                     .run { [client, key = state.key, loaded = state.words.map(\.word)] send in
                         await send(.wordsResponse(Result { try await client.fetchWords(key, loaded) }))
@@ -68,7 +77,7 @@ struct VocabBookDetailFeature {
                 )
 
             case let .wordsResponse(result):
-                state.isLoadingWords = false
+                state.loadStatus = .idle
                 switch result {
                 case let .success(words):
                     state.words = words
@@ -88,24 +97,27 @@ struct VocabBookDetailFeature {
                 state.alert = .activeChangeFailure
                 return .none
 
-            case .startLearningTapped:
-                guard !state.isChangingActive else { return .none }
-                state.isChangingActive = true
-                guard !state.isLoadingWords || state.isDownloaded else {
+            case .startLearningButtonTapped:
+                guard state.activeChangeStatus == .idle else { return .none }
+                state.activeChangeStatus = .changing
+                guard state.loadStatus == .idle || state.isDownloaded else {
                     state.pendingActive = !state.isActive
                     return .none
                 }
                 return setActive(!state.isActive, state)
 
             case let .setActiveResponse(result):
-                state.isChangingActive = false
+                state.activeChangeStatus = .idle
                 switch result {
-                case let .success(isActive): state.isActive = isActive
-                case .failure: state.alert = .activeChangeFailure
+                case let .success(isActive):
+                    state.isActive = isActive
+                case let .failure(error):
+                    client.reportError(error)
+                    state.alert = .activeChangeFailure
                 }
                 return .none
 
-            case let .saveTapped(vocab):
+            case let .saveButtonTapped(vocab):
                 return .run { [client] send in
                     await send(.saveResponse(vocab.id, Result { try await client.toggleSave(vocab) }))
                 }
@@ -115,20 +127,21 @@ struct VocabBookDetailFeature {
                 state.words[index].isSaved = isSaved
                 return .none
 
-            case .saveResponse(_, .failure):
+            case let .saveResponse(_, .failure(error)):
+                client.reportError(error)
                 state.alert = .notice(TextState("저장하지 못했어요. 다시 시도해주세요."))
                 return .none
 
-            case let .moreTapped(vocab):
-                guard !state.isLoadingWords else { return .none }
+            case let .moreButtonTapped(vocab):
+                guard state.loadStatus == .idle else { return .none }
                 state.menu = .wordMenu(for: vocab)
                 state.menuVocabID = vocab.id
                 return .none
 
-            case let .menu(.presented(.editTapped(vocab))):
+            case let .menu(.presented(.editButtonTapped(vocab))):
                 return .send(.delegate(.editTapped(vocab)))
 
-            case let .menu(.presented(.deleteTapped(vocab))):
+            case let .menu(.presented(.deleteButtonTapped(vocab))):
                 return .run { [client] send in
                     await send(.deleteResponse(vocab.id, Result { try await client.delete(vocab) }))
                 }
@@ -137,7 +150,8 @@ struct VocabBookDetailFeature {
                 state.words.removeAll { $0.word.id == id }
                 return .none
 
-            case .deleteResponse(_, .failure):
+            case let .deleteResponse(_, .failure(error)):
+                client.reportError(error)
                 state.alert = .notice(TextState("삭제하지 못했어요. 다시 시도해주세요."))
                 return .none
 
@@ -186,9 +200,9 @@ extension ConfirmationDialogState where Action == VocabBookDetailFeature.Action.
             TextState(verbatim: vocab.word)
         } actions: {
             if vocab.sourceWordId == nil {
-                ButtonState(action: .editTapped(vocab)) { TextState("수정하기") }
+                ButtonState(action: .editButtonTapped(vocab)) { TextState("수정하기") }
             }
-            ButtonState(role: .destructive, action: .deleteTapped(vocab)) { TextState("지우기") }
+            ButtonState(role: .destructive, action: .deleteButtonTapped(vocab)) { TextState("지우기") }
             ButtonState(role: .cancel) { TextState("취소") }
         }
     }

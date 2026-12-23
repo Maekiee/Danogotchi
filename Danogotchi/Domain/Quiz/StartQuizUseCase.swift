@@ -6,23 +6,16 @@ protocol StartQuizUseCase: Sendable {
     func execute() async throws -> StartQuizResult
 }
 
-final class DefaultStartQuizUseCase: StartQuizUseCase {
+struct DefaultStartQuizUseCase: StartQuizUseCase {
     static let maxQuizWordCount = 20
     static let minimumWordCount = 4
-    private let vocabBookRepository: VocabBookRepository
-    private let learningHistoryRepository: LearningHistoryRepository
-    private let analytics: AnalyticsTracking
 
-    init(
-        vocabBookRepository: VocabBookRepository,
-        learningHistoryRepository: LearningHistoryRepository,
-        analytics: AnalyticsTracking
-    ) {
-        self.vocabBookRepository = vocabBookRepository
-        self.learningHistoryRepository = learningHistoryRepository
-        self.analytics = analytics
-    }
+    let vocabBookRepository: VocabBookRepository
+    let learningHistoryRepository: LearningHistoryRepository
+    let analytics: AnalyticsTracking
+    let makeRandomNumberGenerator: @Sendable () -> any RandomNumberGenerator
 
+    /// 골라낼 필요가 없으면 학습 기록을 읽지 않고 섞기만 함
     func execute() async throws -> StartQuizResult {
         let allWords = try vocabBookRepository.readActiveBooks().learningVocabs
         guard !allWords.isEmpty else { return .noWords }
@@ -31,18 +24,9 @@ final class DefaultStartQuizUseCase: StartQuizUseCase {
             return .notEnoughWords
         }
 
-        let words: [Vocab]
-        if allWords.count <= Self.maxQuizWordCount {
-            words = allWords.shuffled()
-        } else {
-            let stats = try await learningHistoryRepository.fetchStatsByVocab()
-            var generator = SystemRandomNumberGenerator()
-            words = allWords.selectQuizVocabs(
-                stats: stats,
-                limit: Self.maxQuizWordCount,
-                using: &generator
-            )
-        }
+        let stats = allWords.count > Self.maxQuizWordCount ? try await learningHistoryRepository.fetchStatsByVocab() : [:]
+        var generator = makeRandomNumberGenerator()
+        let words = allWords.selectQuizVocabs(stats: stats, limit: Self.maxQuizWordCount, using: &generator)
         analytics.track(.quizStarted(wordCount: words.count))
         return .success(QuizData(words: words, allWord: allWords))
     }

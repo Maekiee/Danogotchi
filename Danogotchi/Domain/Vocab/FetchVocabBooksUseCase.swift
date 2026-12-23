@@ -2,34 +2,14 @@ import Foundation
 
 @MainActor
 protocol FetchVocabBooksUseCase: Sendable {
-    nonisolated var activeBookChanged: AsyncStream<Void> { get }
-    /// 서버 단어장 목록 조회, 실패 시 오류 전달
-    func fetchRemoteBooks() async throws -> [RemoteVocabBook]
-    /// 단어장 카드 목록, 나의 단어장 → 서버 목록 → 서버에 없는 받은 단어장 순
-    func execute(remoteBooks: [RemoteVocabBook]) throws -> [VocabBookCardInfo]
+    /// 단어장 목록, 나의 단어장 → 서버 목록 → 서버에 없는 받은 단어장 순
+    func execute(remoteBooks: [RemoteVocabBook]) throws -> [VocabBookStatus]
 }
 
-final class DefaultFetchVocabBooksUseCase: FetchVocabBooksUseCase {
-    private let vocabBookRepository: VocabBookRepository
-    private let remoteVocabBookRepository: RemoteVocabBookRepository
+struct DefaultFetchVocabBooksUseCase: FetchVocabBooksUseCase {
+    let vocabBookRepository: VocabBookRepository
 
-    init(
-        vocabBookRepository: VocabBookRepository,
-        remoteVocabBookRepository: RemoteVocabBookRepository
-    ) {
-        self.vocabBookRepository = vocabBookRepository
-        self.remoteVocabBookRepository = remoteVocabBookRepository
-    }
-
-    nonisolated var activeBookChanged: AsyncStream<Void> {
-        vocabBookRepository.activeBookChanged
-    }
-
-    func fetchRemoteBooks() async throws -> [RemoteVocabBook] {
-        try await remoteVocabBookRepository.fetchBooks()
-    }
-
-    func execute(remoteBooks: [RemoteVocabBook]) throws -> [VocabBookCardInfo] {
+    func execute(remoteBooks: [RemoteVocabBook]) throws -> [VocabBookStatus] {
         let localBooks = try vocabBookRepository.readBookSummaries()
         let localKeys = localBooks.map(\.key)
         let remoteKeys = remoteBooks.sorted { $0.order < $1.order }.map(\.key)
@@ -37,6 +17,6 @@ final class DefaultFetchVocabBooksUseCase: FetchVocabBooksUseCase {
 
         var seen = Set<VocabBookKey>()
         let keys = (localKeys.filter { $0.topic == .myBook } + remoteKeys + localKeys).filter { seen.insert($0).inserted }
-        return keys.map { VocabBookCardInfo(key: $0, isActive: activeKeys.contains($0)) }
+        return keys.map { VocabBookStatus(key: $0, isActive: activeKeys.contains($0)) }
     }
 }

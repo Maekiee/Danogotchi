@@ -7,8 +7,7 @@ struct StudyStatsFlowFeature {
     @Reducer
     enum Path {
         case stats(StudyStatsFeature)
-        @ReducerCaseIgnored
-        case words([VocabStats])
+        case words(StudyStatsWordListFeature)
     }
 
     /// 시트로 띄우는 단어 상세
@@ -30,8 +29,6 @@ struct StudyStatsFlowFeature {
         case calendar(CalendarFeature.Action)
         case path(StackActionOf<Path>)
         case binding(BindingAction<State>)
-        case wordTapped(VocabStats)
-        case closeButtonTapped
         case delegate(Delegate)
 
         @CasePathable
@@ -42,21 +39,20 @@ struct StudyStatsFlowFeature {
 
     var body: some ReducerOf<Self> {
         BindingReducer()
-        Scope(state: \.calendar, action: \.calendar) { CalendarFeature() }
+        Scope(\.calendar, action: \.calendar) { CalendarFeature() }
         Reduce { state, action in
             switch action {
-            case .calendar(.delegate(.close)), .path(.element(_, .stats(.delegate(.close)))), .closeButtonTapped:
+            case .calendar(.delegate(.close)),
+                 .path(.element(_, .stats(.delegate(.close)))),
+                 .path(.element(_, .words(.delegate(.close)))):
                 return .send(.delegate(.close))
 
             case let .calendar(.delegate(.navigate(destination))),
-                 let .path(.element(_, .stats(.delegate(.navigate(destination))))):
+                 let .path(.element(_, .stats(.delegate(.navigate(destination))))),
+                 let .path(.element(_, .words(.delegate(.navigate(destination))))):
                 let wasCalendarOnTop = state.path.isEmpty
                 show(destination, in: &state)
                 return wasCalendarOnTop && !state.path.isEmpty ? .send(.calendar(.disappeared)) : .none
-
-            case let .wordTapped(word):
-                show(.word(word, isDaily: false), in: &state)
-                return .none
 
             case .calendar, .path, .binding, .delegate:
                 return .none
@@ -72,9 +68,11 @@ struct StudyStatsFlowFeature {
         case .stats:
             guard state.path.isEmpty else { return }
             state.path.append(.stats(StudyStatsFeature.State()))
+
         case let .words(words):
             if case .words = state.path.last { return }
-            state.path.append(.words(words))
+            state.path.append(.words(StudyStatsWordListFeature.State(words: words)))
+
         case let .word(word, isDaily):
             state.wordDetail = WordDetail(word: word, isDaily: isDaily)
         }

@@ -1,3 +1,4 @@
+import ConcurrencyExtras
 @testable import Danogotchi
 import ImageIO
 import Testing
@@ -197,7 +198,10 @@ final class ThemeImagePersistenceTests {
         let fixture = try Fixture(responses: [], requestReceived: request)
         defer { fixture.cleanup() }
         let loaded = TestExpectation(description: "initial local file")
-        let useCase = DefaultObserveThemeUseCase(themeImageRepository: fixture.repository)
+        let useCase = DefaultObserveThemeUseCase(
+            themeImageRepository: fixture.repository,
+            onRestoreFailed: { Issue.record("recovery must not be attempted: \($0)") }
+        )
         let images = useCase.execute()
         let observation = Task {
             for await file in images {
@@ -219,7 +223,10 @@ final class ThemeImagePersistenceTests {
         try FileManager.default.removeItem(at: fixture.previousFile)
         fixture.userInfo.currentThemeUrl = nil
         let empty = TestExpectation(description: "initial missing file")
-        let useCase = DefaultObserveThemeUseCase(themeImageRepository: fixture.repository)
+        let useCase = DefaultObserveThemeUseCase(
+            themeImageRepository: fixture.repository,
+            onRestoreFailed: { Issue.record("recovery must not be attempted: \($0)") }
+        )
         let images = useCase.execute()
         let observation = Task {
             for await file in images {
@@ -272,11 +279,11 @@ final class ThemeImagePersistenceTests {
         try FileManager.default.removeItem(at: fixture.previousFile)
         let saved = TestExpectation(description: "observation stays active after failed recovery")
         let reported = TestExpectation(description: "failed recovery is reported once")
-        var reportedErrors: [Error] = []
+        let reportedErrors = LockIsolated<[any Error]>([])
         let useCase = DefaultObserveThemeUseCase(
             themeImageRepository: fixture.repository,
             onRestoreFailed: { error in
-                reportedErrors.append(error)
+                reportedErrors.withValue { $0.append(error) }
                 reported.fulfill()
             }
         )
@@ -290,8 +297,8 @@ final class ThemeImagePersistenceTests {
         }
         defer { observation.cancel() }
         await fulfillment(of: [attempts, reported], timeout: 2)
-        #expect(reportedErrors.count == 1)
-        #expect((reportedErrors.first as? URLError)?.code == .notConnectedToInternet)
+        #expect(reportedErrors.value.count == 1)
+        #expect(((reportedErrors.value.first as? DomainError)?.underlying as? URLError)?.code == .notConnectedToInternet)
         #expect(fixture.userInfo.currentThemeImageFileName == "previous.png")
         #expect(fixture.userInfo.currentThemeUrl == "https://images.example.test/previous?ixid=test")
         #expect(fixture.repository.storedImageFileURL() == nil)
@@ -438,7 +445,10 @@ final class ThemeImagePersistenceTests {
         try FileManager.default.removeItem(at: #require(fixture.repository.storedImageFileURL()))
 
         let empty = TestExpectation(description: "missing local file")
-        let useCase = DefaultObserveThemeUseCase(themeImageRepository: fixture.repository)
+        let useCase = DefaultObserveThemeUseCase(
+            themeImageRepository: fixture.repository,
+            onRestoreFailed: { Issue.record("recovery must not be attempted: \($0)") }
+        )
         let images = useCase.execute()
         let observation = Task {
             for await file in images {
@@ -486,7 +496,7 @@ final class ThemeImagePersistenceTests {
         let root: URL
         let fileManager: TemporaryImageFileManager
         let api: ImageApiStub
-        let userInfo = TestUserSettings()
+        let userInfo = FakeUserSettingsRepository()
         let repository: DefaultThemeImageRepository
         let previousFile: URL
         let previousData = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).pngData { context in

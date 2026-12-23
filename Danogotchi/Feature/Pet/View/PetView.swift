@@ -39,7 +39,7 @@ struct PetView: View {
                                 .accessibilityElement(children: .ignore)
                                 .accessibilityLabel("체력")
                                 .accessibilityValue(String(localized: "\(Int(PetState.maxHP)) 중 \(Int(pet.state.hp))"))
-                            let mood = Text(pet.isDead ? String(localized: "세상을 떠났어요") : info.mood.title)
+                            let mood = Text(store.moodTitle ?? "")
                                 .font(AppFont.headline)
                                 .foregroundStyle(AppColor.textSecondary)
                                 .accessibilityIdentifier("pet.mood")
@@ -57,14 +57,13 @@ struct PetView: View {
                                 }
                             }
 
-                            let percent = Int(info.progress * 100)
                             VStack(spacing: AppSpacing.space8) {
                                 HStack {
                                     Text(verbatim: "Lv. \(pet.level)")
                                         .font(AppFont.bodyEmphasis)
                                         .foregroundStyle(AppColor.textPrimary)
                                     Spacer()
-                                    Text(verbatim: "\(percent)%")
+                                    Text(verbatim: "\(info.progressPercent)%")
                                         .font(AppFont.footnote)
                                         .foregroundStyle(AppColor.textSecondary)
                                 }
@@ -76,18 +75,22 @@ struct PetView: View {
                             .accessibilityValue(
                                 info.isMaxLevel
                                     ? String(localized: "레벨 \(pet.level), 최고 레벨")
-                                    : String(localized: "레벨 \(pet.level), \(percent)퍼센트")
+                                    : String(localized: "레벨 \(pet.level), \(info.progressPercent)퍼센트")
                             )
                             .accessibilityIdentifier("pet.experience")
 
                             VStack(spacing: AppSpacing.space12) {
                                 ForEach(PetCareStat.allCases, id: \.self) { stat in
-                                    CareStatRowView(stat: stat, value: pet.state[keyPath: stat.keyPath])
+                                    CareStatRowView(
+                                        stat: stat,
+                                        value: pet.state[keyPath: stat.keyPath],
+                                        isInDanger: pet.state.isInDanger(stat)
+                                    )
                                 }
                             }
 
                             let dangerNames = PetCareStat.allCases
-                                .filter { pet.state[keyPath: $0.keyPath] <= PetState.dangerThreshold }
+                                .filter(pet.state.isInDanger)
                                 .map(\.title)
                                 .joined(separator: "·")
                             if !dangerNames.isEmpty {
@@ -105,21 +108,21 @@ struct PetView: View {
                                 spacing: AppSpacing.space12
                             ) {
                                 ForEach(PetCareStat.allCases, id: \.self) { stat in
-                                    Button(stat.actionTitle) { store.send(.careTapped(stat)) }
+                                    Button(stat.actionTitle) { store.send(.careButtonTapped(stat)) }
                                         .buttonStyle(.primaryFill)
-                                        .disabled(pet.isDead || pet.state[keyPath: stat.keyPath] >= PetState.careThreshold)
+                                        .disabled(!pet.state.canCare(stat))
                                         .accessibilityIdentifier("pet.care.\(stat.rawValue)")
                                 }
                             }
 
                             if !info.isMaxLevel {
-                                Button(String(localized: "레벨업")) { store.send(.levelUpTapped) }
+                                Button(String(localized: "레벨업")) { store.send(.levelUpButtonTapped) }
                                     .buttonStyle(.primaryFill)
                                     .disabled(!info.canLevelUp || pet.isDead)
                                     .accessibilityIdentifier("pet.levelUp")
                             }
                             if pet.isDead {
-                                Button(String(localized: "부활")) { store.send(.reviveTapped) }
+                                Button(String(localized: "부활")) { store.send(.reviveButtonTapped) }
                                     .buttonStyle(.primaryFill)
                                     .accessibilityIdentifier("pet.revive")
                             }
@@ -128,10 +131,10 @@ struct PetView: View {
                                 Color.clear
                                     .containerRelativeFrame(.vertical) { height, _ in height * 0.3 }
                                 HStack(spacing: AppSpacing.space12) {
-                                    Button("Lv -1") { store.send(.levelDeltaTapped(-1)) }
+                                    Button("Lv -1") { store.send(.levelDeltaButtonTapped(-1)) }
                                         .buttonStyle(.primaryFill)
                                         .accessibilityIdentifier("pet.levelMinus")
-                                    Button("Lv +1") { store.send(.levelDeltaTapped(1)) }
+                                    Button("Lv +1") { store.send(.levelDeltaButtonTapped(1)) }
                                         .buttonStyle(.primaryFill)
                                         .accessibilityIdentifier("pet.levelPlus")
                                 }
@@ -154,7 +157,7 @@ struct PetView: View {
             }
         }
         .toast(message: store.toast) { store.send(.toastDismissed) }
-        .alert($store.scope(state: \.alert, action: \.alert))
+        .alert($store.scope(\.$alert, action: \.alert))
         .onAppear { store.send(.refresh) }
         .onSceneActive { store.send(.refresh) }
     }
@@ -165,12 +168,7 @@ struct PetView: View {
         PetView(store: Store(initialState: PetFeature.State()) {
             PetFeature()
         } withDependencies: {
-            let pet = Pet(
-                id: UUID(), type: .sprout, name: "다노", level: 1, experience: 500,
-                state: PetState(satiety: 70, hydration: 15, fun: 90, cleanliness: 50, hp: 26, updatedAt: .now),
-                createAt: .now
-            )
-            $0.petClient.fetchInfo = { PetDisplayInfo(pet: pet) }
+            $0.petClient.fetchInfo = { PetStatus(pet: .mock) }
             $0.petClient.fetchWeather = { .rain }
         })
     }

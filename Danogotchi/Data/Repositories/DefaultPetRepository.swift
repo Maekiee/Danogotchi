@@ -23,33 +23,40 @@ final class DefaultPetRepository {
 
 extension DefaultPetRepository: PetRepository {
     /// 전달받은 Pet을 그대로 저장
-    func createPet(_ pet: Pet) throws -> Pet? {
-        if let existing = try fetchPetEntity() { return existing.toDomain() }
+    func createPet(_ pet: Pet) throws -> Pet {
+        try DomainError.wrappingStorage {
+            if let existing = try fetchPetEntity() { return existing.toDomain() }
 
-        let petEntity = PetEntity(context: context)
-        petEntity.apply(pet)
+            let petEntity = PetEntity(context: context)
+            petEntity.apply(pet)
 
-        try context.saveOrRollback()
+            try context.saveOrRollback()
 
-        return petEntity.toDomain()
+            return petEntity.toDomain()
+        }
     }
 
     func readPet() throws -> Pet? {
-        try fetchPetEntity()?.toDomain()
+        try DomainError.wrappingStorage { try fetchPetEntity()?.toDomain() }
     }
 
     func updatePet(_ pet: Pet) throws {
-        guard let petEntity = try fetchPetEntity() else { throw PersistenceError.entityNotFound }
-        petEntity.apply(pet)
-        try context.saveOrRollback()
+        try DomainError.wrappingStorage {
+            guard let petEntity = try fetchPetEntity() else { throw PersistenceError.entityNotFound }
+            petEntity.apply(pet)
+            try context.saveOrRollback()
+        }
     }
 
     /// 경험치만 추가, 다른 필드 변경 없음
-    func addExperience(_ amount: Int) throws -> Int? {
-        guard let petEntity = try fetchPetEntity() else { throw PersistenceError.entityNotFound }
-        petEntity.totalExperience += Int64(amount)
-        try context.saveOrRollback()
+    @discardableResult
+    func addExperience(_ amount: Int) throws -> Int {
+        try DomainError.wrappingStorage {
+            guard let petEntity = try fetchPetEntity() else { throw PersistenceError.entityNotFound }
+            petEntity.totalExperience += Int64(amount)
+            try context.saveOrRollback()
 
-        return Int(petEntity.totalExperience)
+            return Int(petEntity.totalExperience)
+        }
     }
 }
