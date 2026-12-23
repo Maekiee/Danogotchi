@@ -2,7 +2,7 @@ import Foundation
 
 final class DefaultWeatherRepository {
     private let apiClient: ApiClient
-    
+
     init(apiClient: ApiClient) {
         self.apiClient = apiClient
     }
@@ -10,11 +10,13 @@ final class DefaultWeatherRepository {
 
 extension DefaultWeatherRepository: WeatherRepository {
     func fetchCurrentWeather(lat: Double, lon: Double) async throws -> CurrentWeather {
-        let dto = try await apiClient.request(
-            WeatherApiRouter.currentWeather(lat: lat, lon: lon),
-            responseType: CurrentWeatherDTO.self
-        )
-        
-        return dto.toEntity()
+        do {
+            return try await apiClient.request(
+                WeatherApiRouter.currentWeather(lat: lat, lon: lon),
+                responseType: CurrentWeatherDTO.self
+            ).toDomain()
+        } catch {
+            throw DomainError.network(underlying: error)
+        }
     }
 }

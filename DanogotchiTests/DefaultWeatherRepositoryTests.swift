@@ -2,7 +2,7 @@
 import Foundation
 import Testing
 
-/// 실제 ApiClient·라우터·DTO를 거쳐 엔티티가 되는지 본다 — 서버만 StubURLProtocol로 대신한다
+/// 실제 ApiClient·라우터·DTO를 거쳐 도메인 값이 되는지 본다 — 서버만 StubURLProtocol로 대신한다
 @Suite(.serialized, .tags(.integration))
 final class DefaultWeatherRepositoryTests {
     @Test func fetchCurrentWeatherSendsCoordinateAndMapsResponse() async throws {
@@ -35,7 +35,7 @@ final class DefaultWeatherRepositoryTests {
         do {
             _ = try await DefaultWeatherRepository(apiClient: stub.client).fetchCurrentWeather(lat: 0, lon: 0)
             Issue.record("Expected failure")
-        } catch let NetworkError.serviceUnavailable(statusCode) {
+        } catch let DomainError.network(underlying: NetworkError.serviceUnavailable(statusCode)) {
             #expect(statusCode == 503)
         } catch { Issue.record("Unexpected error: \(error)") }
     }

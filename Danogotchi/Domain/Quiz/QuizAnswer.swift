@@ -3,10 +3,11 @@ import Foundation
 struct QuizAnswer: Equatable, Sendable {
     let history: LearningHistory
     let session: QuizSession
+    let questionIndex: Int
 
-    init(id: UUID = UUID(), word: Vocab, isCorrect: Bool, createAt: Date = Date(),
-         session: QuizSession, questionIndex: Int) {
+    init(id: UUID, word: Vocab, isCorrect: Bool, createAt: Date, session: QuizSession, questionIndex: Int) {
         self.session = session
+        self.questionIndex = questionIndex
         history = LearningHistory(
             id: id, vocabId: word.id, isCorrect: isCorrect, createAt: createAt,
             sourceWordIdSnapshot: word.sourceWordId,
@@ -15,5 +16,9 @@ struct QuizAnswer: Equatable, Sendable {
             partOfSpeechSnapshot: word.partOfSpeech?.rawValue,
             sessionId: session.id, questionIndex: questionIndex
         )
+    }
+
+    var isValid: Bool {
+        questionIndex >= 0 && questionIndex < session.questionCount
     }
 }

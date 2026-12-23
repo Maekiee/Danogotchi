@@ -13,3 +13,19 @@ struct AdaptiveStack<Content: View>: View {
         layout { content }
     }
 }
+
+#if DEBUG
+    #Preview("AdaptiveStack") {
+        AdaptiveStack(
+            horizontal: HStackLayout(spacing: AppSpacing.space12),
+            vertical: VStackLayout(spacing: AppSpacing.space12)
+        ) {
+            Text("왼쪽 글자")
+            Text("오른쪽 글자")
+        }
+        .font(AppFont.body)
+        .foregroundStyle(AppColor.textPrimary)
+        .padding(AppSpacing.space20)
+        .background(AppColor.background)
+    }
+#endif

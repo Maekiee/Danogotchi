@@ -6,14 +6,9 @@ protocol SaveThemeUseCase: Sendable {
     func execute(rawUrl: String) async throws
 }
 
-final class DefaultSaveThemeUseCase: SaveThemeUseCase {
-    private let themeImageRepository: ThemeImageRepository
-    private let analytics: AnalyticsTracking
-
-    init(themeImageRepository: ThemeImageRepository, analytics: AnalyticsTracking) {
-        self.themeImageRepository = themeImageRepository
-        self.analytics = analytics
-    }
+struct DefaultSaveThemeUseCase: SaveThemeUseCase {
+    let themeImageRepository: ThemeImageRepository
+    let analytics: AnalyticsTracking
 
     func execute(rawUrl: String) async throws {
         try await themeImageRepository.replace(rawUrl: rawUrl)

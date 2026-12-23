@@ -1,29 +1,31 @@
+import ConcurrencyExtras
 @testable import Danogotchi
 import Foundation
 import Testing
 
 @MainActor
 final class AppearanceModeUseCaseTests {
-    private final class RecordingAppearanceApplier: AppearanceApplying {
-        private(set) var applied: [AppearanceMode] = []
-        func apply(_ mode: AppearanceMode) { applied.append(mode) }
+    private let settings = FakeUserSettingsRepository()
+    private let applier = MockAppearanceApplying(applyHandler: { _ in })
+
+    @Test func setSavesAppliesAndTracksMode() {
+        let analytics = MockAnalyticsTracking(trackHandler: { _ in })
+        let useCase = DefaultSetAppearanceModeUseCase(userSettings: settings, applier: applier, analytics: analytics)
+
+        useCase.execute(mode: .dark)
+
+        #expect(DefaultFetchAppearanceModeUseCase(userSettings: settings).execute() == .dark)
+        #expect(applier.applyCalls.value == [.dark], "고르면 저장과 동시에 적용된다")
+        #expect(analytics.trackCalls.value == [.appearanceModeChanged(mode: .dark)])
     }
 
-    @Test func setSavesAndAppliesAndApplySavedRestoresStoredMode() {
-        let settings = TestUserSettings()
-        let applier = RecordingAppearanceApplier()
-        let analytics = SpyAnalyticsTracker()
-        let useCase = DefaultAppearanceModeUseCase(userSettings: settings, applier: applier, analytics: analytics)
+    @Test func applySavedFollowsSystemFirstThenStoredMode() {
+        let useCase = DefaultApplySavedAppearanceModeUseCase(userSettings: settings, applier: applier)
 
-        useCase.applySaved()
-        #expect(applier.applied == [.system], "첫 실행은 시스템 설정을 따른다")
+        useCase.execute()
+        settings.appearanceMode = .dark
+        useCase.execute()
 
-        useCase.set(.dark)
-        #expect(settings.appearanceMode == .dark)
-        #expect(applier.applied == [.system, .dark], "고르면 저장과 동시에 적용된다")
-        #expect(analytics.events == [.appearanceModeChanged(mode: .dark)], "applySaved는 기록하지 않는다")
-
-        DefaultAppearanceModeUseCase(userSettings: settings, applier: applier, analytics: NoopAnalyticsTracker()).applySaved()
-        #expect(applier.applied.last == .dark)
+        #expect(applier.applyCalls.value == [.system, .dark])
     }
 }

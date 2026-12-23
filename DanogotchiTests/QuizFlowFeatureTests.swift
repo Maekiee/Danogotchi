@@ -11,7 +11,6 @@ final class QuizFlowFeatureTests {
         let store = makeStore()
         #expect(store.state.quiz.quizData.words == words)
         #expect(store.state.complete == nil)
-        #expect(store.state.stopAlert == nil)
     }
 
     @Test func finishingActionsNotifyDelegate() async {
@@ -23,6 +22,7 @@ final class QuizFlowFeatureTests {
         #expect(store.state.quiz.session.id == session, "닫을 때는 퀴즈가 바뀌지 않아 화면 진입을 다시 기록하지 않는다")
         await store.send(.quiz(.delegate(.aborted)))
         await store.receive(\.delegate.finished)
+        await store.finish()
     }
 
     @Test func completionPresentsResult() async {
@@ -31,25 +31,7 @@ final class QuizFlowFeatureTests {
         await store.send(.quiz(.delegate(.completed(result)))) {
             $0.complete = CompleteQuizFeature.State(result: result)
         }
-    }
-
-    @Test func closeAsksForConfirmationInsteadOfFinishing() async {
-        let store = makeStore()
-        await store.send(.quiz(.delegate(.closeTapped))) {
-            $0.stopAlert = AlertState {
-                TextState("학습 중단")
-            } actions: {
-                ButtonState(role: .cancel) { TextState("취소") }
-                ButtonState(role: .destructive, action: .confirmTapped) { TextState("확인") }
-            } message: {
-                TextState("정말로 학습을 중단하시겠습니까?")
-            }
-        }
-
-        await store.send(.stopAlert(.presented(.confirmTapped))) {
-            $0.stopAlert = nil
-        }
-        await store.receive(\.delegate.finished)
+        await store.finish()
     }
 
     @Test func retryingIncorrectWordsDismissesResultAndReplacesQuiz() async {
@@ -63,6 +45,7 @@ final class QuizFlowFeatureTests {
             $0.quiz = restarted
         }
         #expect(store.state.quiz.session.id != first)
+        await store.finish()
     }
 
     @Test func nextQuizReplacesQuizOrFinishesWhenWordsRunOut() async {
@@ -71,11 +54,11 @@ final class QuizFlowFeatureTests {
         let store = makeStore(startQuiz: { outcome.value })
         await complete(store, makeResult(incorrect: []))
         await store.send(.complete(.presented(.delegate(.nextQuiz)))) {
-            $0.isStartingQuiz = true
+            $0.startQuizStatus = .starting
         }
         let restarted = restartedQuiz(QuizData(words: next, allWord: next))
         await store.receive(\.nextQuizResponse.success) {
-            $0.isStartingQuiz = false
+            $0.startQuizStatus = .idle
             $0.complete = nil
             $0.quiz = restarted
         }
@@ -83,12 +66,13 @@ final class QuizFlowFeatureTests {
         outcome.setValue(.notEnoughWords)
         await complete(store, makeResult(incorrect: []))
         await store.send(.complete(.presented(.delegate(.nextQuiz)))) {
-            $0.isStartingQuiz = true
+            $0.startQuizStatus = .starting
         }
         await store.receive(\.nextQuizResponse.success) {
-            $0.isStartingQuiz = false
+            $0.startQuizStatus = .idle
         }
         await store.receive(\.delegate.finished)
+        await store.finish()
     }
 
     @Test func tapsWhileStartingNextQuizAreIgnored() async {
@@ -102,14 +86,14 @@ final class QuizFlowFeatureTests {
         })
         await complete(store, makeResult(incorrect: [words[0]]))
         await store.send(.complete(.presented(.delegate(.nextQuiz)))) {
-            $0.isStartingQuiz = true
+            $0.startQuizStatus = .starting
         }
         await store.send(.complete(.presented(.delegate(.nextQuiz))))
         await store.send(.complete(.presented(.delegate(.retryIncorrect([words[0]])))))
         release.finish()
         let restarted = restartedQuiz(QuizData(words: next, allWord: next))
         await store.receive(\.nextQuizResponse.success) {
-            $0.isStartingQuiz = false
+            $0.startQuizStatus = .idle
             $0.complete = nil
             $0.quiz = restarted
         }
@@ -123,15 +107,16 @@ final class QuizFlowFeatureTests {
                               reportError: { _ in reportCount.withValue { $0 += 1 } })
         await complete(store, makeResult(incorrect: []))
         await store.send(.complete(.presented(.delegate(.nextQuiz)))) {
-            $0.isStartingQuiz = true
+            $0.startQuizStatus = .starting
         }
         await store.receive(\.nextQuizResponse.failure) {
-            $0.isStartingQuiz = false
+            $0.startQuizStatus = .idle
             $0.startFailureAlert = .notice(TextState("학습을 시작하지 못했어요. 다시 시도해주세요."))
         }
 
         #expect(store.state.complete != nil)
         #expect(reportCount.value == 1)
+        await store.finish()
     }
 
     private func complete(_ store: TestStoreOf<QuizFlowFeature>, _ result: QuizResult) async {

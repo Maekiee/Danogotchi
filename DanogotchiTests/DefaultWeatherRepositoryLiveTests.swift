@@ -10,7 +10,7 @@ final class DefaultWeatherRepositoryLiveTests {
             .fetchCurrentWeather(lat: 37.5665, lon: 126.978)
 
         #expect(!weather.cityName.isEmpty)
-        #expect(!weather.iconCode.isEmpty)
+        #expect(!weather.description.isEmpty)
         #expect((-60...60).contains(weather.temperature), "섭씨(units=metric)가 아니다: \(weather.temperature)")
     }
 }

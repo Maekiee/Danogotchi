@@ -13,7 +13,6 @@ struct AppDependencies {
     let petRepository: PetRepository
     let remoteVocabBookRepository: RemoteVocabBookRepository
     let searchThemeRepository: SearchThemeRepository
-    let makeFetchCurrentWeatherUseCase: @MainActor @Sendable () -> FetchCurrentWeatherUseCase
     let appearanceApplier: AppearanceApplying
     let analytics: AnalyticsTracking
     let reportError: @Sendable (Error) -> Void
@@ -39,21 +38,17 @@ extension AppDependencies {
         )
     }
 
-    func makeStudyReminderUseCase() -> StudyReminderUseCase {
-        DefaultStudyReminderUseCase(
+    func makeRefreshStudyReminderUseCase() -> RefreshStudyReminderUseCase {
+        DefaultRefreshStudyReminderUseCase(
             userSettings: userSettingsRepository,
             learningHistoryRepository: makeLearningHistoryRepository(),
-            scheduler: LocalNotificationScheduler(),
-            analytics: analytics
+            scheduler: DefaultLocalNotificationScheduler(),
+            now: Date.init
         )
     }
 
-    func makeAppearanceModeUseCase() -> AppearanceModeUseCase {
-        DefaultAppearanceModeUseCase(userSettings: userSettingsRepository, applier: appearanceApplier, analytics: analytics)
-    }
-
-    func makeOnboardingProgressUseCase() -> OnboardingProgressUseCase {
-        DefaultOnboardingProgressUseCase(
+    func makeFetchOnboardingProgressUseCase() -> FetchOnboardingProgressUseCase {
+        DefaultFetchOnboardingProgressUseCase(
             userSettings: userSettingsRepository,
             petRepository: petRepository
         )
@@ -63,7 +58,8 @@ extension AppDependencies {
         DefaultStartQuizUseCase(
             vocabBookRepository: vocabBookRepository,
             learningHistoryRepository: makeLearningHistoryRepository(),
-            analytics: analytics
+            analytics: analytics,
+            makeRandomNumberGenerator: { SystemRandomNumberGenerator() }
         )
     }
 
@@ -75,28 +71,17 @@ extension AppDependencies {
         )
     }
 
-    func makeFetchVocabsUseCase() -> FetchVocabsUseCase {
-        DefaultFetchVocabsUseCase(
-            vocabBookRepository: vocabBookRepository,
-            remoteVocabBookRepository: remoteVocabBookRepository,
-            learningHistoryRepository: makeLearningHistoryRepository()
-        )
+    func makeObserveActiveBookUseCase() -> ObserveActiveBookUseCase {
+        DefaultObserveActiveBookUseCase(vocabBookRepository: vocabBookRepository)
     }
 
     func makeToggleSaveVocabUseCase() -> ToggleSaveVocabUseCase {
         DefaultToggleSaveVocabUseCase(
             vocabBookRepository: vocabBookRepository,
             vocabRepository: makeVocabRepository(),
-            analytics: analytics
-        )
-    }
-
-    /// 온보딩·설정 공용
-    func makeSearchThemeClient() -> SearchThemeClient {
-        .live(
-            searchThemeUseCase: DefaultSearchThemeUseCase(repository: searchThemeRepository),
-            saveThemeUseCase: DefaultSaveThemeUseCase(themeImageRepository: makeThemeImageRepository(), analytics: analytics),
-            reportError: reportError
+            analytics: analytics,
+            makeID: UUID.init,
+            now: Date.init
         )
     }
 }

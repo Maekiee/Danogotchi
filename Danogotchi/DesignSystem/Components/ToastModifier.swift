@@ -11,18 +11,19 @@ struct ToastModifier: ViewModifier {
                 if let message {
                     Text(message)
                         .font(AppFont.footnote)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppColor.white)
                         .centeredLinesWhenEnlarged()
                         .padding(.vertical, AppSpacing.space12)
                         .padding(.horizontal, AppSpacing.space16)
-                        .background(.black.opacity(0.8), in: RoundedRectangle(cornerRadius: AppRadius.radius8))
+                        .background(AppColor.black.opacity(0.8), in: RoundedRectangle(cornerRadius: AppRadius.radius8))
                         .padding(.horizontal, AppSpacing.space20)
                         .transition(.opacity)
                 }
             }
             .animation(.easeInOut(duration: 0.2), value: message)
             .task(id: message) {
-                guard message != nil else { return }
+                guard let message else { return }
+                AccessibilityNotification.Announcement(message).post()
                 do {
                     try await Task.sleep(for: .seconds(0.8))
                 } catch {

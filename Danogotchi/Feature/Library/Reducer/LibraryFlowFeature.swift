@@ -1,5 +1,4 @@
 import ComposableArchitecture
-import Foundation
 
 /// 단어장 목록 → 단어장 상세 → 단어 추가·수정
 @Reducer
@@ -28,7 +27,7 @@ struct LibraryFlowFeature {
     }
 
     var body: some ReducerOf<Self> {
-        Scope(state: \.library, action: \.library) { LibraryFeature() }
+        Scope(\.library, action: \.library) { LibraryFeature() }
         Reduce { state, action in
             switch action {
             case .library(.delegate(.close)):
@@ -49,7 +48,7 @@ struct LibraryFlowFeature {
             case let .path(.element(id, .addVocab(.delegate(.editCompleted)))):
                 state.path.pop(from: id)
                 if let detailID = state.path.ids.last {
-                    state.path[id: detailID, case: \.bookDetail]?.toast = String(localized: "단어가 수정 되었습니다.")
+                    state.path[id: detailID, case: \.bookDetail]?.showEditCompleted()
                 }
                 return .none
 

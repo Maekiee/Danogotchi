@@ -3,6 +3,7 @@ import Foundation
 import Testing
 
 @Suite(.tags(.integration))
+@MainActor
 final class DefaultInstallationIDRepositoryTests {
     private let suiteName = "InstallationIDTests.\(UUID().uuidString)"
 

@@ -18,7 +18,7 @@ Status: approved
 - `.github/workflows/ci-main-push.yml` (new, 5)
 - `.github/workflows/ci.yml` (deleted, 5)
 - `fastlane/Fastfile` (modified, 5)
-- `docs/test-types.md` (modified, 5)
+- `docs/rules/test-types.md` (modified, 5)
 - `.github/workflows/release.yml` (modified, 6)
 - `.github/scripts/boot-simulator.sh` (new, 8, 계획 변경 기록 참고)
 
@@ -199,7 +199,7 @@ env:
     - `release-build`: `ci-main-pr.yml`과 같다.
   - `.github/workflows/ci.yml`을 지운다.
   - `fastlane/Fastfile`: CI 블록 주석과 `lane :test`를 지운다. `SKIP_VALIDATION`은 `release`가 쓰므로 남긴다.
-  - `docs/test-types.md` 3행의 "CI(`ci.yml`, `release.yml`)"를 "CI(`ci-develop-pr.yml`, `ci-main-pr.yml`, `ci-main-push.yml`, `release.yml`)"로 바꾼다.
+  - `docs/rules/test-types.md` 3행의 "CI(`ci.yml`, `release.yml`)"를 "CI(`ci-develop-pr.yml`, `ci-main-pr.yml`, `ci-main-push.yml`, `release.yml`)"로 바꾼다.
   - 확인:
     - `actionlint`가 오류를 내지 않는다.
     - `git grep -n "fastlane test\|lane :test"`에는 `README.md`만 나온다. spec 밖의 일로 남겨 둔 것이다.

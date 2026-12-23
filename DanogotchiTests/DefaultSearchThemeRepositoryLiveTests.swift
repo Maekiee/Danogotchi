@@ -10,21 +10,21 @@ final class DefaultSearchThemeRepositoryLiveTests {
         let apiClient = DefaultApiClient()
         let result = try await DefaultSearchThemeRepository(apiClient: apiClient).searchPhotos(query: "travel", page: 1)
         #expect(result.total > 0)
-        let photo = try #require(result.results.first)
-        #expect(URL(string: photo.urls.small) != nil)
+        let photo = try #require(result.photos.first)
+        #expect(URL(string: photo.smallURL) != nil)
 
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
-        let settings = TestUserSettings()
+        let settings = FakeUserSettingsRepository()
         let themeRepository = DefaultThemeImageRepository(
             apiClient: apiClient,
             storage: ImageFileStorage(directoryName: "ThemeImage", fileManager: RootedFileManager(root: root)),
             userSettings: settings,
             targetPixelSize: { CGSize(width: 1179, height: 2556) }
         )
-        try await themeRepository.replace(rawUrl: photo.urls.raw)
+        try await themeRepository.replace(rawUrl: photo.rawURL)
 
-        #expect(settings.currentThemeUrl == photo.urls.raw)
+        #expect(settings.currentThemeUrl == photo.rawURL)
         let file = try #require(themeRepository.storedImageFileURL())
         #expect(try (ImageDecoder.validate(Data(contentsOf: file))) != nil)
     }

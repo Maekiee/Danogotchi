@@ -10,7 +10,6 @@ struct WeatherConditionDTO: Decodable {
     let id: Int
     let main: String
     let description: String
-    let icon: String
 }
 
 struct MainWeatherDTO: Decodable {
@@ -25,16 +24,30 @@ struct MainWeatherDTO: Decodable {
 }
 
 extension CurrentWeatherDTO {
-    func toEntity() -> CurrentWeather {
+    func toDomain() -> CurrentWeather {
         let condition = weather.first
         return CurrentWeather(
             cityName: name,
             temperature: main.temp,
             feelsLike: main.feelsLike,
             humidity: main.humidity,
-            weatherType: condition.map { WeatherType(id: $0.id) } ?? .clear,
-            description: condition?.description ?? "",
-            iconCode: condition?.icon ?? ""
+            weatherType: condition?.toDomain() ?? .clear,
+            description: condition?.description ?? ""
         )
+    }
+}
+
+extension WeatherConditionDTO {
+    /// OpenWeather 상태 코드 변환, 모르는 코드는 맑음
+    func toDomain() -> WeatherType {
+        switch id {
+        case 200...232: .thunderstorm
+        case 300...321: .drizzle
+        case 500...531: .rain
+        case 600...622: .snow
+        case 700...781: .atmosphere
+        case 801...804: .clouds
+        default: .clear
+        }
     }
 }

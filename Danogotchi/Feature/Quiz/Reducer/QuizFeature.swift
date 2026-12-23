@@ -43,25 +43,19 @@ struct QuizFeature {
 
         var word: Vocab? { quizData.words.indices.contains(index) ? quizData.words[index] : nil }
         var canAnswer: Bool { phase == .acceptingAnswer }
-        var progressTitle: String { "\(index + 1) / \(quizData.words.count)" }
         var progress: Double { Double(index + 1) / Double(max(1, quizData.words.count)) }
 
-        /// 오답 3개와 정답을 섞어 지금 문제의 보기를 만든다
+        /// 지금 문제의 보기를 만든다
         fileprivate mutating func makeChoices() {
             @Dependency(\.withRandomNumberGenerator) var withRandomNumberGenerator
             guard let word else { return }
-            choices = withRandomNumberGenerator { [quizData] generator in
-                var choices = quizData.allWord.filter { $0.id != word.id }
-                    .shuffled(using: &generator).prefix(3).map(\.meaning)
-                choices.append(word.meaning)
-                return choices.shuffled(using: &generator)
-            }
+            choices = withRandomNumberGenerator { [quizData] in quizData.choices(for: word, using: &$0) }
             correctIndex = choices.firstIndex(of: word.meaning) ?? 0
         }
     }
 
     enum Action {
-        case choiceTapped(Int)
+        case choiceButtonTapped(Int)
         case recordResponse(Result<Int, Error>)
         case advance
         case commitResponse(Result<ExperienceGain, Error>)
@@ -70,14 +64,13 @@ struct QuizFeature {
         case delegate(Delegate)
 
         enum Alert: Equatable {
-            case retryTapped
-            case endTapped
+            case retryButtonTapped
+            case endButtonTapped
         }
 
         @CasePathable
         enum Delegate: Equatable {
             case completed(QuizResult)
-            case closeTapped
             case aborted
         }
     }
@@ -92,7 +85,7 @@ struct QuizFeature {
     var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
-            case let .choiceTapped(selected):
+            case let .choiceButtonTapped(selected):
                 guard state.phase == .acceptingAnswer, let word = state.word,
                       state.choices.indices.contains(selected) else { return .none }
                 return save(State.PendingAnswer(
@@ -112,13 +105,10 @@ struct QuizFeature {
                 }
                 state.phase = .answered
                 state.selectedIndex = pending.selectedIndex
-                return .run { send in
-                    try await clock.sleep(for: .seconds(1))
-                    await send(.advance)
-                }
-                .cancellable(id: CancelID.advance, cancelInFlight: true)
+                return advanceAfterReveal()
 
             case let .recordResponse(.failure(error)):
+                client.reportError(error)
                 guard case .unsavedAnswer = state.phase else { return .none }
                 state.alert = .saveFailure(isRetryable: Self.isRetryable(error))
                 return .none
@@ -148,29 +138,44 @@ struct QuizFeature {
                 }
 
             case let .commitResponse(.failure(error)):
+                client.reportError(error)
                 guard state.phase == .unsavedResult else { return .none }
                 state.alert = .saveFailure(isRetryable: Self.isRetryable(error))
                 return .none
 
             case .closeButtonTapped:
-                return .send(.delegate(.closeTapped))
+                guard state.phase == .acceptingAnswer || state.phase == .answered else { return .none }
+                state.alert = .stopQuiz
+                return .cancel(id: CancelID.advance)
 
-            case .alert(.presented(.retryTapped)):
+            case .alert(.presented(.retryButtonTapped)):
                 switch state.phase {
                 case let .unsavedAnswer(pending): return save(pending, in: &state, after: .alertDismissal)
                 case .unsavedResult: return commit(&state, after: .alertDismissal)
                 default: return .none
                 }
 
-            case .alert(.presented(.endTapped)):
+            case .alert(.presented(.endButtonTapped)):
                 state.phase = .ended
-                return .merge(.cancel(id: CancelID.advance), .send(.delegate(.aborted)))
+                return .send(.delegate(.aborted))
 
-            case .alert, .delegate:
+            case .alert(.dismiss):
+                return state.phase == .answered ? advanceAfterReveal() : .none
+
+            case .delegate:
                 return .none
             }
         }
         .ifLet(\.$alert, action: \.alert)
+    }
+
+    /// 정오답을 1초 보여 준 뒤 진행, 저장 실패 알림과 겹치지 않게 중단을 묻는 동안은 멈춤
+    private func advanceAfterReveal() -> Effect<Action> {
+        .run { send in
+            try await clock.sleep(for: .seconds(1))
+            await send(.advance)
+        }
+        .cancellable(id: CancelID.advance, cancelInFlight: true)
     }
 
     private func save(_ pending: State.PendingAnswer, in state: inout State,
@@ -198,14 +203,25 @@ struct QuizFeature {
 }
 
 extension AlertState where Action == QuizFeature.Action.Alert {
+    static var stopQuiz: Self {
+        Self {
+            TextState("학습 중단")
+        } actions: {
+            ButtonState(role: .cancel) { TextState("취소") }
+            ButtonState(role: .destructive, action: .endButtonTapped) { TextState("확인") }
+        } message: {
+            TextState("정말로 학습을 중단하시겠습니까?")
+        }
+    }
+
     static func saveFailure(isRetryable: Bool) -> Self {
         Self {
             TextState("저장 실패")
         } actions: {
             if isRetryable {
-                ButtonState(action: .retryTapped) { TextState("재시도") }
+                ButtonState(action: .retryButtonTapped) { TextState("재시도") }
             }
-            ButtonState(role: .cancel, action: .endTapped) { TextState("종료") }
+            ButtonState(role: .cancel, action: .endButtonTapped) { TextState("종료") }
         } message: {
             if isRetryable {
                 TextState("학습 결과를 저장하지 못했어요. 다시 시도해주세요.")

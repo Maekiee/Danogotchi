@@ -33,7 +33,7 @@ struct CalendarView: View {
                             horizontal: HStackLayout(spacing: AppSpacing.space8),
                             vertical: VStackLayout(spacing: AppSpacing.space8)
                         ) {
-                            Button { store.send(.monthPickerPresented(true)) } label: {
+                            Button { store.send(.monthButtonTapped) } label: {
                                 HStack(spacing: AppSpacing.space4) {
                                     Text(CalendarStyle.date(month, calendar: calendar.calendar, template: "yMMM"))
                                         .font(AppFont.bodyEmphasis)
@@ -41,13 +41,14 @@ struct CalendarView: View {
                                     Image(systemName: "chevron.down")
                                         .font(.system(size: 12, weight: .semibold))
                                         .foregroundStyle(AppColor.textSecondary)
+                                        .accessibilityHidden(true)
                                 }
                                 .padding(.horizontal, AppSpacing.space12)
                                 .frame(maxWidth: .infinity, minHeight: 44)
                             }
                             .accessibilityIdentifier("calendar.month")
                             HStack(spacing: AppSpacing.space8) {
-                                Button { store.send(.todayTapped) } label: {
+                                Button { store.send(.todayButtonTapped) } label: {
                                     Text("오늘")
                                         .font(AppFont.label)
                                         .padding(.horizontal, AppSpacing.space12)
@@ -71,12 +72,12 @@ struct CalendarView: View {
                             }
                         }
                         .buttonStyle(CalendarControlStyle())
-                        .sheet(isPresented: $store.isPickingMonth.sending(\.monthPickerPresented)) {
+                        .sheet(isPresented: $store.isPickingMonth) {
                             CalendarMonthPickerSheet(
                                 calendar: calendar,
                                 month: month,
                                 onSelect: { store.send(.monthPicked($0)) },
-                                onCancel: { store.send(.monthPickerPresented(false)) }
+                                onCancel: { store.send(.monthPickerCancelButtonTapped) }
                             )
                             .presentationDetents([.medium, .large])
                             .presentationDragIndicator(.visible)
@@ -84,18 +85,17 @@ struct CalendarView: View {
                     }
 
                     if store.loadStatus == .failed {
-                        CalendarStateCard(kind: .failed) { store.send(.refresh) }
+                        LoadFailureCard { store.send(.refresh) }
                     }
 
                     if calendar.days.isEmpty {
                         CalendarStateCard(kind: .empty)
                     } else if let date = store.selectedDate {
                         if let day = calendar.days[date] {
-                            let accuracy = CalendarStyle.percentValue(day.correctCount, day.answerCount)
-                            CalendarHeading(
+                            SectionHeading(
                                 title: CalendarStyle.date(date, calendar: calendar.calendar, template: "MMMdE"),
                                 subtitle: String(
-                                    localized: "단어 \(day.words.count)개 · 정답률 \(accuracy)% · 퀴즈 \(day.quizCount)회"
+                                    localized: "단어 \(day.words.count)개 · 정답률 \(day.accuracyPercent)% · 퀴즈 \(day.quizCount)회"
                                 )
                             )
                             ForEach(day.words) { word in
@@ -104,15 +104,13 @@ struct CalendarView: View {
                                     .accessibilityElement(children: .combine)
                             }
                         } else {
-                            CalendarSelection(text: date == calendar.today
-                                ? String(localized: "오늘은 아직 학습 기록이 없어요")
-                                : String(localized: "이날은 학습 기록이 없어요"))
+                            InfoBox(text: store.emptyDayText)
                         }
                     } else if !calendar.hasRecords(inMonth: month) {
-                        CalendarSelection(text: String(localized: "이 달에는 학습 기록이 없어요"))
+                        InfoBox(text: String(localized: "이 달에는 학습 기록이 없어요"))
                     }
                 } else if store.loadStatus == .failed {
-                    CalendarStateCard(kind: .failed) { store.send(.refresh) }
+                    LoadFailureCard { store.send(.refresh) }
                 } else {
                     CalendarStateCard(kind: .loading)
                 }
@@ -133,6 +131,7 @@ struct CalendarView: View {
                     HStack(spacing: 3) {
                         Text("학습 통계")
                         Image(systemName: "chevron.right")
+                            .accessibilityHidden(true)
                     }
                     .frame(minHeight: 44)
                 }
@@ -140,30 +139,27 @@ struct CalendarView: View {
                 .accessibilityIdentifier("calendar.stats")
             }
         }
-        .task { store.send(.appeared) }
-        .onSceneActive { store.send(.refresh) }
-        .onReceive(
-            NotificationCenter.default.publisher(for: .NSCalendarDayChanged)
-                .merge(with: NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange))
-                .receive(on: DispatchQueue.main)
-        ) { _ in
-            store.send(.refresh)
-        }
+        .onAppear { store.send(.appeared) }
+        .onDateChange { store.send(.refresh) }
     }
 
     /// 이전·다음 달로 페이지 이동, 동작 줄이기면 애니메이션 없음
     private func slideMonth(_ offset: Int) {
-        store.send(.monthMoved(offset), animation: reduceMotion ? nil : .easeInOut(duration: 0.25))
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { _ = store.send(.monthMoveButtonTapped(offset)) }
     }
 }
 
-#Preview {
-    NavigationStack {
-        CalendarView(store: Store(initialState: CalendarFeature.State()) {
-            CalendarFeature()
-        } withDependencies: {
-            $0.calendarClient.fetch = { StudyCalendar(histories: [], now: Date(), calendar: .current) }
-            $0.calendarClient.reportError = { _ in }
-        })
+#if DEBUG
+    #Preview("CalendarView") {
+        NavigationStack {
+            CalendarView(store: Store(initialState: CalendarFeature.State()) {
+                CalendarFeature()
+            } withDependencies: {
+                $0.calendarClient.fetch = {
+                    let now = Date()
+                    return StudyCalendar(histories: StudyStatsRecords.mock(now: now).histories, now: now, calendar: .current)
+                }
+            })
+        }
     }
-}
+#endif

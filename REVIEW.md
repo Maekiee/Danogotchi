@@ -8,6 +8,7 @@
 - `Secret/`의 키, API 키, 사용자 입력 단어가 로그·Crashlytics·Amplitude 이벤트에 들어가는 변경
 - 이전 버전 앱에서 업데이트한 사용자에게만 깨지는 동작 (UserDefaults 키 변경, 저장 형식 변경)
 - 기존 단위·UI 테스트를 깨뜨리는 변경
+- 레이어 의존 방향을 어기는 변경 (`docs/rules/architecture-rules.md` P1, A3)
 
 ## Nit 제한
 Nit는 리뷰당 최대 5개까지만 보고한다.
@@ -19,8 +20,9 @@ Nit는 리뷰당 최대 5개까지만 보고한다.
 - PR이 건드리지 않은 기존 코드의 문제 (Pre-existing은 한 줄 요약만)
 
 ## 항상 확인할 것
+- 바뀐 코드가 `docs/rules/`의 규칙 중 린트가 잡지 못하는 것을 지킨다. 어긴 곳에는 규칙 번호나 절 이름을 붙이고, 같은 규칙을 어긴 곳은 한 줄로 묶는다. Nit으로 올리되 Nit 개수 제한에 넣지 않는다.
 - Unit·Integration·UI 테스트가 실제 API를 호출하지 않는다. 실제 API를 부르는 테스트는 `*LiveTests` 이름이고 `LIVE_TESTS=1`일 때만 돈다.
-- Integration 테스트 suite를 추가했으면 `@Suite(.tags(.integration))`가 붙어 있다. 테스트 플랜은 태그로 거르므로 클래스 목록을 고치지 않는다(`docs/test-types.md`).
+- Integration 테스트 suite를 추가했으면 `@Suite(.tags(.integration))`가 붙어 있다. 테스트 플랜은 태그로 거르므로 클래스 목록을 고치지 않는다(`docs/rules/test-types.md`).
 - 새 분석 이벤트의 속성에 사용자가 입력한 텍스트나 식별 가능한 정보가 없다.
 - 새 `swiftlint:disable:next`에 적은 이유가 코드와 맞다. `concurrency_escape_hatch`를 끈 곳은 잠금이나 SDK 보장이 실제로 있는지 본다.
 

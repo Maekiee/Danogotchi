@@ -27,19 +27,20 @@ struct SearchThemeView: View {
                 .padding(.horizontal, AppSpacing.space16)
             WaterfallColumns(items: store.images, aspectRatio: \.aspectRatio) {
                 store.send(.endReached)
-            } cell: { image in
-                let isSelected = image.themeImageUrl == store.selectedThemeURL
+            } cell: { photo in
+                let isSelected = photo.rawURL == store.selectedThemeURL
                 Button {
-                    store.send(.imageTapped(image))
+                    store.send(.imageTapped(photo))
                 } label: {
-                    ThemeImageCell(item: image, isSelected: isSelected, loader: imageLoader)
+                    ThemeImageCell(item: photo, isSelected: isSelected, loader: imageLoader)
                 }
                 .buttonStyle(.plain)
-                .accessibilityIdentifier("searchTheme.cell.\(image.id)")
+                .accessibilityLabel("배경 사진")
+                .accessibilityIdentifier("searchTheme.cell.\(photo.id)")
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
             .id(store.query)
-            .allowsHitTesting(!store.isSaving)
+            .allowsHitTesting(store.saveStatus == .idle)
             .overlay {
                 if store.isEmptyResult {
                     Text("검색 결과가 없습니다")
@@ -48,7 +49,7 @@ struct SearchThemeView: View {
                         .centeredLinesWhenEnlarged()
                         .padding(.horizontal, AppSpacing.space20)
                 }
-                if store.isSaving {
+                if store.saveStatus == .saving {
                     ProgressView()
                         .controlSize(.large)
                         .tint(AppColor.textPrimary)
@@ -59,10 +60,10 @@ struct SearchThemeView: View {
         }
         .overlay(alignment: .bottom) {
             if store.selectedThemeURL != nil {
-                Button(submitTitle) { store.send(.submitButtonTapped) }
+                Button(store.submitTitle) { store.send(.submitButtonTapped) }
                     .buttonStyle(.primaryFill)
                     .accessibilityIdentifier("searchTheme.submit")
-                    .disabled(store.isSaving)
+                    .disabled(store.saveStatus == .saving)
                     .padding(AppSpacing.space20)
             }
         }
@@ -75,11 +76,7 @@ struct SearchThemeView: View {
             }
         }
         .onAppear { store.send(.appeared) }
-        .alert($store.scope(state: \.alert, action: \.alert))
-    }
-
-    private var submitTitle: String {
-        store.mode == .onboarding ? String(localized: "시작하기") : String(localized: "수정하기")
+        .alert($store.scope(\.$alert, action: \.alert))
     }
 }
 
@@ -91,7 +88,7 @@ private struct SearchThemeField: View {
         RoundedTextField(placeholder: String(localized: "이미지를 검색해주세요"), text: $store.searchText)
             .accessibilityIdentifier("searchTheme.searchField")
             .onSubmit { store.send(.searchSubmitted) }
-            .disabled(store.isSaving)
+            .disabled(store.saveStatus == .saving)
     }
 }
 
@@ -101,14 +98,7 @@ private struct SearchThemeField: View {
             store: Store(initialState: SearchThemeFeature.State(mode: .onboarding)) {
                 SearchThemeFeature()
             } withDependencies: {
-                $0.searchThemeClient.search = { query, page in
-                    SearchPhotoEntity(total: 12, totalPages: 2, results: (0..<6).map { index in
-                        PhotoEntity(
-                            id: "\(query)-\(page)-\(index)", width: 100, height: 120 + index * 30,
-                            urls: ImageURLEntity(raw: "\(page)-\(index)", small: "", full: "", regular: "", thumb: "")
-                        )
-                    })
-                }
+                $0.searchThemeClient.search = { _, page in .mock(page: page) }
             }
         )
     }

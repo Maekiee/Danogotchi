@@ -5,7 +5,7 @@ import Foundation
 @Reducer
 struct OnboardingFlowFeature {
     @Reducer
-    enum Root {
+    enum RootScreen {
         case interest(OnboardingInterestFeature)
         case eggSelection(EggSelectionFeature)
     }
@@ -19,7 +19,7 @@ struct OnboardingFlowFeature {
 
     @ObservableState
     struct State: Equatable {
-        var root: Root.State
+        var root: RootScreen.State
         var path = StackState<Path.State>()
         @Presents var photoTheme: PhotoThemeFeature.State?
         @Presents var alert: AlertState<Action.Alert>?
@@ -33,16 +33,16 @@ struct OnboardingFlowFeature {
     }
 
     enum Action {
-        case root(Root.Action)
+        case root(RootScreen.Action)
         case path(StackActionOf<Path>)
         case photoTheme(PresentationAction<PhotoThemeFeature.Action>)
         case photoThemeDismissed
-        case progressResponse(Result<Bool, Error>)
+        case progressResponse(Result<OnboardingProgress, Error>)
         case alert(PresentationAction<Alert>)
         case delegate(Delegate)
 
         enum Alert: Equatable {
-            case retryTapped
+            case retryButtonTapped
         }
 
         @CasePathable
@@ -55,8 +55,8 @@ struct OnboardingFlowFeature {
     @Dependency(\.continuousClock) var clock
 
     var body: some ReducerOf<Self> {
-        Scope(state: \.root, action: \.root) {
-            Root.body
+        Scope(\.root, action: \.root) {
+            RootScreen.body
         }
         Reduce { state, action in
             switch action {
@@ -90,25 +90,19 @@ struct OnboardingFlowFeature {
                 state.isPhotoThemeSaved = false
                 return checkProgress()
 
-            case .progressResponse(.success(true)), .path(.element(_, .petName(.delegate(.finished)))):
+            case .progressResponse(.success(.completed)), .path(.element(_, .petName(.delegate(.finished)))):
                 return .send(.delegate(.completed))
 
-            case .progressResponse(.success(false)):
+            case .progressResponse(.success):
                 state.path.append(.eggSelection(EggSelectionFeature.State()))
                 return .none
 
             case let .progressResponse(.failure(error)):
                 client.reportError(error)
-                state.alert = AlertState {
-                    TextState("데이터 조회 실패")
-                } actions: {
-                    ButtonState(action: .retryTapped) { TextState("재시도") }
-                } message: {
-                    TextState("데이터를 불러오지 못했어요. 다시 시도해주세요.")
-                }
+                state.alert = .progressFailed
                 return .none
 
-            case .alert(.presented(.retryTapped)):
+            case .alert(.presented(.retryButtonTapped)):
                 return checkProgress(after: .alertDismissal)
 
             case .root, .path, .photoTheme, .alert, .delegate:
@@ -126,13 +120,25 @@ struct OnboardingFlowFeature {
     private func checkProgress(after delay: Duration? = nil) -> Effect<Action> {
         .run { [client] send in
             if let delay { try await clock.sleep(for: delay) }
-            await send(.progressResponse(Result { try await client.isComplete() }))
+            await send(.progressResponse(Result { try await client.fetchProgress() }))
         }
     }
 }
 
-extension OnboardingFlowFeature.Root.State: Equatable {}
+extension OnboardingFlowFeature.RootScreen.State: Equatable {}
 extension OnboardingFlowFeature.Path.State: Equatable {}
+
+extension AlertState where Action == OnboardingFlowFeature.Action.Alert {
+    fileprivate static var progressFailed: Self {
+        Self {
+            TextState("데이터 조회 실패")
+        } actions: {
+            ButtonState(action: .retryButtonTapped) { TextState("재시도") }
+        } message: {
+            TextState("데이터를 불러오지 못했어요. 다시 시도해주세요.")
+        }
+    }
+}
 
 extension OnboardingFlowFeature.State {
     var visibleScreen: VisibleScreen {

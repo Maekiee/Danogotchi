@@ -26,7 +26,7 @@ Status: approved
 - `DanogotchiTests/<화면>FeatureTests.swift` 12개 (new). 이름은 "테스트 대응표"를 따른다.
 - `DanogotchiTests/*FlowFeatureTests.swift` 6개, `AppFeatureTests.swift`, `WaterfallColumnsTests.swift`, `SpriteAnimationTests.swift`, `LiveClientsTests.swift` (new)
 - `DanogotchiUITests/Screens/<화면>Screen.swift` (new): 화면 객체 약 15개
-- `docs/swiftui-migration.md` (new)
+- `docs/records/swiftui-migration.md` (new)
 
 ### 고치는 파일
 
@@ -46,7 +46,7 @@ Status: approved
   - `BookTopic.color`·`PetCareStat.color`는 `Color`를 돌려준다.
   - `AppearanceMode.icon`은 SF Symbol 이름을 돌려준다.
 - `Danogotchi/Info.plist`, `Danogotchi.xcodeproj/project.pbxproj`, `Danogotchi.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved` (modified)
-- `.swiftlint.yml`, `docs/test-types.md` (modified)
+- `.swiftlint.yml`, `docs/rules/test-types.md` (modified)
 - `DanogotchiUITests/*UITests.swift` 11개, `UITestHelpers.swift` (modified)
 - `DanogotchiTests/` 기존 테스트 (modified)
   - `AppDIContainerTests`, `CalendarFeatureTests`, `StudyStatsFeatureTests`, `PhotoThemeFeatureTests`
@@ -88,11 +88,11 @@ Status: approved
 
 - [x] 0-1. 마이그레이션 전 기록
   - **로그 추가:** `CrashReporter.screenDidAppear`에 `#if DEBUG` `AppLogger.ui.debug("screen: \(name, privacy: .public)")`를 더한다.
-  - **화면 진입 기록 기준:** spec A1~A19 조작을 MobileBuildMCP로 한 번씩 하고, `screen:` 로그 순서를 `docs/swiftui-migration.md`의 "화면 진입 기록 기준"에 흐름별로 적는다. 모달을 닫은 뒤 다시 기록되는 것도 포함한다.
+  - **화면 진입 기록 기준:** spec A1~A19 조작을 MobileBuildMCP로 한 번씩 하고, `screen:` 로그 순서를 `docs/records/swiftui-migration.md`의 "화면 진입 기록 기준"에 흐름별로 적는다. 모달을 닫은 뒤 다시 기록되는 것도 포함한다.
   - **전후 비교 "전" 칸:** spec 설계 "비교 자료" 표의 항목을 잰다.
   - 확인: Unit 플랜 통과, 기록 문서 작성
 - [x] 0-2. 시험
-  - 시험 코드는 버리는 브랜치 `spike/swiftui-migration`에 두고 push하지 않는다. 결과만 `docs/swiftui-migration.md` "시험 결과"에 적어 0단계 브랜치에 커밋한다.
+  - 시험 코드는 버리는 브랜치 `spike/swiftui-migration`에 두고 push하지 않는다. 결과만 `docs/records/swiftui-migration.md` "시험 결과"에 적어 0단계 브랜치에 커밋한다.
   - **시험 환경:**
     - 로컬 런타임 iOS 26.5, 27.2에서 시험한다.
     - iOS 17 런타임이 없으므로 설치할지 사용자에게 묻는다. 설치하지 않으면 iOS 17은 확인하지 못한 것으로 적는다.
@@ -137,7 +137,7 @@ Status: approved
   - **화면 객체 작성:** `DanogotchiUITests/Screens/<화면>Screen.swift`를 만든다. 테스트 본문의 `app.` 쿼리를 모두 화면 객체 프로퍼티·메서드로 옮긴다.
     - 대상: 온보딩 4개, 내 사진 테마, 단어 둘러보기, 펫, 단어장 목록·상세, 단어 추가, 퀴즈, 학습 완료, 설정, 캘린더, 학습 통계
     - 공용 실행 도우미와 `element(_:)`는 `UITestHelpers.swift`에 둔다.
-    - SwiftUI로 옮긴 뒤 달라지는 요소 종류는 `docs/swiftui-migration.md` "시험 결과 (b)"의 표와 "화면 객체를 쓸 때 지킬 것"을 따른다.
+    - SwiftUI로 옮긴 뒤 달라지는 요소 종류는 `docs/records/swiftui-migration.md` "시험 결과 (b)"의 표와 "화면 객체를 쓸 때 지킬 것"을 따른다.
   - **변경 범위:** 테스트 이름, 시나리오, 단언은 바꾸지 않는다. 쿼리 문자열도 이 단계에서는 바꾸지 않는다(옮기기만).
   - 확인: UI 테스트 전체 43개 통과. 테스트 본문에 `app.` 쿼리가 없는지 `grep`으로 확인.
 - [x] 1-2. 디자인 토큰
@@ -222,7 +222,7 @@ Status: approved
   - **숨김:** 지금 숨기던 요소는 `if`로 그리지 않는다.
   - **Preview:** `#Preview`의 Store에는 `withDependencies`로 보여 줄 클라이언트 값을 넣는다. `.dependencies` preview trait은 쓰지 않는다(iOS 18 이상).
   - **Store 만드는 곳:** live 값은 앱 시작에서 한 번 넣었으므로 Store에는 `withDependencies`를 쓰지 않는다(0-2 (h)). 새 클라이언트는 자기 컨테이너의 `installLiveClients`와 `LiveClientsTests`에 더한다.
-  - **UI 테스트 요소:** `Toggle`은 안쪽 스위치를 탭하고, 컨테이너 식별자에는 `.accessibilityElement(children: .contain)`을 함께 쓴다(`docs/swiftui-migration.md` "시험 결과 (b)").
+  - **UI 테스트 요소:** `Toggle`은 안쪽 스위치를 탭하고, 컨테이너 식별자에는 `.accessibilityElement(children: .contain)`을 함께 쓴다(`docs/records/swiftui-migration.md` "시험 결과 (b)").
   - **테스트의 기본 dependency:** `uuid`·`date`·`continuousClock`을 쓰는 Reducer의 테스트는 값을 넣는다. 예: `.incrementing`, `.constant(...)`, `TestClock()`
   - **지우기:** 지운 ViewModel·ViewController를 쓰던 `*DIContainer` 함수도 지운다.
 
@@ -393,11 +393,11 @@ Status: approved
     - `.swiftlint.yml`에서 RxSwift 위치 custom rule, `UIHostingController` 서브클래스 금지 rule, `prohibited_interface_builder`·`private_outlet`·`private_action`을 지운다.
     - Feature·DesignSystem의 `^import\s+UIKit\b`를 막는 custom rule을 더하고, 허용 목록 파일은 그 rule의 `excluded`로 뺀다.
     - `closure_parameter_position` 비활성화 주석의 근거(DiffableDataSource)가 없어졌으므로 규칙을 켜고 린트가 통과하는지 본다. 통과하지 않으면 주석만 고친다.
-  - **문서:** `docs/test-types.md` 규칙에 "UI 테스트의 요소 찾기는 `DanogotchiUITests/Screens/` 화면 객체에 둔다"를 더한다.
+  - **문서:** `docs/rules/test-types.md` 규칙에 "UI 테스트의 요소 찾기는 `DanogotchiUITests/Screens/` 화면 객체에 둔다"를 더한다.
   - 확인: spec 성공 기준의 `grep` 4개, SwiftLint, `swiftformat --lint`, Unit·Integration·UI 전체
 - [x] 3-5. 비교 자료와 전체 확인
   - 브랜치 `refactor/swiftui-app`
-  - **비교 자료:** `docs/swiftui-migration.md`의 "후" 칸을 0-1과 같은 조건으로 채운다. 테스트 대응표 요약과 0-2 요소 종류 표도 넣는다.
+  - **비교 자료:** `docs/records/swiftui-migration.md`의 "후" 칸을 0-1과 같은 조건으로 채운다. 테스트 대응표 요약과 0-2 요소 종류 표도 넣는다.
   - **전체 확인:**
     - `/verify pr`로 전체 흐름을 확인한다.
     - MobileBuildMCP로 A1~A19를 조작하고 `screen:` 로그 순서를 0-1 기준과 비교한다.
@@ -481,7 +481,7 @@ Status: approved
     - `test -only-testing:DanogotchiUITests -retry-tests-on-failure -test-iterations 2`가 통과한다. 테스트 43개이고, 이름은 1-1 이전과 같다.
   - **린트·포맷:** SwiftLint와 `swiftformat --lint .`가 통과한다. 허용 목록 밖 Feature 파일에 `import UIKit`을 넣으면 오류가 난다(직접 넣어 보고 되돌림).
   - **직접 확인:** MobileBuildMCP로 A1~A19 조작, 스크린샷, `screen:` 로그 비교
-  - **비교 자료:** `docs/swiftui-migration.md`에 비교 자료 표의 항목이 모두 있다.
+  - **비교 자료:** `docs/records/swiftui-migration.md`에 비교 자료 표의 항목이 모두 있다.
 
 ## (추가) 테스트 대응표
 
@@ -529,7 +529,7 @@ Status: approved
   - `PrimaryFillButton` 비활성 색: SwiftUI 계층 스타일로 그린다(#69).
   - 테스트: `TestStore` 전체 검사가 기본이다(#74).
 - **2026-12-15 3-5에서 계획과 달라진 것:**
-  - **A1~A19 확인 방법:** 0-1과 같이 UI 테스트 43개를 하나씩 돌려 `screen:` 순서를 비교했다. UI 테스트가 다루지 않는 것(설정 → 배경 테마 → 내 사진 경로, A5, A15의 알림·Safari, A16)만 시뮬레이터에서 직접 조작했다. 결과는 `docs/swiftui-migration.md` "마이그레이션 뒤 비교"에 있다.
+  - **A1~A19 확인 방법:** 0-1과 같이 UI 테스트 43개를 하나씩 돌려 `screen:` 순서를 비교했다. UI 테스트가 다루지 않는 것(설정 → 배경 테마 → 내 사진 경로, A5, A15의 알림·Safari, A16)만 시뮬레이터에서 직접 조작했다. 결과는 `docs/records/swiftui-migration.md` "마이그레이션 뒤 비교"에 있다.
   - **A5:** 실패를 만드는 DEBUG 시드가 없어, 데이터 준비를 한 번 실패시키는 임시 코드로 확인하고 되돌렸다.
   - **확인하지 못한 것:** iOS 17(런타임 없음), iOS 26.5(`swift-collections` 문제), 메일 작성 화면(메일 계정 없음). A15의 "알림"은 앱 안의 알림창으로 확인했다.
   - **"후" 칸의 기준 커밋:** 3-4 커밋(`3d520aa`)이다. 리뷰에서 코드가 바뀌어도 다시 재지 않는다.
@@ -716,7 +716,7 @@ Status: approved
   - **`AppFont.Style`:** `scaled(_:relativeTo:)`는 `Font`가 아니라 굵기·크기를 가진 `AppFont.Style`을 받는다(`AppFont.scaled(.footnote, relativeTo: .footnote)`). `Font`에서는 글꼴 이름과 크기를 꺼낼 수 없어서다. 이름 없는 크기는 `scaled(_:size:relativeTo:)`를 쓴다.
   - **`BookTopic.color`:** UIKit용은 `BookTopic+UIColor.swift`의 `uiColor`로 옮기고, SwiftUI용 `color`를 `BookTopic+Color.swift`에 새로 두었다. 학습 통계 도넛 차트가 쓴다. `PetCareStat`의 SwiftUI용 색은 쓰는 화면이 생기는 2-2에서 더한다.
   - **`AppColor`가 컬러셋을 읽는 방법:** 이름 문자열 대신 Xcode가 만들어 주는 `ColorResource`를 쓴다. 컬러셋이 없으면 빌드가 실패한다.
-- **2026-12-14 0-2 결과로 바꾼 것** (근거는 `docs/swiftui-migration.md` "시험 결과"):
+- **2026-12-14 0-2 결과로 바꾼 것** (근거는 `docs/records/swiftui-migration.md` "시험 결과"):
   - **(h) → 1-4:** Store마다 `withDependencies`로 live 값을 넣던 것을, 컨테이너를 만든 직후 `prepareDependencies`를 한 번 부르는 것으로 바꿨다. 앱을 호스트로 도는 테스트로 새지 않는 것을 확인했다. spec 설계 "의존성"의 "Store를 만들 때 넣는다"도 이 뜻으로 읽는다. spec 우려사항 5의 "Store를 만드는 곳에서 빠뜨리는 경우"는 없어진다.
   - **(g) → 1-5:** IQKeyboardManager 제거를 3-4에서 1-5로 당겼다.
   - **(f) → 3-3:** 컨테이너는 `AppDelegate.didFinishLaunching`에서 만들고, 화면 모드는 창이 보일 때 적용한다. `Info.plist`의 `UISceneDelegateClassName`을 지워야 `SceneDelegate`가 불리지 않는다.
@@ -724,5 +724,5 @@ Status: approved
   - **(b) → 1-1, 2단계:** 화면 객체 기준 두 줄을 "화면마다 지킬 것"에 더했다. 단언을 바꿀 곳은 없었다.
 - **2026-12-14 0-2에서 하지 못한 것:** iOS 17 런타임을 Xcode 27.2가 내려받지 못해 iOS 17에서는 시험하지 못했다. (a)의 iOS 17 경로 확인은 3-2로 넘겼다.
 - **2026-12-14 0-1 화면 진입 기록 기준을 모으는 방법:** MobileBuildMCP로 A1~A19를 직접 조작하는 대신, UI 테스트 43개를 하나씩 돌리며 `screen:` 로그를 모았다. 뒤 단계마다 같은 명령으로 다시 모아 비교할 수 있어서다. UI 테스트가 다루지 않는 경로(설정 → 배경 테마 → 내 사진)만 직접 조작했다.
-- **2026-12-14 0-1에서 확인한 것:** 설정에서 개인정보처리방침(Safari)을 닫으면 `SettingTabViewController`가 다시 기록된다. spec 설계 "화면 진입 기록"은 시트를 닫을 때 기록하지 않는다고만 적었다. 2-5에서 Safari를 닫을 때 다시 기록하게 맞춘다. 학습 완료 뒤 `QuizViewController`가 두 번 기록되는 것도 2-1에서 같은 순서로 맞춘다(`docs/swiftui-migration.md` "화면 진입 기록 기준").
+- **2026-12-14 0-1에서 확인한 것:** 설정에서 개인정보처리방침(Safari)을 닫으면 `SettingTabViewController`가 다시 기록된다. spec 설계 "화면 진입 기록"은 시트를 닫을 때 기록하지 않는다고만 적었다. 2-5에서 Safari를 닫을 때 다시 기록하게 맞춘다. 학습 완료 뒤 `QuizViewController`가 두 번 기록되는 것도 2-1에서 같은 순서로 맞춘다(`docs/records/swiftui-migration.md` "화면 진입 기록 기준").
 - **2026-12-14 PR 단위:** 0단계와 1단계는 단계마다 PR 하나로 묶고, 하위 단계는 커밋 단위로 줄였다. 하위 단계마다 PR을 만들면 PR이 7개라 머지를 기다리는 횟수가 많아서다(사용자 결정). 2단계와 3단계는 그대로다.

@@ -4,7 +4,7 @@ import Foundation
 /// viewContext 저장소를 쓰므로 모두 메인에서 실행
 @DependencyClient
 struct VocabBookDetailClient {
-    var fetchWords: @MainActor @Sendable (_ key: VocabBookKey, _ loaded: [Vocab]) async throws -> [VocabDisplayInfo]
+    var fetchWords: @MainActor @Sendable (_ key: VocabBookKey, _ loaded: [Vocab]) async throws -> [LearningVocab]
     var isActive: @MainActor @Sendable (_ key: VocabBookKey) throws -> Bool?
     var setActive: @MainActor @Sendable (_ key: VocabBookKey, _ isActive: Bool, _ loaded: [Vocab]) async throws -> Void
     var toggleSave: @MainActor @Sendable (_ vocab: Vocab) throws -> Bool
@@ -18,7 +18,7 @@ extension VocabBookDetailClient: TestDependencyKey {
 
 extension VocabBookDetailClient {
     static func live(
-        fetchVocabsUseCase: FetchVocabsUseCase,
+        fetchBookVocabsUseCase: FetchBookVocabsUseCase,
         toggleSaveVocabUseCase: ToggleSaveVocabUseCase,
         deleteVocabUseCase: DeleteVocabUseCase,
         setActiveBookUseCase: SetActiveBookUseCase,
@@ -26,7 +26,7 @@ extension VocabBookDetailClient {
         reportError: @escaping @Sendable (Error) -> Void
     ) -> Self {
         Self(
-            fetchWords: { try await fetchVocabsUseCase.execute(key: $0, loaded: $1) },
+            fetchWords: { try await fetchBookVocabsUseCase.execute(key: $0, loaded: $1) },
             isActive: { try isActiveBookUseCase.execute(key: $0) },
             setActive: { try await setActiveBookUseCase.execute(key: $0, isActive: $1, loaded: $2) },
             toggleSave: { try toggleSaveVocabUseCase.execute(vocab: $0) },

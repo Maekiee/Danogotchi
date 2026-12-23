@@ -30,6 +30,20 @@ final class CrashReportPolicyTests {
         }
     }
 
+    /// 기술 실패로 감싸도 담긴 에러로 판단해야 오프라인·권한 거부가 걸러진다
+    @Test func unwrappedReturnsUnderlyingErrorOfDomainError() {
+        let offline = CrashReportPolicy.unwrapped(DomainError.network(underlying: URLError(.notConnectedToInternet)))
+        #expect((offline as? URLError)?.code == .notConnectedToInternet)
+        #expect(!CrashReportPolicy.shouldRecord(offline))
+
+        let preparation = DatabasePreparationError(stage: .seed, underlying: CocoaError(.fileWriteOutOfSpace))
+        let reported = CrashReportPolicy.unwrapped(DomainError.storage(underlying: preparation)) as NSError
+        #expect(reported.domain == "danogotchi.database_preparation")
+        #expect(reported.code == 4)
+
+        #expect(CrashReportPolicy.unwrapped(PersistenceError.entityNotFound) is PersistenceError)
+    }
+
     @Test func realFailuresAreRecorded() {
         let decoding = DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "test"))
         let recorded: [(String, Error)] = [

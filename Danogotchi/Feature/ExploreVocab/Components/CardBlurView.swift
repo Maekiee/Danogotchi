@@ -1,77 +1,67 @@
 import SwiftUI
 
+/// 배경 사진 위에 올리는 단어 카드
 struct CardBlurView: View {
-    let title: String
-    let subtitle: String
-    let learningCount: Int
-    let progress: Double
+    let item: LearningVocab
     let isSpeaking: Bool
-    let isSaved: Bool
-    let showsSaveButton: Bool
     let onSpeakerTap: () -> Void
     let onSaveTap: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        let words = VStack(spacing: 6) {
-            Text(title)
+        let words = VStack(spacing: AppSpacing.space6) {
+            Text(item.cardTitle)
                 .font(AppFont.display)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
 
-            Text(subtitle)
+            Text(item.cardSubtitle)
                 .font(AppFont.scaled(.medium, size: 18, relativeTo: .headline))
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(AppColor.white)
         .multilineTextAlignment(.center)
         let controls = HStack {
-            if showsSaveButton {
-                Button {
-                    onSaveTap()
-                } label: {
-                    Image(systemName: isSaved ? "bookmark.fill" : "bookmark")
+            if item.word.isSaveable {
+                Button(action: onSaveTap) {
+                    Image(systemName: item.isSaved ? "bookmark.fill" : "bookmark")
                         .font(.title3)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppColor.white)
+                        .contentShape(Rectangle().inset(by: -AppSpacing.space16))
                 }
                 .accessibilityIdentifier("explore.save")
-                .accessibilityLabel("\(title) 저장")
-                .accessibilityValue(isSaved ? "저장됨" : "저장 안 됨")
+                .accessibilityLabel("\(item.cardTitle) 저장")
+                .accessibilityValue(item.isSaved ? "저장됨" : "저장 안 됨")
             }
 
             Spacer()
 
-            Button {
-                onSpeakerTap()
-            } label: {
+            Button(action: onSpeakerTap) {
                 Image(systemName: "speaker.wave.2")
                     .font(.title3)
-                    .foregroundStyle(isSpeaking ? AppColor.black : .white)
+                    .foregroundStyle(isSpeaking ? AppColor.black : AppColor.white)
                     .background(
                         Circle()
-                            .fill(.white)
+                            .fill(AppColor.white)
                             .frame(width: 36, height: 36)
                             .opacity(isSpeaking ? 1 : 0)
                     )
+                    .contentShape(Rectangle().inset(by: -AppSpacing.space16))
             }
             .accessibilityIdentifier("explore.speak")
-            .accessibilityLabel("\(title) 발음")
+            .accessibilityLabel("\(item.cardTitle) 발음")
             .accessibilityValue(isSpeaking ? "발음 중" : "대기")
         }
+        .buttonStyle(.plain)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         let stats = HStack(alignment: .bottom) {
-            Text("\(learningCount)번 학습")
+            Text("\(item.learningCount)번 학습")
                 .font(AppFont.footnote)
 
             Spacer(minLength: AppSpacing.space8)
 
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Text("\(Int(progress * 100))")
-                    .font(AppFont.largeDisplay)
-                Text("%")
-                    .font(AppFont.scaled(.bold, size: 14, relativeTo: .footnote))
-            }
+            PercentText(percent: item.accuracyPercent)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(AppColor.white)
         Group {
             if dynamicTypeSize.isAccessibilitySize {
                 let stacked = VStack(spacing: AppSpacing.space12) {
@@ -95,9 +85,9 @@ struct CardBlurView: View {
                 }
             }
         }
-        .padding(.horizontal, 18)
-        .padding(.top, 18)
-        .padding(.bottom, 20)
+        .padding(.horizontal, AppSpacing.space18)
+        .padding(.top, AppSpacing.space18)
+        .padding(.bottom, AppSpacing.space20)
         .frame(height: dynamicTypeSize.isAccessibilitySize ? nil : 180)
         .frame(maxWidth: .infinity)
         .background {
@@ -123,37 +113,25 @@ struct CardBlurView: View {
 
             VStack(spacing: AppSpacing.space16) {
                 CardBlurView(
-                    title: "apple",
-                    subtitle: "사과",
-                    learningCount: 12,
-                    progress: 0.65,
+                    item: LearningVocab(word: .mock(bookType: .travel), learningCount: 12, accuracy: 0.65),
                     isSpeaking: false,
-                    isSaved: false,
-                    showsSaveButton: true,
                     onSpeakerTap: {},
                     onSaveTap: {}
                 )
 
                 CardBlurView(
-                    title: "banana",
-                    subtitle: "바나나",
-                    learningCount: 3,
-                    progress: 0.2,
+                    item: LearningVocab(
+                        word: .mock(word: "banana", meaning: "바나나", bookType: .travel),
+                        learningCount: 3, accuracy: 0.2, isSaved: true
+                    ),
                     isSpeaking: true,
-                    isSaved: true,
-                    showsSaveButton: true,
                     onSpeakerTap: {},
                     onSaveTap: {}
                 )
 
                 CardBlurView(
-                    title: "cherry",
-                    subtitle: "체리",
-                    learningCount: 0,
-                    progress: 0,
+                    item: LearningVocab(word: .mock(word: "cherry", meaning: "체리"), learningCount: 0, accuracy: 0),
                     isSpeaking: false,
-                    isSaved: false,
-                    showsSaveButton: false,
                     onSpeakerTap: {},
                     onSaveTap: {}
                 )

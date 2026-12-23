@@ -3,7 +3,7 @@ import SwiftUI
 import Testing
 
 struct WaterfallColumnsTests {
-    private typealias Columns = WaterfallColumns<ThemeImageViewData, EmptyView>
+    private typealias Columns = WaterfallColumns<ThemePhoto, EmptyView>
 
     @Test func itemsFillTwoColumnsAndEachGoesToShortestColumn() {
         #expect(Columns.columns(heights: [100, 50, 30], spacing: 16) == [[0], [1, 2]])

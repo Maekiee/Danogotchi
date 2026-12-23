@@ -3,7 +3,7 @@ Author: Maekiee / Status: approved / Created: 2026-12-09
 
 ## 문제 (Problem)
 
-`docs/test-types.md`는 "CI는 실행 시점표의 CI 칸을 따른다"고 정했지만, 지금 CI는 그 표대로 돌지 않는다. 2026-12-09 `develop/v2.5.0` 기준이다.
+`docs/rules/test-types.md`는 "CI는 실행 시점표의 CI 칸을 따른다"고 정했지만, 지금 CI는 그 표대로 돌지 않는다. 2026-12-09 `develop/v2.5.0` 기준이다.
 
 - develop PR에서는 CI가 돌지 않는다. `ci.yml`은 main PR과 main push에서만 실행된다.
 - 어느 단계든 단위 테스트 타깃(`DanogotchiTests`) 전체만 돌린다. Format 검사, UI 테스트, Live, Release 빌드가 없고, Unit과 Integration을 나누지 않는다.
@@ -81,7 +81,7 @@ Author: Maekiee / Status: approved / Created: 2026-12-09
 
 ## (추가) 결정
 
-2026-12-09에 사용자가 쓴 단계별 워크플로 표와 `docs/test-types.md`가 다른 두 곳을 확인했다. 두 곳 모두 `test-types.md`대로 한다.
+2026-12-09에 사용자가 쓴 단계별 워크플로 표와 `docs/rules/test-types.md`가 다른 두 곳을 확인했다. 두 곳 모두 `test-types.md`대로 한다.
 
 - main PR CI에 Live를 별도 job으로 넣는다. 워크플로 표에는 Live가 없다.
 - develop PR CI에서는 UI Test 전체를 항상 돌린다. 워크플로 표에는 "느리면 smoke"라고 적혀 있다.

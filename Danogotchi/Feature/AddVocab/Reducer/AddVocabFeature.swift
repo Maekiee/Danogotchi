@@ -6,12 +6,14 @@ import Foundation
 struct AddVocabFeature {
     @ObservableState
     struct State: Equatable {
+        enum SaveStatus: Equatable { case idle, saving }
+
         let editingVocab: Vocab?
         var word: String
         var meaning: String
         var partOfSpeech: PartOfSpeech
         var toast: String?
-        var isSaving = false
+        var saveStatus = SaveStatus.idle
         @Presents var alert: AlertState<Never>?
 
         /// 품사 정보가 없는 단어는 첫 품사로 시작한다
@@ -23,7 +25,9 @@ struct AddVocabFeature {
         }
 
         var isEditing: Bool { editingVocab != nil }
-        var canSave: Bool { !isSaving && !trimmedWord.isEmpty && !trimmedMeaning.isEmpty }
+        var title: String { isEditing ? "Edit a word" : "Add a word" }
+        var saveButtonTitle: String { isEditing ? String(localized: "수정") : String(localized: "저장") }
+        var canSave: Bool { saveStatus == .idle && !trimmedWord.isEmpty && !trimmedMeaning.isEmpty }
         fileprivate var trimmedWord: String { word.trimmingCharacters(in: .whitespacesAndNewlines) }
         fileprivate var trimmedMeaning: String { meaning.trimmingCharacters(in: .whitespacesAndNewlines) }
     }
@@ -50,7 +54,7 @@ struct AddVocabFeature {
             switch action {
             case .saveButtonTapped:
                 guard state.canSave else { return .none }
-                state.isSaving = true
+                state.saveStatus = .saving
                 return .run { [client, id = state.editingVocab?.id, word = state.trimmedWord,
                                meaning = state.trimmedMeaning, partOfSpeech = state.partOfSpeech] send in
                         await send(.saveResponse(Result {
@@ -63,7 +67,7 @@ struct AddVocabFeature {
                 }
 
             case .saveResponse(.success):
-                state.isSaving = false
+                state.saveStatus = .idle
                 guard !state.isEditing else { return .send(.delegate(.editCompleted)) }
                 state.word = ""
                 state.meaning = ""
@@ -71,8 +75,9 @@ struct AddVocabFeature {
                 state.toast = String(localized: "단어가 추가 되었습니다.")
                 return .none
 
-            case .saveResponse(.failure):
-                state.isSaving = false
+            case let .saveResponse(.failure(error)):
+                state.saveStatus = .idle
+                client.reportError(error)
                 state.alert = .notice(TextState("저장하지 못했어요. 다시 시도해주세요."))
                 return .none
 

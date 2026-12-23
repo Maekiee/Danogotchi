@@ -5,26 +5,20 @@ import Foundation
 struct OnboardingPetNameFeature {
     @ObservableState
     struct State: Equatable {
-        static let maxNameLength = 10
+        enum SaveStatus: Equatable { case idle, saving }
 
         let petType: PetType
         var name = ""
-        var isSaving = false
+        var saveStatus = SaveStatus.idle
         @Presents var alert: AlertState<Never>?
 
-        var validName: String? {
-            let name = trimmedName
-            guard !name.isEmpty, name.count <= Self.maxNameLength else { return nil }
-            return name
-        }
+        var validName: String? { Pet.validName(name) }
 
         var errorMessage: String? {
-            trimmedName.count > Self.maxNameLength ? String(localized: "이름은 \(Self.maxNameLength)자까지 지을 수 있어요") : nil
+            Pet.isNameTooLong(name) ? String(localized: "이름은 \(Pet.maxNameLength)자까지 지을 수 있어요") : nil
         }
 
         var isDoneEnabled: Bool { validName != nil }
-
-        private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
     }
 
     enum Action: BindableAction {
@@ -47,18 +41,19 @@ struct OnboardingPetNameFeature {
         Reduce { state, action in
             switch action {
             case .doneButtonTapped:
-                guard let name = state.validName, !state.isSaving else { return .none }
-                state.isSaving = true
+                guard let name = state.validName, state.saveStatus == .idle else { return .none }
+                state.saveStatus = .saving
                 return .run { [client, type = state.petType] send in
                     await send(.createResponse(Result { try await client.createPet(type, name) }))
                 }
 
             case .createResponse(.success):
-                state.isSaving = false
+                state.saveStatus = .idle
                 return .send(.delegate(.finished))
 
-            case .createResponse(.failure):
-                state.isSaving = false
+            case let .createResponse(.failure(error)):
+                state.saveStatus = .idle
+                client.reportError(error)
                 state.alert = .notice(TextState("잠시 후 다시 시도해주세요"))
                 return .none
 

@@ -9,6 +9,8 @@ struct StudyCalendar: Equatable, Sendable {
         let correctCount: Int
         let quizCount: Int
 
+        var accuracyPercent: Int { LearningStats(correct: correctCount, total: answerCount).accuracyPercent }
+
         var level: Int {
             switch words.count {
             case 0: 0

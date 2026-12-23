@@ -31,6 +31,7 @@ final class MainFeatureTests {
         await close(store, .pet(.delegate(.close)))
 
         #expect(refreshCount.value == 4, "띄운 흐름이 닫힐 때마다 단어를 다시 읽는다")
+        await store.finish()
     }
 
     @Test func startedQuizOpensQuizAndFinishingReturnsWithRefresh() async {
@@ -43,6 +44,7 @@ final class MainFeatureTests {
 
         await close(store, .quiz(.delegate(.finished)))
         #expect(refreshCount.value == 1)
+        await store.finish()
     }
 
     /// 흐름이 닫기를 알리면 destination을 비우고 단어 둘러보기를 새로고침한다

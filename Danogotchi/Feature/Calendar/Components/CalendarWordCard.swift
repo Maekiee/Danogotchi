@@ -6,14 +6,10 @@ struct CalendarWordCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(PartOfSpeech.title(word.snapshot.partOfSpeechSnapshot))
-                .font(AppFont.label)
-                .padding(.horizontal, AppSpacing.space12)
-                .frame(minHeight: 24)
-                .overlay(Capsule().strokeBorder(AppColor.black, lineWidth: AppBorder.regular))
+            PartOfSpeechChip(title: PartOfSpeech.title(word.snapshot.partOfSpeechSnapshot))
             Spacer(minLength: AppSpacing.space8)
             HStack(alignment: .bottom, spacing: AppSpacing.space8) {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: AppSpacing.space6) {
                     Text(word.snapshot.wordSnapshot)
                         .font(AppFont.title1)
                         .lineLimit(2)
@@ -21,15 +17,13 @@ struct CalendarWordCard: View {
                         .font(AppFont.footnote)
                 }
                 Spacer(minLength: 0)
-                (Text("\(word.accuracyPercent)")
-                    .font(AppFont.largeDisplay)
-                    + Text(verbatim: "%").font(AppFont.scaled(.bold, size: 14, relativeTo: .footnote)))
+                PercentText(percent: word.accuracyPercent)
                     .monospacedDigit()
                     .fixedSize()
             }
         }
-        .padding(.top, 18)
-        .padding(.horizontal, 18)
+        .padding(.top, AppSpacing.space18)
+        .padding(.horizontal, AppSpacing.space18)
         .padding(.bottom, AppSpacing.space20)
         .frame(maxWidth: .infinity, minHeight: 168, alignment: .leading)
         .foregroundStyle(AppColor.black)

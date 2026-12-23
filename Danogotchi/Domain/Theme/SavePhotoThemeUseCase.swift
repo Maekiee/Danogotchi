@@ -6,14 +6,9 @@ protocol SavePhotoThemeUseCase: Sendable {
     func execute(imageData: Data, crop: PhotoThemeCrop) async throws
 }
 
-final class DefaultSavePhotoThemeUseCase: SavePhotoThemeUseCase {
-    private let themeImageRepository: ThemeImageRepository
-    private let analytics: AnalyticsTracking
-
-    init(themeImageRepository: ThemeImageRepository, analytics: AnalyticsTracking) {
-        self.themeImageRepository = themeImageRepository
-        self.analytics = analytics
-    }
+struct DefaultSavePhotoThemeUseCase: SavePhotoThemeUseCase {
+    let themeImageRepository: ThemeImageRepository
+    let analytics: AnalyticsTracking
 
     func execute(imageData: Data, crop: PhotoThemeCrop) async throws {
         try await themeImageRepository.replace(imageData: imageData, crop: crop)

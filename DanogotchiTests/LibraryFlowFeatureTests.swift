@@ -6,13 +6,13 @@ import Testing
 @MainActor
 final class LibraryFlowFeatureTests {
     private let myBookKey = VocabBookKey(topic: .myBook, level: nil)
-    private let word = Vocab(id: UUID(), word: "apple", meaning: "사과", bookType: .myBook, level: nil,
-                             partOfSpeech: .noun, sourceWordId: nil, createAt: testBase)
+    private let word = Vocab.mock()
 
     @Test func closeNotifiesDelegate() async {
         let store = makeStore()
         await store.send(.library(.delegate(.close)))
         await store.receive(\.delegate.close)
+        await store.finish()
     }
 
     @Test func openingBookPushesDetail() async {
@@ -20,6 +20,7 @@ final class LibraryFlowFeatureTests {
         await store.send(.library(.delegate(.openBook(travelA1)))) {
             $0.path.append(.bookDetail(VocabBookDetailFeature.State(key: travelA1)))
         }
+        await store.finish()
     }
 
     @Test func addAndEditPushWordForm() async throws {
@@ -40,6 +41,7 @@ final class LibraryFlowFeatureTests {
         await store.send(.path(.element(id: detailID, action: .bookDetail(.delegate(.editTapped(word)))))) {
             $0.path.append(.addVocab(AddVocabFeature.State(editing: self.word)))
         }
+        await store.finish()
     }
 
     @Test func finishedEditPopsToDetailAndShowsToast() async throws {
@@ -57,6 +59,7 @@ final class LibraryFlowFeatureTests {
             $0.path.pop(from: formID)
             $0.path[id: detailID, case: \.bookDetail]?.toast = String(localized: "단어가 수정 되었습니다.")
         }
+        await store.finish()
     }
 
     private func makeStore() -> TestStoreOf<LibraryFlowFeature> {

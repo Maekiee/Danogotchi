@@ -3,7 +3,7 @@ import Foundation
 import Testing
 
 final class CurrentWeatherDTOTests {
-    @Test func decodesSnakeCaseAndMapsFirstConditionToEntity() throws {
+    @Test func decodesSnakeCaseAndMapsFirstConditionToDomain() throws {
         let json = """
         {"name":"Seoul",
          "weather":[{"id":501,"main":"Rain","description":"moderate rain","icon":"10d"},
@@ -13,22 +13,20 @@ final class CurrentWeatherDTOTests {
         let dto = try JSONDecoder().decode(CurrentWeatherDTO.self, from: Data(json.utf8))
         #expect(dto.main.feelsLike == 20.1)
 
-        let weather = dto.toEntity()
+        let weather = dto.toDomain()
         #expect(weather.cityName == "Seoul")
         #expect(weather.temperature == 21.5)
         #expect(weather.feelsLike == 20.1)
         #expect(weather.humidity == 64)
         #expect(weather.weatherType == .rain)
         #expect(weather.description == "moderate rain")
-        #expect(weather.iconCode == "10d")
     }
 
     @Test func missingConditionFallsBackToClearAndEmptyStrings() throws {
         let json = #"{"name":"Nowhere","weather":[],"main":{"temp":0,"feels_like":-1,"humidity":10}}"#
-        let weather = try JSONDecoder().decode(CurrentWeatherDTO.self, from: Data(json.utf8)).toEntity()
+        let weather = try JSONDecoder().decode(CurrentWeatherDTO.self, from: Data(json.utf8)).toDomain()
         #expect(weather.weatherType == .clear)
         #expect(weather.description.isEmpty)
-        #expect(weather.iconCode.isEmpty)
     }
 
     @Test func weatherTypeMapsOpenWeatherIdRanges() {
@@ -41,7 +39,7 @@ final class CurrentWeatherDTOTests {
             (800, .clear), (801, .clouds), (804, .clouds), (805, .clear)
         ]
         for (id, type) in expectations {
-            #expect(WeatherType(id: id) == type, "id \(id)")
+            #expect(WeatherConditionDTO(id: id, main: "", description: "").toDomain() == type, "id \(id)")
         }
     }
 }
