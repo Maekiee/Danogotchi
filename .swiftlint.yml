@@ -112,6 +112,7 @@ modifier_order:                   # nonisolated를 접근 제어 뒤에 두는 S
   preferred_modifier_order: [override, acl, setterACL, isolation, dynamic, mutators, lazy, final, required, convenience, typeMethods, owned]
 
 # 레이어 의존 방향·동시성 탈출구 — 위반 시 빌드 실패
+# CI는 저장소를 Danogotchi/Danogotchi에 받아 '/Danogotchi/'가 테스트 경로와도 맞으므로, 폴더 이름까지 적지 않은 규칙은 테스트를 excluded로 뺌
 custom_rules:
   concurrency_escape_hatch:
     regex: '@unchecked\b|\bnonisolated\s*\(\s*unsafe\s*\)|@preconcurrency\b|\bassumeIsolated\b|\.detached\b|\bwithLockUnchecked\b|\buncheckedState\b|\bUncheckedSendable\b|@diagnose\b'
@@ -224,6 +225,7 @@ custom_rules:
     severity: error
   client_live_value:
     included: '/Danogotchi/'
+    excluded: '/Danogotchi(UI)?Tests/'
     regex: '\bstatic\s+(let|var)\s+(liveValue|previewValue)\b'
     message: "Client에 liveValue·previewValue를 두지 않는다 — live 값은 App/DI에서 설치하고, 프리뷰는 withDependencies로 넣는다 (P8)"
     severity: error
@@ -234,6 +236,7 @@ custom_rules:
     severity: error
   ambiguous_folder:
     included: '/Danogotchi/\w+/(Common|Shared)/'
+    excluded: '/Danogotchi(UI)?Tests/'
     regex: '\A\s*\S+'
     message: "Common·Shared 폴더를 쓰지 않는다 — 하는 일로 이름 붙인 폴더에 둔다 (A8)"
     severity: error
@@ -245,13 +248,16 @@ custom_rules:
     severity: error
   implementation_naming:
     included: '/Danogotchi/'
+    excluded: '/Danogotchi(UI)?Tests/'
     regex: '\b(struct|class|actor)\s+(Live[A-Z]\w*|\w+Impl)\b'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "실제 구현의 이름은 Default로 시작한다 (D9)"
     severity: error
   test_double_location:
     included: '/Danogotchi(Tests)?/'
-    excluded: '/Danogotchi/Testing/'
+    excluded:
+      - '/Danogotchi/Testing/'
+      - '/DanogotchiUITests/'
     regex: '\b(struct|class|actor)\s+(Mock|Fake|Spy)[A-Z]\w*'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "Mock·Fake는 Danogotchi/Testing/에 두고, Spy는 Mock 안에 호출 기록으로 만든다 (D10, D14)"
@@ -269,6 +275,7 @@ custom_rules:
     severity: error
   redundant_test_double:
     included: '/Danogotchi(Tests)?/'
+    excluded: '/DanogotchiUITests/'
     regex: '\b(struct|class|actor)\s+((Mock|Fake|Spy|Stub)\w*UseCase|Unimplemented(?!Error\b)\w+)\b'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "UseCase용 Mock과 Unimplemented 타입은 만들지 않는다 — Client의 클로저나 설정하지 않은 Mock을 쓴다 (D11, D13)"
@@ -286,6 +293,7 @@ custom_rules:
     severity: error
   injected_any:
     included: '/Danogotchi(Tests)?/'
+    excluded: '/DanogotchiUITests/'
     regex: '\bany\s+\w+(Repository|UseCase)\b'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "주입받는 프로토콜은 any 없이 이름만 쓴다 (표준 형태)"
@@ -383,6 +391,7 @@ custom_rules:
     severity: error
   observable_main_actor:
     included: '/Danogotchi/'
+    excluded: '/Danogotchi(UI)?Tests/'
     regex: '(?<!@MainActor\s{1,40})@Observable\s+(?!@MainActor\b)((final|private|fileprivate)\s+)*class\b'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "@Observable 클래스에는 @MainActor를 붙인다"
@@ -421,6 +430,7 @@ custom_rules:
     severity: error
   tca_shared:
     included: '/Danogotchi/'
+    excluded: '/Danogotchi(UI)?Tests/'
     regex: '@Shared(Reader)?\b'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "@Shared를 쓰지 않는다 — 저장할 값은 Repository에, 화면 사이의 값은 자식 State와 delegate로 넘긴다 (5-1)"
