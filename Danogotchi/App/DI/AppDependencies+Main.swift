@@ -30,7 +30,7 @@ extension AppDependencies {
             levelUpPetUseCase: DefaultLevelUpPetUseCase(petRepository: petRepository, analytics: analytics, now: Date.init),
             adjustPetLevelUseCase: DefaultAdjustPetLevelUseCase(petRepository: petRepository, now: Date.init),
             revivePetUseCase: DefaultRevivePetUseCase(petRepository: petRepository, analytics: analytics, now: Date.init),
-            makeFetchCurrentWeatherUseCase: { makeFetchCurrentWeatherUseCase() },
+            makeFetchCurrentWeatherUseCase: makeFetchCurrentWeatherUseCase,
             reportError: reportError
         )
         values.calendarClient = .live(

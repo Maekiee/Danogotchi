@@ -12,9 +12,8 @@ struct DefaultFetchPetStateUseCase: FetchPetStateUseCase {
 
     /// 중복 정산 방지를 위해 조회 시에도 저장
     func execute() throws -> PetStatus? {
-        guard var pet = try petRepository.readPet() else { return nil }
+        guard let pet = try petRepository.readPet()?.settled(now: now()) else { return nil }
 
-        pet.state = pet.state.settled(now: now())
         try petRepository.updatePet(pet)
 
         return PetStatus(pet: pet)

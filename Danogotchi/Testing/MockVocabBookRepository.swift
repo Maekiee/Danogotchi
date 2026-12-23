@@ -30,11 +30,6 @@
             throw UnimplementedError()
         }
 
-        var readAllBooksHandler: @MainActor @Sendable (BookTopic) throws -> [VocabBook] = { _ in
-            reportIssue("VocabBookRepository.readAllBooks is unimplemented")
-            throw UnimplementedError()
-        }
-
         var addVocabHandler: @MainActor @Sendable (Vocab, UUID) throws -> Vocab = { _, _ in
             reportIssue("VocabBookRepository.addVocab is unimplemented")
             throw UnimplementedError()
@@ -66,10 +61,6 @@
 
         func readBookSummaries() throws -> [VocabBookSummary] {
             try readBookSummariesHandler()
-        }
-
-        func readAllBooks(bookType: BookTopic) throws -> [VocabBook] {
-            try readAllBooksHandler(bookType)
         }
 
         func addVocab(_ vocab: Vocab, toBookId id: UUID) throws -> Vocab {

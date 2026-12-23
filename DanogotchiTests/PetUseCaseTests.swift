@@ -86,6 +86,19 @@ final class PetUseCaseTests {
         #expect(analytics.trackCalls.value.isEmpty)
     }
 
+    @Test("사망 상태에서 레벨업은 거절되지만 정산분은 저장한다") func levelUpWhenDeadIsRejectedButSettlementIsSaved() throws {
+        stored.setValue(makePet(experience: 1000, hp: 0, stateUpdatedAt: hoursAgo(1)))
+
+        let result = try #require(try makeLevelUp().execute())
+
+        #expect(result.rejection == .dead)
+        #expect(!result.info.canLevelUp)
+        #expect(stored.value?.level == 0)
+        #expect(stored.value?.experience == 1000)
+        #expect(stored.value?.state.updatedAt == testBase)
+        #expect(analytics.trackCalls.value.isEmpty)
+    }
+
     @Test("레벨업은 초과 경험치를 버린다") func levelUpDropsExcessExperience() throws {
         stored.setValue(makePet(experience: 2500, stateUpdatedAt: hoursAgo(1)))
 

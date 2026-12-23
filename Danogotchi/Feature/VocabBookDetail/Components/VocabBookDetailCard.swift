@@ -13,12 +13,7 @@ struct VocabBookDetailCard: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 if let partOfSpeech = item.cardPartOfSpeech {
-                    Text(verbatim: partOfSpeech)
-                        .font(AppFont.label)
-                        .foregroundStyle(AppColor.black)
-                        .padding(.horizontal, AppSpacing.space12)
-                        .frame(minHeight: 24)
-                        .roundedBorder(AppColor.black, width: AppBorder.regular, radius: AppRadius.radius12)
+                    PartOfSpeechChip(title: partOfSpeech)
                 }
                 Spacer()
                 Group {
@@ -73,16 +68,11 @@ struct VocabBookDetailCard: View {
                     .font(AppFont.footnote)
                 }
                 if !isAccessibilitySize { Spacer(minLength: 0) }
-                HStack(alignment: .firstTextBaseline, spacing: 0) {
-                    Text(verbatim: "\(item.accuracyPercent)")
-                        .font(AppFont.largeDisplay)
-                    Text(verbatim: "%")
-                        .font(AppFont.scaled(.bold, size: 14, relativeTo: .footnote))
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: "\(item.accuracyPercent)%"))
-                .accessibilityAddTraits(.isStaticText)
-                .layoutPriority(1)
+                PercentText(percent: item.accuracyPercent)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(verbatim: "\(item.accuracyPercent)%"))
+                    .accessibilityAddTraits(.isStaticText)
+                    .layoutPriority(1)
             }
             .foregroundStyle(AppColor.black)
         }

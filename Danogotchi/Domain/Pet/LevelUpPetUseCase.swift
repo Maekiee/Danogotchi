@@ -15,15 +15,13 @@ struct DefaultLevelUpPetUseCase: LevelUpPetUseCase {
     func execute() throws -> PetActionResult? {
         guard let pet = try petRepository.readPet() else { return nil }
 
-        switch pet.leveledUp(now: now()) {
-        case let .success(updated):
-            try petRepository.updatePet(updated)
-            analytics.track(.petLeveledUp(level: updated.level))
-            return PetActionResult(info: PetStatus(pet: updated), rejection: nil)
+        let updated = pet.leveledUp(now: now())
+        try petRepository.updatePet(updated)
 
-        case let .notEnoughExperience(updated):
-            try petRepository.updatePet(updated)
-            return PetActionResult(info: PetStatus(pet: updated), rejection: .notEnoughExperience)
+        guard updated.level > pet.level else {
+            return PetActionResult(info: PetStatus(pet: updated), rejection: updated.isDead ? .dead : .notEnoughExperience)
         }
+        analytics.track(.petLeveledUp(level: updated.level))
+        return PetActionResult(info: PetStatus(pet: updated), rejection: nil)
     }
 }

@@ -6,9 +6,9 @@ import Testing
 @MainActor
 final class StudyStatsWordListFeatureTests {
     private let words = [
-        stats("journey", correct: 3, total: 4, part: .noun),
-        stats("prepare", correct: 1, total: 4, part: .verb),
-        stats("moment", correct: 2, total: 4, part: .noun)
+        VocabStats.mock(word: "journey", correct: 3, total: 4),
+        VocabStats.mock(word: "prepare", correct: 1, total: 4, part: "verb"),
+        VocabStats.mock(word: "moment", correct: 2, total: 4)
     ]
 
     @Test func listStartsFromLowAccuracyAndFollowsOrderAndPart() async {
@@ -49,13 +49,4 @@ final class StudyStatsWordListFeatureTests {
             StudyStatsWordListFeature()
         }
     }
-}
-
-private func stats(_ word: String, correct: Int, total: Int, part: PartOfSpeech) -> VocabStats {
-    let id = UUID()
-    let snapshot = LearningHistory(
-        id: UUID(), vocabId: id, isCorrect: true, createAt: statsDate(),
-        wordSnapshot: word, partOfSpeechSnapshot: part.rawValue
-    )
-    return VocabStats(id: id, snapshot: snapshot, total: total, correct: correct)
 }

@@ -149,9 +149,7 @@ extension PetState {
     /// 정산 후 대상 수치 회복, 결과와 무관하게 저장 필요
     func cared(_ stat: PetCareStat, now: Date) -> PetCareResult {
         var state = settled(now: now)
-
-        if state.isDead { return .dead(state) }
-        if state[keyPath: stat.keyPath] >= Self.careThreshold { return .alreadyFull(state) }
+        guard state.canCare(stat) else { return state.isDead ? .dead(state) : .alreadyFull(state) }
 
         state[keyPath: stat.keyPath] = min(Self.maxStat, state[keyPath: stat.keyPath] + Self.careRecovery)
         return .success(state)

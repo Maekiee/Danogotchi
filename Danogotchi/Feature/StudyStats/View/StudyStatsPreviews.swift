@@ -35,5 +35,5 @@
     #Preview("학습 기록 없음") { StudyStatsPreview(scenario: .empty) }
     #Preview("불러오는 중") { StudyStatsPreview(scenario: .loading) }
     #Preview("불러오기 실패") { StudyStatsPreview(scenario: .error) }
-    #Preview("단어 상세 카드") { StudyStatsWordDetailView(word: .mock) }
+    #Preview("단어 상세 카드") { StudyStatsWordDetailView(word: .mock()) }
 #endif

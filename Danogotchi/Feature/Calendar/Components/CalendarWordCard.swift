@@ -6,11 +6,7 @@ struct CalendarWordCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(PartOfSpeech.title(word.snapshot.partOfSpeechSnapshot))
-                .font(AppFont.label)
-                .padding(.horizontal, AppSpacing.space12)
-                .frame(minHeight: 24)
-                .overlay(Capsule().strokeBorder(AppColor.black, lineWidth: AppBorder.regular))
+            PartOfSpeechChip(title: PartOfSpeech.title(word.snapshot.partOfSpeechSnapshot))
             Spacer(minLength: AppSpacing.space8)
             HStack(alignment: .bottom, spacing: AppSpacing.space8) {
                 VStack(alignment: .leading, spacing: AppSpacing.space6) {
@@ -21,14 +17,9 @@ struct CalendarWordCard: View {
                         .font(AppFont.footnote)
                 }
                 Spacer(minLength: 0)
-                HStack(alignment: .firstTextBaseline, spacing: 0) {
-                    Text("\(word.accuracyPercent)")
-                        .font(AppFont.largeDisplay)
-                        .monospacedDigit()
-                    Text(verbatim: "%")
-                        .font(AppFont.scaled(.bold, size: 14, relativeTo: .footnote))
-                }
-                .fixedSize()
+                PercentText(percent: word.accuracyPercent)
+                    .monospacedDigit()
+                    .fixedSize()
             }
         }
         .padding(.top, AppSpacing.space18)

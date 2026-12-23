@@ -5,7 +5,7 @@ import Foundation
 struct LibraryClient {
     var fetchBooks: @MainActor @Sendable (_ remoteBooks: [RemoteVocabBook]) throws -> [VocabBookStatus]
     var fetchRemoteBooks: @Sendable () async throws -> [RemoteVocabBook]
-    var activeBookChanges: @Sendable () -> AsyncStream<Void> = { AsyncStream { $0.finish() } }
+    var activeBookChanges: @Sendable () -> AsyncStream<Void> = { .finished }
     var reportError: @Sendable (_ error: Error) -> Void
 }
 

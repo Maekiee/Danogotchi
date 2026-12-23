@@ -48,15 +48,17 @@ final class PersistenceFailureTests {
     @Test func failedExperienceSaveDoesNotAccumulateOnRetry() throws {
         let context = makeFailingSaveContext()
         let repository = DefaultPetRepository(context: context)
+        let useCase = DefaultEarnExperienceUseCase(petRepository: repository, analytics: NoopAnalyticsTracker())
         _ = try repository.createPet(makePet(experience: 10))
         context.failsSave = true
 
-        #expect(throws: Error.self) { try repository.addExperience(20) }
+        #expect(throws: Error.self) { try useCase.execute(earned: 20, correct: 0, total: 4) }
         #expect(!context.hasChanges)
         #expect(try (repository.readPet()?.experience) == 10)
 
         context.failsSave = false
-        #expect(try (repository.addExperience(20)) == 30)
+        _ = try useCase.execute(earned: 20, correct: 0, total: 4)
+        #expect(try (repository.readPet()?.experience) == 30)
     }
 }
 
@@ -147,7 +149,7 @@ extension PersistenceFailureTests {
         #expect(throws: Error.self) {
             try DefaultLearningHistoryRepository(context: context).addHistory(makeQuizAnswer(makeQuizWords(1)[0]))
         }
-        #expect(throws: Error.self) { try DefaultPetRepository(context: context).addExperience(10) }
+        #expect(throws: Error.self) { try DefaultPetRepository(context: context).updatePet(makePet()) }
         let books = DefaultVocabBookRepository(context: context)
         #expect(throws: Error.self) { try books.addVocab(makeQuizWords(1)[0], toBookId: UUID()) }
     }

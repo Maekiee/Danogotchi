@@ -72,7 +72,7 @@ final class AppDIContainer {
             prepareDatabaseUseCase: DefaultPrepareDatabaseUseCase(databasePreparer: databasePreparer),
             fetchOnboardingProgressUseCase: dependencies.makeFetchOnboardingProgressUseCase(),
             refreshStudyReminderUseCase: dependencies.makeRefreshStudyReminderUseCase(),
-            recordStoreContext: { [self] in try recordStoreContextForCrashReports() },
+            recordStoreContext: recordStoreContextForCrashReports,
             reportError: dependencies.reportError
         )
     }
@@ -106,8 +106,9 @@ final class AppDIContainer {
         /// UI 테스트 전용, 레벨업 가능한 경험치 상태 생성
         func seedPetLevelUpReadyForUITesting() throws {
             let repository = dependencies.petRepository
-            guard let pet = try repository.readPet() else { throw CocoaError(.coderValueNotFound) }
-            try repository.addExperience(Pet.requiredExperience(level: pet.level) - pet.experience)
+            guard var pet = try repository.readPet() else { throw CocoaError(.coderValueNotFound) }
+            pet.experience = Pet.requiredExperience(level: pet.level)
+            try repository.updatePet(pet)
         }
 
         /// UI 테스트 전용, 펫 사망 상태 생성

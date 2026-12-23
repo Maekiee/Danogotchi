@@ -45,16 +45,11 @@ struct QuizFeature {
         var canAnswer: Bool { phase == .acceptingAnswer }
         var progress: Double { Double(index + 1) / Double(max(1, quizData.words.count)) }
 
-        /// 오답 3개와 정답을 섞어 지금 문제의 보기를 만든다
+        /// 지금 문제의 보기를 만든다
         fileprivate mutating func makeChoices() {
             @Dependency(\.withRandomNumberGenerator) var withRandomNumberGenerator
             guard let word else { return }
-            choices = withRandomNumberGenerator { [quizData] generator in
-                var choices = quizData.allWord.filter { $0.id != word.id }
-                    .shuffled(using: &generator).prefix(3).map(\.meaning)
-                choices.append(word.meaning)
-                return choices.shuffled(using: &generator)
-            }
+            choices = withRandomNumberGenerator { [quizData] in quizData.choices(for: word, using: &$0) }
             correctIndex = choices.firstIndex(of: word.meaning) ?? 0
         }
     }

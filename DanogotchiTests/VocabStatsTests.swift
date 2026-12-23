@@ -66,9 +66,6 @@ final class VocabStatsTests {
     }
 
     private func stats(_ word: String, correct: Int, total: Int, part: String? = nil, at date: Date? = nil) -> VocabStats {
-        let id = UUID()
-        let snapshot = LearningHistory(id: UUID(), vocabId: id, isCorrect: true, createAt: date ?? now,
-                                       wordSnapshot: word, partOfSpeechSnapshot: part)
-        return VocabStats(id: id, snapshot: snapshot, total: total, correct: correct)
+        .mock(word: word, correct: correct, total: total, part: part, createAt: date ?? now)
     }
 }

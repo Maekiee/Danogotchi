@@ -6,7 +6,7 @@ final class DefaultLocationProvider: NSObject, LocationProviding {
 
     func currentCoordinate() async throws -> Coordinate {
         guard continuation == nil else { throw LocationError.requestInProgress }
-    
+
         return try await withCheckedThrowingContinuation { continuation in
             self.continuation = continuation
             requestLocationIfAuthorized(makeManagerIfNeeded())
@@ -15,7 +15,7 @@ final class DefaultLocationProvider: NSObject, LocationProviding {
 
     private func makeManagerIfNeeded() -> CLLocationManager {
         if let manager { return manager }
-    
+
         let created = CLLocationManager()
         created.delegate = self
         created.desiredAccuracy = kCLLocationAccuracyKilometer

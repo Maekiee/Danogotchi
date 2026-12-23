@@ -6,8 +6,7 @@ import Testing
 @MainActor
 final class LibraryFlowFeatureTests {
     private let myBookKey = VocabBookKey(topic: .myBook, level: nil)
-    private let word = Vocab(id: UUID(), word: "apple", meaning: "사과", bookType: .myBook, level: nil,
-                             partOfSpeech: .noun, sourceWordId: nil, createAt: testBase)
+    private let word = Vocab.mock()
 
     @Test func closeNotifiesDelegate() async {
         let store = makeStore()

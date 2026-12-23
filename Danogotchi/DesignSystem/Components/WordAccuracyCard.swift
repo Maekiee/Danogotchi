@@ -11,11 +11,7 @@ struct WordAccuracyCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: AppSpacing.space8) {
-                Text(partTitle)
-                    .font(AppFont.label)
-                    .padding(.horizontal, AppSpacing.space12)
-                    .frame(minHeight: 24)
-                    .overlay(Capsule().strokeBorder(AppColor.black, lineWidth: AppBorder.regular))
+                PartOfSpeechChip(title: partTitle)
                 Spacer(minLength: AppSpacing.space8)
                 Text(countText)
                     .font(AppFont.footnote)

@@ -57,7 +57,7 @@ struct VocabBookDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(store.learningButtonTitle) { store.send(.startLearningButtonTapped) }
-                    .disabled(store.activeChangeStatus == .changing)
+                    .disabled(store.activeChangeStatus != .idle)
                     .accessibilityIdentifier("bookDetail.startLearning")
             }
         }

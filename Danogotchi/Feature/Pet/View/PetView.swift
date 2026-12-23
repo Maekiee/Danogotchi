@@ -118,7 +118,7 @@ struct PetView: View {
                             if !info.isMaxLevel {
                                 Button(String(localized: "레벨업")) { store.send(.levelUpButtonTapped) }
                                     .buttonStyle(.primaryFill)
-                                    .disabled(!info.canLevelUp || pet.isDead)
+                                    .disabled(!info.canLevelUp)
                                     .accessibilityIdentifier("pet.levelUp")
                             }
                             if pet.isDead {

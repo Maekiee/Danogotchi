@@ -114,8 +114,7 @@ final class VocabBookDetailFeatureTests {
             $0.setActive = { _, _, vocabs in loaded.withValue { $0.append(vocabs) } }
         }
         await store.send(.startLearningButtonTapped) {
-            $0.activeChangeStatus = .changing
-            $0.pendingActive = true
+            $0.activeChangeStatus = .waitingForWords(true)
         }
         await store.send(.startLearningButtonTapped)
         #expect(loaded.value.isEmpty)
@@ -123,7 +122,7 @@ final class VocabBookDetailFeatureTests {
         await store.send(.wordsResponse(.success(words))) {
             $0.loadStatus = .idle
             $0.words = self.words
-            $0.pendingActive = nil
+            $0.activeChangeStatus = .changing
         }
         await receiveActive(true, in: store)
         #expect(loaded.value == [words.map(\.word)])
@@ -139,13 +138,12 @@ final class VocabBookDetailFeatureTests {
         }
         if tapsFirst {
             await store.send(.startLearningButtonTapped) {
-                $0.activeChangeStatus = .changing
-                $0.pendingActive = true
+                $0.activeChangeStatus = .waitingForWords(true)
             }
         }
         await store.send(.activeResponse(.success(false))) {
             $0.isDownloaded = true
-            $0.pendingActive = nil
+            if tapsFirst { $0.activeChangeStatus = .changing }
         }
         if !tapsFirst {
             await store.send(.startLearningButtonTapped) {

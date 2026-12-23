@@ -1,5 +1,4 @@
 #if DEBUG
-    import ConcurrencyExtras
     import Foundation
     import IssueReporting
 
@@ -20,13 +19,6 @@
             throw UnimplementedError()
         }
 
-        var addExperienceHandler: @MainActor @Sendable (Int) throws -> Int = { _ in
-            reportIssue("PetRepository.addExperience is unimplemented")
-            throw UnimplementedError()
-        }
-
-        let addExperienceCalls = LockIsolated<[Int]>([])
-
         func createPet(_ pet: Pet) throws -> Pet {
             try createPetHandler(pet)
         }
@@ -37,11 +29,6 @@
 
         func updatePet(_ pet: Pet) throws {
             try updatePetHandler(pet)
-        }
-
-        func addExperience(_ amount: Int) throws -> Int {
-            addExperienceCalls.withValue { $0.append(amount) }
-            return try addExperienceHandler(amount)
         }
     }
 #endif

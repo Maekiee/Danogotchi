@@ -9,6 +9,13 @@ struct Pet: Equatable {
     var state: PetState
     let createAt: Date
     var isDead: Bool { state.isDead }
+
+    /// 지금까지 지난 시간을 반영한 펫
+    func settled(now: Date) -> Self {
+        var pet = self
+        pet.state = state.settled(now: now)
+        return pet
+    }
 }
 
 // MARK: - 생성
@@ -75,24 +82,22 @@ extension Pet {
     }
 
     var canLevelUp: Bool {
-        !isMaxLevel && experience >= Self.requiredExperience(level: level)
+        !isDead && !isMaxLevel && experience >= Self.requiredExperience(level: level)
     }
 
     /// 정산 후 조건을 채웠을 때만 승급, 경험치 0으로 초기화
-    func leveledUp(now: Date) -> PetLevelUpResult {
-        var pet = self
-        pet.state = state.settled(now: now)
-        guard pet.canLevelUp else { return .notEnoughExperience(pet) }
+    func leveledUp(now: Date) -> Pet {
+        var pet = settled(now: now)
+        guard pet.canLevelUp else { return pet }
 
         pet.level += 1
         pet.experience = 0
-        return .success(pet)
+        return pet
     }
 
     /// 정산 후 요구 경험치와 무관하게 레벨 변경, 0...최고 레벨
     func adjustedLevel(by delta: Int, now: Date) -> Pet {
-        var pet = self
-        pet.state = state.settled(now: now)
+        var pet = settled(now: now)
         pet.level = min(max(0, level + delta), Self.maxLevel)
         return pet
     }
@@ -105,8 +110,7 @@ extension Pet {
 
     /// 사망 상태에서만 HP·돌봄 수치 복구, 경험치 페널티 적용
     func revived(now: Date) -> PetReviveResult {
-        var pet = self
-        pet.state = state.settled(now: now)
+        var pet = settled(now: now)
         guard pet.isDead else { return .alive(pet) }
 
         pet.state = pet.state.restored()

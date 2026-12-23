@@ -210,12 +210,12 @@ final class VocabUseCaseTests {
     // MARK: - 단어 추가·저장
 
     @Test("직접 입력한 단어를 나의 단어장에 저장하고 품사를 기록한다") func addVocabSavesToMyBookAndRecordsPartOfSpeech() throws {
-        let myBook = makeBook(myBookKey)
+        let myBook = VocabBookSummary(id: UUID(), key: myBookKey, isActive: false)
         let id = UUID()
         let added = LockIsolated<[UUID: Vocab]>([:])
         let useCase = DefaultAddVocabUseCase(
             vocabBookRepository: MockVocabBookRepository(
-                readAllBooksHandler: { _ in [myBook] },
+                readBookSummariesHandler: { [myBook] },
                 addVocabHandler: { vocab, bookID in
                     added.withValue { $0[bookID] = vocab }
                     return vocab
@@ -232,14 +232,14 @@ final class VocabUseCaseTests {
     }
 
     @Test("저장과 해제를 번갈아 한다") func toggleSaveVocabAlternatesSaveAndUnsave() throws {
-        let myBook = makeBook(myBookKey)
+        let myBook = VocabBookSummary(id: UUID(), key: myBookKey, isActive: false)
         let word = makeServerVocabs(travelA1, words: ["airport"])[0]
         let copyID = UUID()
         let saved = LockIsolated<Vocab?>(nil)
         let vocabs = MockVocabRepository(deleteVocabHandler: { _ in saved.setValue(nil) })
         let useCase = DefaultToggleSaveVocabUseCase(
             vocabBookRepository: MockVocabBookRepository(
-                readAllBooksHandler: { _ in [myBook] },
+                readBookSummariesHandler: { [myBook] },
                 addVocabHandler: { vocab, _ in
                     saved.setValue(vocab)
                     return vocab
@@ -261,7 +261,7 @@ final class VocabUseCaseTests {
     }
 
     @Test("나의 단어장이 없으면 추가도 저장도 entityNotFound를 던지고 기록하지 않는다") func missingMyBookThrowsEntityNotFound() {
-        let books = MockVocabBookRepository(readAllBooksHandler: { _ in [] })
+        let books = MockVocabBookRepository(readBookSummariesHandler: { [] })
         let add = DefaultAddVocabUseCase(
             vocabBookRepository: books, analytics: analytics, makeID: { UUID() }, now: { testBase }
         )

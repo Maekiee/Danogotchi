@@ -16,6 +16,7 @@ struct Vocab: Hashable, Identifiable {
     }
 
     var isSaveable: Bool { bookType != .myBook }
+    var isEditable: Bool { sourceWordId == nil }
 }
 
 extension Vocab {

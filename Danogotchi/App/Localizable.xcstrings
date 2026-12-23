@@ -11,9 +11,6 @@
         }
       }
     },
-    "%" : {
-      "shouldTranslate" : false
-    },
     "%.2f배" : {
       "localizations" : {
         "ja" : {

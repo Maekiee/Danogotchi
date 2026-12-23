@@ -19,8 +19,9 @@ final class SQLitePersistenceTests {
         try DefaultVocabRepository(context: context).updateVocab(id: word.id, word: "pear", meaning: "배", partOfSpeech: nil)
         try DefaultLearningHistoryRepository(context: context).addHistory(makeQuizAnswer(word))
         let pets = DefaultPetRepository(context: context)
-        let pet = try pets.createPet(makePet(name: "saved", experience: 10))
-        _ = try pets.addExperience(25)
+        var pet = try pets.createPet(makePet(name: "saved", experience: 10))
+        pet.experience = 35
+        try pets.updatePet(pet)
         try closeStore(first)
 
         let reopened = try openStore(url: url)

@@ -73,25 +73,6 @@ final class PetPersistenceTests {
         #expect(abs(saved.state.updatedAt.timeIntervalSince1970 - settled.state.updatedAt.timeIntervalSince1970) <= 0.001)
     }
 
-    @Test("경험치 가산은 다른 필드를 건드리지 않는다") func addingExperienceLeavesOtherFieldsUntouched() throws {
-        let stateUpdatedAt = hoursAgo(24)
-        _ = try repository.createPet(
-            makePet(experience: 40, satiety: 30, hp: 12, stateUpdatedAt: stateUpdatedAt)
-        )
-
-        #expect(try (repository.addExperience(60)) == 100)
-
-        let saved = try #require(try repository.readPet(), "펫 저장 실패")
-        #expect(saved.experience == 100)
-        #expect(saved.state.satiety == 30)
-        #expect(saved.state.hp == 12)
-        #expect(abs(saved.state.updatedAt.timeIntervalSince1970 - stateUpdatedAt.timeIntervalSince1970) <= 0.001)
-    }
-
-    @Test("펫이 없으면 경험치 가산은 실패한다") func addingExperienceFailsWithoutPet() {
-        #expect(throws: Error.self) { try repository.addExperience(10) }
-    }
-
     // MARK: - UseCase 연결
 
     @Test("온보딩에서 만든 펫은 돌보기와 경험치 적립까지 같은 저장소에 이어진다") func createdPetKeepsCareAndEarnedExperience() throws {

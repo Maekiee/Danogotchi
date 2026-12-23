@@ -1,5 +1,4 @@
 import ComposableArchitecture
-import Foundation
 
 /// 단어장 목록 → 단어장 상세 → 단어 추가·수정
 @Reducer

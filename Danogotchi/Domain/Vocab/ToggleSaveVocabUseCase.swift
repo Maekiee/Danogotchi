@@ -14,7 +14,7 @@ struct DefaultToggleSaveVocabUseCase: ToggleSaveVocabUseCase {
     let now: @Sendable () -> Date
 
     func execute(vocab: Vocab) throws -> Bool {
-        guard let myBook = try vocabBookRepository.readAllBooks(bookType: .myBook).first else {
+        guard let myBook = try vocabBookRepository.myBook() else {
             throw PersistenceError.entityNotFound
         }
         if let savedVocab = try vocabBookRepository.findVocab(inBookId: myBook.id, sourceWordId: vocab.id) {

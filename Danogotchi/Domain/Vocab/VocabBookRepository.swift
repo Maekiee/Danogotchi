@@ -10,7 +10,6 @@ protocol VocabBookRepository: Sendable {
     func importBook(key: VocabBookKey, vocabs: [Vocab], isActive: Bool) throws -> VocabBook
     /// 단어를 읽지 않는 단어장 목록, createAt 순
     func readBookSummaries() throws -> [VocabBookSummary]
-    func readAllBooks(bookType: BookTopic) throws -> [VocabBook]
     /// 단어 추가, 같은 원본의 단어가 이미 있으면 기존 단어 반환
     func addVocab(_ vocab: Vocab, toBookId id: UUID) throws -> Vocab
     func fetchVocabs(inBookId id: UUID) throws -> [Vocab]
@@ -23,9 +22,13 @@ extension VocabBookRepository {
         try readBookSummaries().first { $0.key == key }
     }
 
+    func myBook() throws -> VocabBookSummary? {
+        try readBookSummary(key: VocabBookKey(topic: .myBook, level: nil))
+    }
+
     /// 나의 단어장에 복사된 단어들의 원본 id 집합
     func savedSourceIDs() throws -> Set<UUID> {
-        guard let myBook = try readBookSummary(key: VocabBookKey(topic: .myBook, level: nil)) else { return [] }
+        guard let myBook = try myBook() else { return [] }
         return try Set(fetchVocabs(inBookId: myBook.id).compactMap(\.sourceWordId))
     }
 }

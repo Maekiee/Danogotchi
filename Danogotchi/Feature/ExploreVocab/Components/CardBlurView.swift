@@ -59,12 +59,7 @@ struct CardBlurView: View {
 
             Spacer(minLength: AppSpacing.space8)
 
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Text("\(item.accuracyPercent)")
-                    .font(AppFont.largeDisplay)
-                Text("%")
-                    .font(AppFont.scaled(.bold, size: 14, relativeTo: .footnote))
-            }
+            PercentText(percent: item.accuracyPercent)
         }
         .foregroundStyle(AppColor.white)
         Group {

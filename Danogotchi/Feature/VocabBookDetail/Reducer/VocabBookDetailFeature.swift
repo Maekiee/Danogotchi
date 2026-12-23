@@ -6,7 +6,7 @@ struct VocabBookDetailFeature {
     @ObservableState
     struct State: Equatable {
         enum LoadStatus: Equatable { case idle, loading }
-        enum ActiveChangeStatus: Equatable { case idle, changing }
+        enum ActiveChangeStatus: Equatable { case idle, waitingForWords(Bool), changing }
 
         let key: VocabBookKey
         var words: [LearningVocab] = []
@@ -14,7 +14,6 @@ struct VocabBookDetailFeature {
         var isDownloaded = false
         var loadStatus = LoadStatus.idle
         var activeChangeStatus = ActiveChangeStatus.idle
-        var pendingActive: Bool?
         var toast: String?
         @Presents var alert: AlertState<Never>?
         @Presents var menu: ConfirmationDialogState<Action.Menu>?
@@ -99,12 +98,11 @@ struct VocabBookDetailFeature {
 
             case .startLearningButtonTapped:
                 guard state.activeChangeStatus == .idle else { return .none }
-                state.activeChangeStatus = .changing
                 guard state.loadStatus == .idle || state.isDownloaded else {
-                    state.pendingActive = !state.isActive
+                    state.activeChangeStatus = .waitingForWords(!state.isActive)
                     return .none
                 }
-                return setActive(!state.isActive, state)
+                return setActive(!state.isActive, &state)
 
             case let .setActiveResponse(result):
                 state.activeChangeStatus = .idle
@@ -170,15 +168,15 @@ struct VocabBookDetailFeature {
         .ifLet(\.$menu, action: \.menu)
     }
 
-    /// 미뤄 둔 학습중 값이 있으면 적용
+    /// 단어를 기다리느라 미뤄 둔 학습중 값이 있으면 적용
     private func applyPendingActive(_ state: inout State) -> Effect<Action> {
-        guard let isActive = state.pendingActive else { return .none }
-        state.pendingActive = nil
-        return setActive(isActive, state)
+        guard case let .waitingForWords(isActive) = state.activeChangeStatus else { return .none }
+        return setActive(isActive, &state)
     }
 
-    private func setActive(_ isActive: Bool, _ state: State) -> Effect<Action> {
-        .run { [client, key = state.key, loaded = state.words.map(\.word)] send in
+    private func setActive(_ isActive: Bool, _ state: inout State) -> Effect<Action> {
+        state.activeChangeStatus = .changing
+        return .run { [client, key = state.key, loaded = state.words.map(\.word)] send in
             await send(.setActiveResponse(Result {
                 try await client.setActive(key, isActive, loaded)
                 return isActive
@@ -199,7 +197,7 @@ extension ConfirmationDialogState where Action == VocabBookDetailFeature.Action.
         Self(titleVisibility: .visible) {
             TextState(verbatim: vocab.word)
         } actions: {
-            if vocab.sourceWordId == nil {
+            if vocab.isEditable {
                 ButtonState(action: .editButtonTapped(vocab)) { TextState("수정하기") }
             }
             ButtonState(role: .destructive, action: .deleteButtonTapped(vocab)) { TextState("지우기") }

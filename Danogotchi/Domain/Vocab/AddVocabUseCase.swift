@@ -13,7 +13,7 @@ struct DefaultAddVocabUseCase: AddVocabUseCase {
     let now: @Sendable () -> Date
 
     func execute(word: String, meaning: String, partOfSpeech: PartOfSpeech) throws -> Vocab {
-        guard let myBook = try vocabBookRepository.readAllBooks(bookType: .myBook).first else {
+        guard let myBook = try vocabBookRepository.myBook() else {
             throw PersistenceError.entityNotFound
         }
 

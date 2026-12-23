@@ -18,15 +18,11 @@ final class DefaultVocabBookRepository {
         return try context.fetch(request).first
     }
 
-    /// 조건에 맞는 단어장, createAt 순
-    private func fetchBookEntities(_ predicate: NSPredicate? = nil, prefetchesVocabs: Bool = false) throws -> [VocabBookEntity] {
+    /// createAt 순 단어장 조회 요청
+    private static func booksRequest() -> NSFetchRequest<VocabBookEntity> {
         let request = VocabBookEntity.fetchRequest()
-        request.predicate = predicate
-        request.relationshipKeyPathsForPrefetching = prefetchesVocabs ? ["vocabs"] : nil
-        request.sortDescriptors = [
-            NSSortDescriptor(key: "createAt", ascending: true)
-        ]
-        return try context.fetch(request)
+        request.sortDescriptors = [NSSortDescriptor(key: "createAt", ascending: true)]
+        return request
     }
 }
 
@@ -37,7 +33,11 @@ extension DefaultVocabBookRepository: VocabBookRepository {
 
     func readActiveBooks() throws -> [VocabBook] {
         try DomainError.wrappingStorage {
-            try fetchBookEntities(NSPredicate(format: "isActive == YES"), prefetchesVocabs: true).map { $0.toDomain() }
+            let request = Self.booksRequest()
+            request.predicate = NSPredicate(format: "isActive == YES")
+            request.relationshipKeyPathsForPrefetching = ["vocabs"]
+
+            return try context.fetch(request).map { $0.toDomain() }
         }
     }
 
@@ -79,13 +79,7 @@ extension DefaultVocabBookRepository: VocabBookRepository {
     }
 
     func readBookSummaries() throws -> [VocabBookSummary] {
-        try DomainError.wrappingStorage { try fetchBookEntities().map { $0.toSummary() } }
-    }
-
-    func readAllBooks(bookType: BookTopic) throws -> [VocabBook] {
-        try DomainError.wrappingStorage {
-            try fetchBookEntities(NSPredicate(format: "bookType == %@", bookType.rawValue)).map { $0.toDomain() }
-        }
+        try DomainError.wrappingStorage { try context.fetch(Self.booksRequest()).map { $0.toSummary() } }
     }
 
     func addVocab(_ vocab: Vocab, toBookId id: UUID) throws -> Vocab {
@@ -108,13 +102,11 @@ extension DefaultVocabBookRepository: VocabBookRepository {
 
     func fetchVocabs(inBookId id: UUID) throws -> [Vocab] {
         try DomainError.wrappingStorage {
-            guard let vocabBookEntity = try fetchBookEntity(id: id) else { return [] }
+            let request = VocabEntity.fetchRequest()
+            request.predicate = NSPredicate(format: "vocabBook.id == %@", id as CVarArg)
+            request.sortDescriptors = [NSSortDescriptor(key: "createAt", ascending: true)]
 
-            let vocabEntities = (vocabBookEntity.vocabs?.allObjects as? [VocabEntity]) ?? []
-
-            return vocabEntities
-                .map { $0.toDomain() }
-                .sorted { $0.createAt < $1.createAt }
+            return try context.fetch(request).map { $0.toDomain() }
         }
     }
 
@@ -149,7 +141,7 @@ extension DefaultVocabBookRepository {
     }
 
     func readAllBooks() throws -> [VocabBook] {
-        try fetchBookEntities().map { $0.toDomain() }
+        try context.fetch(Self.booksRequest()).map { $0.toDomain() }
     }
 
     func deleteBook(id: UUID) throws {

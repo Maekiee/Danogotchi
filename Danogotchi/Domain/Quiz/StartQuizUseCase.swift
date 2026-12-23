@@ -8,7 +8,6 @@ protocol StartQuizUseCase: Sendable {
 
 struct DefaultStartQuizUseCase: StartQuizUseCase {
     static let maxQuizWordCount = 20
-    static let minimumWordCount = 4
 
     let vocabBookRepository: VocabBookRepository
     let learningHistoryRepository: LearningHistoryRepository
@@ -20,9 +19,7 @@ struct DefaultStartQuizUseCase: StartQuizUseCase {
         let allWords = try vocabBookRepository.readActiveBooks().learningVocabs
         guard !allWords.isEmpty else { return .noWords }
 
-        guard allWords.count >= Self.minimumWordCount else {
-            return .notEnoughWords
-        }
+        guard allWords.count >= QuizData.choiceCount else { return .notEnoughWords }
 
         let stats = allWords.count > Self.maxQuizWordCount ? try await learningHistoryRepository.fetchStatsByVocab() : [:]
         var generator = makeRandomNumberGenerator()

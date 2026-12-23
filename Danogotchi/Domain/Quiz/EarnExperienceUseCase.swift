@@ -11,11 +11,14 @@ struct DefaultEarnExperienceUseCase: EarnExperienceUseCase {
     let analytics: AnalyticsTracking
 
     func execute(earned: Int, correct: Int, total: Int) throws -> ExperienceGain {
+        guard var pet = try petRepository.readPet() else { throw PersistenceError.entityNotFound }
+
         let gain = ExperienceGain(
             earned: earned,
             perfectBonus: ExperienceGain.perfectBonus(correct: correct, total: total)
         )
-        try petRepository.addExperience(gain.total)
+        pet.experience += gain.total
+        try petRepository.updatePet(pet)
         analytics.track(.quizCompleted(total: total, correct: correct))
         return gain
     }

@@ -47,16 +47,4 @@ extension DefaultPetRepository: PetRepository {
             try context.saveOrRollback()
         }
     }
-
-    /// 경험치만 추가, 다른 필드 변경 없음
-    @discardableResult
-    func addExperience(_ amount: Int) throws -> Int {
-        try DomainError.wrappingStorage {
-            guard let petEntity = try fetchPetEntity() else { throw PersistenceError.entityNotFound }
-            petEntity.totalExperience += Int64(amount)
-            try context.saveOrRollback()
-
-            return Int(petEntity.totalExperience)
-        }
-    }
 }

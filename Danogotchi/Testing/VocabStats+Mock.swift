@@ -2,12 +2,15 @@
     import Foundation
 
     extension VocabStats {
-        static var mock: VocabStats {
+        static func mock(
+            word: String = "journey", correct: Int = 267, total: Int = 342, part: String? = "noun",
+            createAt: Date = Date(timeIntervalSince1970: 1_700_000_000)
+        ) -> VocabStats {
             let snapshot = LearningHistory(
-                id: UUID(), vocabId: UUID(), isCorrect: true, createAt: Date(timeIntervalSince1970: 1_700_000_000),
-                wordSnapshot: "journey", meaningSnapshot: "여행", topicSnapshot: "travel", partOfSpeechSnapshot: "noun"
+                id: UUID(), vocabId: UUID(), isCorrect: true, createAt: createAt,
+                wordSnapshot: word, meaningSnapshot: "여행", topicSnapshot: "travel", partOfSpeechSnapshot: part
             )
-            return VocabStats(id: snapshot.vocabId, snapshot: snapshot, total: 342, correct: 267)
+            return VocabStats(id: snapshot.vocabId, snapshot: snapshot, total: total, correct: correct)
         }
     }
 #endif

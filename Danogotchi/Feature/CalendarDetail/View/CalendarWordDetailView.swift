@@ -18,6 +18,6 @@ struct CalendarWordDetailView: View {
 
 #if DEBUG
     #Preview("CalendarWordDetailView") {
-        CalendarWordDetailView(word: .mock)
+        CalendarWordDetailView(word: .mock())
     }
 #endif
