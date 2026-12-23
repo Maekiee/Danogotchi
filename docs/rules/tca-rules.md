@@ -114,6 +114,7 @@ return .run { [client] send in
 - `.failure`를 받은 곳에서 `client.reportError`로 한 번만 보고한다. Client의 `live`에서는 보고하지 않는다.
 - 결과를 State에 쓰지 않는 작업은 Effect 안에서 보고한다.
 - 로컬 저장 실패도 같다. `saveOrRollback()`은 로그만 남기고 보고하지 않는다.
+- 고른 사진이 지원하지 않는 형식이면 앱의 오류가 아니므로 보고하지 않고 안내만 띄운다. 미리보기가 된 사진을 저장하다 실패하면 보고한다.
 - Reducer를 거치지 않는 저장은 실패를 받는 쪽에서 보고한다.
 
 `.run`의 `catch:`를 쓰지 않는다. 실패가 `Result`와 `catch:` 두 길로 나뉜다.
