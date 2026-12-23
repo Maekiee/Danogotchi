@@ -45,6 +45,8 @@ struct ExploreVocabFeature {
         }
     }
 
+    private enum CancelID { case refresh }
+
     @Dependency(\.exploreVocabClient) var client
     @Dependency(\.withRandomNumberGenerator) var withRandomNumberGenerator
 
@@ -74,6 +76,7 @@ struct ExploreVocabFeature {
                 return .run { [client] send in
                     await send(.itemsResponse(Result { try await client.fetchActive() }))
                 }
+                .cancellable(id: CancelID.refresh, cancelInFlight: true)
 
             case let .itemsResponse(.success(items)):
                 state.items = shuffled(items, keeping: state.items)

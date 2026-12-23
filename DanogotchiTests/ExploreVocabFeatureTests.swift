@@ -59,6 +59,28 @@ final class ExploreVocabFeatureTests {
         await store.finish()
     }
 
+    /// 먼저 보낸 요청이 늦게 끝나도 새로 읽은 단어를 덮지 않는다
+    @Test func refreshCancelsPreviousRequestAndIgnoresItsLateResponse() async {
+        let words = makeLearningVocabs(2)
+        let oldWords = makeLearningVocabs(3)
+        let attempts = LockIsolated(0)
+        let store = makeStore {
+            $0.fetchActive = {
+                if attempts.withValue({ $0 += 1; return $0 }) == 1 {
+                    try? await Task.never()
+                    return oldWords
+                }
+                return words
+            }
+        }
+        await store.send(.refresh)
+        await store.send(.refresh)
+        await store.receive(\.itemsResponse.success) {
+            $0.items = self.shuffled(words)
+        }
+        await store.finish()
+    }
+
     @Test func readFailureKeepsScreenAndAlerts() async {
         let words = makeLearningVocabs(2)
         let reportCount = LockIsolated(0)
