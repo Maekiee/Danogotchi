@@ -1,7 +1,6 @@
 # TCA 코드 규칙
 
 - 기준: TCA 1.27.1, Swift 6, iOS 17+, Xcode 27 (2026-12-22 확인)
-  - 프로젝트는 아직 TCA 1.26.2를 쓴다. 이 규칙을 적용할 때 1.27.1로 올린다.
 - 전제: Clean Architecture + TCA, SwiftUI
 - 레이어, UseCase, Client, 테스트 더블은 `docs/rules/architecture-rules.md`를, 뷰 작성은 `docs/rules/swiftui-style.md`를 따른다. P·A·D·U로 시작하는 번호는 `docs/rules/architecture-rules.md`의 규칙 번호다.
 - 상태 표시
@@ -347,6 +346,7 @@ let store = TestStore(initialState: ItemList.State()) {
 
 - Reducer 테스트는 `<이름>FeatureTests`에 쓴다.
 - 끝나지 않는 구독이나 일부러 멈춰 둔 요청이 남는 테스트만 `skipInFlightEffects()`를 쓴다.
+- `Result<Void, Error>`를 담은 Action은 `\.saveResponse`처럼 case까지만 쓴다. `.success`나 `.failure`를 붙이면 Swift 6.4 컴파일러가 죽는다. 성공과 실패는 State 변화로 구분한다.
 
 ```swift
 await store.receive(\.itemsResponse.success)
@@ -447,22 +447,7 @@ await store.finish()
 
 원문에 없던 규칙(1-6부터 1-11까지, 2-4부터 2-6까지, 4-4, 4-5, 6-3부터 6-5까지, 7-3, 7-4, 8-3, 8-4)과 9절은 기존 코드의 방식과 이전 초안(`docs/tca-style.md`, 지금은 삭제)을 바탕으로 정했다.
 
-## 12. 규칙에 맞춰 고칠 기존 코드
-
-- 1-6: 진행 상태를 `Bool`로 두는 12곳(AddVocab, ExploreVocab, Library, OnboardingInterest, OnboardingPetName, Pet, PhotoTheme 2곳, QuizFlow, SearchTheme 2곳, VocabBookDetail)을 enum으로 바꾼다. Calendar와 StudyStats의 `loading(UUID)`에서는 요청 ID를 뺀다(1-8).
-- 1-7: App, Calendar, StudyStats 화면의 `.task { store.send(...) }`를 `onAppear`로 바꾼다.
-- 1-8: Calendar, StudyStats, PhotoTheme의 사진 읽기, Pet의 날씨, Setting의 알림 설정을 `~Response(Result)`로 바꾼다. PhotoTheme가 지원하지 않는 사진 형식을 오류로 보고하지 않는 동작은 유지한다. `saveOrRollback()`의 보고를 지우고, `CrashReportPolicy`가 `DomainError`에 담긴 원래 에러로 판단하게 한다(U7).
-- 1-9: `ThemeImageViewData`를 없애고 State에 Domain 타입을 담는다. 내용은 도메인 값인데 이름이 화면용인 `PetDisplayInfo`, `VocabDisplayInfo`, `VocabBookCardInfo`는 Domain에 두고 이름을 바꾼다.
-- 1-10
-  - State로 옮긴다: Calendar의 "오늘은 아직 / 이날은 학습 기록이 없어요", SearchTheme의 "시작하기 / 수정하기"
-  - View로 옮긴다: CompleteQuiz의 `scoreText`, `correctCountText`, `incorrectCountText`, `experienceText`, Quiz의 `progressTitle`. 이 문구를 확인하는 테스트도 지운다.
-- 2-1: `QuizFlow`의 "학습 중단" 알림을 `Quiz`의 `alert` 하나로 합치고, `stopAlert`와 자식의 알림을 보고 `stopAlert`를 닫는 코드를 지운다. 떠 있는 알림이 "저장 실패"로 바뀔 때 제대로 다시 뜨는지 시뮬레이터에서 확인한다.
-- 2-2: `LibraryFlow`가 상세 화면의 `toast`에 직접 대입하는 것을 `mutating` 메서드 호출로 바꾼다.
-- 2-4: 버튼인데 이름이 `~Tapped`인 Action을 찾아 `~ButtonTapped`로 바꾼다.
-- 2-5: PhotoTheme의 `pickedItem`, Setting의 `isReminderOn`과 `appearanceMode`를 개별 Action으로 바꾼다.
-- 6-2, 8-2: `scope(state:action:)` 31곳, `Scope(state:action:)` 7곳, `Effect.concatenate` 2곳, `store.send(_:animation:)` 1곳(Calendar)을 바꾼다.
-
-## 13. 출처
+## 12. 출처
 
 - [Migrating to 1.25](https://github.com/pointfreeco/swift-composable-architecture/blob/1.27.1/Sources/ComposableArchitecture/Documentation.docc/Articles/MigrationGuides/MigratingTo1.25.md): 1-4, 1-5, 2-2, 6-2, 8-1, 8-2
 - [TCA 1.26.0 릴리스 노트](https://github.com/pointfreeco/swift-composable-architecture/releases/tag/1.26.0): 6-2, 8-2

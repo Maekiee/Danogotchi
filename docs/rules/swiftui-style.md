@@ -130,6 +130,7 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 
 - 아이콘만 보이는 버튼에는 이름을 준다. `Button("닫기", systemImage: "xmark")`나 `Label`처럼 제목이 있는 형태를 먼저 쓰고, 그럴 수 없으면 `accessibilityLabel`을 붙인다.
 - 누를 수 있는 영역은 가로와 세로 모두 44 이상으로 둔다. 그림이 작으면 그림은 그대로 두고 영역만 넓힌다.
+- 영역은 라벨에 `.contentShape(Rectangle().inset(by: -n))`를 붙여 넓힌다. 버튼에는 `.buttonStyle(.plain)`을 함께 쓴다. 기본 스타일과 `.borderedProminent`에서는 넓어지지 않으므로, 시스템 모양을 쓰려면 `.controlSize(.large)`로 키운다.
 - 토스트처럼 저절로 사라지는 문구는 `AccessibilityNotification.Announcement`로도 알린다.
 - `accessibilityIdentifier`는 `화면.요소` 형식으로 짓는다. 예: `addVocab.word`
 
@@ -152,27 +153,3 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 ### 선언 형식
 
 - `@State`, `@Environment`, `@Binding`은 한데 모으고 종류별로 묶는다.
-
-## 규칙에 맞춰 고칠 기존 코드
-
-- 뷰 분리
-  - `CalendarHeading`·`StudyStatsHeading`, `CalendarSelection`·`StudyStatsSelection`을 하나씩으로 합쳐 `DesignSystem/Components/`로 옮긴다.
-  - `Feature/Common`의 `View+OnSceneActive`, `View+MinimalBackButton`, `WordAccuracyCard+VocabStats`, `EnvironmentValues+ScreenPixelSize`를 `DesignSystem/Components/`로, `PartOfSpeech+Title`을 `DesignSystem/Tokens/`로 옮긴다.
-- 부수 효과
-  - `PetSpriteView`와 `WeatherSpriteView`의 `body` 안 로그를 `body` 밖으로 옮긴다.
-  - `CalendarView`와 `StudyStatsView`의 `.onReceive`를 공통 modifier 하나로 바꾼다.
-- 색, 글꼴, 크기
-  - 여러 파일이 쓰는 값으로 `space6`, `space18`, `radius30`을 추가하고 숫자를 바꾼다. 토큰이 이미 있는 2와 20도 바꾼다.
-  - 직접 쓴 `.white`, `.black`, `Color.black`, `Color.primary`를 `AppColor`로 바꾼다.
-  - `AppColor`의 "컴포넌트는 이 레이어만 사용" 주석을 이 규칙에 맞춘다.
-- 문구
-  - `StudyStatsChartSection`, `StudyStatsSummary`, `WordAccuracyCard`, `WordAccuracyCard+VocabStats`가 `String`을 받게 한다.
-  - `CalendarWordCard`의 `Text + Text`를 `HStack`으로 바꾼다.
-- 접근성
-  - 이름이 없는 버튼 6개에 이름을 준다: `ExploreVocabView`의 원형 버튼 4개, `VocabBookDetailView`의 추가, `VocabBookDetailCard`의 더보기
-  - 누를 수 있는 영역을 44로 넓힌다: `VocabBookDetailCard`의 더보기와 저장, `CardBlurView`의 저장과 발음, `VocabTopicCard`의 화살표
-  - `ToastModifier`가 문구를 음성으로도 알리게 한다.
-- 애니메이션: `SpriteSheetView`와 `CustomProgressView`가 동작 줄이기 설정을 따르게 한다.
-- Preview
-  - 화면: `CalendarWordDetailView`, `ExploreVocabView`, `StudyStatsWordListView`에 추가한다.
-  - 공통 컴포넌트: `AdaptiveStack`, `SectionContainer`, `SpriteSheetView`, `WordAccuracyCard`에 추가한다.

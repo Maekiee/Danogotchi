@@ -84,7 +84,7 @@
 
 - **A8. 이름이 모호한 거대한 `Shared`/`Common` 모듈이나 폴더**
   - 폴더 이름은 하는 일로 붙인다.
-  - 지금 있는 `Domain/Common`, `Feature/Common`도 하는 일에 맞는 폴더로 옮긴다.
+  - 여러 곳이 쓰는 코드는 하는 일에 따라 둘 곳이 정해져 있다.
     - 여러 화면이 쓰는 뷰와 modifier, 환경 값: `DesignSystem/Components/`
     - Domain 타입의 표시 이름: `DesignSystem/Tokens/`
     - 알림(`AlertState+Notice`, `Duration+AlertDismissal`): `Feature/Alert/`
@@ -421,13 +421,6 @@ $0.transferClient.transfer = { _, _ in .mock }
 - **P11.** Reducer는 Feature Client를 거쳐 UseCase를 부른다.
 - **P12.** Client의 `live`는 전달만 한다.
 - **U11.** 시각, UUID, 난수는 밖에서 받는다.
-
----
-
-## 뒤로 미룬 것
-
-- P6: `Sendable`이 아닌 Domain 프로토콜 2개(`LocalNotificationScheduling`, `InstallationIDRepository`)에 `Sendable` 추가
-- U11: `StartQuizUseCase`의 난수, `CreatePetUseCase`의 `UUID()`, `QuizAnswer` 기본값의 `UUID()`·`Date()`를 밖에서 받게 바꾸기
 
 ---
 
