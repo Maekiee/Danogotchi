@@ -16,23 +16,51 @@ final class DefaultApiClient: ApiClient {
     
     /// 응답 디코딩까지 호출한 쪽 actor 밖에서 실행
     @concurrent func request<T: Decodable & Sendable>(_ endpoint: Endpoint, responseType _: T.Type) async throws -> T {
-        let url = try makeRequest(endpoint)
+        let (data, http) = try await send(makeRequest(endpoint))
+        try checkStatus(http.statusCode, data: data)
+
+        do {
+            return try JSONDecoder().decode(T.self, from: data)
+        } catch let error as DecodingError {
+            throw NetworkError.decoding(error)
+        } catch {
+            throw NetworkError.unknown(error)
+        }
+    }
+    
+    func data(from url: URL) async throws -> Data {
+        let (data, http) = try await send(URLRequest(url: url))
+
+        guard (200..<300).contains(http.statusCode) else {
+            throw NetworkError.unknown(NSError(domain: "HTTPStatus", code: http.statusCode))
+        }
+
+        return data
+    }
+
+    /// 요청 전송, 연결 실패는 NetworkError로 변환
+    private func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         let data: Data
         let response: URLResponse
-        
+
         do {
-            (data, response) = try await session.data(for: url)
+            (data, response) = try await session.data(for: request)
         } catch let error as URLError {
             throw NetworkError.transport(error)
         } catch {
             throw NetworkError.unknown(error)
         }
-        
+
         guard let http = response as? HTTPURLResponse else {
             throw NetworkError.transport(URLError(.badServerResponse))
         }
-        
-        switch http.statusCode {
+
+        return (data, http)
+    }
+
+    /// 실패 상태 코드를 NetworkError로 변환
+    private func checkStatus(_ statusCode: Int, data: Data) throws {
+        switch statusCode {
         case 200..<300:
             break
         case 400:
@@ -44,41 +72,10 @@ final class DefaultApiClient: ApiClient {
         case 404:
             throw NetworkError.notFound(message: messages(from: data))
         case 500..<600:
-            throw NetworkError.serviceUnavailable(statusCode: http.statusCode)
+            throw NetworkError.serviceUnavailable(statusCode: statusCode)
         default:
-            throw NetworkError.unknown(NSError(domain: "HTTPStatus", code: http.statusCode))
+            throw NetworkError.unknown(NSError(domain: "HTTPStatus", code: statusCode))
         }
-        
-        do {
-            return try JSONDecoder().decode(T.self, from: data)
-        } catch let error as DecodingError {
-            throw NetworkError.decoding(error)
-        } catch {
-            throw NetworkError.unknown(error)
-        }
-    }
-    
-    func data(from url: URL) async throws -> Data {
-        let data: Data
-        let response: URLResponse
-
-        do {
-            (data, response) = try await session.data(from: url)
-        } catch let error as URLError {
-            throw NetworkError.transport(error)
-        } catch {
-            throw NetworkError.unknown(error)
-        }
-
-        guard let http = response as? HTTPURLResponse else {
-            throw NetworkError.transport(URLError(.badServerResponse))
-        }
-
-        guard (200..<300).contains(http.statusCode) else {
-            throw NetworkError.unknown(NSError(domain: "HTTPStatus", code: http.statusCode))
-        }
-
-        return data
     }
 
     private func makeRequest(_ endpoint: Endpoint) throws -> URLRequest {
