@@ -10,7 +10,7 @@ final class SearchThemeFeatureTests {
     // MARK: - 검색
 
     @Test func initialLoadRunsOnceAndMapsResults() async {
-        let fixture = Fixture(requestCount: 1)
+        let fixture = SearchThemeFixture(requestCount: 1)
         await fixture.store.send(.appeared) {
             $0.query = "library"
             $0.loadStatus = .loading
@@ -30,7 +30,7 @@ final class SearchThemeFeatureTests {
     }
 
     @Test func emptyResultAndFailureAreDistinctAndNextSearchCanSucceed() async {
-        let fixture = Fixture(requestCount: 3)
+        let fixture = SearchThemeFixture(requestCount: 3)
         await fixture.submit("empty")
         await fulfillment(of: [fixture.requests[0]], timeout: 2)
         await fixture.receive(0, [], total: 0)
@@ -58,7 +58,7 @@ final class SearchThemeFeatureTests {
     }
 
     @Test func failedSearchCanBeSubmittedAgainWithSameQuery() async {
-        let fixture = Fixture(requestCount: 2)
+        let fixture = SearchThemeFixture(requestCount: 2)
         await fixture.submit("cat")
         await fulfillment(of: [fixture.requests[0]], timeout: 2)
         await fixture.search.complete(0, with: .failure(URLError(.notConnectedToInternet)))
@@ -87,7 +87,7 @@ final class SearchThemeFeatureTests {
     }
 
     @Test func failedInitialLoadRunsAgainWhenScreenReappears() async {
-        let fixture = Fixture(requestCount: 2)
+        let fixture = SearchThemeFixture(requestCount: 2)
         await fixture.store.send(.appeared) {
             $0.query = "library"
             $0.loadStatus = .loading
@@ -115,7 +115,7 @@ final class SearchThemeFeatureTests {
     }
 
     @Test func latestSearchWinsOverLateInitialResponseAndCancelledError() async {
-        let fixture = Fixture(requestCount: 3)
+        let fixture = SearchThemeFixture(requestCount: 3)
         await fixture.store.send(.appeared) {
             $0.query = "library"
             $0.loadStatus = .loading
@@ -129,7 +129,7 @@ final class SearchThemeFeatureTests {
         await fulfillment(of: [fixture.requests[2]], timeout: 2)
         await fixture.receive(2, ["latest"], total: 1)
 
-        await fixture.search.complete(0, with: .success(photos(["library"], total: 1)))
+        await fixture.search.complete(0, with: .success(themePhotoPage(["library"], total: 1)))
         await fixture.search.complete(1, with: .failure(DomainError.network(underlying: URLError(.cancelled))))
         await fixture.settle()
         #expect(fixture.state.images.map(\.id) == ["latest"])
@@ -141,7 +141,7 @@ final class SearchThemeFeatureTests {
     }
 
     @Test func paginationIgnoresDuplicatesAndRetriesFailedPage() async {
-        let fixture = Fixture(requestCount: 4)
+        let fixture = SearchThemeFixture(requestCount: 4)
         await fixture.submit("book")
         await fulfillment(of: [fixture.requests[0]], timeout: 2)
         await fixture.receive(0, ["1"], total: 3)
@@ -181,7 +181,7 @@ final class SearchThemeFeatureTests {
     }
 
     @Test func nextPageKeepsOnlyFirstOfPhotosWithSameID() async {
-        let fixture = Fixture(requestCount: 2)
+        let fixture = SearchThemeFixture(requestCount: 2)
         await fixture.submit("book")
         await fulfillment(of: [fixture.requests[0]], timeout: 2)
         await fixture.receive(0, ["1", "2"], total: 5)
@@ -196,7 +196,7 @@ final class SearchThemeFeatureTests {
     }
 
     @Test func newSearchCancelsOldPageWithoutReleasingNewRequestLoadingState() async {
-        let fixture = Fixture(requestCount: 4)
+        let fixture = SearchThemeFixture(requestCount: 4)
         await fixture.submit("old")
         await fulfillment(of: [fixture.requests[0]], timeout: 2)
         await fixture.receive(0, ["old"], total: 2)
@@ -212,7 +212,7 @@ final class SearchThemeFeatureTests {
         }
         await fulfillment(of: [fixture.requests[3]], timeout: 2)
 
-        await fixture.search.complete(1, with: .success(photos(["old page"], total: 2)))
+        await fixture.search.complete(1, with: .success(themePhotoPage(["old page"], total: 2)))
         await fixture.settle()
         #expect(fixture.state.images.map(\.id) == ["new"])
         await fixture.store.send(.endReached) // 취소된 요청이 읽는 중 표시를 내렸다면 중복 호출된다
@@ -252,7 +252,7 @@ final class SearchThemeFeatureTests {
     // MARK: - 저장
 
     @Test func noSelectionOrDeselectionPreventsSaving() async {
-        let fixture = Fixture()
+        let fixture = SearchThemeFixture()
         await fixture.store.send(.submitButtonTapped)
         #expect(fixture.state.selectedThemeURL == nil)
 
@@ -269,7 +269,7 @@ final class SearchThemeFeatureTests {
     }
 
     @Test func pendingSaveBlocksDuplicateSubmitsAndFinishesOnlyAfterSuccess() async {
-        let fixture = Fixture()
+        let fixture = SearchThemeFixture()
         await fixture.store.send(.imageTapped(image)) {
             $0.selectedThemeURL = self.image.rawURL
         }
@@ -291,7 +291,7 @@ final class SearchThemeFeatureTests {
     }
 
     @Test func failureClearsLoadingWithoutFinishingAndSameSelectionCanRetry() async {
-        let fixture = Fixture()
+        let fixture = SearchThemeFixture()
         await fixture.store.send(.imageTapped(image)) {
             $0.selectedThemeURL = self.image.rawURL
         }
@@ -346,153 +346,11 @@ final class SearchThemeFeatureTests {
     // MARK: - 전달
 
     @Test func myPhotoButtonIsForwarded() async {
-        let fixture = Fixture()
+        let fixture = SearchThemeFixture()
         await fixture.store.send(.myPhotoButtonTapped)
         await fixture.store.receive(\.delegate.myPhotoTapped)
         await fixture.store.finish()
     }
 
-    private var image: ThemePhoto { photos(["photo"], total: 1).photos[0] }
-}
-
-private func photos(_ ids: [String], total: Int) -> ThemePhotoPage {
-    ThemePhotoPage(total: total, photos: ids.map {
-        ThemePhoto(id: $0, width: 100, height: 200, rawURL: "https://example.com/\($0)", smallURL: "small")
-    })
-}
-
-@MainActor
-private final class Fixture {
-    let requests: [TestExpectation]
-    let search: PendingSearches
-    let save = PendingSave()
-    let reportCount = LockIsolated(0)
-    let store: TestStoreOf<SearchThemeFeature>
-
-    var state: SearchThemeFeature.State { store.state }
-
-    init(requestCount: Int = 0) {
-        let requests = (0..<requestCount).map { TestExpectation(description: "request \($0)") }
-        self.requests = requests
-        let search = PendingSearches(requests: requests)
-        self.search = search
-        let save = save
-        let reportCount = reportCount
-        store = TestStore(initialState: SearchThemeFeature.State(mode: .onboarding)) {
-            SearchThemeFeature()
-        } withDependencies: {
-            $0.searchThemeClient.search = { try await search.search(query: $0, page: $1) }
-            $0.searchThemeClient.save = { try await save.start(rawURL: $0) }
-            $0.searchThemeClient.reportError = { _ in reportCount.withValue { $0 += 1 } }
-        }
-    }
-
-    /// 검색어를 넣고 키보드의 완료를 누른다
-    func submit(_ query: String) async {
-        await store.send(.binding(.set(\.searchText, query))) {
-            $0.searchText = query
-        }
-        await store.send(.searchSubmitted) {
-            $0.submittedText = query
-            $0.query = query
-            $0.loadStatus = .loading
-            $0.nextPage = 1
-            $0.totalCount = 0
-            $0.images = []
-            $0.isEmptyResult = false
-        }
-    }
-
-    /// 조회를 성공시키고 응답을 받는다. added는 목록에 새로 붙는 사진, 없으면 응답 전체
-    func receive(_ index: Int, _ ids: [String], total: Int, added: [String]? = nil) async {
-        await search.complete(index, with: .success(photos(ids, total: total)))
-        await store.receive(\.searchResponse) {
-            $0.loadStatus = .idle
-            $0.totalCount = total
-            $0.nextPage += 1
-            $0.images += photos(added ?? ids, total: total).photos
-            $0.isEmptyResult = $0.images.isEmpty
-        }
-    }
-
-    /// 저장은 effect 안에서 시작되므로 시작될 때까지 기다린다
-    func submitAndWaitForStart() async {
-        let started = TestExpectation(description: "save started")
-        save.onStart = { started.fulfill() }
-        await store.send(.submitButtonTapped) {
-            $0.saveStatus = .saving
-        }
-        await fulfillment(of: [started], timeout: 2)
-    }
-
-    /// 늦게 온 응답이 처리될 시간을 준다 — 처리된 액션이 있으면 Store가 실패로 알린다
-    func settle() async {
-        try? await Task.sleep(nanoseconds: 100_000_000)
-    }
-}
-
-/// 취소를 무시하고 응답하는 서버도 재현할 수 있도록 continuation을 직접 완료한다
-private actor PendingSearches {
-    private let requests: [TestExpectation]
-    private var pending: [Int: CheckedContinuation<ThemePhotoPage, Error>] = [:]
-    private(set) var calls: [(query: String, page: Int)] = []
-    private(set) var cancelledCalls: [Int] = []
-
-    init(requests: [TestExpectation]) {
-        self.requests = requests
-    }
-
-    func search(query: String, page: Int) async throws -> ThemePhotoPage {
-        let index = calls.count
-        calls.append((query, page))
-        guard index < requests.count else {
-            Issue.record("Unexpected request: \(query), page \(page)")
-            throw CancellationError()
-        }
-        return try await withTaskCancellationHandler {
-            try await withCheckedThrowingContinuation { continuation in
-                pending[index] = continuation
-                requests[index].fulfill()
-            }
-        } onCancel: {
-            Task { await self.markCancelled(index) }
-        }
-    }
-
-    private func markCancelled(_ index: Int) { cancelledCalls.append(index) }
-
-    func complete(_ index: Int, with result: Result<ThemePhotoPage, Error>) {
-        guard let continuation = pending.removeValue(forKey: index) else {
-            Issue.record("No pending request at index \(index)")
-            return
-        }
-        continuation.resume(with: result)
-    }
-}
-
-/// 저장 완료 시점을 테스트가 직접 정하도록 continuation을 붙잡아 둔다
-@MainActor
-private final class PendingSave {
-    private(set) var rawURLs: [String] = []
-    private var pending: CheckedContinuation<Void, Error>?
-    var onStart: (@Sendable () -> Void)?
-
-    func start(rawURL: String) async throws {
-        rawURLs.append(rawURL)
-        #expect(pending == nil, "A pending save must not be replaced by another submit")
-        try await withCheckedThrowingContinuation { continuation in
-            pending = continuation
-            onStart?()
-            onStart = nil
-        }
-    }
-
-    func complete(_ result: Result<Void, Error>) {
-        guard let pending else {
-            Issue.record("No pending save")
-            return
-        }
-        self.pending = nil
-        pending.resume(with: result)
-    }
+    private var image: ThemePhoto { themePhotoPage(["photo"], total: 1).photos[0] }
 }
