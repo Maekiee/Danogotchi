@@ -10,14 +10,15 @@ struct SettingRow: View {
         switch menu.action {
         case .studyReminder:
             SettingLabeledRow(menu: menu) {
-                Toggle(menu.title, isOn: $store.isReminderOn)
+                Toggle(menu.title, isOn: $store.isReminderOn.sending(\.reminderToggled))
                     .labelsHidden()
                     .padding(.trailing, AppSpacing.space2)
                     .accessibilityIdentifier("setting.reminderSwitch")
             }
+
         case .appearanceMode:
             SettingLabeledRow(menu: menu) {
-                Picker(menu.title, selection: $store.appearanceMode) {
+                Picker(menu.title, selection: $store.appearanceMode.sending(\.appearanceModeSelected)) {
                     ForEach(AppearanceMode.allCases, id: \.self) { mode in
                         Image(systemName: mode.symbolName)
                             .accessibilityLabel(mode.title)
@@ -28,11 +29,13 @@ struct SettingRow: View {
                 .fixedSize()
                 .accessibilityIdentifier("setting.appearanceControl")
             }
+
         case .appVersion:
             SettingLabeledRow(menu: menu) {
-                Text(store.appVersion)
+                Text(store.appInfo?.versionTitle ?? "")
                     .foregroundStyle(AppColor.textSecondary)
             }
+
         case .searchTheme, .inquiry, .appStore, .privacyPolicy:
             Button {
                 store.send(.menuTapped(menu.action))
@@ -42,8 +45,9 @@ struct SettingRow: View {
                     Spacer()
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.primary.tertiary)
+                        .foregroundStyle(AppColor.textPrimary.tertiary)
                         .padding(.trailing, AppSpacing.space2)
+                        .accessibilityHidden(true)
                 }
             }
             .accessibilityIdentifier("setting.menu.\(menu.action.rawValue)")

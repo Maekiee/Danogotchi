@@ -30,6 +30,7 @@ struct HeartBarView: View {
             .scaledToFit()
             .frame(width: Self.glyphSize, height: Self.glyphSize)
             .frame(width: Self.slotSize, height: Self.slotSize)
+            .accessibilityHidden(true)
     }
 
     private func widthRatio(at index: Int) -> CGFloat {

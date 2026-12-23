@@ -6,11 +6,12 @@ import Foundation
 struct QuizFlowFeature {
     @ObservableState
     struct State: Equatable {
+        enum StartQuizStatus: Equatable { case idle, starting }
+
         var quiz: QuizFeature.State
         @Presents var complete: CompleteQuizFeature.State?
-        @Presents var stopAlert: AlertState<Action.StopAlert>?
         @Presents var startFailureAlert: AlertState<Never>?
-        var isStartingQuiz = false
+        var startQuizStatus = StartQuizStatus.idle
 
         init(quizData: QuizData) {
             quiz = QuizFeature.State(quizData: quizData)
@@ -20,14 +21,9 @@ struct QuizFlowFeature {
     enum Action {
         case quiz(QuizFeature.Action)
         case complete(PresentationAction<CompleteQuizFeature.Action>)
-        case stopAlert(PresentationAction<StopAlert>)
         case startFailureAlert(PresentationAction<Never>)
         case nextQuizResponse(Result<StartQuizResult, Error>)
         case delegate(Delegate)
-
-        enum StopAlert: Equatable {
-            case confirmTapped
-        }
 
         @CasePathable
         enum Delegate: Equatable {
@@ -38,36 +34,27 @@ struct QuizFlowFeature {
     @Dependency(\.quizClient) var client
 
     var body: some ReducerOf<Self> {
-        Scope(state: \.quiz, action: \.quiz) { QuizFeature() }
+        Scope(\.quiz, action: \.quiz) { QuizFeature() }
         Reduce { state, action in
             switch action {
-            case .quiz(.delegate(.closeTapped)):
-                state.stopAlert = .stopQuiz
-                return .none
-
             case let .quiz(.delegate(.completed(result))):
                 state.complete = CompleteQuizFeature.State(result: result)
                 return .none
 
-            case .complete(.presented(.delegate)) where state.isStartingQuiz:
+            case .complete(.presented(.delegate)) where state.startQuizStatus == .starting:
                 return .none
 
-            case .quiz(.delegate(.aborted)), .stopAlert(.presented(.confirmTapped)),
-                 .complete(.presented(.delegate(.finish))):
+            case .quiz(.delegate(.aborted)), .complete(.presented(.delegate(.finish))):
                 return .send(.delegate(.finished))
 
-            case .quiz:
-                if state.quiz.alert != nil { state.stopAlert = nil }
-                return .none
-
             case .complete(.presented(.delegate(.nextQuiz))):
-                state.isStartingQuiz = true
+                state.startQuizStatus = .starting
                 return .run { [client] send in
                     await send(.nextQuizResponse(Result { try await client.startQuiz() }))
                 }
 
             case let .nextQuizResponse(result):
-                state.isStartingQuiz = false
+                state.startQuizStatus = .idle
                 switch result {
                 case let .success(.success(quizData)):
                     restart(&state, with: quizData)
@@ -83,12 +70,11 @@ struct QuizFlowFeature {
                 restart(&state, with: QuizData(words: words, allWord: state.quiz.quizData.allWord))
                 return .none
 
-            case .complete, .stopAlert, .startFailureAlert, .delegate:
+            case .quiz, .complete, .startFailureAlert, .delegate:
                 return .none
             }
         }
         .ifLet(\.$complete, action: \.complete) { CompleteQuizFeature() }
-        .ifLet(\.$stopAlert, action: \.stopAlert)
         .ifLet(\.$startFailureAlert, action: \.startFailureAlert)
     }
 
@@ -96,19 +82,6 @@ struct QuizFlowFeature {
     private func restart(_ state: inout State, with quizData: QuizData) {
         state.quiz = QuizFeature.State(quizData: quizData)
         state.complete = nil
-    }
-}
-
-extension AlertState where Action == QuizFlowFeature.Action.StopAlert {
-    static var stopQuiz: Self {
-        Self {
-            TextState("학습 중단")
-        } actions: {
-            ButtonState(role: .cancel) { TextState("취소") }
-            ButtonState(role: .destructive, action: .confirmTapped) { TextState("확인") }
-        } message: {
-            TextState("정말로 학습을 중단하시겠습니까?")
-        }
     }
 }
 

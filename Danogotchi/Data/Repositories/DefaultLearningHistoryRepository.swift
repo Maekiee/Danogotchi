@@ -11,69 +11,70 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
     }
 
     func addHistory(_ answer: QuizAnswer) throws {
-        try context.performAndWait {
-            let previousPolicy = context.mergePolicy
-            context.mergePolicy = NSMergePolicy.error
-            defer { context.mergePolicy = previousPolicy }
-            do {
-                let value = answer.history
-                guard answer.session.questionCount > 0,
-                      let index = value.questionIndex,
-                      (0..<answer.session.questionCount).contains(index),
-                      value.sessionId == answer.session.id else {
-                    throw StudyStatsDataError.invalidRecord
+        try DomainError.wrappingStorage {
+            try context.performAndWait {
+                let previousPolicy = context.mergePolicy
+                context.mergePolicy = NSMergePolicy.error
+                defer { context.mergePolicy = previousPolicy }
+                do {
+                    try insert(answer)
+                } catch {
+                    context.rollback()
+                    throw error
                 }
-                let sessionRequest = QuizSessionEntity.fetchRequest()
-                sessionRequest.predicate = NSPredicate(format: "id == %@", answer.session.id as CVarArg)
-                let sessions = try context.fetch(sessionRequest)
-                guard sessions.count <= 1 else { throw StudyStatsDataError.invalidIdentifiers }
-                if let session = sessions.first, try session.toDomain() != answer.session {
-                    throw StudyStatsDataError.conflictingSession
-                }
-
-                let request = LearningHistoryEntity.fetchRequest()
-                request.predicate = NSPredicate(
-                    format: "id == %@ OR (session.id == %@ AND questionIndex == %lld)",
-                    value.id as CVarArg, answer.session.id as CVarArg, Int64(index)
-                )
-                let matches = try context.fetch(request)
-                if !matches.isEmpty {
-                    guard matches.count == 1, try matches[0].toDomain() == value else {
-                        throw StudyStatsDataError.conflictingAnswer
-                    }
-                    return
-                }
-
-                let wordRequest = VocabEntity.fetchRequest()
-                wordRequest.predicate = NSPredicate(format: "id == %@", value.vocabId as CVarArg)
-                wordRequest.fetchLimit = 1
-                guard let word = try context.fetch(wordRequest).first else {
-                    throw PersistenceError.entityNotFound
-                }
-                let session = sessions.first ?? QuizSessionEntity(context: context)
-                session.id = answer.session.id
-                session.startedAt = answer.session.startedAt
-                session.questionCount = Int64(answer.session.questionCount)
-
-                let history = LearningHistoryEntity(context: context)
-                history.id = value.id
-                history.vocabId = value.vocabId
-                history.vocab = word
-                history.isCorrect = value.isCorrect
-                history.createAt = value.createAt
-                history.sourceWordIdSnapshot = value.sourceWordIdSnapshot
-                history.wordSnapshot = value.wordSnapshot
-                history.meaningSnapshot = value.meaningSnapshot
-                history.topicSnapshot = value.topicSnapshot
-                history.partOfSpeechSnapshot = value.partOfSpeechSnapshot
-                history.questionIndex = NSNumber(value: index)
-                history.session = session
-                try context.saveOrRollback()
-            } catch {
-                context.rollback()
-                throw error
             }
         }
+    }
+
+    /// 같은 답안이 이미 있으면 저장하지 않음, 같은 자리에 다른 답안이 있으면 오류
+    private func insert(_ answer: QuizAnswer) throws {
+        let value = answer.history
+        let sessionRequest = QuizSessionEntity.fetchRequest()
+        sessionRequest.predicate = NSPredicate(format: "id == %@", answer.session.id as CVarArg)
+        let sessions = try context.fetch(sessionRequest)
+        guard sessions.count <= 1 else { throw StudyStatsDataError.invalidIdentifiers }
+        if let session = sessions.first, try session.toDomain() != answer.session {
+            throw StudyStatsDataError.conflictingSession
+        }
+
+        let request = LearningHistoryEntity.fetchRequest()
+        request.predicate = NSPredicate(
+            format: "id == %@ OR (session.id == %@ AND questionIndex == %lld)",
+            value.id as CVarArg, answer.session.id as CVarArg, Int64(answer.questionIndex)
+        )
+        let matches = try context.fetch(request)
+        if !matches.isEmpty {
+            guard matches.count == 1, try matches[0].toDomain() == value else {
+                throw StudyStatsDataError.conflictingAnswer
+            }
+            return
+        }
+
+        let wordRequest = VocabEntity.fetchRequest()
+        wordRequest.predicate = NSPredicate(format: "id == %@", value.vocabId as CVarArg)
+        wordRequest.fetchLimit = 1
+        guard let word = try context.fetch(wordRequest).first else {
+            throw PersistenceError.entityNotFound
+        }
+        let session = sessions.first ?? QuizSessionEntity(context: context)
+        session.id = answer.session.id
+        session.startedAt = answer.session.startedAt
+        session.questionCount = Int64(answer.session.questionCount)
+
+        let history = LearningHistoryEntity(context: context)
+        history.id = value.id
+        history.vocabId = value.vocabId
+        history.vocab = word
+        history.isCorrect = value.isCorrect
+        history.createAt = value.createAt
+        history.sourceWordIdSnapshot = value.sourceWordIdSnapshot
+        history.wordSnapshot = value.wordSnapshot
+        history.meaningSnapshot = value.meaningSnapshot
+        history.topicSnapshot = value.topicSnapshot
+        history.partOfSpeechSnapshot = value.partOfSpeechSnapshot
+        history.questionIndex = NSNumber(value: answer.questionIndex)
+        history.session = session
+        try context.saveOrRollback()
     }
 
     func fetchAllHistory() async throws -> [LearningHistory] {
@@ -83,26 +84,24 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
     }
 
     func fetchLatestHistory() throws -> LearningHistory? {
-        try context.performAndWait {
-            let request = LearningHistoryEntity.fetchRequest()
-            request.sortDescriptors = [NSSortDescriptor(key: "createAt", ascending: false)]
-            request.fetchLimit = 1
-            return try context.fetch(request).first?.toDomain()
+        try DomainError.wrappingStorage {
+            try context.performAndWait {
+                let request = LearningHistoryEntity.fetchRequest()
+                request.sortDescriptors = [NSSortDescriptor(key: "createAt", ascending: false)]
+                request.fetchLimit = 1
+                return try context.fetch(request).first?.toDomain()
+            }
         }
     }
 
     func fetchHistory(vocabId: UUID) throws -> [LearningHistory] {
-        try context.performAndWait {
-            let request = Self.historyRequest()
-            request.predicate = NSPredicate(format: "vocabId == %@", vocabId as CVarArg)
-            return try context.fetch(request).map { try $0.toDomain() }
+        try DomainError.wrappingStorage {
+            try context.performAndWait {
+                let request = Self.historyRequest()
+                request.predicate = NSPredicate(format: "vocabId == %@", vocabId as CVarArg)
+                return try context.fetch(request).map { try $0.toDomain() }
+            }
         }
-    }
-
-    func accuracy(vocabId: UUID) throws -> Double? {
-        let histories = try fetchHistory(vocabId: vocabId)
-        guard !histories.isEmpty else { return nil }
-        return Double(histories.filter(\.isCorrect).count) / Double(histories.count)
     }
 
     func fetchStatsRecords() async throws -> StudyStatsRecords {
@@ -138,7 +137,7 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
         let context = readContext
         return try await context.perform {
             defer { context.reset() }
-            return try read(context)
+            return try DomainError.wrappingStorage { try read(context) }
         }
     }
 

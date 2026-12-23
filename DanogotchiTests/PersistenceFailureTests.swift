@@ -48,15 +48,17 @@ final class PersistenceFailureTests {
     @Test func failedExperienceSaveDoesNotAccumulateOnRetry() throws {
         let context = makeFailingSaveContext()
         let repository = DefaultPetRepository(context: context)
+        let useCase = DefaultEarnExperienceUseCase(petRepository: repository, analytics: NoopAnalyticsTracker())
         _ = try repository.createPet(makePet(experience: 10))
         context.failsSave = true
 
-        #expect(throws: Error.self) { try repository.addExperience(20) }
+        #expect(throws: Error.self) { try useCase.execute(earned: 20, correct: 0, total: 4) }
         #expect(!context.hasChanges)
         #expect(try (repository.readPet()?.experience) == 10)
 
         context.failsSave = false
-        #expect(try (repository.addExperience(20)) == 30)
+        _ = try useCase.execute(earned: 20, correct: 0, total: 4)
+        #expect(try (repository.readPet()?.experience) == 30)
     }
 }
 
@@ -91,16 +93,14 @@ extension PersistenceFailureTests {
         let words = DefaultVocabRepository(context: context)
         let word = try words.createVocab(vocab: "apple", meaning: "사과")
         let history = DefaultLearningHistoryRepository(context: context)
-        let useCase = DefaultEarnExperienceUseCase(learningHistoryRepository: history,
-                                                   petRepository: DefaultPetRepository(context: context),
-                                                   analytics: NoopAnalyticsTracker())
+        let useCase = DefaultRecordQuizAnswerUseCase(learningHistoryRepository: history)
         let answer = makeQuizAnswer(word)
         context.failsSave = true
-        #expect(throws: Error.self) { try useCase.record(answer) }
+        #expect(throws: Error.self) { try useCase.execute(answer: answer) }
         #expect(!context.hasChanges)
         #expect(try await history.fetchAllHistory().isEmpty)
         context.failsSave = false
-        #expect(try (useCase.record(answer)) == 20)
+        #expect(try (useCase.execute(answer: answer)) == 20)
         #expect(try (history.fetchHistory(vocabId: word.id).count) == 1)
     }
 
@@ -119,20 +119,17 @@ extension PersistenceFailureTests {
     @Test func failedImportLeavesNoBookOrWordsAndRetryImportsOnce() async throws {
         let context = makeFailingSaveContext()
         let books = DefaultVocabBookRepository(context: context)
-        let remote = ControlledRemoteVocabBookRepository()
         let serverWords = makeServerVocabs(travelA1, words: ["airport", "depart"])
-        remote.vocabs[travelA1] = serverWords
         let useCase = DefaultSetActiveBookUseCase(
             vocabBookRepository: books,
-            remoteVocabBookRepository: remote,
+            remoteVocabBookRepository: MockRemoteVocabBookRepository(fetchVocabsHandler: { _ in serverWords }),
             analytics: NoopAnalyticsTracker()
         )
         context.failsSave = true
 
-        do {
+        await #expect(throws: DomainError.self) {
             try await useCase.execute(key: travelA1, isActive: true, loaded: [])
-            Issue.record("저장 실패를 전달해야 한다")
-        } catch {}
+        }
         #expect(!context.hasChanges)
         #expect(try (context.count(for: VocabBookEntity.fetchRequest())) == 0)
         #expect(try (context.count(for: VocabEntity.fetchRequest())) == 0)
@@ -152,10 +149,8 @@ extension PersistenceFailureTests {
         #expect(throws: Error.self) {
             try DefaultLearningHistoryRepository(context: context).addHistory(makeQuizAnswer(makeQuizWords(1)[0]))
         }
-        #expect(throws: Error.self) { try DefaultPetRepository(context: context).addExperience(10) }
+        #expect(throws: Error.self) { try DefaultPetRepository(context: context).updatePet(makePet()) }
         let books = DefaultVocabBookRepository(context: context)
-        #expect(throws: Error.self) { try books.addVocab(bookId: UUID(), word: "missing", meaning: "없음",
-                                                         bookType: .myBook, level: nil, partOfSpeech: .noun) }
-        #expect(throws: Error.self) { try books.addVocab(bookId: UUID(), from: makeQuizWords(1)[0]) }
+        #expect(throws: Error.self) { try books.addVocab(makeQuizWords(1)[0], toBookId: UUID()) }
     }
 }

@@ -1,7 +1,7 @@
 import Foundation
 
 struct PetActionResult {
-    let info: PetDisplayInfo
+    let info: PetStatus
     let rejection: PetActionRejection?
 }
 

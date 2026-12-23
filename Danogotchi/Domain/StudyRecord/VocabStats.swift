@@ -8,7 +8,7 @@ struct VocabStats: Equatable, Sendable, Identifiable {
     let correct: Int
 
     var accuracy: Double { Double(correct) / Double(total) }
-    var accuracyPercent: Int { Int((accuracy * 100).rounded()) }
+    var accuracyPercent: Int { LearningStats(correct: correct, total: total).accuracyPercent }
 }
 
 extension [LearningHistory] {

@@ -11,6 +11,8 @@ struct StudyStats: Equatable, Sendable {
     let words: [VocabStats]
     let topics: [Category]
     let parts: [Category]
+
+    var accuracyPercent: Int { LearningStats(correct: totalCorrect, total: totalAnswers).accuracyPercent }
 }
 
 extension StudyStats {

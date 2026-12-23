@@ -6,7 +6,7 @@ Status: approved
 
 경로는 저장소 루트 기준이고, 괄호 안 숫자는 작업 순서의 단계다.
 
-- `docs/swift-testing-migration.md` (new, 1·2·9)
+- `docs/records/swift-testing-migration.md` (new, 1·2·9)
 - `.swiftformat` (modified, 3)
 - `DanogotchiTests/` 자동 변환 파일 64개 (modified, 3). 목록은 3단계 명령의 결과로 정해진다.
 - `DanogotchiTests/ImageTestSupport.swift`, `PhotoThemeTestSupport.swift`, `NetworkTestSupport.swift`, `RemoteVocabBookTestSupport.swift` (modified, 4)
@@ -20,8 +20,8 @@ Status: approved
 - `DanogotchiTests/` Integration 15개 suite 파일 (modified, 6)
 - `Unit.xctestplan`, `Integration.xctestplan` (modified, 6)
 - `.github/workflows/ci-develop-pr.yml`, `ci-main-pr.yml`, `ci-main-push.yml` (modified, 7)
-- `CLAUDE.md`, `docs/test-types.md` (modified, 8)
-- `docs/ci-speed.md` (modified, 10)
+- `CLAUDE.md`, `docs/rules/test-types.md` (modified, 8)
+- `docs/records/ci-speed.md` (modified, 10)
 
 바뀌지 않는 것: `DanogotchiTests/ImagePipelineMeasurementTests.swift`, `DanogotchiUITests/`, `AllTests.xctestplan`, `Smoke.xctestplan`, `.claude/skills/verify/SKILL.md`, 앱 코드(`Danogotchi/`)
 
@@ -59,14 +59,14 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
 
 - [x] **1. 마이그레이션 전 기준을 잰다** (A1~A3·A10, R10)
   - 코드를 바꾸지 않고 공통 명령을 실행한다. Unit과 Integration은 각각 3번 실행하고(`-1`~`-3`), All은 1번 실행한다.
-  - `docs/swift-testing-migration.md`를 새로 만들고 "전" 값을 적는다.
+  - `docs/records/swift-testing-migration.md`를 새로 만들고 "전" 값을 적는다.
     - 실행 시간: Unit·Integration 각 3회 값과 중앙값. 기기는 iPhone 17, Xcode 27.2
     - 테스트 수: Unit, Integration, All의 `totalTestCount`. Live 3개가 Unit 수에 들어 있는지(건너뜀으로 집계되는지)도 적는다.
     - Integration suite 목록(15개)
     - 코드 규모
       - 줄 수: `find DanogotchiTests -name '*.swift' -print0 | xargs -0 cat | wc -l`
       - XCTest 단언 수: `grep -rhoE 'XCTAssert\w*|XCTUnwrap|XCTFail' DanogotchiTests | wc -l`
-    - CI 기준: `docs/ci-speed.md`의 2026-12-10 값(Unit 1분 23초~2분 6초, Integration 56초~1분 3초)을 링크로 남긴다.
+    - CI 기준: `docs/records/ci-speed.md`의 2026-12-10 값(Unit 1분 23초~2분 6초, Integration 56초~1분 3초)을 링크로 남긴다.
   - 확인: 모든 실행이 통과하고, 문서에 위 값이 모두 있다.
   - 커밋: `docs: Swift Testing 마이그레이션 전 기준 기록`
 
@@ -99,7 +99,7 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
 
     - 시간은 각 xcresult의 `finishTime - startTime`으로 잰다. 앱 실행 시간이 함께 들어가므로 par-yes와 par-no의 차이로 판단한다.
   - `SpikeTests.swift`를 지우고 `git status`가 깨끗한지 확인한다.
-  - `docs/swift-testing-migration.md`에 "CI 옵션 시험" 절을 만들어 표의 결과를 적는다.
+  - `docs/records/swift-testing-migration.md`에 "CI 옵션 시험" 절을 만들어 표의 결과를 적는다.
   - spec R7에 따라 7단계를 정한다.
     - par-yes에 클론이 없고 병렬로 돌았다 → 7단계 기본안
     - 클론이 생겼다 → 7단계 대안
@@ -125,7 +125,7 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
     - All 실행이 통과하고 `totalTestCount`가 1단계 All과 같다.
     - Unit·Integration 플랜 실행이 통과한다. 이 단계에서는 플랜의 클래스 이름 목록이 Swift Testing suite에도 적용되는지 모르므로, 수가 1단계와 다르면 기록만 한다.
     - 병렬에서만 실패하는 테스트가 있으면(`-parallel-testing-enabled NO`로는 통과) 원인을 기록하고 멈춰서 알린다.
-  - `docs/swift-testing-migration.md`의 "자동 변환" 절에 자동으로 변환된 파일 수(64/94)를 적는다.
+  - `docs/records/swift-testing-migration.md`의 "자동 변환" 절에 자동으로 변환된 파일 수(64/94)를 적는다.
   - 커밋: `refactor: SwiftFormat으로 테스트 64개 파일을 Swift Testing으로 자동 변환`
 
 - [x] **4. 공용 도우미 4개를 Swift Testing으로 바꾼다** (R1)
@@ -172,7 +172,7 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
     - `grep -rl 'import XCTest' DanogotchiTests`의 결과가 `DanogotchiTests/ImagePipelineMeasurementTests.swift` 하나다(A3).
     - All 실행이 통과하고 `totalTestCount`가 1단계 All과 같다. Live 3개는 건너뜀으로 집계된다(A6).
     - 4단계의 도우미 실패 확인을 한 번 더 한다. 이번에는 이 단계에서 옮긴 `PersistenceViewModelTests`의 `waitUntil`로 한다.
-  - `docs/swift-testing-migration.md`
+  - `docs/records/swift-testing-migration.md`
     - "변환 패턴 표"에 XCTest → Swift Testing 대응과 손으로 고친 이유를 적는다.
     - "자동 변환" 절에 수동 변환 파일 수와 이유(위 패턴 묶음)를 적는다.
     - 매개변수 테스트로 합칠 후보를 적는다(R2).
@@ -184,7 +184,7 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
     ```swift
     import Testing
 
-    /// 테스트 플랜이 거르는 테스트 종류 — docs/test-types.md
+    /// 테스트 플랜이 거르는 테스트 종류 — docs/rules/test-types.md
     extension Tag {
         @Tag static var integration: Self
         @Tag static var live: Self
@@ -225,7 +225,7 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
 
 - [x] **8. 문서와 명령을 갱신한다** (R9)
   - `CLAUDE.md`의 "단위 테스트 하나" 줄: 2단계에서 확인한 형식으로 바꾼다. 예: 메서드 하나는 `/이름()`
-  - `docs/test-types.md`
+  - `docs/rules/test-types.md`
     - 종류 표 Unit 실행 칸: "(Integration 클래스 제외)" → "(`integration`·`live` 태그 제외)"
     - 종류 표 Integration 실행 칸: "(Integration 클래스만)" → "(`integration` 태그만)"
     - 규칙
@@ -233,7 +233,7 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
       - Live 문장: "`LIVE_TESTS=1`일 때만 실행되게 한다" → "`.tags(.live)`와 `.enabled(if: LIVE_TESTS == "1")`을 붙인다"
       - 2단계에서 시간 제한이 적용되지 않았다면 그 사실을 적는다.
   - 확인
-    - `grep -n "skippedTests\|클래스 제외\|클래스만" docs/test-types.md`에 옛 규칙이 남지 않는다.
+    - `grep -n "skippedTests\|클래스 제외\|클래스만" docs/rules/test-types.md`에 옛 규칙이 남지 않는다.
     - `CLAUDE.md`의 새 명령으로 테스트 하나를 실행해 1개만 돈다(A8).
   - 커밋: `docs: Swift Testing 태그 기준으로 테스트 문서와 명령 갱신`
 
@@ -241,7 +241,7 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
   - 공통 명령으로 Unit·Integration을 각각 5번 연속 실행한다. 모두 통과해야 한다(병렬 흔들림 확인).
     - 그중 마지막 3번으로 중앙값을 낸다.
     - 실패가 있으면 spec R6대로 원인을 기록한다. Core Data 같은 공유 상태가 원인이면 그 플랜의 `parallelizable`만 끄고 다시 5번 실행한다.
-  - `docs/swift-testing-migration.md`에 "후" 값을 적는다.
+  - `docs/records/swift-testing-migration.md`에 "후" 값을 적는다.
     - 실행 시간: 3회 값과 중앙값, 전후 비교
     - 테스트 수
     - 코드 규모: 줄 수, Swift Testing 단언 수(`grep -rhoE '#expect|#require|Issue\.record' DanogotchiTests | wc -l`)와 남은 XCTest 단언 수
@@ -253,7 +253,7 @@ xcodebuild $X test-without-building -destination "$D" -only-testing:DanogotchiTe
   - **멈춤:** 사용자에게 push와 PR 생성을 확인받는다. `/ship`은 사용자가 입력한다.
     - PR은 `develop/v2.5.0`으로 보낸다. 본문은 문제, 결과 동작, 검증 순서로 쓴다.
   - CI의 `format`과 `test`가 통과하면 `gh run view <run> --json jobs`로 Unit·Integration 단계 시간을 잰다.
-    - `docs/ci-speed.md`에 "기준: Swift Testing (PR #번호)" 절로 기록하고 커밋·push한다. 문서만 바뀐 push라 테스트 job은 생략된다.
+    - `docs/records/ci-speed.md`에 "기준: Swift Testing (PR #번호)" 절로 기록하고 커밋·push한다. 문서만 바뀐 push라 테스트 job은 생략된다.
   - 그 뒤 `.claude/scripts/auto-merge.sh <PR 번호>`로 자동 머지를 건다. 기록보다 먼저 걸면 기록 전에 머지되므로 순서를 지킨다.
 
 ## 위험 (Risks)

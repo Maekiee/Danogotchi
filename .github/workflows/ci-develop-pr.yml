@@ -1,6 +1,6 @@
 name: CI (develop PR)
 
-# docs/test-types.md 실행 시점표 3열
+# docs/rules/test-types.md 실행 시점표 3열
 on:
   pull_request:
     branches: ["develop/**"]

@@ -5,6 +5,8 @@ struct CustomProgressView: View {
     let progress: Double
     var fillColor: Color = AppColor.inverse
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         GeometryReader { proxy in
             Capsule()
@@ -14,7 +16,7 @@ struct CustomProgressView: View {
         .background(AppColor.surface)
         .clipShape(Capsule())
         .overlay(Capsule().strokeBorder(AppColor.outline, lineWidth: AppBorder.thin))
-        .animation(.easeInOut(duration: 0.25), value: progress)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: progress)
     }
 }
 

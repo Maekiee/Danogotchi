@@ -5,8 +5,8 @@ struct OnboardingFlowView: View {
     @Bindable var store: StoreOf<OnboardingFlowFeature>
 
     var body: some View {
-        NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
-            switch store.scope(state: \.root, action: \.root).case {
+        NavigationStack(path: $store.scope(\.path, action: \.path)) {
+            switch store.scope(\.root, action: \.root).case {
             case let .interest(store): OnboardingInterestView(store: store)
             case let .eggSelection(store): EggSelectionView(store: store)
             }
@@ -18,7 +18,7 @@ struct OnboardingFlowView: View {
             }
         }
         .fullScreenCover(
-            item: $store.scope(state: \.photoTheme, action: \.photoTheme),
+            item: $store.scope(\.$photoTheme, action: \.photoTheme),
             onDismiss: {
                 store.send(.photoThemeDismissed)
             },
@@ -28,6 +28,6 @@ struct OnboardingFlowView: View {
                 }
             }
         )
-        .alert($store.scope(state: \.alert, action: \.alert))
+        .alert($store.scope(\.$alert, action: \.alert))
     }
 }

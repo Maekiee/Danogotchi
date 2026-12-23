@@ -21,14 +21,14 @@ struct AppFeature {
     }
 
     enum Action {
-        case task
-        case startResponse(Result<AppClient.Entry, Error>)
+        case appeared
+        case startResponse(Result<OnboardingProgress, Error>)
         case onboardingCompleted
         case phase(Phase.Action)
         case alert(PresentationAction<Alert>)
 
         enum Alert: Equatable {
-            case retryTapped
+            case retryButtonTapped
         }
     }
 
@@ -36,27 +36,29 @@ struct AppFeature {
     @Dependency(\.continuousClock) var clock
 
     var body: some ReducerOf<Self> {
-        Scope(state: \.phase, action: \.phase) {
+        Scope(\.phase, action: \.phase) {
             Phase.body
         }
         Reduce { state, action in
             switch action {
-            case .task:
+            case .appeared:
                 guard state.phase == .preparing else { return .none }
                 return start()
 
-            case .alert(.presented(.retryTapped)):
+            case .alert(.presented(.retryButtonTapped)):
                 state.phase = .preparing
                 return start(after: .alertDismissal)
 
-            case let .startResponse(.success(entry)):
-                switch entry {
-                case let .onboarding(hasSelectedTheme):
-                    state.phase = .onboarding(OnboardingFlowFeature.State(hasSelectedTheme: hasSelectedTheme))
-                case .main:
+            case let .startResponse(.success(progress)):
+                switch progress {
+                case .needsTheme:
+                    state.phase = .onboarding(OnboardingFlowFeature.State(hasSelectedTheme: false))
+                case .needsPet:
+                    state.phase = .onboarding(OnboardingFlowFeature.State(hasSelectedTheme: true))
+                case .completed:
                     state.phase = .main(MainFeature.State())
                 }
-                return .none
+                return finishStart()
 
             case let .startResponse(.failure(error)):
                 AppLogger.database.failure("앱 시작 데이터 준비 실패", error)
@@ -84,7 +86,28 @@ struct AppFeature {
     private func start(after delay: Duration? = nil) -> Effect<Action> {
         .run { [client] send in
             if let delay { try await clock.sleep(for: delay) }
-            await send(.startResponse(Result { try await client.start() }))
+            await send(.startResponse(Result {
+                try await client.prepareDatabase()
+                return try await client.fetchOnboardingProgress()
+            }))
+        }
+    }
+
+    /// 화면을 막지 않는 뒷정리, 실패해도 앱은 그대로 시작
+    private func finishStart() -> Effect<Action> {
+        .run { [client] _ in
+            do {
+                try await client.recordStoreContext()
+            } catch {
+                AppLogger.database.failure("크래시 맥락 읽기 실패", error)
+                client.reportError(error)
+            }
+            do {
+                try await client.refreshReminder()
+            } catch {
+                AppLogger.push.failure("학습 알림 재예약 실패", error)
+                client.reportError(error)
+            }
         }
     }
 }
@@ -96,7 +119,7 @@ extension AlertState where Action == AppFeature.Action.Alert {
         Self {
             TextState("데이터 준비 실패")
         } actions: {
-            ButtonState(action: .retryTapped) { TextState("재시도") }
+            ButtonState(action: .retryButtonTapped) { TextState("재시도") }
         } message: {
             TextState("데이터를 준비하지 못했어요. 다시 시도해주세요.")
         }

@@ -6,20 +6,10 @@ protocol SelectInterestUseCase: Sendable {
     func execute(topic: BookTopic) async throws
 }
 
-final class DefaultSelectInterestUseCase: SelectInterestUseCase {
-    private let setActiveBookUseCase: SetActiveBookUseCase
-    private let vocabBookRepository: VocabBookRepository
-    private let analytics: AnalyticsTracking
-
-    init(
-        setActiveBookUseCase: SetActiveBookUseCase,
-        vocabBookRepository: VocabBookRepository,
-        analytics: AnalyticsTracking
-    ) {
-        self.setActiveBookUseCase = setActiveBookUseCase
-        self.vocabBookRepository = vocabBookRepository
-        self.analytics = analytics
-    }
+struct DefaultSelectInterestUseCase: SelectInterestUseCase {
+    let setActiveBookUseCase: SetActiveBookUseCase
+    let vocabBookRepository: VocabBookRepository
+    let analytics: AnalyticsTracking
 
     func execute(topic: BookTopic) async throws {
         let key = VocabBookKey(topic: topic, level: .a1)

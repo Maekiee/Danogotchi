@@ -6,16 +6,17 @@ import Foundation
 struct SettingFeature {
     @ObservableState
     struct State: Equatable {
-        var appVersion = ""
+        var appInfo: AppInfo?
         var isReminderOn = false
         var appearanceMode = AppearanceMode.system
         @Presents var alert: AlertState<Never>?
     }
 
-    enum Action: BindableAction {
+    enum Action {
         case appeared
-        case binding(BindingAction<State>)
-        case reminderResponse(isFailed: Bool)
+        case reminderToggled(Bool)
+        case reminderResponse(Result<Void, Error>)
+        case appearanceModeSelected(AppearanceMode)
         case menuTapped(SettingMenu.Action)
         case closeButtonTapped
         case alert(PresentationAction<Never>)
@@ -31,36 +32,31 @@ struct SettingFeature {
     @Dependency(\.settingClient) var client
 
     var body: some ReducerOf<Self> {
-        BindingReducer()
         Reduce { state, action in
             switch action {
             case .appeared:
-                state.appVersion = client.appVersion()
+                state.appInfo = client.appInfo()
                 state.isReminderOn = client.isReminderEnabled()
                 state.appearanceMode = client.appearanceMode()
                 return .none
 
-            case .binding(\.isReminderOn):
-                return .run { [client, isOn = state.isReminderOn] send in
-                    do {
-                        try await client.setReminderEnabled(isOn)
-                        await send(.reminderResponse(isFailed: false))
-                    } catch {
-                        await send(.reminderResponse(isFailed: true))
-                    }
+            case let .reminderToggled(isOn):
+                state.isReminderOn = isOn
+                return .run { [client] send in
+                    await send(.reminderResponse(Result { try await client.setReminderEnabled(isOn) }))
                 }
 
-            case let .reminderResponse(isFailed):
+            case let .reminderResponse(result):
                 state.isReminderOn = client.isReminderEnabled()
-                if isFailed {
+                if case let .failure(error) = result {
+                    client.reportError(error)
                     state.alert = .notice(TextState("알림 설정을 변경하지 못했어요. 다시 시도해주세요."))
                 }
                 return .none
 
-            case .binding(\.appearanceMode):
-                return .run { [client, mode = state.appearanceMode] _ in
-                    await client.setAppearanceMode(mode)
-                }
+            case let .appearanceModeSelected(mode):
+                state.appearanceMode = mode
+                return .run { [client] _ in await client.setAppearanceMode(mode) }
 
             case let .menuTapped(menu):
                 return .send(.delegate(.menuTapped(menu)))
@@ -68,7 +64,7 @@ struct SettingFeature {
             case .closeButtonTapped:
                 return .send(.delegate(.close))
 
-            case .binding, .alert, .delegate:
+            case .alert, .delegate:
                 return .none
             }
         }

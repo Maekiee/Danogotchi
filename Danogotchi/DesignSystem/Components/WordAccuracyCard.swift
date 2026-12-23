@@ -3,7 +3,7 @@ import SwiftUI
 /// 단어와 정답률을 보여 주는 학습 카드
 struct WordAccuracyCard: View {
     let partTitle: String
-    let countText: LocalizedStringKey
+    let countText: String
     let word: String
     let meaning: String
     let percent: Int
@@ -11,11 +11,7 @@ struct WordAccuracyCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: AppSpacing.space8) {
-                Text(partTitle)
-                    .font(AppFont.label)
-                    .padding(.horizontal, AppSpacing.space12)
-                    .frame(minHeight: 24)
-                    .overlay(Capsule().strokeBorder(AppColor.black, lineWidth: AppBorder.regular))
+                PartOfSpeechChip(title: partTitle)
                 Spacer(minLength: AppSpacing.space8)
                 Text(countText)
                     .font(AppFont.footnote)
@@ -38,10 +34,18 @@ struct WordAccuracyCard: View {
             }
         }
         .frame(maxWidth: .infinity, minHeight: 132, alignment: .leading)
-        .padding(18)
+        .padding(AppSpacing.space18)
         .foregroundStyle(AppColor.black)
         .background(AppColor.pastel(for: word))
         .clipShape(RoundedRectangle(cornerRadius: AppRadius.radius20))
         .accessibilityElement(children: .combine)
     }
 }
+
+#if DEBUG
+    #Preview("WordAccuracyCard") {
+        WordAccuracyCard(partTitle: "명사", countText: "정답 3회", word: "journey", meaning: "여행", percent: 75)
+            .padding(AppSpacing.space20)
+            .background(AppColor.background)
+    }
+#endif

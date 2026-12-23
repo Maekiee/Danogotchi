@@ -1,115 +1,103 @@
-import CoreData
+import ConcurrencyExtras
 @testable import Danogotchi
+import Foundation
 import Testing
 
 @MainActor
 final class StudyReminderUseCaseTests {
-    private let now = testBase
-    private let studiedAt = hoursAgo(1)
-
     private enum Event: Equatable {
         case cancel([String])
         case schedule(StudyReminder)
     }
 
-    private final class RecordingNotificationScheduler: LocalNotificationScheduling {
-        private(set) var events: [Event] = []
-        func schedule(_ reminder: StudyReminder) { events.append(.schedule(reminder)) }
-        func cancel(ids: [String]) { events.append(.cancel(ids)) }
+    private let studiedAt = hoursAgo(1)
+    private let settings = FakeUserSettingsRepository()
+    private let analytics = MockAnalyticsTracking(trackHandler: { _ in })
+    private let events = LockIsolated<[Event]>([])
+
+    @Test(arguments: [true, false])
+    func enablingCancelsEverythingThenSchedulesFromLastStudy(hasStudied: Bool) throws {
+        settings.isStudyReminderEnabled = false
+
+        try makeSet(histories: makeHistories(hasStudied: hasStudied)).execute(isEnabled: true)
+
+        #expect(DefaultFetchStudyReminderSettingUseCase(userSettings: settings).execute())
+        #expect(events.value == expectedEvents(hasStudied: hasStudied))
+        #expect(events.value.count == (hasStudied ? 4 : 3))
     }
 
-    private struct SUT {
-        let useCase: DefaultStudyReminderUseCase
-        let settings: TestUserSettings
-        let scheduler: RecordingNotificationScheduler
-        let context: NSManagedObjectContext
-        let analytics: SpyAnalyticsTracker
+    @Test func disablingPersistsAndOnlyCancelsWithoutReadingHistory() throws {
+        try makeSet(histories: MockLearningHistoryRepository()).execute(isEnabled: false)
+
+        #expect(!settings.isStudyReminderEnabled)
+        #expect(events.value == [.cancel(StudyReminder.allIdentifiers)])
     }
 
-    private func makeSUT(enabled: Bool) -> SUT {
-        let context = makeInMemoryContext()
-        let settings = TestUserSettings()
-        settings.isStudyReminderEnabled = enabled
-        let scheduler = RecordingNotificationScheduler()
-        let analytics = SpyAnalyticsTracker()
-        let useCase = DefaultStudyReminderUseCase(
-            userSettings: settings,
-            learningHistoryRepository: DefaultLearningHistoryRepository(context: context),
-            scheduler: scheduler,
-            analytics: analytics,
-            now: { [now] in now }
-        )
-        return SUT(useCase: useCase, settings: settings, scheduler: scheduler, context: context, analytics: analytics)
+    @Test func historyReadFailureKeepsSettingAndReminders() {
+        settings.isStudyReminderEnabled = false
+        let histories = MockLearningHistoryRepository(fetchLatestHistoryHandler: { throw CocoaError(.fileReadUnknown) })
+
+        #expect(throws: CocoaError.self) { try makeSet(histories: histories).execute(isEnabled: true) }
+
+        #expect(!settings.isStudyReminderEnabled)
+        #expect(events.value.isEmpty)
+        #expect(analytics.trackCalls.value.isEmpty)
     }
 
-    private func recordStudy(in context: NSManagedObjectContext) throws {
-        let word = try DefaultVocabRepository(context: context).createVocab(vocab: "apple", meaning: "사과")
-        try DefaultLearningHistoryRepository(context: context).addHistory(makeQuizAnswer(word, createAt: studiedAt))
-    }
+    @Test func toggleIsTracked() throws {
+        let useCase = makeSet(histories: makeHistories(hasStudied: false))
 
-    /// 같은 기준 시각으로 정책이 돌려주는 알림 — 시각까지 비교한다
-    private func expectedSchedules(studied: Bool) -> [Event] {
-        StudyReminder.all(lastStudiedAt: studied ? studiedAt : nil, now: now).map { .schedule($0) }
-    }
+        try useCase.execute(isEnabled: true)
+        try useCase.execute(isEnabled: false)
 
-    @Test func enablingCancelsEverythingThenSchedulesDailyAndInactivityWhenStudied() throws {
-        let sut = makeSUT(enabled: false)
-        try recordStudy(in: sut.context)
-
-        try sut.useCase.setEnabled(true)
-
-        #expect(sut.settings.isStudyReminderEnabled)
-        #expect(sut.useCase.isEnabled)
-        #expect(sut.scheduler.events == ([.cancel(StudyReminder.allIdentifiers)] + expectedSchedules(studied: true)))
-        #expect(sut.scheduler.events.count == 4)
-    }
-
-    @Test func enablingWithoutHistorySchedulesOnlyDailyReminders() throws {
-        let sut = makeSUT(enabled: false)
-
-        try sut.useCase.setEnabled(true)
-
-        #expect(sut.scheduler.events == ([.cancel(StudyReminder.allIdentifiers)] + expectedSchedules(studied: false)))
-        #expect(sut.scheduler.events.count == 3)
-    }
-
-    @Test func disablingPersistsAndOnlyCancels() throws {
-        let sut = makeSUT(enabled: true)
-        try recordStudy(in: sut.context)
-
-        try sut.useCase.setEnabled(false)
-
-        #expect(!sut.settings.isStudyReminderEnabled)
-        #expect(sut.scheduler.events == [.cancel(StudyReminder.allIdentifiers)])
-    }
-
-    @Test func setEnabledTracksToggleButRefreshDoesNot() throws {
-        let sut = makeSUT(enabled: false)
-
-        try sut.useCase.setEnabled(true)
-        try sut.useCase.refresh()
-        try sut.useCase.setEnabled(false)
-
-        #expect(sut.analytics.events == [
+        #expect(analytics.trackCalls.value == [
             .studyReminderToggled(isEnabled: true),
             .studyReminderToggled(isEnabled: false)
         ])
     }
 
     @Test func refreshWhileDisabledOnlyCancels() throws {
-        let sut = makeSUT(enabled: false)
+        settings.isStudyReminderEnabled = false
 
-        try sut.useCase.refresh()
+        try makeRefresh(histories: MockLearningHistoryRepository()).execute()
 
-        #expect(sut.scheduler.events == [.cancel(StudyReminder.allIdentifiers)])
+        #expect(events.value == [.cancel(StudyReminder.allIdentifiers)])
     }
 
     @Test func refreshWhileEnabledReschedulesFromLastStudy() throws {
-        let sut = makeSUT(enabled: true)
-        try recordStudy(in: sut.context)
+        try makeRefresh(histories: makeHistories(hasStudied: true)).execute()
 
-        try sut.useCase.refresh()
+        #expect(events.value == expectedEvents(hasStudied: true))
+    }
 
-        #expect(sut.scheduler.events == ([.cancel(StudyReminder.allIdentifiers)] + expectedSchedules(studied: true)))
+    private var scheduler: MockLocalNotificationScheduling {
+        MockLocalNotificationScheduling(
+            scheduleHandler: { [events] reminder in events.withValue { $0.append(.schedule(reminder)) } },
+            cancelHandler: { [events] ids in events.withValue { $0.append(.cancel(ids)) } }
+        )
+    }
+
+    private func makeHistories(hasStudied: Bool) -> MockLearningHistoryRepository {
+        let latest = hasStudied ? makeQuizAnswer(.mock(), createAt: studiedAt).history : nil
+        return MockLearningHistoryRepository(fetchLatestHistoryHandler: { latest })
+    }
+
+    private func makeSet(histories: MockLearningHistoryRepository) -> DefaultSetStudyReminderUseCase {
+        DefaultSetStudyReminderUseCase(
+            userSettings: settings, learningHistoryRepository: histories,
+            scheduler: scheduler, analytics: analytics, now: { testBase }
+        )
+    }
+
+    private func makeRefresh(histories: MockLearningHistoryRepository) -> DefaultRefreshStudyReminderUseCase {
+        DefaultRefreshStudyReminderUseCase(
+            userSettings: settings, learningHistoryRepository: histories, scheduler: scheduler, now: { testBase }
+        )
+    }
+
+    /// 같은 기준 시각으로 정책이 돌려주는 알림, 시각까지 비교
+    private func expectedEvents(hasStudied: Bool) -> [Event] {
+        [.cancel(StudyReminder.allIdentifiers)]
+            + StudyReminder.all(lastStudiedAt: hasStudied ? studiedAt : nil, now: testBase).map { .schedule($0) }
     }
 }

@@ -10,10 +10,12 @@ struct DefaultAppEnvProviderTests {
     }
 
     @MainActor @Test func valuesDescribeRunningDevice() {
-        let provider = DefaultAppEnvProvider(installationID: "ID")
+        let info = DefaultAppEnvProvider(installationID: "ID").appInfo
 
-        #expect(provider.systemVersion == UIDevice.current.systemVersion)
-        #expect(provider.deviceModel.hasPrefix(UIDevice.current.model))
-        #expect(provider.deviceModel.contains(","))
+        #expect(info.installationID == "ID")
+        #expect(info.appVersion?.isEmpty == false)
+        #expect(info.systemVersion == UIDevice.current.systemVersion)
+        #expect(info.deviceModel.hasPrefix(UIDevice.current.model))
+        #expect(info.deviceModel.contains(","))
     }
 }

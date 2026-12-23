@@ -2,7 +2,7 @@ import SwiftUI
 
 /// 단어장 카드, 화살표 버튼만 누를 수 있다
 struct VocabTopicCard: View {
-    let book: VocabBookCardInfo
+    let book: VocabBookStatus
     let action: () -> Void
 
     var body: some View {
@@ -18,7 +18,7 @@ struct VocabTopicCard: View {
                         .foregroundStyle(AppColor.textPrimary)
                         .frame(width: 40, height: 40)
                         .overlay(Capsule().strokeBorder(AppColor.textPrimary, lineWidth: 2))
-                        .contentShape(Capsule())
+                        .contentShape(Rectangle().inset(by: -AppSpacing.space2))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("library.book.\(book.key.id)")
@@ -47,8 +47,8 @@ struct VocabTopicCard: View {
 #if DEBUG
     #Preview("VocabTopicCard") {
         VStack(spacing: AppSpacing.space16) {
-            VocabTopicCard(book: VocabBookCardInfo(key: VocabBookKey(topic: .myBook, level: nil), isActive: false)) {}
-            VocabTopicCard(book: VocabBookCardInfo(key: VocabBookKey(topic: .travel, level: .a1), isActive: true)) {}
+            VocabTopicCard(book: VocabBookStatus(key: VocabBookKey(topic: .myBook, level: nil), isActive: false)) {}
+            VocabTopicCard(book: VocabBookStatus(key: VocabBookKey(topic: .travel, level: .a1), isActive: true)) {}
         }
         .padding(AppSpacing.space16)
         .background(AppColor.background)

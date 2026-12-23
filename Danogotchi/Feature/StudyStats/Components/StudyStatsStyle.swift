@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 통계 공통 스타일 (퍼센트·색·주제·품사 이름)
+/// 통계 공통 스타일 (차트 비율·색)
 enum StudyStatsStyle {
     static func percent(_ numerator: Int, _ denominator: Int) -> String {
         guard denominator > 0 else { return "—" }
@@ -10,16 +10,5 @@ enum StudyStatsStyle {
     static func color(_ index: Int) -> Color {
         let colors = [AppColor.primary, AppColor.sage, AppColor.sky, AppColor.lavender, AppColor.gray45]
         return colors[index % colors.count]
-    }
-
-    /// 주제 이름, 나의 단어장·알 수 없는 값은 미분류
-    static func topicTitle(_ rawValue: String?) -> String {
-        switch BookTopic(rawValue: rawValue ?? "") {
-        case .travel: String(localized: "여행")
-        case .business: String(localized: "비즈니스")
-        case .emotion: String(localized: "감정")
-        case .life: String(localized: "일상")
-        case .myBook, nil: String(localized: "미분류")
-        }
     }
 }

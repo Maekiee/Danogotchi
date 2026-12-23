@@ -13,7 +13,7 @@ Author: Maekiee / Status: approved / Created: 2026-12-11
 
 - `DanogotchiTests`의 Unit, Integration, Live 테스트가 Swift Testing으로 돌아간다.
 - 옮긴 뒤에도 기존 테스트가 확인하던 내용을 모두 그대로 확인한다.
-- `docs/test-types.md` 규칙대로, Integration 테스트를 클래스 이름 목록이 아니라 테스트에 붙인 표시로 구분해 Unit과 따로 돌린다.
+- `docs/rules/test-types.md` 규칙대로, Integration 테스트를 클래스 이름 목록이 아니라 테스트에 붙인 표시로 구분해 Unit과 따로 돌린다.
 - 옮기기 전과 후의 차이를 비교할 수 있는 기록이 남는다.
 
 ## 영향받는 사용자와 시스템 (Affected users and systems)
@@ -35,12 +35,12 @@ Author: Maekiee / Status: approved / Created: 2026-12-11
 - CI: `ci-develop-pr.yml`, `ci-main-pr.yml`, `ci-main-push.yml`
   - Unit·Integration은 병렬 실행을 끄고, 테스트 하나당 시간 제한 60초로 돈다(`TEST_OPTIONS`).
   - main PR의 `live` job은 Live 클래스 이름을 `-only-testing`으로 하나씩 지정한다.
-- 현재 시간(`docs/ci-speed.md`, 2026-12-10): CI Unit 1분 23초~2분 6초, Integration 56초~1분 3초
+- 현재 시간(`docs/records/ci-speed.md`, 2026-12-10): CI Unit 1분 23초~2분 6초, Integration 56초~1분 3초
 
 ### 문서·명령
 
 - `CLAUDE.md`: 단위 테스트 하나를 실행하는 명령(`/test_이름` 형식)
-- `docs/test-types.md`: Integration 클래스 추가 규칙, 마이그레이션 뒤 규칙
+- `docs/rules/test-types.md`: Integration 클래스 추가 규칙, 마이그레이션 뒤 규칙
 - `.claude/skills/verify/SKILL.md`: Unit·Integration 플랜 실행
 
 ## 제약 (Constraints)

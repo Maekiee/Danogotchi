@@ -6,16 +6,10 @@ protocol CarePetUseCase: Sendable {
     func execute(stat: PetCareStat) throws -> PetActionResult?
 }
 
-final class DefaultCarePetUseCase: CarePetUseCase {
-    private let petRepository: PetRepository
-    private let analytics: AnalyticsTracking
-    private let now: () -> Date
-
-    init(petRepository: PetRepository, analytics: AnalyticsTracking, now: @escaping () -> Date = Date.init) {
-        self.petRepository = petRepository
-        self.analytics = analytics
-        self.now = now
-    }
+struct DefaultCarePetUseCase: CarePetUseCase {
+    let petRepository: PetRepository
+    let analytics: AnalyticsTracking
+    let now: @Sendable () -> Date
 
     /// 돌보기가 거절돼도 정산분 저장
     func execute(stat: PetCareStat) throws -> PetActionResult? {
@@ -26,9 +20,11 @@ final class DefaultCarePetUseCase: CarePetUseCase {
         case let .success(state):
             pet.state = state
             rejection = nil
+
         case let .alreadyFull(state):
             pet.state = state
             rejection = .alreadyFull
+
         case let .dead(state):
             pet.state = state
             rejection = .dead
@@ -39,6 +35,6 @@ final class DefaultCarePetUseCase: CarePetUseCase {
             analytics.track(.petCared(stat: stat))
         }
 
-        return PetActionResult(info: PetDisplayInfo(pet: pet), rejection: rejection)
+        return PetActionResult(info: PetStatus(pet: pet), rejection: rejection)
     }
 }

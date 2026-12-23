@@ -6,12 +6,11 @@ struct QuizFlowView: View {
     @Bindable var store: StoreOf<QuizFlowFeature>
 
     var body: some View {
-        QuizView(store: store.scope(state: \.quiz, action: \.quiz))
+        QuizView(store: store.scope(\.quiz, action: \.quiz))
             .id(store.quiz.session.id)
-            .alert($store.scope(state: \.stopAlert, action: \.stopAlert))
-            .fullScreenCover(item: $store.scope(state: \.complete, action: \.complete)) { completeStore in
+            .fullScreenCover(item: $store.scope(\.$complete, action: \.complete)) { completeStore in
                 CompleteQuizView(store: completeStore)
-                    .alert($store.scope(state: \.startFailureAlert, action: \.startFailureAlert))
+                    .alert($store.scope(\.$startFailureAlert, action: \.startFailureAlert))
             }
     }
 }

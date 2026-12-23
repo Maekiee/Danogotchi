@@ -2,7 +2,7 @@
 import Foundation
 import Testing
 
-/// 실제 ApiClient·라우터·DTO를 거쳐 엔티티가 되는지 본다 — 서버만 StubURLProtocol로 대신한다
+/// 실제 ApiClient·라우터·DTO를 거쳐 도메인 값이 되는지 본다 — 서버만 StubURLProtocol로 대신한다
 @Suite(.serialized, .tags(.integration))
 final class DefaultSearchThemeRepositoryTests {
     @Test func searchPhotosSendsQueryAndPageAndMapsResponse() async throws {
@@ -25,14 +25,10 @@ final class DefaultSearchThemeRepositoryTests {
 
         let result = try await DefaultSearchThemeRepository(apiClient: stub.client).searchPhotos(query: "sea", page: 2)
 
-        #expect(result.total == 42)
-        #expect(result.totalPages == 3)
-        let photo = try #require(result.results.first)
-        #expect(photo.id == "abc")
-        #expect(photo.width == 4000)
-        #expect(photo.height == 6000)
-        #expect(photo.urls.raw == "https://images.example.test/raw")
-        #expect(photo.urls.small == "https://images.example.test/small")
+        #expect(result == ThemePhotoPage(total: 42, photos: [ThemePhoto(
+            id: "abc", width: 4000, height: 6000,
+            rawURL: "https://images.example.test/raw", smallURL: "https://images.example.test/small"
+        )]))
     }
 
     @Test func unauthorizedResponseThrowsUnauthorized() async throws {
@@ -41,7 +37,7 @@ final class DefaultSearchThemeRepositoryTests {
         do {
             _ = try await DefaultSearchThemeRepository(apiClient: stub.client).searchPhotos(query: "sea", page: 1)
             Issue.record("Expected failure")
-        } catch NetworkError.unauthorized {
+        } catch DomainError.network(underlying: NetworkError.unauthorized) {
         } catch { Issue.record("Unexpected error: \(error)") }
     }
 
@@ -51,7 +47,7 @@ final class DefaultSearchThemeRepositoryTests {
         do {
             _ = try await DefaultSearchThemeRepository(apiClient: stub.client).searchPhotos(query: "sea", page: 1)
             Issue.record("Expected failure")
-        } catch NetworkError.decoding {
+        } catch DomainError.network(underlying: NetworkError.decoding) {
         } catch { Issue.record("Unexpected error: \(error)") }
     }
 }

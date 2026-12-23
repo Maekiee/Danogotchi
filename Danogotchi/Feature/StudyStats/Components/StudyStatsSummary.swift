@@ -2,7 +2,7 @@ import SwiftUI
 
 /// 제목과 큰 숫자 한 쌍
 struct StudyStatsSummary: View {
-    let title: LocalizedStringKey
+    let title: String
     let value: String
 
     var body: some View {

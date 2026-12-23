@@ -90,13 +90,13 @@ Status: approved
 - R8. `ImagePipelineMeasurementTests`는 XCTest로 남긴다. Xcode 27.2의 `Testing.framework`에는 측정 API가 없고, 애플 문서도 성능 테스트에는 XCTest를 쓰라고 안내한다.
 - R9. 문서
   - `CLAUDE.md`: 테스트 하나를 실행하는 명령을 Swift Testing 식별자 형식으로 고친다.
-  - `docs/test-types.md`
+  - `docs/rules/test-types.md`
     - 종류 표의 "Integration 클래스 제외·만"을 태그 기준으로 고친다.
     - 규칙의 클래스 목록 관리 문장과 "마이그레이션한 뒤에는" 문장을 태그 규칙으로 바꾼다.
     - Live 규칙을 `.enabled(if:)` 기준으로 고친다.
-  - `docs/ci-speed.md`: 이 PR의 CI 단계별 시간을 기록한다.
-  - 새 파일 `docs/swift-testing-migration.md`: 비교 자료(R10)
-- R10. 비교 자료(`docs/swift-testing-migration.md`)에는 아래를 남긴다.
+  - `docs/records/ci-speed.md`: 이 PR의 CI 단계별 시간을 기록한다.
+  - 새 파일 `docs/records/swift-testing-migration.md`: 비교 자료(R10)
+- R10. 비교 자료(`docs/records/swift-testing-migration.md`)에는 아래를 남긴다.
   - 실행 시간: 로컬 Unit·Integration 플랜 전후 각 3회와 중앙값. CI 시간은 `ci-speed.md` 링크로 남긴다.
   - 코드 규모: `DanogotchiTests`의 줄 수, 단언 수(XCTAssert 계열 / `#expect`·`#require`) 전후
   - 변환 패턴 표: XCTest → Swift Testing 대응과, 손으로 고친 곳의 이유
@@ -163,7 +163,7 @@ Status: approved
   - A10: 각 플랜 3회 중앙값이 마이그레이션 전보다 길지 않다.
 - CI: 이 PR에서 `format`과 `test`가 통과한다(A9). 단계별 시간을 `ci-speed.md`에 남긴다.
   - CI 시간은 러너마다 차이가 커서 성공 판단에는 쓰지 않는다. 기록만 남긴다.
-- `docs/swift-testing-migration.md`에 R10의 네 가지가 있다.
+- `docs/records/swift-testing-migration.md`에 R10의 네 가지가 있다.
 
 ## 우려사항 (Areas of concern)
 

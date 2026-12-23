@@ -5,14 +5,19 @@ extension AppDependencies {
     /// 단어장 흐름의 클라이언트 live 값 설치
     func installLibraryClients(into values: inout DependencyValues) {
         values.libraryClient = .live(
-            useCase: DefaultFetchVocabBooksUseCase(
-                vocabBookRepository: vocabBookRepository,
+            fetchVocabBooksUseCase: DefaultFetchVocabBooksUseCase(vocabBookRepository: vocabBookRepository),
+            fetchRemoteVocabBooksUseCase: DefaultFetchRemoteVocabBooksUseCase(
                 remoteVocabBookRepository: remoteVocabBookRepository
             ),
+            observeActiveBookUseCase: makeObserveActiveBookUseCase(),
             reportError: reportError
         )
         values.vocabBookDetailClient = .live(
-            fetchVocabsUseCase: makeFetchVocabsUseCase(),
+            fetchBookVocabsUseCase: DefaultFetchBookVocabsUseCase(
+                vocabBookRepository: vocabBookRepository,
+                remoteVocabBookRepository: remoteVocabBookRepository,
+                learningHistoryRepository: makeLearningHistoryRepository()
+            ),
             toggleSaveVocabUseCase: makeToggleSaveVocabUseCase(),
             deleteVocabUseCase: DefaultDeleteVocabUseCase(vocabRepository: makeVocabRepository()),
             setActiveBookUseCase: makeSetActiveBookUseCase(),
@@ -22,9 +27,12 @@ extension AppDependencies {
         values.addVocabClient = .live(
             addVocabUseCase: DefaultAddVocabUseCase(
                 vocabBookRepository: vocabBookRepository,
-                analytics: analytics
+                analytics: analytics,
+                makeID: UUID.init,
+                now: Date.init
             ),
-            updateVocabUseCase: DefaultUpdateVocabUseCase(vocabRepository: makeVocabRepository())
+            updateVocabUseCase: DefaultUpdateVocabUseCase(vocabRepository: makeVocabRepository()),
+            reportError: reportError
         )
     }
 }

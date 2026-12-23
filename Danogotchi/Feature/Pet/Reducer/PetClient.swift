@@ -5,7 +5,7 @@ import OSLog
 /// 펫 조회·조작은 viewContext로 정산·저장하므로 메인에서 실행
 @DependencyClient
 struct PetClient {
-    var fetchInfo: @MainActor @Sendable () throws -> PetDisplayInfo?
+    var fetchInfo: @MainActor @Sendable () throws -> PetStatus?
     var care: @MainActor @Sendable (_ stat: PetCareStat) throws -> PetActionResult?
     var levelUp: @MainActor @Sendable () throws -> PetActionResult?
     var adjustLevel: @MainActor @Sendable (_ delta: Int) throws -> PetActionResult?
@@ -35,7 +35,7 @@ extension PetClient {
             adjustLevel: { try adjustPetLevelUseCase.execute(delta: $0) },
             revive: { try revivePetUseCase.execute() },
             fetchWeather: {
-                let weather = try await makeFetchCurrentWeatherUseCase().getWeather()
+                let weather = try await makeFetchCurrentWeatherUseCase().execute()
                 AppLogger.network.debug("""
                 현재 날씨 — 도시=\(weather.cityName, privacy: .public), \
                 종류=\(String(describing: weather.weatherType), privacy: .public), \

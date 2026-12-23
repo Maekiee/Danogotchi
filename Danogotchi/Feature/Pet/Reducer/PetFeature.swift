@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import Foundation
+import OSLog
 
 /// 펫 화면: 상태 정산, 돌보기, 레벨업, 부활, 날씨 배경
 @Reducer
@@ -8,22 +9,28 @@ struct PetFeature {
 
     @ObservableState
     struct State: Equatable {
-        var info: PetDisplayInfo?
+        enum WeatherStatus: Equatable { case idle, loading }
+
+        var info: PetStatus?
         var weatherType: WeatherType?
-        var isWeatherLoading = false
+        var weatherStatus = WeatherStatus.idle
         var weatherFetchedAt: Date?
         var toast: String?
         @Presents var alert: AlertState<Action.Alert>?
+
+        var moodTitle: String? {
+            info.map { $0.pet.isDead ? String(localized: "세상을 떠났어요") : $0.mood.title }
+        }
     }
 
     enum Action {
         case refresh
-        case infoResponse(Result<PetDisplayInfo?, Error>)
-        case weatherResponse(WeatherType?)
-        case careTapped(PetCareStat)
-        case levelUpTapped
-        case levelDeltaTapped(Int)
-        case reviveTapped
+        case infoResponse(Result<PetStatus?, Error>)
+        case weatherResponse(Result<WeatherType, Error>)
+        case careButtonTapped(PetCareStat)
+        case levelUpButtonTapped
+        case levelDeltaButtonTapped(Int)
+        case reviveButtonTapped
         case actionResponse(Result<PetActionResult?, Error>)
         case toastDismissed
         case closeButtonTapped
@@ -31,11 +38,11 @@ struct PetFeature {
         case delegate(Delegate)
 
         enum Alert {
-            case reviveConfirmed
+            case confirmButtonTapped
         }
 
         @CasePathable
-        enum Delegate {
+        enum Delegate: Equatable {
             case close
         }
     }
@@ -51,45 +58,47 @@ struct PetFeature {
                     await send(.infoResponse(Result { try await client.fetchInfo() }))
                 }
                 let isWeatherFresh = state.weatherFetchedAt.map { now.timeIntervalSince($0) < Self.weatherRefreshInterval } ?? false
-                guard !state.isWeatherLoading, !isWeatherFresh else { return fetchInfo }
-                state.isWeatherLoading = true
+                guard state.weatherStatus == .idle, !isWeatherFresh else { return fetchInfo }
+                state.weatherStatus = .loading
                 return .merge(fetchInfo, .run { [client] send in
-                    do {
-                        try await send(.weatherResponse(client.fetchWeather()))
-                    } catch {
-                        client.reportError(error)
-                        await send(.weatherResponse(nil))
-                    }
+                    await send(.weatherResponse(Result { try await client.fetchWeather() }))
                 })
 
             case let .infoResponse(.success(info)):
                 state.info = info ?? state.info
                 return .none
 
-            case .infoResponse(.failure):
+            case let .infoResponse(.failure(error)):
+                client.reportError(error)
                 state.toast = String(localized: "상태를 불러오지 못했어요. 다시 시도해주세요.")
                 return .none
 
-            case let .weatherResponse(type):
-                state.isWeatherLoading = false
-                state.weatherType = type ?? state.weatherType
-                if type != nil { state.weatherFetchedAt = now }
+            case let .weatherResponse(.success(type)):
+                state.weatherStatus = .idle
+                state.weatherType = type
+                state.weatherFetchedAt = now
                 return .none
 
-            case let .careTapped(stat):
+            case let .weatherResponse(.failure(error)):
+                state.weatherStatus = .idle
+                AppLogger.network.failure("현재 날씨 조회 실패", error)
+                client.reportError(error)
+                return .none
+
+            case let .careButtonTapped(stat):
                 return perform { try await $0.care(stat) }
 
-            case .levelUpTapped:
+            case .levelUpButtonTapped:
                 return perform { try await $0.levelUp() }
 
-            case let .levelDeltaTapped(delta):
+            case let .levelDeltaButtonTapped(delta):
                 return perform { try await $0.adjustLevel(delta) }
 
-            case .reviveTapped:
+            case .reviveButtonTapped:
                 state.alert = .revive
                 return .none
 
-            case .alert(.presented(.reviveConfirmed)):
+            case .alert(.presented(.confirmButtonTapped)):
                 return perform { try await $0.revive() }
 
             case let .actionResponse(.success(result)):
@@ -100,7 +109,8 @@ struct PetFeature {
                 }
                 return .none
 
-            case .actionResponse(.failure):
+            case let .actionResponse(.failure(error)):
+                client.reportError(error)
                 state.toast = String(localized: "저장하지 못했어요. 다시 시도해주세요.")
                 return .none
 
@@ -146,7 +156,7 @@ extension AlertState where Action == PetFeature.Action.Alert {
             TextState("부활")
         } actions: {
             ButtonState(role: .cancel) { TextState("취소") }
-            ButtonState(role: .destructive, action: .reviveConfirmed) { TextState("확인") }
+            ButtonState(role: .destructive, action: .confirmButtonTapped) { TextState("확인") }
         } message: {
             TextState("경험치가 일부 차감돼요. 부활할까요?")
         }

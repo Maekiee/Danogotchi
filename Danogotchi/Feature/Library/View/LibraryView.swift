@@ -8,7 +8,7 @@ struct LibraryView: View {
         ScrollView {
             LazyVStack(spacing: AppSpacing.space16) {
                 ForEach(store.books, id: \.key) { book in
-                    VocabTopicCard(book: book) { store.send(.bookTapped(book.key)) }
+                    VocabTopicCard(book: book) { store.send(.bookButtonTapped(book.key)) }
                 }
             }
             .padding(AppSpacing.space16)
@@ -24,7 +24,8 @@ struct LibraryView: View {
             }
         }
         .onAppear { store.send(.appeared) }
-        .alert($store.scope(state: \.alert, action: \.alert))
+        .task { await store.send(.task).finish() }
+        .alert($store.scope(\.$alert, action: \.alert))
     }
 }
 
@@ -36,8 +37,8 @@ struct LibraryView: View {
             } withDependencies: {
                 $0.libraryClient.fetchBooks = { _ in
                     [
-                        VocabBookCardInfo(key: VocabBookKey(topic: .myBook, level: nil), isActive: false),
-                        VocabBookCardInfo(key: VocabBookKey(topic: .travel, level: .a1), isActive: true)
+                        VocabBookStatus(key: VocabBookKey(topic: .myBook, level: nil), isActive: false),
+                        VocabBookStatus(key: VocabBookKey(topic: .travel, level: .a1), isActive: true)
                     ]
                 }
                 $0.libraryClient.fetchRemoteBooks = { [] }

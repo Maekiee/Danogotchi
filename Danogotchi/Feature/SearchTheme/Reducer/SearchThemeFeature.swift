@@ -6,19 +6,26 @@ import OSLog
 struct SearchThemeFeature {
     @ObservableState
     struct State: Equatable {
+        enum LoadStatus: Equatable { case idle, loading }
+        enum SaveStatus: Equatable { case idle, saving }
+
         let mode: SearchThemeEntryMode
         var searchText = ""
-        var images: [ThemeImageViewData] = []
+        var images: [ThemePhoto] = []
         var isEmptyResult = false
         var selectedThemeURL: String?
-        var isSaving = false
+        var saveStatus = SaveStatus.idle
         @Presents var alert: AlertState<Never>?
 
         var query: String?
         var submittedText: String?
         var nextPage = 1
         var totalCount = 0
-        var isLoading = false
+        var loadStatus = LoadStatus.idle
+
+        var submitTitle: String {
+            mode == .onboarding ? String(localized: "시작하기") : String(localized: "수정하기")
+        }
     }
 
     enum Action: BindableAction {
@@ -26,8 +33,8 @@ struct SearchThemeFeature {
         case binding(BindingAction<State>)
         case searchSubmitted
         case endReached
-        case searchResponse(page: Int, Result<SearchPhotoEntity, Error>)
-        case imageTapped(ThemeImageViewData)
+        case searchResponse(page: Int, Result<ThemePhotoPage, Error>)
+        case imageTapped(ThemePhoto)
         case submitButtonTapped
         case saveResponse(Result<Void, Error>)
         case myPhotoButtonTapped
@@ -59,21 +66,21 @@ struct SearchThemeFeature {
                 return search(&state, query: state.searchText, page: 1)
 
             case .endReached:
-                guard !state.isLoading, state.alert == nil,
+                guard state.loadStatus == .idle, state.alert == nil,
                       state.images.count < state.totalCount, let query = state.query else { return .none }
                 return search(&state, query: query, page: state.nextPage)
 
-            case let .searchResponse(page, .success(entity)):
-                state.isLoading = false
-                state.totalCount = entity.total
+            case let .searchResponse(page, .success(result)):
+                state.loadStatus = .idle
+                state.totalCount = result.total
                 state.nextPage = page + 1
                 var ids = Set(state.images.map(\.id))
-                state.images += entity.results.map(ThemeImageViewData.init(from:)).filter { ids.insert($0.id).inserted }
+                state.images += result.photos.filter { ids.insert($0.id).inserted }
                 state.isEmptyResult = state.images.isEmpty
                 return .none
 
             case let .searchResponse(page, .failure(error)):
-                state.isLoading = false
+                state.loadStatus = .idle
                 state.isEmptyResult = false
                 if page == 1 {
                     if state.submittedText == nil { state.query = nil }
@@ -82,23 +89,23 @@ struct SearchThemeFeature {
                 AppLogger.network.failure("테마 조회 실패(page=\(page))", error)
                 return fail(&state, error)
 
-            case let .imageTapped(image):
-                state.selectedThemeURL = state.selectedThemeURL == image.themeImageUrl ? nil : image.themeImageUrl
+            case let .imageTapped(photo):
+                state.selectedThemeURL = state.selectedThemeURL == photo.rawURL ? nil : photo.rawURL
                 return .none
 
             case .submitButtonTapped:
-                guard let rawURL = state.selectedThemeURL, !state.isSaving else { return .none }
-                state.isSaving = true
+                guard let rawURL = state.selectedThemeURL, state.saveStatus == .idle else { return .none }
+                state.saveStatus = .saving
                 return .run { [client] send in
                     await send(.saveResponse(Result { try await client.save(rawURL) }))
                 }
 
             case .saveResponse(.success):
-                state.isSaving = false
+                state.saveStatus = .idle
                 return .send(.delegate(.themeSaved))
 
             case let .saveResponse(.failure(error)):
-                state.isSaving = false
+                state.saveStatus = .idle
                 AppLogger.network.failure("테마 이미지 저장 실패", error)
                 return fail(&state, error)
 
@@ -114,7 +121,7 @@ struct SearchThemeFeature {
 
     /// 첫 쪽이면 목록을 비우고 찾는다. 진행 중인 조회는 취소되고 그 응답은 버려진다
     private func search(_ state: inout State, query: String, page: Int) -> Effect<Action> {
-        state.isLoading = true
+        state.loadStatus = .loading
         if page == 1 {
             state.query = query
             state.nextPage = 1

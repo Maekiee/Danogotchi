@@ -1,6 +1,6 @@
 name: CI (main PR)
 
-# docs/test-types.md 실행 시점표 5열
+# docs/rules/test-types.md 실행 시점표 5열
 on:
   pull_request:
     branches: [main]
@@ -135,7 +135,7 @@ jobs:
           xcodebuild $XCODEBUILD $UI_TEST_OPTIONS test-without-building -destination "$DESTINATION"
           -only-testing:DanogotchiTests/DefaultWeatherRepositoryLiveTests
           -only-testing:DanogotchiTests/DefaultSearchThemeRepositoryLiveTests
-          -only-testing:DanogotchiTests/FirestoreVocabBookRepositoryLiveTests
+          -only-testing:DanogotchiTests/RemoteVocabBookRepositoryLiveTests
           -only-testing:DanogotchiUITests/LiveSmokeUITests
           -resultBundlePath results/Live.xcresult
 

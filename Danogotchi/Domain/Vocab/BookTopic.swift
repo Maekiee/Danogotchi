@@ -1,5 +1,6 @@
 import Foundation
 
+/// 단어장 주제, title은 단어장과 함께 저장하는 제목이라 Domain에 둠
 enum BookTopic: String, CaseIterable, Hashable {
     case myBook
     case travel

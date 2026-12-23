@@ -7,6 +7,6 @@ struct SettingMenuTitle: View {
 
     var body: some View {
         Text(verbatim: "\(icon)   \(title)")
-            .foregroundStyle(Color.primary)
+            .foregroundStyle(AppColor.textPrimary)
     }
 }

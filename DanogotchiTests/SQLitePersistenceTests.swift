@@ -14,14 +14,14 @@ final class SQLitePersistenceTests {
         let context = first.viewContext
         let books = DefaultVocabBookRepository(context: context)
         let book = try books.createBook(title: "my", bookType: .myBook, level: nil)
-        let word = try books.addVocab(bookId: book.id, word: "apple", meaning: "사과",
-                                      bookType: .myBook, level: nil, partOfSpeech: .noun)
+        let word = try books.addVocab(.mock(), toBookId: book.id)
         try books.setActive(id: book.id, isActive: true)
         try DefaultVocabRepository(context: context).updateVocab(id: word.id, word: "pear", meaning: "배", partOfSpeech: nil)
         try DefaultLearningHistoryRepository(context: context).addHistory(makeQuizAnswer(word))
         let pets = DefaultPetRepository(context: context)
-        let pet = try #require(try pets.createPet(makePet(name: "saved", experience: 10)))
-        _ = try pets.addExperience(25)
+        var pet = try pets.createPet(makePet(name: "saved", experience: 10))
+        pet.experience = 35
+        try pets.updatePet(pet)
         try closeStore(first)
 
         let reopened = try openStore(url: url)
@@ -73,13 +73,11 @@ final class SQLitePersistenceTests {
         let context = container.viewContext
         let books = DefaultVocabBookRepository(context: context)
         let book = try books.createBook(title: "my", bookType: .myBook, level: nil)
-        let word = try books.addVocab(bookId: book.id, word: "apple", meaning: "사과",
-                                      bookType: .myBook, level: nil, partOfSpeech: .noun)
+        let word = try books.addVocab(.mock(), toBookId: book.id)
         try books.setActive(id: book.id, isActive: true)
         let histories = DefaultLearningHistoryRepository(context: context)
-        let fetchVocabs = DefaultFetchVocabsUseCase(
+        let fetchActiveVocabs = DefaultFetchActiveVocabsUseCase(
             vocabBookRepository: books,
-            remoteVocabBookRepository: ControlledRemoteVocabBookRepository(),
             learningHistoryRepository: DefaultLearningHistoryRepository(context: context)
         )
         #expect(try histories.fetchLatestHistory() == nil)
@@ -91,7 +89,7 @@ final class SQLitePersistenceTests {
             saved.append(answer.history)
 
             #expect(try await histories.fetchAllHistory() == saved)
-            #expect(try await fetchVocabs.executeActive().map(\.learningCount) == [saved.count])
+            #expect(try await fetchActiveVocabs.execute().map(\.learningCount) == [saved.count])
             #expect(try histories.fetchLatestHistory() == answer.history)
             #expect(try await histories.fetchStatsRecords().histories == saved)
         }

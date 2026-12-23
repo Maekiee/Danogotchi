@@ -39,7 +39,7 @@ struct SettingView: View {
             }
         }
         .onAppear { store.send(.appeared) }
-        .alert($store.scope(state: \.alert, action: \.alert))
+        .alert($store.scope(\.$alert, action: \.alert))
     }
 }
 
@@ -49,7 +49,9 @@ struct SettingView: View {
             SettingView(store: Store(initialState: SettingFeature.State()) {
                 SettingFeature()
             } withDependencies: {
-                $0.settingClient.appVersion = { "v 1.2.3" }
+                $0.settingClient.appInfo = {
+                    AppInfo(appVersion: "1.2.3", deviceModel: "iPhone18,3", systemVersion: "27.0", installationID: "ID")
+                }
                 $0.settingClient.isReminderEnabled = { true }
                 $0.settingClient.appearanceMode = { .light }
             })

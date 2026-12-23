@@ -12,3 +12,17 @@ struct SectionContainer<Content: View>: View {
             .clipShape(RoundedRectangle(cornerRadius: AppRadius.radius16))
     }
 }
+
+#if DEBUG
+    #Preview("SectionContainer") {
+        SectionContainer {
+            Text("제목")
+                .font(AppFont.title3)
+            Text("내용")
+                .font(AppFont.body)
+        }
+        .foregroundStyle(AppColor.textPrimary)
+        .padding(AppSpacing.space20)
+        .background(AppColor.background)
+    }
+#endif

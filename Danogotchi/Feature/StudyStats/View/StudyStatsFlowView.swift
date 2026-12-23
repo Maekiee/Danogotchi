@@ -5,18 +5,12 @@ struct StudyStatsFlowView: View {
     @Bindable var store: StoreOf<StudyStatsFlowFeature>
 
     var body: some View {
-        NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
-            CalendarView(store: store.scope(state: \.calendar, action: \.calendar))
-        } destination: { pathStore in
-            switch pathStore.case {
-            case let .stats(store):
-                StudyStatsView(store: store)
-            case let .words(words):
-                StudyStatsWordListView(
-                    words: words,
-                    onSelect: { store.send(.wordTapped($0)) },
-                    onClose: { store.send(.closeButtonTapped) }
-                )
+        NavigationStack(path: $store.scope(\.path, action: \.path)) {
+            CalendarView(store: store.scope(\.calendar, action: \.calendar))
+        } destination: { store in
+            switch store.case {
+            case let .stats(store): StudyStatsView(store: store)
+            case let .words(store): StudyStatsWordListView(store: store)
             }
         }
         .sheet(item: $store.wordDetail) { detail in

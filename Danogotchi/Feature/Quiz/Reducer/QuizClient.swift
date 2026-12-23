@@ -15,6 +15,24 @@ extension QuizClient: TestDependencyKey {
     static let testValue = Self()
 }
 
+extension QuizClient {
+    static func live(
+        recordQuizAnswerUseCase: RecordQuizAnswerUseCase,
+        earnExperienceUseCase: EarnExperienceUseCase,
+        refreshStudyReminderUseCase: RefreshStudyReminderUseCase,
+        startQuizUseCase: StartQuizUseCase,
+        reportError: @escaping @Sendable (Error) -> Void
+    ) -> Self {
+        Self(
+            record: { try recordQuizAnswerUseCase.execute(answer: $0) },
+            commit: { try earnExperienceUseCase.execute(earned: $0, correct: $1, total: $2) },
+            refreshReminder: { try refreshStudyReminderUseCase.execute() },
+            startQuiz: { try await startQuizUseCase.execute() },
+            reportError: reportError
+        )
+    }
+}
+
 extension DependencyValues {
     var quizClient: QuizClient {
         get { self[QuizClient.self] }

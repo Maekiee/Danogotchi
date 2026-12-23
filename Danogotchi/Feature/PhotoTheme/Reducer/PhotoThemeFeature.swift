@@ -10,41 +10,45 @@ struct PhotoThemeFeature {
 
     @ObservableState
     struct State: Equatable {
+        enum LoadStatus: Equatable { case idle, loading }
+        enum SaveStatus: Equatable { case idle, saving }
+
         var pickedItem: PhotosPickerItem?
         var isPickerPresented = false
         @Presents var alert: AlertState<Never>?
         var previewImage: CGImage?
         var imageData: Data?
-        var isLoading = false
-        var isSaving = false
-        var crop: PhotoThemeCrop?
-        var hasCrop = false
+        var loadStatus = LoadStatus.idle
+        var saveStatus = SaveStatus.idle
         var showsCloseButton = false
         var hasAppeared = false
 
-        var canConfirm: Bool { imageData != nil && hasCrop && !isSaving && !isLoading }
+        var isBusy: Bool { loadStatus == .loading || saveStatus == .saving }
+        var canConfirm: Bool { imageData != nil && !isBusy }
+        var pickerTitle: String {
+            previewImage == nil ? String(localized: "사진첩에서 사진 고르기") : String(localized: "다른 사진 고르기")
+        }
     }
 
     enum Action: BindableAction {
         case binding(BindingAction<State>)
         case appeared
-        case imageLoaded(data: Data, image: CGImage?)
-        case imageLoadFailed(Error)
-        case cropChanged(CGRect, CGImage)
-        case confirmTapped
+        case photoPicked(PhotosPickerItem?)
+        case photoResponse(Result<(data: Data, image: CGImage), Error>)
+        case confirmButtonTapped(PhotoThemeCrop)
         case saveResponse(Result<Void, Error>)
         case closeButtonTapped
         case alert(PresentationAction<Never>)
         case delegate(Delegate)
 
         @CasePathable
-        enum Delegate {
+        enum Delegate: Equatable {
             case themeSaved
             case close
         }
     }
 
-    enum CancelID { case load }
+    private enum CancelID { case load }
 
     @Dependency(\.photoThemeClient) var client
 
@@ -58,75 +62,62 @@ struct PhotoThemeFeature {
                 state.isPickerPresented = true
                 return .none
 
-            case .binding(\.pickedItem):
-                guard let item = state.pickedItem else { return .none }
-                state.isLoading = true
-
+            case let .photoPicked(item):
+                state.pickedItem = item
+                guard let item else { return .none }
+                state.loadStatus = .loading
                 return .run { [client] send in
-                    guard let data = try await item.loadTransferable(type: Data.self) else {
-                        throw PhotoThemeError.transferFailed
-                    }
-                    let image = await ImageDecoder.decode(data: data, maxPixelSize: client.previewPixelSize())
-                    await send(.imageLoaded(data: data, image: image))
-                } catch: { error, send in
-                    await send(.imageLoadFailed(error))
+                    await send(.photoResponse(Result {
+                        guard let data = try await item.loadTransferable(type: Data.self) else {
+                            throw PhotoThemeError.transferFailed
+                        }
+                        guard let image = await ImageDecoder.decode(data: data, maxPixelSize: client.previewPixelSize()) else {
+                            throw PhotoThemeError.unsupportedFormat
+                        }
+                        return (data, image)
+                    }))
                 }
                 .cancellable(id: CancelID.load, cancelInFlight: true)
 
-            case .binding:
+            case let .photoResponse(.success(photo)):
+                state.loadStatus = .idle
+                state.imageData = photo.data
+                state.previewImage = photo.image
                 return .none
 
-            case let .imageLoaded(data, image):
-                state.isLoading = false
-                state.crop = nil
-                state.hasCrop = false
-                guard let image else {
-                    state.imageData = nil
-                    state.previewImage = nil
-                    AppLogger.ui.failure("사진첩 테마 처리 실패", PhotoThemeError.unsupportedFormat)
-                    state.alert = .notice(Self.unsupportedMessage)
-                    return .none
-                }
-
-                state.imageData = data
-                state.previewImage = image
+            case .photoResponse(.failure(PhotoThemeError.unsupportedFormat)):
+                state.loadStatus = .idle
+                state.imageData = nil
+                state.previewImage = nil
+                AppLogger.ui.failure("사진첩 테마 처리 실패", PhotoThemeError.unsupportedFormat)
+                state.alert = .notice(Self.unsupportedMessage)
                 return .none
 
-            case let .imageLoadFailed(error):
-                state.isLoading = false
+            case let .photoResponse(.failure(error)):
+                state.loadStatus = .idle
                 fail(&state, with: error)
                 return .none
 
-            case let .cropChanged(rect, image):
-                guard !state.isSaving, !state.isLoading, state.previewImage === image else { return .none }
-                state.crop = PhotoThemeCrop(rect)
-                state.hasCrop = state.crop != nil
-                return .none
-
-            case .confirmTapped:
-                guard state.canConfirm, let imageData = state.imageData, let crop = state.crop else { return .none }
-                state.isSaving = true
-
+            case let .confirmButtonTapped(crop):
+                guard state.canConfirm, let imageData = state.imageData else { return .none }
+                state.saveStatus = .saving
                 return .run { [client] send in
-                    try await client.save(imageData, crop)
-                    await send(.saveResponse(.success(())))
-                } catch: { error, send in
-                    await send(.saveResponse(.failure(error)))
+                    await send(.saveResponse(Result { try await client.save(imageData, crop) }))
                 }
 
             case .saveResponse(.success):
-                state.isSaving = false
+                state.saveStatus = .idle
                 return .send(.delegate(.themeSaved))
 
             case let .saveResponse(.failure(error)):
-                state.isSaving = false
+                state.saveStatus = .idle
                 fail(&state, with: error)
                 return .none
 
             case .closeButtonTapped:
                 return .send(.delegate(.close))
 
-            case .alert, .delegate:
+            case .binding, .alert, .delegate:
                 return .none
             }
         }

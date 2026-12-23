@@ -21,13 +21,11 @@ struct AddVocabView: View {
                 .pickerStyle(.segmented)
                 .frame(height: 40)
                 .accessibilityIdentifier("addVocab.partOfSpeech")
-                Button(store.isEditing ? String(localized: "수정") : String(localized: "저장")) {
-                    store.send(.saveButtonTapped)
-                }
-                .buttonStyle(.primaryFill)
-                .disabled(!store.canSave)
-                .accessibilityIdentifier("addVocab.save")
-                .padding(.top, AppSpacing.space16)
+                Button(store.saveButtonTitle) { store.send(.saveButtonTapped) }
+                    .buttonStyle(.primaryFill)
+                    .disabled(!store.canSave)
+                    .accessibilityIdentifier("addVocab.save")
+                    .padding(.top, AppSpacing.space16)
             }
             .padding(.horizontal, AppSpacing.space20)
             .padding(.top, AppSpacing.space24)
@@ -35,11 +33,11 @@ struct AddVocabView: View {
         .scrollBounceBehavior(.basedOnSize)
         .scrollIndicators(.hidden)
         .background(AppColor.background)
-        .navigationTitle(Text(verbatim: store.isEditing ? "Edit a word" : "Add a word"))
+        .navigationTitle(store.title)
         .navigationBarTitleDisplayMode(.inline)
         .minimalBackButton()
         .toast(message: store.toast) { store.send(.toastDismissed) }
-        .alert($store.scope(state: \.alert, action: \.alert))
+        .alert($store.scope(\.$alert, action: \.alert))
     }
 }
 

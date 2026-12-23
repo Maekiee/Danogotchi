@@ -6,7 +6,7 @@ struct QuizView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Text(store.progressTitle)
+            Text(verbatim: "\(store.index + 1) / \(store.quizData.words.count)")
                 .font(AppFont.scaled(.bold, size: 17, relativeTo: .headline))
                 .foregroundStyle(AppColor.textPrimary)
                 .accessibilityIdentifier("quiz.progressTitle")
@@ -41,7 +41,7 @@ struct QuizView: View {
                     VStack(spacing: AppSpacing.space12) {
                         // swiftlint:disable:next swiftui_index_identity - 선택지는 자리가 고정이고 번호가 곧 액션 인자
                         ForEach(Array(store.choices.enumerated()), id: \.offset) { index, title in
-                            Button(title) { store.send(.choiceTapped(index)) }
+                            Button(title) { store.send(.choiceButtonTapped(index)) }
                                 .buttonStyle(ChoiceButtonStyle(kind: kind(at: index)))
                                 .accessibilityIdentifier("quiz.choice.\(index)")
                         }
@@ -58,7 +58,7 @@ struct QuizView: View {
         }
         .background(AppColor.background)
         .onAppear { CrashReporter.log("quiz: start") }
-        .alert($store.scope(state: \.alert, action: \.alert))
+        .alert($store.scope(\.$alert, action: \.alert))
     }
 
     /// 고른 보기는 정오답 색, 틀렸으면 정답 보기도 함께 표시
@@ -71,10 +71,7 @@ struct QuizView: View {
 
 #if DEBUG
     #Preview("QuizView") {
-        let words = (1...4).map { index in
-            Vocab(id: UUID(), word: "word\(index)", meaning: "뜻 \(index)", bookType: .travel,
-                  level: nil, partOfSpeech: .noun, sourceWordId: nil, createAt: Date())
-        }
+        let words = (1...4).map { Vocab.mock(word: "word\($0)", meaning: "뜻 \($0)", bookType: .travel) }
         QuizView(store: Store(initialState: QuizFeature.State(quizData: QuizData(words: words, allWord: words))) {
             QuizFeature()
         } withDependencies: {

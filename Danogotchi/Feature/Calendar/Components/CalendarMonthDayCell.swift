@@ -25,7 +25,7 @@ struct CalendarMonthDayCell: View {
         case .selectable:
             switch level {
             case 0: AppColor.textSecondary
-            case 4: .white
+            case 4: AppColor.white
             default: AppColor.textPrimary
             }
         }
@@ -57,13 +57,15 @@ struct CalendarMonthDayCell: View {
         case .future:
             content.accessibilityElement(children: .ignore).accessibilityLabel(label)
         case .selectable:
-            Button { store.send(.dateTapped(date)) } label: { content.contentShape(Rectangle()) }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(wordCount.map { String(localized: "\(label), 학습 단어 \($0)개") }
-                    ?? String(localized: "\(label), 학습 안 함"))
-                .accessibilityValue(isToday ? String(localized: "오늘") : "")
-                .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+            Button { store.send(.dateTapped(date)) } label: {
+                content.contentShape(Rectangle().inset(by: -AppSpacing.space2))
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(wordCount.map { String(localized: "\(label), 학습 단어 \($0)개") }
+                ?? String(localized: "\(label), 학습 안 함"))
+            .accessibilityValue(isToday ? String(localized: "오늘") : "")
+            .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         }
     }
 }

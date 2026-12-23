@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 시트에서 칸을 잘라 재생 순서대로 보여 준다. 칸 사이는 보간하지 않는다
+/// 시트에서 칸을 잘라 재생 순서대로 보여 준다. 칸 사이는 보간하지 않고, 동작 줄이기를 켜면 한 칸만 보인다
 struct SpriteSheetView: View {
     let key: String
     let sheet: CGImage
@@ -9,19 +9,20 @@ struct SpriteSheetView: View {
     let loops: Bool
     var stretches = false
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var animation: SpriteAnimation?
 
     var body: some View {
         let images = frames.compactMap(crop)
-        if images.count > 1, fps > 0 {
+        if images.count > 1, fps > 0, !reduceMotion {
             TimelineView(.animation(minimumInterval: 1 / fps)) { context in
                 let index = current(at: context.date)
                     .frameIndex(at: context.date, frameCount: images.count, fps: fps, loops: loops)
                 image(of: images[index])
             }
             .onChange(of: key, initial: true) { animation = current(at: .now) }
-        } else if let first = images.first {
-            image(of: first)
+        } else if let still = loops ? images.first : images.last {
+            image(of: still)
         }
     }
 
@@ -47,3 +48,15 @@ struct SpriteSheetView: View {
         }
     }
 }
+
+#if DEBUG
+    #Preview("SpriteSheetView") {
+        if let sheet = SpriteSheetLoader.sheet(named: "weather-\(WeatherType.rain.rawValue)") {
+            SpriteSheetView(
+                key: "preview", sheet: sheet, frames: [CGRect(x: 0, y: 0, width: 1, height: 1)], fps: 0, loops: false
+            )
+            .padding(AppSpacing.space20)
+            .background(AppColor.background)
+        }
+    }
+#endif

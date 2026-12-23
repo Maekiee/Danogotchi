@@ -136,12 +136,20 @@ extension PetState {
 // MARK: - 돌보기
 
 extension PetState {
+    /// HP가 줄기 시작하는 위험 수치인지 판정
+    func isInDanger(_ stat: PetCareStat) -> Bool {
+        self[keyPath: stat.keyPath] <= Self.dangerThreshold
+    }
+
+    /// 살아 있고 아직 충분하지 않은 수치만 돌볼 수 있음
+    func canCare(_ stat: PetCareStat) -> Bool {
+        !isDead && self[keyPath: stat.keyPath] < Self.careThreshold
+    }
+
     /// 정산 후 대상 수치 회복, 결과와 무관하게 저장 필요
     func cared(_ stat: PetCareStat, now: Date) -> PetCareResult {
         var state = settled(now: now)
-
-        if state.isDead { return .dead(state) }
-        if state[keyPath: stat.keyPath] >= Self.careThreshold { return .alreadyFull(state) }
+        guard state.canCare(stat) else { return state.isDead ? .dead(state) : .alreadyFull(state) }
 
         state[keyPath: stat.keyPath] = min(Self.maxStat, state[keyPath: stat.keyPath] + Self.careRecovery)
         return .success(state)

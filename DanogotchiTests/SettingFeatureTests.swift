@@ -5,88 +5,94 @@ import Testing
 
 @MainActor
 final class SettingFeatureTests {
-    @Test func versionComesFromEnvironment() async {
-        let store = makeStore(SettingTestEnvironment())
-        await store.send(.appeared) {
-            $0.appVersion = "v 1.2.3"
-            $0.isReminderOn = true
+    private let appInfo = AppInfo(appVersion: "1.2.3", deviceModel: "iPhone", systemVersion: "26.0", installationID: "ID")
+
+    @Test func appearShowsStoredValues() async {
+        let store = makeStore {
+            $0.appInfo = { [appInfo] in appInfo }
+            $0.isReminderEnabled = { true }
+            $0.appearanceMode = { .light }
         }
+        await store.send(.appeared) {
+            $0.appInfo = self.appInfo
+            $0.isReminderOn = true
+            $0.appearanceMode = .light
+        }
+        await store.finish()
     }
 
-    @Test func reminderStateStartsFromUseCaseAndFollowsSuccessfulToggle() async {
-        let environment = SettingTestEnvironment(reminderEnabled: false)
-        let store = makeStore(environment)
-        await store.send(.appeared) {
-            $0.appVersion = "v 1.2.3"
-        }
-        #expect(store.state.isReminderOn == false)
+    @Test func versionTitleFallsBackWhenVersionIsUnknown() {
+        #expect(appInfo.versionTitle == "v 1.2.3")
+        #expect(AppInfo(appVersion: nil, deviceModel: "", systemVersion: "", installationID: "").versionTitle == "N/A")
+    }
 
-        await store.send(.binding(.set(\.isReminderOn, true))) {
-            $0.isReminderOn = true
+    @Test func reminderToggleIsSaved() async {
+        let saved = LockIsolated(false)
+        let store = makeStore {
+            $0.isReminderEnabled = { saved.value }
+            $0.setReminderEnabled = { saved.setValue($0) }
         }
-        await store.receive(\.reminderResponse)
-        #expect(environment.reminder.setCalls == [true])
-
-        await store.send(.binding(.set(\.isReminderOn, false))) {
-            $0.isReminderOn = false
+        for isOn in [true, false] {
+            await store.send(.reminderToggled(isOn)) {
+                $0.isReminderOn = isOn
+            }
+            await store.receive(\.reminderResponse)
+            #expect(saved.value == isOn)
         }
-        await store.receive(\.reminderResponse)
-        #expect(environment.reminder.isEnabled == false)
+        await store.finish()
     }
 
     @Test func failedToggleAlertsAndRevertsToStoredValue() async {
-        let environment = SettingTestEnvironment(reminderEnabled: true)
-        environment.reminder.failsSetEnabled = true
-        let store = makeStore(environment)
-        await store.send(.appeared) {
-            $0.appVersion = "v 1.2.3"
-            $0.isReminderOn = true
+        let reportCount = LockIsolated(0)
+        let store = makeStore(state: SettingFeature.State(isReminderOn: true)) {
+            $0.isReminderEnabled = { true }
+            $0.setReminderEnabled = { _ in throw CocoaError(.fileWriteOutOfSpace) }
+            $0.reportError = { _ in reportCount.withValue { $0 += 1 } }
         }
-
-        await store.send(.binding(.set(\.isReminderOn, false))) {
+        await store.send(.reminderToggled(false)) {
             $0.isReminderOn = false
         }
         await store.receive(\.reminderResponse) {
             $0.isReminderOn = true
             $0.alert = .notice(TextState("알림 설정을 변경하지 못했어요. 다시 시도해주세요."))
         }
+        #expect(reportCount.value == 1)
+        await store.finish()
     }
 
-    @Test func appearanceModeStartsFromUseCaseAndPersistsSelection() async {
-        let environment = SettingTestEnvironment(appearanceMode: .light)
-        let store = makeStore(environment)
-        await store.send(.appeared) {
-            $0.appVersion = "v 1.2.3"
-            $0.isReminderOn = true
-            $0.appearanceMode = .light
+    @Test func selectedAppearanceModeIsSaved() async {
+        let saved = LockIsolated<[AppearanceMode]>([])
+        let store = makeStore {
+            $0.setAppearanceMode = { mode in saved.withValue { $0.append(mode) } }
         }
-
-        await store.send(.binding(.set(\.appearanceMode, .dark))) {
+        await store.send(.appearanceModeSelected(.dark)) {
             $0.appearanceMode = .dark
         }
-        await store.finish()
-        #expect(environment.appearance.setCalls == [.dark])
-
-        await store.send(.binding(.set(\.appearanceMode, .system))) {
+        .finish()
+        await store.send(.appearanceModeSelected(.system)) {
             $0.appearanceMode = .system
         }
+        .finish()
+        #expect(saved.value == [.dark, .system])
         await store.finish()
-        #expect(environment.appearance.current == .system)
     }
 
     @Test func menuAndCloseAreHandedToFlow() async {
-        let store = makeStore(SettingTestEnvironment())
+        let store = makeStore()
         await store.send(.menuTapped(.searchTheme))
-        await store.receive(\.delegate.menuTapped)
+        await store.receive(\.delegate.menuTapped, .searchTheme)
         await store.send(.closeButtonTapped)
         await store.receive(\.delegate.close)
+        await store.finish()
     }
 
-    private func makeStore(_ environment: SettingTestEnvironment) -> TestStoreOf<SettingFeature> {
-        TestStore(initialState: SettingFeature.State()) {
+    private func makeStore(
+        state: SettingFeature.State = SettingFeature.State(), _ update: (inout SettingClient) -> Void = { _ in }
+    ) -> TestStoreOf<SettingFeature> {
+        TestStore(initialState: state) {
             SettingFeature()
         } withDependencies: {
-            $0.settingClient = environment.client
+            update(&$0.settingClient)
         }
     }
 }

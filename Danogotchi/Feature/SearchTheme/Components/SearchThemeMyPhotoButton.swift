@@ -16,6 +16,6 @@ struct SearchThemeMyPhotoButton: View {
         .tint(AppColor.textPrimary)
         .accessibilityLabel("내 사진으로 지정")
         .accessibilityIdentifier("searchTheme.myPhoto")
-        .disabled(store.isSaving)
+        .disabled(store.saveStatus == .saving)
     }
 }

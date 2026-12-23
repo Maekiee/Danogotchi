@@ -6,12 +6,8 @@ protocol UpdateVocabUseCase: Sendable {
     func execute(id: UUID, word: String, meaning: String, partOfSpeech: PartOfSpeech) throws
 }
 
-final class DefaultUpdateVocabUseCase: UpdateVocabUseCase {
-    private let vocabRepository: VocabRepository
-
-    init(vocabRepository: VocabRepository) {
-        self.vocabRepository = vocabRepository
-    }
+struct DefaultUpdateVocabUseCase: UpdateVocabUseCase {
+    let vocabRepository: VocabRepository
 
     func execute(id: UUID, word: String, meaning: String, partOfSpeech: PartOfSpeech) throws {
         try vocabRepository.updateVocab(

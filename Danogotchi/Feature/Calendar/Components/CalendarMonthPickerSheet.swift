@@ -39,17 +39,15 @@ struct CalendarMonthPickerSheet: View {
                 CalendarWheelPicker(title: String(localized: "연도"), selection: $year, values: years) { "\($0)" }
             }
             VStack(spacing: AppSpacing.space8) {
-                Button {
+                Button("선택한 월 보기") {
                     if let picked = date(year: year, month: month) { onSelect(picked) }
-                } label: {
-                    Text("선택한 월 보기")
-                        .font(AppFont.title3)
-                        .foregroundStyle(AppColor.onInverse)
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(AppColor.inverse, in: RoundedRectangle(cornerRadius: AppRadius.radius20))
                 }
-                Button("취소", action: onCancel)
-                    .frame(minHeight: 44)
+                .buttonStyle(.primaryFill)
+                Button(action: onCancel) {
+                    Text("취소")
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
             }
         }
         .padding(AppSpacing.space20)

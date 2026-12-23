@@ -30,6 +30,31 @@
         static func installClientsIfRequested(into values: inout DependencyValues) {
             if let client = makeCalendarClientIfRequested() { values.calendarClient = client }
             if let client = makeStudyStatsClientIfRequested() { values.studyStatsClient = client }
+            stubWeatherIfRequested(&values.petClient)
+            failFirstQuizRecordIfRequested(&values.quizClient)
+        }
+
+        /// 위치 조회 없는 날씨, 기본 실패(날씨 숨김)·인자 지정 시 비
+        private static func stubWeatherIfRequested(_ client: inout PetClient) {
+            guard usesFakeNetwork else { return }
+            let isRainy = ProcessInfo.processInfo.arguments.contains("-uiTestingWeather")
+            client.fetchWeather = {
+                guard isRainy else { throw URLError(.notConnectedToInternet) }
+                return .rain
+            }
+        }
+
+        /// 첫 답안 기록만 실패 처리, 저장 실패·재시도 흐름 테스트용
+        private static func failFirstQuizRecordIfRequested(_ client: inout QuizClient) {
+            guard ProcessInfo.processInfo.arguments.contains("-uiTestingQuizSaveFailsOnce") else { return }
+            let hasFailed = LockIsolated(false)
+            client.record = { [record = client.record] answer in
+                guard hasFailed.value else {
+                    hasFailed.setValue(true)
+                    throw CocoaError(.fileWriteUnknown)
+                }
+                return try record(answer)
+            }
         }
 
         /// 온보딩을 건너뛴 메인 화면 상태 생성
@@ -79,36 +104,32 @@
             return arguments.contains("-uiTestingReset") && !arguments.contains("-uiTestingLiveNetwork")
         }
 
-        /// 테마 검색 가짜 저장소, 기본 빈 결과·인자 지정 시 고정 사진 2페이지
+        /// 테마 검색 결과, 기본 빈 결과·인자 지정 시 고정 사진 2페이지
         static func makeSearchThemeRepositoryIfRequested() -> SearchThemeRepository? {
             guard usesFakeNetwork else { return nil }
-            if ProcessInfo.processInfo.arguments.contains("-uiTestingThemeResults") { return FixedSearchThemeRepository() }
-            return EmptySearchThemeRepository()
+            let hasResults = ProcessInfo.processInfo.arguments.contains("-uiTestingThemeResults")
+            return MockSearchThemeRepository(searchPhotosHandler: { query, page in
+                hasResults ? themePhotoPage(query: query, page: page) : ThemePhotoPage(total: 0, photos: [])
+            })
         }
 
         /// 고정 데이터를 주는 단어장 저장소
         static func makeRemoteVocabBookRepositoryIfRequested() -> RemoteVocabBookRepository? {
             guard usesFakeNetwork else { return nil }
-            return FixedRemoteVocabBookRepository()
+            return MockRemoteVocabBookRepository(
+                fetchBooksHandler: {
+                    remoteTopics.enumerated().map { order, topic in
+                        RemoteVocabBook(key: VocabBookKey(topic: topic, level: .a1), wordCount: 20, order: order)
+                    }
+                },
+                fetchVocabsHandler: { vocabs(key: $0) }
+            )
         }
 
         /// 고정 사진의 이미지 요청에 단색 PNG 응답
         static func stubImageHostIfRequested() {
             guard usesFakeNetwork else { return }
             URLProtocol.registerClass(StubImageURLProtocol.self)
-        }
-
-        /// 위치 조회 없는 날씨 가짜 유스케이스, 기본 실패(날씨 숨김)·인자 지정 시 비
-        static func makeFetchCurrentWeatherUseCaseIfRequested() -> FetchCurrentWeatherUseCase? {
-            guard usesFakeNetwork else { return nil }
-            if ProcessInfo.processInfo.arguments.contains("-uiTestingWeather") { return FixedWeatherUseCase() }
-            return UnavailableWeatherUseCase()
-        }
-
-        /// 첫 답안 기록만 실패 처리, 저장 실패·재시도 흐름 테스트용
-        static func wrapEarnExperienceUseCaseIfRequested(_ useCase: EarnExperienceUseCase) -> EarnExperienceUseCase {
-            guard ProcessInfo.processInfo.arguments.contains("-uiTestingQuizSaveFailsOnce") else { return useCase }
-            return FailingOnceEarnExperienceUseCase(wrapped: useCase)
         }
 
         fileprivate nonisolated static func solidImagePNG() -> Data? {
@@ -126,9 +147,21 @@
             return CGImageDestinationFinalize(destination) ? data as Data : nil
         }
 
+        /// 검색어·페이지를 id에 담은 사진 6장, 2페이지까지
+        private nonisolated static func themePhotoPage(query: String, page: Int) -> ThemePhotoPage {
+            let (pageSize, pageCount) = (6, 2)
+            let photos: [ThemePhoto] = page > pageCount ? [] : (0..<pageSize).map { index in
+                let url = "https://\(StubImageURLProtocol.host)/\(page)-\(index)"
+                return ThemePhoto(id: "\(query)-\(page)-\(index)", width: 100, height: 200, rawURL: url, smallURL: url)
+            }
+            return ThemePhotoPage(total: pageSize * pageCount, photos: photos)
+        }
+
+        private nonisolated static let remoteTopics: [BookTopic] = [.travel, .business, .emotion, .life]
+
         /// 주제별 고정 UUID 단어 20개
         nonisolated static func vocabs(key: VocabBookKey) -> [Vocab] {
-            let topicIndex = FixedRemoteVocabBookRepository.topics.firstIndex(of: key.topic) ?? 0
+            let topicIndex = remoteTopics.firstIndex(of: key.topic) ?? 0
             return (1...20).compactMap { index in
                 UUID(uuidString: String(format: "00000000-0000-0000-%04ld-%012ld", topicIndex, index)).map {
                     Vocab(id: $0, word: "\(key.topic.rawValue)\(index)", meaning: "\(key.topic.title) 뜻 \(index)",
@@ -136,43 +169,6 @@
                           createAt: Date(timeIntervalSince1970: Double(index)))
                 }
             }
-        }
-    }
-
-    private struct FixedRemoteVocabBookRepository: RemoteVocabBookRepository {
-        static let topics: [BookTopic] = [.travel, .business, .emotion, .life]
-
-        func fetchBooks() async throws -> [RemoteVocabBook] {
-            Self.topics.enumerated().map { order, topic in
-                RemoteVocabBook(key: VocabBookKey(topic: topic, level: .a1), wordCount: 20, order: order)
-            }
-        }
-
-        func fetchVocabs(key: VocabBookKey) async throws -> [Vocab] {
-            UITestingSupport.vocabs(key: key)
-        }
-    }
-
-    private struct EmptySearchThemeRepository: SearchThemeRepository {
-        func searchPhotos(query _: String, page _: Int) async throws -> SearchPhotoEntity {
-            SearchPhotoEntity(total: 0, totalPages: 0, results: [])
-        }
-    }
-
-    /// id에 검색어·페이지를 담은 고정 사진 저장소
-    private struct FixedSearchThemeRepository: SearchThemeRepository {
-        static let pageSize = 6
-        static let totalPages = 2
-
-        func searchPhotos(query: String, page: Int) async throws -> SearchPhotoEntity {
-            let total = Self.pageSize * Self.totalPages
-            guard page <= Self.totalPages else { return SearchPhotoEntity(total: total, totalPages: Self.totalPages, results: []) }
-            let results = (0..<Self.pageSize).map { index -> PhotoEntity in
-                let url = "https://\(StubImageURLProtocol.host)/\(page)-\(index)"
-                return PhotoEntity(id: "\(query)-\(page)-\(index)", width: 100, height: 200,
-                                   urls: ImageURLEntity(raw: url, small: url, full: url, regular: url, thumb: url))
-            }
-            return SearchPhotoEntity(total: total, totalPages: Self.totalPages, results: results)
         }
     }
 
@@ -196,39 +192,5 @@
         }
 
         override func stopLoading() {}
-    }
-
-    private struct FixedWeatherUseCase: FetchCurrentWeatherUseCase {
-        func getWeather() async throws -> CurrentWeather {
-            CurrentWeather(cityName: "Seoul", temperature: 20, feelsLike: 20, humidity: 80,
-                           weatherType: .rain, description: "rain", iconCode: "10d")
-        }
-    }
-
-    private struct UnavailableWeatherUseCase: FetchCurrentWeatherUseCase {
-        func getWeather() async throws -> CurrentWeather {
-            throw URLError(.notConnectedToInternet)
-        }
-    }
-
-    private final class FailingOnceEarnExperienceUseCase: EarnExperienceUseCase {
-        private let wrapped: EarnExperienceUseCase
-        private var hasFailed = false
-
-        init(wrapped: EarnExperienceUseCase) {
-            self.wrapped = wrapped
-        }
-
-        func record(_ answer: QuizAnswer) throws -> Int {
-            guard hasFailed else {
-                hasFailed = true
-                throw CocoaError(.fileWriteUnknown)
-            }
-            return try wrapped.record(answer)
-        }
-
-        func commit(earned: Int, correct: Int, total: Int) throws -> ExperienceGain {
-            try wrapped.commit(earned: earned, correct: correct, total: total)
-        }
     }
 #endif

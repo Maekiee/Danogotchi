@@ -6,36 +6,24 @@ protocol ObserveThemeUseCase: Sendable {
     func execute() -> AsyncStream<URL?>
 }
 
-final class DefaultObserveThemeUseCase: ObserveThemeUseCase {
-    private let themeImageRepository: ThemeImageRepository
-    private let onRestoreFailed: (Error) -> Void
-
-    init(
-        themeImageRepository: ThemeImageRepository,
-        onRestoreFailed: @escaping (Error) -> Void = { _ in }
-    ) {
-        self.themeImageRepository = themeImageRepository
-        self.onRestoreFailed = onRestoreFailed
-    }
+struct DefaultObserveThemeUseCase: ObserveThemeUseCase {
+    let themeImageRepository: ThemeImageRepository
+    let onRestoreFailed: @Sendable (Error) -> Void
 
     func execute() -> AsyncStream<URL?> {
         let images = themeImageRepository.storedImageChanged
-        Task { [themeImageRepository, onRestoreFailed] in
-            await Self.restoreIfNeeded(themeImageRepository, onFailure: onRestoreFailed)
-        }
+        Task { await restoreIfNeeded() }
         return images
     }
 
-    private static func restoreIfNeeded(
-        _ themeImageRepository: ThemeImageRepository,
-        onFailure: (Error) -> Void
-    ) async {
+    /// 파일만 사라졌으면 마지막으로 고른 주소에서 다시 내려받음
+    private func restoreIfNeeded() async {
         guard themeImageRepository.storedImageFileURL() == nil,
               let rawUrl = themeImageRepository.lastSelectedRawUrl else { return }
         do {
             try await themeImageRepository.replace(rawUrl: rawUrl)
         } catch {
-            onFailure(error)
+            onRestoreFailed(error)
         }
     }
 }

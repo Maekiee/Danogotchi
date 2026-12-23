@@ -6,7 +6,7 @@ struct StudyStatsDonutChart: View {
     let categories: [StudyStats.Category]
     let kind: StudyStatsCategoryKind
     let selected: String?
-    let onSelect: (String?) -> Void
+    let onSelect: (String) -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var selectedAngle: Double?
 
@@ -24,7 +24,7 @@ struct StudyStatsDonutChart: View {
             }
             .chartAngleSelection(value: $selectedAngle)
             .chartBackground { _ in
-                VStack(spacing: 2) {
+                VStack(spacing: AppSpacing.space2) {
                     Text("\(total)").font(AppFont.title2)
                     Text(kind == .topic ? String(localized: "회 풀이") : String(localized: "고유 단어"))
                         .font(AppFont.caption)
@@ -61,18 +61,23 @@ struct StudyStatsDonutChart: View {
             }
         }
         .onChange(of: selectedAngle) { _, angle in
-            guard let angle else { onSelect(nil); return }
-            var upperBound = 0
-            for category in categories where category.total > 0 {
-                upperBound += category.total
-                if angle < Double(upperBound) { onSelect(category.id); return }
-            }
-            onSelect(categories.last(where: { $0.total > 0 })?.id)
+            guard let angle, let id = categoryID(at: angle), id != selected else { return }
+            onSelect(id)
         }
         if let category = categories.first(where: { $0.id == selected }) {
             let percent = StudyStatsStyle.percent(category.total, total)
-            StudyStatsSelection(text: String(localized: "\(title(category.id)) · \(count(category.total)) · 전체의 \(percent)"))
+            InfoBox(text: String(localized: "\(title(category.id)) · \(count(category.total)) · 전체의 \(percent)"))
         }
+    }
+
+    /// 차트에서 누른 누적 값이 속한 항목
+    private func categoryID(at angle: Double) -> String? {
+        var upperBound = 0
+        for category in categories where category.total > 0 {
+            upperBound += category.total
+            if angle < Double(upperBound) { return category.id }
+        }
+        return categories.last { $0.total > 0 }?.id
     }
 
     /// 주제는 풀이 횟수, 품사는 고유 단어 수
@@ -81,7 +86,7 @@ struct StudyStatsDonutChart: View {
     }
 
     private func title(_ id: String) -> String {
-        kind == .topic ? StudyStatsStyle.topicTitle(id) : PartOfSpeech.title(id)
+        kind == .topic ? BookTopic.title(id) : PartOfSpeech.title(id)
     }
 
     private func color(_ index: Int, _ id: String) -> Color {

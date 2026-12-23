@@ -3,6 +3,36 @@ import Foundation
 import Testing
 
 final class PetTests {
+    // MARK: - 이름
+
+    @Test(arguments: ["", "   ", "\n\t "])
+    func blankNameIsInvalidButNotTooLong(name: String) {
+        #expect(Pet.validName(name) == nil)
+        #expect(!Pet.isNameTooLong(name))
+    }
+
+    /// 앞뒤 공백은 빼고 세지만 가운데 공백은 이름에 남는다
+    @Test func validNameTrimsOuterWhitespaceOnly() {
+        let limit = String(repeating: "가", count: Pet.maxNameLength)
+        #expect(Pet.validName("싹") == "싹")
+        #expect(Pet.validName("\t\n 새싹 이 \n") == "새싹 이")
+        #expect(Pet.validName("  \(limit)  ") == limit)
+    }
+
+    @Test func nameOverLimitIsTooLong() {
+        for name in [String(repeating: "가", count: Pet.maxNameLength + 1), "가 나 다라마바사아자"] {
+            #expect(Pet.validName(name) == nil, "\(name)")
+            #expect(Pet.isNameTooLong(name), "\(name)")
+        }
+    }
+
+    /// 화면에 한 글자로 보이면 한 글자로 센다
+    @Test func emojiAndComposedCharactersCountAsOne() {
+        let limit = String(repeating: "👩‍👩‍👧‍👦", count: Pet.maxNameLength)
+        #expect(Pet.validName(limit) == limit)
+        #expect(Pet.isNameTooLong(limit + "🐣"))
+    }
+
     // MARK: - 레벨
 
     @Test("레벨별 요구 경험치는 고정 표를 따른다") func requiredExperiencePerLevelFollowsFixedTable() {
