@@ -2,8 +2,6 @@
 import Testing
 import UIKit
 
-let screenPixelSize = CGSize(width: 1179, height: 2556)
-
 @MainActor
 func assertPreviousImage(_ fixture: ThemeImageFixture, sourceLocation: SourceLocation = #_sourceLocation) throws {
     #expect(fixture.userInfo.currentThemeImageFileName == "previous.png", sourceLocation: sourceLocation)
@@ -21,16 +19,15 @@ func imageData(color: UIColor) -> Data {
 
 @MainActor
 final class ThemeImageFixture {
+    static let screenPixelSize = CGSize(width: 1179, height: 2556)
+
     let root: URL
     let fileManager: TemporaryImageFileManager
     let api: ImageApiStub
     let userInfo = FakeUserSettingsRepository()
     let repository: DefaultThemeImageRepository
     let previousFile: URL
-    let previousData = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).pngData { context in
-        UIColor.red.setFill()
-        context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
-    }
+    let previousData = imageData(color: .red)
 
     init(responses: [Result<Data, Error>], requestReceived: TestExpectation? = nil) throws {
         root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -44,7 +41,7 @@ final class ThemeImageFixture {
             apiClient: api,
             storage: storage,
             userSettings: userInfo,
-            targetPixelSize: { screenPixelSize }
+            targetPixelSize: { Self.screenPixelSize }
         )
     }
 

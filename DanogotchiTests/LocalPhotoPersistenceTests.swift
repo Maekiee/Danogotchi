@@ -1,5 +1,4 @@
 @testable import Danogotchi
-import ImageIO
 import Testing
 import UIKit
 
@@ -48,10 +47,7 @@ final class LocalPhotoPersistenceTests {
     }
 
     @Test func localPhotoStoredExtensionMatchesEncodedBytes() async throws {
-        let fixtureFile = try #require(
-            Bundle(for: Self.self).url(forResource: "theme-pattern", withExtension: "heic")
-        )
-        let data = try Data(contentsOf: fixtureFile)
+        let data = try Data(contentsOf: themeFixtureURL("heic"))
         let fixture = try ThemeImageFixture(responses: [])
         defer { fixture.cleanup() }
 
@@ -61,16 +57,15 @@ final class LocalPhotoPersistenceTests {
         #expect(["heic", "jpg"].contains(file.pathExtension))
         let stored = try Data(contentsOf: file)
         #expect(ImageDecoder.validate(stored) == file.pathExtension)
-        let source = try #require(CGImageSourceCreateWithData(stored as CFData, nil))
-        let image = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
-        let screen = screenPixelSize
+        let image = try storedImage(stored)
+        let screen = ThemeImageFixture.screenPixelSize
         let scale = min(1, min(320 / screen.width, 160 / screen.height))
         #expect(abs(Double(image.width) - Double(floor(screen.width * scale))) <= 1)
         #expect(abs(Double(image.height) - Double(floor(screen.height * scale))) <= 1)
     }
 
     @Test func localPhotoStoresReducedPixelsAndBytes() async throws {
-        let screen = screenPixelSize
+        let screen = ThemeImageFixture.screenPixelSize
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = true
@@ -89,8 +84,7 @@ final class LocalPhotoPersistenceTests {
 
         let file = try #require(fixture.repository.storedImageFileURL())
         let stored = try Data(contentsOf: file)
-        let source = try #require(CGImageSourceCreateWithData(stored as CFData, nil))
-        let image = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        let image = try storedImage(stored)
         #expect(image.width == Int(screen.width))
         #expect(image.height == Int(screen.height))
         #expect(stored.count < data.count)

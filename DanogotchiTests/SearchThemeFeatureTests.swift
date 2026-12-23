@@ -129,7 +129,7 @@ final class SearchThemeFeatureTests {
         await fulfillment(of: [fixture.requests[2]], timeout: 2)
         await fixture.receive(2, ["latest"], total: 1)
 
-        await fixture.search.complete(0, with: .success(photos(["library"], total: 1)))
+        await fixture.search.complete(0, with: .success(themePhotoPage(["library"], total: 1)))
         await fixture.search.complete(1, with: .failure(DomainError.network(underlying: URLError(.cancelled))))
         await fixture.settle()
         #expect(fixture.state.images.map(\.id) == ["latest"])
@@ -212,7 +212,7 @@ final class SearchThemeFeatureTests {
         }
         await fulfillment(of: [fixture.requests[3]], timeout: 2)
 
-        await fixture.search.complete(1, with: .success(photos(["old page"], total: 2)))
+        await fixture.search.complete(1, with: .success(themePhotoPage(["old page"], total: 2)))
         await fixture.settle()
         #expect(fixture.state.images.map(\.id) == ["new"])
         await fixture.store.send(.endReached) // 취소된 요청이 읽는 중 표시를 내렸다면 중복 호출된다
@@ -352,5 +352,5 @@ final class SearchThemeFeatureTests {
         await fixture.store.finish()
     }
 
-    private var image: ThemePhoto { photos(["photo"], total: 1).photos[0] }
+    private var image: ThemePhoto { themePhotoPage(["photo"], total: 1).photos[0] }
 }

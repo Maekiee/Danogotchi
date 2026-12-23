@@ -3,7 +3,7 @@ import ComposableArchitecture
 import Foundation
 import Testing
 
-func photos(_ ids: [String], total: Int) -> ThemePhotoPage {
+func themePhotoPage(_ ids: [String], total: Int) -> ThemePhotoPage {
     ThemePhotoPage(total: total, photos: ids.map {
         ThemePhoto(id: $0, width: 100, height: 200, rawURL: "https://example.com/\($0)", smallURL: "small")
     })
@@ -53,12 +53,12 @@ final class SearchThemeFixture {
 
     /// 조회를 성공시키고 응답을 받는다. added는 목록에 새로 붙는 사진, 없으면 응답 전체
     func receive(_ index: Int, _ ids: [String], total: Int, added: [String]? = nil) async {
-        await search.complete(index, with: .success(photos(ids, total: total)))
+        await search.complete(index, with: .success(themePhotoPage(ids, total: total)))
         await store.receive(\.searchResponse) {
             $0.loadStatus = .idle
             $0.totalCount = total
             $0.nextPage += 1
-            $0.images += photos(added ?? ids, total: total).photos
+            $0.images += themePhotoPage(added ?? ids, total: total).photos
             $0.isEmptyResult = $0.images.isEmpty
         }
     }

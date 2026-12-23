@@ -102,7 +102,7 @@ final class ThemeImagePersistenceTests {
         #expect(urls.count == 1)
         let url = try #require(urls.first)
         let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
-        let size = screenPixelSize
+        let size = ThemeImageFixture.screenPixelSize
         let expected = ["w": String(Int(size.width)), "h": String(Int(size.height)),
                         "fit": "crop", "crop": "center", "fm": "heic", "q": "85", "ixid": "test"]
         for (name, value) in expected {
@@ -117,7 +117,7 @@ final class ThemeImagePersistenceTests {
         try await fixture.repository.replace(rawUrl: legacyURL)
         let urls = await fixture.api.urls
         #expect(urls.count == 2)
-        let size = screenPixelSize
+        let size = ThemeImageFixture.screenPixelSize
         for (url, format) in zip(urls, ["heic", "webp"]) {
             let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
             let expected = ["w": String(Int(size.width)), "h": String(Int(size.height)),
