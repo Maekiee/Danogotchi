@@ -15,6 +15,8 @@ platform :ios do
   private_lane :build_signed do |options|
     # 인증서·프로파일 내려받기 (CI에서는 읽기 전용)
     match(type: "appstore", readonly: true)
+    # 빌드 중에 도는 패키지 스크립트·플러그인이 인증서 저장소의 비밀값을 읽지 못하게 지움
+    %w[MATCH_PASSWORD MATCH_GIT_BASIC_AUTHORIZATION].each { |key| ENV.delete(key) }
 
     # 프로젝트 파일은 건드리지 않고, 이번 빌드에만 값을 덮어씀
     build_app(
