@@ -1,5 +1,5 @@
 name: Setup
-description: Xcode를 고르고 gitignore된 Secrets.xcconfig·Firebase plist를 복원한다
+description: Xcode를 고르고 Tuist를 설치하고 gitignore된 Secrets.xcconfig·Firebase plist를 복원한다
 
 inputs:
   # composite action은 secrets를 직접 읽지 못해 호출하는 쪽에서 넘김
@@ -14,6 +14,12 @@ runs:
     - uses: maxim-lobanov/setup-xcode@v1
       with:
         xcode-version: "27.2"
+
+    # mise.toml에 적힌 버전의 Tuist를 설치
+    # 캐시 끔: 설치가 몇 초면 끝나고 저장소의 캐시 한도(10GB)가 거의 차 있음
+    - uses: jdx/mise-action@v5
+      with:
+        cache: false
 
     - name: Restore secrets
       shell: bash

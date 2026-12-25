@@ -69,7 +69,7 @@ Status: approved
   - 시험판 설정(`docs/private/v2.7.0-modularization-trial/`)에서 시작한다. 거기에 없는 `Danogotchi` 스킴과 Crashlytics 실행 스크립트를 더한다.
   - spec의 "바꾸는 값 네 가지"는 아직 넣지 않는다. 2번부터 5번까지 필요한 PR에서 켠다.
   - 확인: 1-2와 비교해 까닭을 아는 차이만 남는다. 예: 빈 Embed Frameworks 단계, 리소스에 잘못 들어 있던 `.gitignore`
-- [ ] 1-4. CI와 배포를 바꾼다.
+- [x] 1-4. CI와 배포를 바꾼다.
   - `setup`: `jdx/mise-action@v5`로 Tuist를 설치한다. 저장소의 캐시 한도가 거의 차서 이 액션의 캐시는 끈다.
   - `packages`: 캐시를 복원한 뒤 프로젝트를 생성한다. 캐시 키의 앞부분을 바꾼다.
   - 워크플로 5개와 `Fastfile`: `-workspace`로 바꾼다. `release.yml`에는 `packages`를 더한다.

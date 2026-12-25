@@ -48,6 +48,8 @@ jobs:
         with:
           app-secrets: ${{ secrets.APP_SECRETS }}
 
+      - uses: ./.github/actions/packages
+
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.4"

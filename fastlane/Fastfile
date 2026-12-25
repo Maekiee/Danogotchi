@@ -1,7 +1,7 @@
 default_platform(:ios)
 
-PROJECT = "Danogotchi.xcodeproj"
-SCHEME  = "Danogotchi"
+WORKSPACE = "Danogotchi.xcworkspace"
+SCHEME    = "Danogotchi"
 # TCA 매크로·SwiftLint 플러그인 CI 검증 생략
 SKIP_VALIDATION = "-skipMacroValidation -skipPackagePluginValidation"
 # SPM 패키지가 많아 showBuildSettings가 느림
@@ -24,9 +24,9 @@ platform :ios do
     # 빌드에 필요 없는 비밀값을 하위 프로세스(패키지 스크립트·플러그인)가 물려받지 않게 지움
     %w[MATCH_PASSWORD MATCH_GIT_BASIC_AUTHORIZATION ASC_KEY_CONTENT].each { |key| ENV.delete(key) }
 
-    # 프로젝트 파일은 건드리지 않고, 이번 빌드에만 값을 덮어씀
+    # 프로젝트 설정은 건드리지 않고, 이번 빌드에만 값을 덮어씀
     build_app(
-      project: PROJECT,
+      workspace: WORKSPACE,
       scheme: SCHEME,
       configuration: "Release",
       export_method: "app-store",
