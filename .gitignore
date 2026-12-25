@@ -57,13 +57,10 @@ timeline.xctimeline
 playground.xcworkspace
 iOSInjectionProject/
 
-# Xcode Project
-*.xcodeproj/*
-!*.xcodeproj/project.pbxproj
-!*.xcodeproj/xcshareddata/
-!*.xcodeproj/project.xcworkspace/
-!*.xcworkspace/contents.xcworkspacedata
-**/xcshareddata/WorkspaceSettings.xcsettings
+# Tuist가 생성하는 프로젝트
+*.xcodeproj
+*.xcworkspace
+Derived/
 
 # App Packaging
 *.ipa

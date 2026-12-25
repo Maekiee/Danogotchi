@@ -13,7 +13,7 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DERIVED = pathlib.Path(sys.argv[1]).resolve()
 XCODEBUILD = [
-    "xcodebuild", "-project", "Danogotchi.xcodeproj", "-destination", "platform=iOS Simulator,name=iPhone 17,OS=27.2",
+    "xcodebuild", "-workspace", "Danogotchi.xcworkspace", "-destination", "platform=iOS Simulator,name=iPhone 17,OS=27.2",
     "-derivedDataPath", str(DERIVED), "-skipMacroValidation", "-skipPackagePluginValidation", "-parallel-testing-enabled", "NO",
 ]
 # 고칠 줄: 파일, 찾을 글, 바꿀 글({n}은 잴 때마다 달라지는 수)
