@@ -4,15 +4,21 @@ PROJECT = "Danogotchi.xcodeproj"
 SCHEME  = "Danogotchi"
 # TCA 매크로·SwiftLint 플러그인 CI 검증 생략
 SKIP_VALIDATION = "-skipMacroValidation -skipPackagePluginValidation"
+# SPM 패키지가 많아 showBuildSettings가 느림
+ENV["FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT"] ||= "120"
 
 # Crashlytics dSYM 업로드 도구, SPM이 받은 Firebase 안에 있음
 def upload_symbols_path
-  Dir[File.expand_path("~/Library/Developer/Xcode/DerivedData/Danogotchi-*/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/upload-symbols")].first
+  Dir[File.expand_path("~/Library/Developer/Xcode/DerivedData/Danogotchi-*/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/upload-symbols")].first ||
+    UI.user_error!("dSYM 업로드 도구(upload-symbols)를 찾지 못했습니다")
 end
 
 platform :ios do
   # 서명해서 .ipa로 내보내기 — 배포(release)와 확인(verify_release)이 함께 씀
   private_lane :build_signed do |options|
+    # CI 환경에서 임시 키체인 생성 (로컬에서는 아무것도 하지 않음)
+    setup_ci
+
     # 인증서·프로파일 내려받기 (CI에서는 읽기 전용)
     match(type: "appstore", readonly: true)
     # 빌드에 필요 없는 비밀값을 하위 프로세스(패키지 스크립트·플러그인)가 물려받지 않게 지움
@@ -26,6 +32,12 @@ platform :ios do
       export_method: "app-store",
       xcargs: "#{SKIP_VALIDATION} MARKETING_VERSION=#{options[:version]} CURRENT_PROJECT_VERSION=#{options[:build_number]}"
     )
+
+    # 넘긴 버전이 들어갔는지 확인
+    { "CFBundleShortVersionString" => options[:version], "CFBundleVersion" => options[:build_number] }.each do |key, value|
+      actual = get_ipa_info_plist_value(key: key)
+      UI.user_error!("내보낸 앱의 #{key}가 다릅니다: #{actual} (넘긴 값 #{value})") unless actual == value.to_s
+    end
   end
 
   # ---------------------------------------------------------------
@@ -33,17 +45,9 @@ platform :ios do
   # ---------------------------------------------------------------
   desc "서명과 내보내기가 되는지 확인 (업로드하지 않음)"
   lane :verify_release do
-    setup_ci
-
     # 프로젝트에 적힌 값과 다르게 넘겨야 덮어쓰기가 되는지 알 수 있음
-    expected = { "CFBundleShortVersionString" => "0.0.1", "CFBundleVersion" => "999" }
-    build_signed(version: expected["CFBundleShortVersionString"], build_number: expected["CFBundleVersion"])
-
-    expected.each do |key, value|
-      actual = get_ipa_info_plist_value(key: key)
-      UI.user_error!("내보낸 앱의 #{key}가 다릅니다: #{actual} (넘긴 값 #{value})") unless actual == value
-    end
-    UI.user_error!("dSYM 업로드 도구(upload-symbols)를 찾지 못했습니다") unless upload_symbols_path
+    build_signed(version: "0.0.1", build_number: 999)
+    UI.message("dSYM 업로드 도구: #{upload_symbols_path}")
   end
 
   # ---------------------------------------------------------------
@@ -51,9 +55,6 @@ platform :ios do
   # ---------------------------------------------------------------
   desc "태그에서 버전을 읽어 TestFlight에 배포"
   lane :release do
-    # CI 환경에서 임시 키체인 생성 (로컬에서는 아무것도 하지 않음)
-    setup_ci
-
     # App Store Connect API Key 인증 (이후 액션들이 자동으로 사용)
     app_store_connect_api_key(
       key_id: ENV["ASC_KEY_ID"],
