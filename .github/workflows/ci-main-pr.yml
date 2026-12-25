@@ -161,9 +161,16 @@ jobs:
 
       - uses: ./.github/actions/packages
 
-      # 배포와 같은 스킴·구성, 서명 없이 빌드만 확인
-      - name: Build (Release)
-        run: >-
-          xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi -configuration Release
-          -destination 'generic/platform=iOS' -skipMacroValidation -skipPackagePluginValidation -quiet
-          CODE_SIGNING_ALLOWED=NO build
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+
+      # 배포(release.yml)와 같은 코드로 서명하고 .ipa까지 내보냄, 업로드하지 않으므로 App Store Connect 키는 넘기지 않음
+      - name: Sign and export (Release)
+        run: bundle exec fastlane verify_release
+        env:
+          # SPM 패키지가 많아 showBuildSettings가 느림
+          FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: 120
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
