@@ -74,9 +74,9 @@ Status: approved
   - `packages`: 캐시를 복원한 뒤 프로젝트를 생성한다. 캐시 키의 앞부분을 바꾼다.
   - 워크플로 5개와 `Fastfile`: `-workspace`로 바꾼다. `release.yml`에는 `packages`를 더한다.
   - 확인(A10): develop PR CI가 통과한다.
-- [ ] 1-5. 로컬 훅에 생성 명령을 더하고 `.mobilebuildmcp`를 workspace로 바꾼다.
+- [x] 1-5. 로컬 훅에 생성 명령을 더하고 `.mobilebuildmcp`를 workspace로 바꾼다.
   - 확인(A6): 새 worktree가 바로 빌드된다.
-- [ ] 1-6. `CLAUDE.md`의 명령, `tca-rules.md` 8-1, `image-pipeline-fixtures.md`의 측정 명령을 고친다. SwiftLint와 SwiftFormat에서 `Derived`를 뺀다.
+- [x] 1-6. `CLAUDE.md`의 명령, `tca-rules.md` 8-1, `image-pipeline-fixtures.md`의 측정 명령을 고친다. SwiftLint와 SwiftFormat에서 `Derived`를 뺀다.
 - [ ] 1-7. 머지한 뒤 배포 미리 보기를 돌린다. 실패하면 고칠 때까지 2번을 시작하지 않는다.
 
 ### 2번. 외부 SDK, 모델, 문구 (`refactor/vendor-sdk`)

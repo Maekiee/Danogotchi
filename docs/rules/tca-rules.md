@@ -363,7 +363,7 @@ await store.finish()
 
 ### 8-1. `ComposableArchitecture2Deprecations` trait를 항상 켠다 [필수]
 
-`ComposableArchitecture2DeprecationOverloads`는 컴파일 시간을 늘릴 수 있으므로 이전 작업 중에만 켠다. 이 프로젝트에는 `Package.swift`가 없으므로 Xcode 프로젝트 설정에서 켠다(Xcode 26.4 이상). `Package.swift`를 쓰게 되면 아래처럼 적는다.
+`ComposableArchitecture2DeprecationOverloads`는 컴파일 시간을 늘릴 수 있으므로 이전 작업 중에만 켠다. `Project.swift`의 `packages`에서 켠다.
 
 ```swift
 .package(
@@ -443,7 +443,7 @@ await store.finish()
 | 5-1, 5-2 | `@Shared` 사용법을 "`@Shared`를 쓰지 않는다" 하나로 바꿨다. | 앱에서 쓰는 곳이 없고, 저장에 쓰면 Repository를 거치지 않는다. |
 | 6-2, 8-2 | `scope(state:action:)`을 `scope(_:action:)`로 바꿨다. | 8-1의 trait를 켜면 원문의 Good 예시도 경고가 난다. |
 | 7-1 | 통합·내비게이션 테스트도 exhaustive를 기본으로 바꿨다. | 지금 Flow 테스트가 모두 exhaustive이고, 공식 문서도 끄는 것을 필수로 하지 않는다. |
-| 8-1 | 켜는 위치를 Xcode 프로젝트 설정으로 적었다. | 프로젝트에 `Package.swift`가 없다. |
+| 8-1 | 켜는 위치를 `Project.swift`로 적었다. | 프로젝트에 `Package.swift`가 없고 패키지를 Tuist로 연결한다. |
 | 논의가 필요한 항목 | `liveValue` 위치, `@Shared` 키, Default Actor Isolation을 뺐다. | 각각 P8, 5-1, 8-4에서 정했다. |
 
 원문에 없던 규칙(1-6부터 1-11까지, 2-4부터 2-6까지, 4-4, 4-5, 6-3부터 6-5까지, 7-3, 7-4, 8-3, 8-4)과 9절은 기존 코드의 방식과 이전 초안(`docs/tca-style.md`, 지금은 삭제)을 바탕으로 정했다.
