@@ -49,7 +49,7 @@ xcodebuild -workspace Danogotchi.xcworkspace -scheme Danogotchi-dev -destination
 - 새 파일에는 최상위 타입을 하나만 둔다. 프로토콜과 기본 구현, 뷰 컨트롤러와 Delegate, `private` 타입은 함께 둘 수 있다. Mock과 Fake는 `Danogotchi/Testing/`에 둔다.
 - 주석은 타입과 함수 선언 바로 위에만 개조식 한 줄로 쓴다. 속성, 조건문, `body` 안의 뷰 위에는 쓰지 않는다(SwiftLint `comment_placement`). `swiftlint:`, `MARK:`, `shortcut:` 줄은 예외다.
 - 동시성 에러는 격리(`@MainActor`·`actor`)·`Sendable`·`@concurrent`로 고친다. `@unchecked Sendable` 같은 탈출구를 쓰거나 언어 모드를 낮추지 않는다. SDK 타입을 상속할 때처럼 피할 수 없으면 `swiftlint:disable:next`에 이유를 적는다.
-- 화면 문구를 추가하면 `Localizable.xcstrings`에 일본어 번역도 넣는다.
+- 화면 문구를 추가하면 `Localizable.xcstrings`에 문구와 일본어 번역을 직접 넣고 `extractionState`는 `manual`로 둔다. 빠진 문구는 Debug로 빌드한 뒤 `scripts/missing-strings.sh <DerivedData 폴더>`로 찾는다.
 - Domain·Data·`App/DI`·Mock을 쓰거나 고칠 때는 `docs/rules/architecture-rules.md`를 따른다.
 - SwiftUI 뷰를 쓰거나 고칠 때는 `docs/rules/swiftui-style.md`를 따른다.
 - Reducer·Client와 그 테스트를 쓰거나 고칠 때는 `docs/rules/tca-rules.md`를 따른다.
