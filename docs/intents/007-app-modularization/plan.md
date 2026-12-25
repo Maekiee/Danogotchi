@@ -81,7 +81,7 @@ Status: approved
 
 ### 2번. 외부 SDK, 모델, 문구 (`refactor/vendor-sdk`)
 
-- [ ] 2-1. `Util`에 프로토콜 2개를 만들고, Firebase와 Amplitude를 부르던 코드를 `Vendor`로 옮긴다.
+- [x] 2-1. `Util`에 프로토콜 2개를 만들고, Firebase와 Amplitude를 부르던 코드를 `Vendor`로 옮긴다.
 
   ```swift
   protocol CrashReportSending: Sendable {

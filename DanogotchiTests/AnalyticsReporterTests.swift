@@ -25,9 +25,7 @@ final class AnalyticsReporterTests {
     }
 
     @Test func emptyAPIKeyLeavesReporterUnconfigured() {
-        AnalyticsReporter.configure(apiKey: "", userID: "installation-id")
-
-        #expect(!AnalyticsReporter.isConfigured)
+        #expect(AmplitudeSender(apiKey: "", userID: "installation-id") == nil)
         AnalyticsReporter.track(name: "quiz_completed", properties: [:])
         AnalyticsReporter.screenViewed("QuizViewController")
     }
