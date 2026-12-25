@@ -313,7 +313,7 @@ architecture-rules의 보류 항목은 이렇게 정한다.
   | CI `test` job(develop PR) | 27분 26초([기록](../../records/ci-speed.md), 3번 중앙값). 기준 실행을 5번 다시 돌린 값으로 바꾼다 |
   | 모듈 수 | 1 |
   | `public` 선언 수 | 0 |
-  | Release 앱 크기 | 93,096KB |
+  | Release 앱 크기 | 89,016KB |
   | 레이어 의존 방향을 검사하는 린트 규칙(P1) | 7개 |
   | 테스트 수: Unit, Integration, UI | 442개, 92개, 43개 |
 

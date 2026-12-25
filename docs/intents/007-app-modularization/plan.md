@@ -52,12 +52,12 @@ Status: approved
 
 ### 0번. 배포 확인 (`chore/ci-release-signing` → `main`)
 
-- [ ] 0-1. intent·spec·plan을 `docs/app-modularization` 브랜치(`develop/v2.7.0`에서 만듦)에 커밋한다. PR은 0-4에서 올린다.
-- [ ] 0-2. `Fastfile`의 서명과 빌드(`match`, `build_app`)를 `build_signed`로 떼어, `release`와 새 lane `verify_release`가 함께 쓴다.
+- [x] 0-1. intent·spec·plan을 `docs/app-modularization` 브랜치(`develop/v2.7.0`에서 만듦)에 커밋한다. PR은 0-4에서 올린다.
+- [x] 0-2. `Fastfile`의 서명과 빌드(`match`, `build_app`)를 `build_signed`로 떼어, `release`와 새 lane `verify_release`가 함께 쓴다.
   - `verify_release`는 버전 0.0.1을 넘겨 `.ipa`를 만든다. 그 안의 버전이 같은지, dSYM을 올리는 도구가 있는지 확인한다. 업로드하지 않는다.
-- [ ] 0-3. `ci-main-pr.yml`의 `release-build`가 `verify_release`를 돌리게 한다. 서명용 비밀값은 `MATCH_*` 2개만 넘긴다.
+- [x] 0-3. `ci-main-pr.yml`의 `release-build`가 `verify_release`를 돌리게 한다. 서명용 비밀값은 `MATCH_*` 2개만 넘긴다.
   - 확인(A11): 이 PR의 `release-build`가 통과한다. 버전이 다른 가짜 `.ipa`로는 실패하는지 로컬에서 본다.
-- [ ] 0-4. 머지된 `main`을 `docs/app-modularization`에 합치고 develop으로 PR을 올린다.
+- [x] 0-4. 머지된 `main`을 `docs/app-modularization`에 합치고 develop으로 PR을 올린다.
   - 앱 코드가 그대로라서, 이 PR의 CI 실행을 시간 비교의 기준으로 쓴다. 실행 번호를 적어 둔다.
 
 ### 1번. Tuist로 바꾸기 (`refactor/tuist-project`)
@@ -219,4 +219,8 @@ Status: approved
 
 ## 계획 변경 기록 (Deviations)
 
-- 해당 없음
+- 2026-12-26, 작업 순서: 앞 PR의 리뷰와 머지를 기다리는 동안 다음 PR을 그 브랜치 위에서 미리 작업한다. PR은 앞 PR이 머지된 뒤에 올린다. 배포 미리 보기(1-7, 5-6)가 실패하면 다음 PR을 올리지 않고 먼저 고친다.
+- 2026-12-26, 0-2: `build_signed`가 하는 일 두 가지를 더했다.
+  - 인증서를 받은 뒤, 빌드에 필요 없는 비밀값 3개를 환경 변수에서 지운다. 빌드 중에 도는 패키지와 스크립트가 읽지 못하게 한다.
+  - 넘긴 버전과 빌드 번호가 `.ipa`에 들어갔는지 확인한다. 그래서 실제 배포도 업로드하기 전에 확인한다.
+- 2026-12-26, spec의 "지금" 앱 크기: 시험판에서 잰 93,096KB를 89,016KB로 바로잡았다. 기록 문서에 적은 방법으로 다시 잰 값이다.
