@@ -14,7 +14,8 @@ final class AppDIContainer {
         reportError: @escaping @Sendable (Error) -> Void = { CrashReporter.record(CrashReportPolicy.unwrapped($0)) }
     ) {
         let coreDataStack = CoreDataStack(
-            modelName: "Model",
+            name: "Model",
+            model: StoreModel.model,
             willLoadStore: { url, model in
                 try DatabasePreparationError.tagging(.preflight) {
                     try StudyStatsMigration.preflight(storeURL: url, destinationModel: model)

@@ -147,7 +147,7 @@ custom_rules:
     severity: error
   data_types_outside_data:
     included: '/Danogotchi/(Feature|DesignSystem|Domain|Core|Util|Testing)/'
-    regex: '\b(Default\w+Repository|\w+DTO|\w+ApiRouter|APIConfig|[A-Z]\w*Entity|DefaultDatabasePreparer|DatabaseSeeder|StudyStatsMigration|DatabasePreparationError|DefaultAnalyticsTracker|DefaultSpeechSynthesizer|DefaultLocalNotificationScheduler|DefaultLocationProvider|ThemeImageRenderer)\b'
+    regex: '\b(Default\w+Repository|\w+DTO|\w+ApiRouter|APIConfig|[A-Z]\w*Entity|DefaultDatabasePreparer|DatabaseSeeder|StoreModel|StudyStatsMigration|DatabasePreparationError|DefaultAnalyticsTracker|DefaultSpeechSynthesizer|DefaultLocalNotificationScheduler|DefaultLocationProvider|ThemeImageRenderer)\b'
     match_kinds: [identifier, typeidentifier]
     message: "Data 구현 타입은 Data·App에서만 — 프로토콜로 주입한다. *Entity는 Core Data 타입에만 쓰는 이름이다"
     severity: error

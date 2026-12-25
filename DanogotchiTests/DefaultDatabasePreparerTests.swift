@@ -21,7 +21,9 @@ final class DefaultDatabasePreparerTests {
 
     /// 준비 실패는 저장 실패로 감싸고, 담긴 원래 에러에 단계가 남는다
     private func preparationError(failingWith error: Error) throws -> DatabasePreparationError {
-        let stack = CoreDataStack(modelName: "Model", willLoadStore: { _, _ in throw error }, didLoadStore: { _ in })
+        let stack = CoreDataStack(
+            name: "Model", model: StoreModel.model, willLoadStore: { _, _ in throw error }, didLoadStore: { _ in }
+        )
         let failure = try #require(throws: DomainError.self) {
             try DefaultDatabasePreparer(stack: stack).prepareIfNeeded()
         }

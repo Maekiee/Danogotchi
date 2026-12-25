@@ -11,11 +11,12 @@ final class CoreDataStack {
     var viewContext: NSManagedObjectContext { container.viewContext }
 
     init(
-        modelName: String,
+        name: String,
+        model: NSManagedObjectModel,
         willLoadStore: @escaping (URL, NSManagedObjectModel) throws -> Void,
         didLoadStore: @escaping (NSManagedObjectContext) throws -> Void
     ) {
-        container = NSPersistentContainer(name: modelName)
+        container = NSPersistentContainer(name: name, managedObjectModel: model)
         self.willLoadStore = willLoadStore
         self.didLoadStore = didLoadStore
         container.viewContext.automaticallyMergesChangesFromParent = true
