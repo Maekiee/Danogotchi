@@ -101,7 +101,7 @@ Status: approved
   - `CrashReporter`와 `AnalyticsReporter`에 `connect(_:)`를 더한다. 기록하는 API는 그대로다.
   - `AppDelegate`가 `FirebaseApp.configure()` 바로 뒤에 Crashlytics를 연결한다. Amplitude는 지금처럼 테스트 실행이 아닐 때만 연결한다.
   - 빈 API 키를 막는 코드는 `AmplitudeSender.init?`로 옮긴다. 빈 키 테스트는 이 `init`이 `nil`인지 확인하게 고친다.
-- [ ] 2-2. `DefaultRemoteVocabBookRepository`, `TopicDTO`, `TopicVocabsDTO`를 `Vendor`로 옮긴다.
+- [x] 2-2. `DefaultRemoteVocabBookRepository`, `TopicDTO`, `TopicVocabsDTO`를 `Vendor`로 옮긴다.
 - [ ] 2-3. `CoreDataStack`이 모델을 인자로 받게 하고, 모델은 `StoreModel`이 읽는다. 저장 이름 `"Model"`은 바꾸지 않는다.
 - [ ] 2-4. 문구 219개를 `manual`로 바꾸고 `missing-strings.sh`를 넣는다.
 - [ ] 2-5. 확인한다.

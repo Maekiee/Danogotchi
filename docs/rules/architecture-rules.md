@@ -24,7 +24,7 @@
 - **P1. 의존성은 `Presentation(Reducer/View) → Domain ← Data` 한 방향으로만 향한다**
   - SwiftLint로 검사한다. 린트가 잡지 못하는 방향은 `CLAUDE.md`에 적고 코드 리뷰에서 검사한다.
 - **P2. Repository와 UseCase의 계약(protocol)은 Domain이 소유한다**
-  - Repository 구현은 Data에 둔다.
+  - Repository 구현은 Data에 둔다. Firebase를 쓰는 구현(Firestore 단어장)만 Vendor에 둔다.
 - **P3. Domain은 순수 Swift로 유지한다**
   - SwiftUI, Combine, SwiftData/CoreData, TCA, Dependencies를 import하지 않는다.
   - Entity는 `Sendable` 값 타입으로 만든다.
@@ -32,10 +32,11 @@
 ### 책임 분리
 
 - **P4. 도메인 규칙은 Entity/UseCase에, Reducer에는 상태 전이와 Effect 흐름만 둔다**
-- **P5. DTO → Domain 변환은 Data 안에서 한다**
+- **P5. DTO → Domain 변환은 DTO가 있는 레이어 안에서 한다**
   - Repository 구현은 Domain 타입만 돌려준다.
   - 변환 코드는 DTO·Mapper 파일의 `toDomain`에 둔다.
-  - DTO는 Data 밖에서 쓰지 않는다. 타깃이 하나라 `internal`로는 숨겨지지 않으므로 SwiftLint로 검사한다.
+  - Firestore의 DTO는 그 구현과 함께 Vendor에 둔다.
+  - DTO는 Data와 Vendor 밖에서 쓰지 않는다. 타깃이 하나라 `internal`로는 숨겨지지 않으므로 SwiftLint로 검사한다.
 
 ### TCA 의존성
 

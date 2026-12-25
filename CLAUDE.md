@@ -76,7 +76,7 @@ xcodebuild -workspace Danogotchi.xcworkspace -scheme Danogotchi-dev -destination
 
 ## 주의할 점
 
-- 레이어가 쓸 수 있는 대상: `App`은 전부, `Feature`는 `Domain`·`DesignSystem`·`Util`, `DesignSystem`은 `Domain`·`Util`, `Data`는 `Domain`·`Core`·`Util`, `Core`는 `Util`, `Domain`과 `Util`은 없음. `Testing`은 `Domain`만 쓰고, `App`·테스트·`#Preview`에서만 쓴다.
+- 레이어가 쓸 수 있는 대상: `App`은 전부, `Feature`는 `Domain`·`DesignSystem`·`Util`, `DesignSystem`은 `Domain`·`Util`, `Data`는 `Domain`·`Core`·`Util`, `Vendor`(Firebase·Amplitude를 쓰는 구현)는 `Domain`·`Util`, `Core`는 `Util`, `Domain`과 `Util`은 없음. `Testing`은 `Domain`만 쓰고, `App`·테스트·`#Preview`에서만 쓴다.
 - SwiftLint가 잡지 못하는 의존 방향도 지킨다: `Core`와 `Util`은 `Domain`을, `DesignSystem`은 `Feature`를 쓰지 않는다.
 - SwiftLint의 의존 방향 규칙은 타입 이름 목록으로 검사한다. `App`, `Data`, `Core`, `Util`에 타입을 추가하면 `.swiftlint.yml`의 목록에도 넣는다.
 - 프로젝트 설정은 `Project.swift`와 `Tuist/`에서 고친다. 생성된 `Danogotchi.xcodeproj`는 고치지 않는다. 타깃 폴더와 자동 동기화되므로 파일을 추가할 때는 아무것도 고치지 않는다.
