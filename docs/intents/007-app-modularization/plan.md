@@ -15,6 +15,7 @@ Status: approved
   - `Danogotchi/Vendor/`의 `CrashlyticsSender.swift`, `AmplitudeSender.swift` (2)
   - `Danogotchi/Data/Local/StoreModel.swift` (2)
   - 테스트 `VendorConnectionTests.swift` (2), `AppColorTests.swift` (5)
+  - `DanogotchiPreviews/PreviewHostApp.swift` (6)
   - `docs/records/app-modularization.md` (1)
 - **옮기는 파일**
   - `Package.resolved` → `.package.resolved` (1)
@@ -170,7 +171,7 @@ Status: approved
 - [ ] 6-5. 시간을 재서 기록 문서의 "1차 뒤"에 적는다.
   - 로컬: `measure-build.py`
   - CI: 0-4의 기준 실행과 이 PR의 실행을 같은 날 번갈아 5번씩 다시 돌린 중앙값
-- [ ] 6-6. 확인한다.
+- [x] 6-6. 확인한다.
   - A7: `Domain`에서 `Util`을, `Feature`에서 `Data`를 import하면 빌드가 실패한다.
   - Preview 32개(사용자)
 
@@ -246,3 +247,7 @@ Status: approved
 - 2026-12-26, 5-5: Preview는 사람이 여는 대신 Xcode의 MCP 도구 `RenderPreview`로 그려서 확인했다. 14개 모두 오류 없이 그려졌다. 6번과 7번도 같은 방법으로 확인한다.
 - 2026-12-26, 6-2: 다른 모듈에 공개하는 TCA의 `@Reducer` 타입과 `Action`, `Delegate`에는 `Sendable`을 적지 않는다. spec은 공개하는 struct와 enum에 모두 적으라고 했지만, TCA가 요구하지 않고, 하나에 적으면 안에 담긴 하위 화면의 `Action`에도 모두 적어야 하기 때문이다.
 - 2026-12-26, 6-5: 측정 스크립트가 고치는 줄이 컴파일 결과를 바꾸지 않아 링크 시간이 빠져 있었다. 결과가 바뀌는 줄로 고치고 나누기 전부터 다시 쟀다. 목표는 spec의 숫자(`Domain` 9.6초, `Data` 9.4초, `Feature` 13.2초, 클린 빌드 18.7초)를 그대로 쓴다. 앱 크기도 커버리지 계측이 들어가는 `build` 대신 배포와 같은 `archive`로 다시 쟀다.
+- 2026-12-26, 6-6: Preview용 앱 `DanogotchiPreviews`와 `Previews` 스킴을 더했다.
+  - `Feature`를 모듈로 떼자 `Danogotchi-dev` 스킴에서 화면 Preview 32개가 모두 죽었다. Xcode는 static 모듈의 Preview를 띄울 때 TCA를 따로 한 벌 더 올린다. 앱에도 TCA가 있어서, 그 안의 `UIKitNavigation`이 같은 메서드를 두 번 바꿔치기하고 끝없이 되풀이된다.
+  - 이 앱은 글꼴, 이미지, 문구만 담고 `Feature`를 링크하지 않는다. 그래서 TCA가 한 벌만 올라오고, Preview가 나누기 전과 같게 나온다. 배포하는 앱과 CI 빌드에는 들어가지 않는다.
+  - spec에 적은 대응인 "Debug만 dynamic"은 시험했더니 링크가 실패해서 쓰지 않았다. TCA가 간접으로 넘겨주던 라이브러리 5개를 모듈에 직접 적어야 한다.

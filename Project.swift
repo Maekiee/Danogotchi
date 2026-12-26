@@ -191,6 +191,20 @@ let project = Project(
             ],
             settings: BuildSettings.app
         ),
+        .target(
+            name: "DanogotchiPreviews",
+            destinations: [.iPhone],
+            product: .app,
+            bundleId: "com.maekie.Danogotchi.Previews",
+            deploymentTargets: deploymentTargets,
+            infoPlist: .extendingDefault(with: [
+                "UIAppFonts": ["PretendardJP-Regular.otf", "PretendardJP-Medium.otf", "PretendardJP-SemiBold.otf", "PretendardJP-Bold.otf"]
+            ]),
+            resources: ["Danogotchi/App/Fonts/**", "Danogotchi/App/Assets.xcassets", "Danogotchi/App/Localizable.xcstrings"],
+            buildableFolders: ["DanogotchiPreviews"],
+            dependencies: [.target(name: "Feature", status: .none)],
+            settings: BuildSettings.module
+        ),
         moduleTests("Domain", folders: ["Domain", "Support/Base", "Support/Domain"], [
             .target(name: "Domain"),
             .target(name: "DomainTesting"),
@@ -243,6 +257,11 @@ let project = Project(
     schemes: [
         appScheme("Danogotchi", run: .release),
         appScheme("Danogotchi-dev", run: .debug),
+        .scheme(
+            name: "Previews",
+            buildAction: .buildAction(targets: ["DanogotchiPreviews"]),
+            runAction: .runAction(configuration: .debug, executable: "DanogotchiPreviews")
+        ),
         moduleScheme("Domain"),
         moduleScheme("Data", skippedTests: ["ImagePipelineMeasurementTests"]),
         moduleScheme("Feature")
