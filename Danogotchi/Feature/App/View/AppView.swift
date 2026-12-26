@@ -3,14 +3,14 @@ import DesignSystem
 import SwiftUI
 import Util
 
-struct AppView: View {
+public struct AppView: View {
     @Bindable private var store: StoreOf<AppFeature>
 
-    init() {
+    public init() {
         store = Store(initialState: AppFeature.State()) { AppFeature() }
     }
 
-    var body: some View {
+    public var body: some View {
         ZStack {
             AppColor.background.ignoresSafeArea()
             switch store.scope(\.phase, action: \.phase).case {

@@ -4,7 +4,7 @@ import Foundation
 
 /// viewContext 저장소를 쓰므로 모두 메인에서 실행
 @DependencyClient
-struct VocabBookDetailClient {
+public struct VocabBookDetailClient: Sendable {
     var fetchWords: @MainActor @Sendable (_ key: VocabBookKey, _ loaded: [Vocab]) async throws -> [LearningVocab]
     var isActive: @MainActor @Sendable (_ key: VocabBookKey) throws -> Bool?
     var setActive: @MainActor @Sendable (_ key: VocabBookKey, _ isActive: Bool, _ loaded: [Vocab]) async throws -> Void
@@ -14,11 +14,11 @@ struct VocabBookDetailClient {
 }
 
 extension VocabBookDetailClient: TestDependencyKey {
-    static let testValue = Self()
+    public static let testValue = Self()
 }
 
 extension VocabBookDetailClient {
-    static func live(
+    public static func live(
         fetchBookVocabsUseCase: FetchBookVocabsUseCase,
         toggleSaveVocabUseCase: ToggleSaveVocabUseCase,
         deleteVocabUseCase: DeleteVocabUseCase,
@@ -38,7 +38,7 @@ extension VocabBookDetailClient {
 }
 
 extension DependencyValues {
-    var vocabBookDetailClient: VocabBookDetailClient {
+    public var vocabBookDetailClient: VocabBookDetailClient {
         get { self[VocabBookDetailClient.self] }
         set { self[VocabBookDetailClient.self] = newValue }
     }

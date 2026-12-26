@@ -164,7 +164,7 @@ Status: approved
 ### 6번. `Feature`, 1차 끝 (`refactor/module-feature`)
 
 - [x] 6-1. `AppView`가 `init()`에서 Store를 만들고, `AppDelegate`는 `AppView` 하나를 갖게 한다.
-- [ ] 6-2. `Feature`를 모듈로 뗀다. 공개하는 것은 `AppView`, `StudyStatsFlowFeature`, `StudyStatsFlowView`, Client 13개와 이들이 드러내는 타입이다.
+- [x] 6-2. `Feature`를 모듈로 뗀다. 공개하는 것은 `AppView`, `StudyStatsFlowFeature`, `StudyStatsFlowView`, Client 13개와 이들이 드러내는 타입이다.
 - [ ] 6-3. `FeatureTests` 타깃과 `Feature` 스킴을 만들고 테스트 플랜 3개에 넣는다.
 - [ ] 6-4. 의존 방향 린트 4개를 지우고 2개를 줄인다.
 - [ ] 6-5. 시간을 재서 기록 문서의 "1차 뒤"에 적는다.

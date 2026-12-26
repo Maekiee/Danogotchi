@@ -93,6 +93,13 @@ let project = Project(
             .target(name: "Domain"),
             .target(name: "Util")
         ]),
+        module("Feature", [
+            .target(name: "DesignSystem"),
+            .target(name: "Domain"),
+            .target(name: "DomainTesting"),
+            .target(name: "Util"),
+            .package(product: "ComposableArchitecture")
+        ]),
         module("Vendor", [
             .target(name: "Domain"),
             .target(name: "Util"),
@@ -119,8 +126,7 @@ let project = Project(
                         "Secret/Firebase/Release/GoogleService-Info.plist",
                         "Secret/Secrets.xcconfig"
                     ])
-                ])),
-                "Danogotchi/Feature"
+                ]))
             ],
             scripts: [
                 .post(
@@ -173,6 +179,7 @@ let project = Project(
                 .target(name: "DesignSystem"),
                 .target(name: "Domain"),
                 .target(name: "DomainTesting"),
+                .target(name: "Feature"),
                 .target(name: "Util"),
                 .target(name: "Vendor"),
                 .package(product: "ComposableArchitecture"),

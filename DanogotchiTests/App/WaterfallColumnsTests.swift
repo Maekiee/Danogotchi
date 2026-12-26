@@ -1,5 +1,5 @@
-@testable import Danogotchi
 @testable import Domain
+@testable import Feature
 import SwiftUI
 import Testing
 

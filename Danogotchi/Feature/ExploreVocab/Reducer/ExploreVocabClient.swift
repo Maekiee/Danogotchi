@@ -4,7 +4,7 @@ import Foundation
 
 /// viewContext 저장소와 발음 합성기를 쓰므로 모두 메인에서 실행
 @DependencyClient
-struct ExploreVocabClient {
+public struct ExploreVocabClient: Sendable {
     var fetchActive: @MainActor @Sendable () async throws -> [LearningVocab]
     var activeBookChanges: @MainActor @Sendable () -> AsyncStream<Void> = { .finished }
     var startQuiz: @MainActor @Sendable () async throws -> StartQuizResult
@@ -16,11 +16,11 @@ struct ExploreVocabClient {
 }
 
 extension ExploreVocabClient: TestDependencyKey {
-    static let testValue = Self()
+    public static let testValue = Self()
 }
 
 extension ExploreVocabClient {
-    static func live(
+    public static func live(
         fetchActiveVocabsUseCase: FetchActiveVocabsUseCase,
         observeActiveBookUseCase: ObserveActiveBookUseCase,
         startQuizUseCase: StartQuizUseCase,
@@ -44,7 +44,7 @@ extension ExploreVocabClient {
 }
 
 extension DependencyValues {
-    var exploreVocabClient: ExploreVocabClient {
+    public var exploreVocabClient: ExploreVocabClient {
         get { self[ExploreVocabClient.self] }
         set { self[ExploreVocabClient.self] = newValue }
     }

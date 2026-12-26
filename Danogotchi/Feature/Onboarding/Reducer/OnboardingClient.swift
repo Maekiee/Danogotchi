@@ -4,7 +4,7 @@ import Foundation
 
 /// viewContext 저장소를 쓰므로 메인에서 실행
 @DependencyClient
-struct OnboardingClient {
+public struct OnboardingClient: Sendable {
     var selectInterest: @MainActor @Sendable (_ topic: BookTopic) async throws -> Void
     var createPet: @MainActor @Sendable (_ type: PetType, _ name: String) throws -> Void
     var fetchProgress: @MainActor @Sendable () throws -> OnboardingProgress
@@ -12,11 +12,11 @@ struct OnboardingClient {
 }
 
 extension OnboardingClient: TestDependencyKey {
-    static let testValue = Self()
+    public static let testValue = Self()
 }
 
 extension OnboardingClient {
-    static func live(
+    public static func live(
         selectInterestUseCase: SelectInterestUseCase,
         createPetUseCase: CreatePetUseCase,
         fetchOnboardingProgressUseCase: FetchOnboardingProgressUseCase,
@@ -32,7 +32,7 @@ extension OnboardingClient {
 }
 
 extension DependencyValues {
-    var onboardingClient: OnboardingClient {
+    public var onboardingClient: OnboardingClient {
         get { self[OnboardingClient.self] }
         set { self[OnboardingClient.self] = newValue }
     }

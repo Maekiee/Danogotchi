@@ -6,22 +6,22 @@ import Util
 
 /// 펫 조회·조작은 viewContext로 정산·저장하므로 메인에서 실행
 @DependencyClient
-struct PetClient {
+public struct PetClient: Sendable {
     var fetchInfo: @MainActor @Sendable () throws -> PetStatus?
     var care: @MainActor @Sendable (_ stat: PetCareStat) throws -> PetActionResult?
     var levelUp: @MainActor @Sendable () throws -> PetActionResult?
     var adjustLevel: @MainActor @Sendable (_ delta: Int) throws -> PetActionResult?
     var revive: @MainActor @Sendable () throws -> PetActionResult?
-    var fetchWeather: @Sendable () async throws -> WeatherType
+    public var fetchWeather: @Sendable () async throws -> WeatherType
     var reportError: @Sendable (Error) -> Void
 }
 
 extension PetClient: TestDependencyKey {
-    static let testValue = Self()
+    public static let testValue = Self()
 }
 
 extension PetClient {
-    static func live(
+    public static func live(
         fetchPetStateUseCase: FetchPetStateUseCase,
         carePetUseCase: CarePetUseCase,
         levelUpPetUseCase: LevelUpPetUseCase,
@@ -54,7 +54,7 @@ extension PetClient {
 }
 
 extension DependencyValues {
-    var petClient: PetClient {
+    public var petClient: PetClient {
         get { self[PetClient.self] }
         set { self[PetClient.self] = newValue }
     }

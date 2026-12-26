@@ -3,6 +3,7 @@
     import CoreData
     import Domain
     import DomainTesting
+    import Feature
     import Foundation
     import ImageIO
     import UniformTypeIdentifiers

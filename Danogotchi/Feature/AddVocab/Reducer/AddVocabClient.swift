@@ -4,7 +4,7 @@ import Foundation
 
 /// viewContext 저장소를 쓰므로 메인에서 실행
 @DependencyClient
-struct AddVocabClient {
+public struct AddVocabClient: Sendable {
     var add: @MainActor @Sendable (_ word: String, _ meaning: String, _ partOfSpeech: PartOfSpeech) throws -> Void
     var update: @MainActor @Sendable (
         _ id: UUID, _ word: String, _ meaning: String, _ partOfSpeech: PartOfSpeech
@@ -13,11 +13,11 @@ struct AddVocabClient {
 }
 
 extension AddVocabClient: TestDependencyKey {
-    static let testValue = Self()
+    public static let testValue = Self()
 }
 
 extension AddVocabClient {
-    static func live(
+    public static func live(
         addVocabUseCase: AddVocabUseCase,
         updateVocabUseCase: UpdateVocabUseCase,
         reportError: @escaping @Sendable (Error) -> Void
@@ -31,7 +31,7 @@ extension AddVocabClient {
 }
 
 extension DependencyValues {
-    var addVocabClient: AddVocabClient {
+    public var addVocabClient: AddVocabClient {
         get { self[AddVocabClient.self] }
         set { self[AddVocabClient.self] = newValue }
     }

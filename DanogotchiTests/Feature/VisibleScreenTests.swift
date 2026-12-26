@@ -1,5 +1,5 @@
 import ComposableArchitecture
-@testable import Danogotchi
+@testable import Feature
 import Testing
 
 /// 화면 breadcrumb가 가장 위에 보이는 화면의 이름을 고르는지 본다

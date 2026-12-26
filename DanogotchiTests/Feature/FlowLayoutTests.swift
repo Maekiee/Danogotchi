@@ -1,5 +1,5 @@
 import CoreGraphics
-@testable import Danogotchi
+@testable import Feature
 import Testing
 
 struct FlowLayoutTests {

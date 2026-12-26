@@ -415,7 +415,7 @@ custom_rules:
     severity: error
   tca_delegate_conformance:
     included: '/Danogotchi/Feature/\w+/Reducer/'
-    regex: '(?<!@CasePathable\s{1,60})\benum\s+Delegate\b|\benum\s+Delegate\s*(:(?![^{]*\bEquatable\b)[^{]*)?\{'
+    regex: '(?<!@CasePathable\s{1,60}(public\s{1,5})?)\benum\s+Delegate\b|\benum\s+Delegate\s*(:(?![^{]*\bEquatable\b)[^{]*)?\{'
     message: "Delegate는 @CasePathable enum Delegate: Equatable로 선언한다"
     severity: error
   tca_private_cancel_id:
