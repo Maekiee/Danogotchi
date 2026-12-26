@@ -11,6 +11,7 @@
 - **로컬:** Apple M5 Pro, Xcode 27.3, Debug, iPhone 17 시뮬레이터(iOS 27.2). 시뮬레이터를 켜 두고, 재는 동안 다른 빌드를 돌리지 않는다.
 - **시간:** `scripts/measure-build.py <DerivedData 폴더>`. 경우마다 3번 재서 중앙값을 쓴다.
 - **CI:** GitHub Actions의 `test` job 전체 시간. 나누기 전 실행과 나눈 뒤 실행을 같은 날 번갈아 5번씩 다시 돌려 중앙값을 쓴다.
+  - 나누기 전 실행은 run 51901823866(#90)이다. 앱 코드가 `a77f3f5`와 같다.
 
 ## 시간 (로컬)
 
