@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 /// 사진 위에 올리는 지름 48의 둥근 아이콘 버튼, title은 음성 안내용 이름

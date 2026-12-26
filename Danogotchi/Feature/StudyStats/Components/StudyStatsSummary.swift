@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 /// 제목과 큰 숫자 한 쌍

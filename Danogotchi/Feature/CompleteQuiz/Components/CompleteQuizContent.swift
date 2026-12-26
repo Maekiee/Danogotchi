@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import DesignSystem
 import SwiftUI
 
 /// 학습 완료 제목·결과 카드·다음 행동 버튼

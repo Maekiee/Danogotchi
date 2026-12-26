@@ -4,12 +4,18 @@ import SwiftUI
 import Util
 
 /// 펫 스프라이트. `stillFrameIndex`를 주면 그 칸만 세우고 재생하지 않는다
-struct PetSpriteView: View {
+public struct PetSpriteView: View {
     let sheetName: String
     let clip: PetSpriteClip
-    var stillFrameIndex: Int?
+    let stillFrameIndex: Int?
 
-    var body: some View {
+    public init(sheetName: String, clip: PetSpriteClip, stillFrameIndex: Int? = nil) {
+        self.sheetName = sheetName
+        self.clip = clip
+        self.stillFrameIndex = stillFrameIndex
+    }
+
+    public var body: some View {
         if let manifest = SpriteSheetManifest.pet,
            let info = manifest.clip(named: clip.rawValue),
            let sheet = SpriteSheetLoader.sheet(named: sheetName) {

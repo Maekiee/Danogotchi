@@ -88,6 +88,8 @@ public enum BuildSettings {
 
     public static let extensionSafeModule = settings(base: framework.merging(["APPLICATION_EXTENSION_API_ONLY": "YES"]))
 
+    public static let designSystem = settings(base: framework.merging(["ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS": "NO"]))
+
     public static let app = settings(
         base: [
             "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",

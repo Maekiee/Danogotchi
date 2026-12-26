@@ -1,4 +1,4 @@
-@testable import Danogotchi
+@testable import DesignSystem
 @testable import Domain
 import Testing
 

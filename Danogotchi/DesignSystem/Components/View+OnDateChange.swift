@@ -3,7 +3,7 @@ import SwiftUI
 
 extension View {
     /// 앱 복귀, 날짜 변경, 시간대 변경 때 실행한다
-    func onDateChange(_ action: @escaping () -> Void) -> some View {
+    public func onDateChange(_ action: @escaping () -> Void) -> some View {
         onSceneActive(action)
             .onReceive(
                 NotificationCenter.default.publisher(for: .NSCalendarDayChanged)

@@ -1,50 +1,50 @@
 import SwiftUI
 
 /// SwiftUI 색 토큰 (Assets 컬러셋을 읽음)
-enum AppColor {
+public enum AppColor {
     // MARK: - Palette (Assets 컬러셋과 1:1, white·black은 다크 모드에서도 바뀌지 않는 배경 위에서만)
 
-    static let coral = Color(ColorResource.coral)
-    static let sage = Color(ColorResource.sage)
-    static let sky = Color(ColorResource.sky)
-    static let lavender = Color(ColorResource.lavender)
-    static let butter = Color(ColorResource.butter)
-    static let ocean = Color(ColorResource.ocean)
-    static let grass = Color(ColorResource.grass)
+    static let coral = DesignSystemAsset.coral.swiftUIColor
+    public static let sage = DesignSystemAsset.sage.swiftUIColor
+    public static let sky = DesignSystemAsset.sky.swiftUIColor
+    public static let lavender = DesignSystemAsset.lavender.swiftUIColor
+    public static let butter = DesignSystemAsset.butter.swiftUIColor
+    static let ocean = DesignSystemAsset.ocean.swiftUIColor
+    public static let grass = DesignSystemAsset.grass.swiftUIColor
 
-    static let white = Color(ColorResource.paletteWhite)
-    static let black = Color(ColorResource.paletteBlack)
-    static let gray15 = Color(ColorResource.gray15)
-    static let gray30 = Color(ColorResource.gray30)
-    static let gray45 = Color(ColorResource.gray45)
-    static let gray60 = Color(ColorResource.gray60)
-    static let gray75 = Color(ColorResource.gray75)
-    static let gray90 = Color(ColorResource.gray90)
+    public static let white = DesignSystemAsset.paletteWhite.swiftUIColor
+    public static let black = DesignSystemAsset.paletteBlack.swiftUIColor
+    static let gray15 = DesignSystemAsset.gray15.swiftUIColor
+    public static let gray30 = DesignSystemAsset.gray30.swiftUIColor
+    public static let gray45 = DesignSystemAsset.gray45.swiftUIColor
+    public static let gray60 = DesignSystemAsset.gray60.swiftUIColor
+    static let gray75 = DesignSystemAsset.gray75.swiftUIColor
+    static let gray90 = DesignSystemAsset.gray90.swiftUIColor
 
     // MARK: - Semantic (의미 토큰, 팔레트보다 먼저 사용)
 
-    static let background = Color(ColorResource.background)
-    static let textPrimary = Color(ColorResource.text)
-    static let textSecondary = Color(ColorResource.textSecondary)
-    static let card = Color(ColorResource.card)
-    static let surface = Color(ColorResource.surface)
-    static let groupedBackground = Color(ColorResource.groupedBackground)
-    static let outline = Color(ColorResource.outline)
-    static let inverse = Color(ColorResource.inverse)
-    static let onInverse = Color(ColorResource.onInverse)
-    static let imagePlaceholder = Color(ColorResource.imagePlaceholder)
-    static let primary = ocean
-    static let error = appRed
+    public static let background = DesignSystemAsset.backgroundColor.swiftUIColor
+    public static let textPrimary = DesignSystemAsset.textColor.swiftUIColor
+    public static let textSecondary = DesignSystemAsset.textSecondary.swiftUIColor
+    public static let card = DesignSystemAsset.card.swiftUIColor
+    public static let surface = DesignSystemAsset.surface.swiftUIColor
+    public static let groupedBackground = DesignSystemAsset.groupedBackground.swiftUIColor
+    public static let outline = DesignSystemAsset.outline.swiftUIColor
+    public static let inverse = DesignSystemAsset.inverse.swiftUIColor
+    public static let onInverse = DesignSystemAsset.onInverse.swiftUIColor
+    public static let imagePlaceholder = DesignSystemAsset.imagePlaceholder.swiftUIColor
+    public static let primary = ocean
+    public static let error = appRed
 
     // MARK: - Legacy
 
-    static let appWhite = Color(ColorResource.appWhite)
-    static let appGreen = Color(ColorResource.appGreen)
-    static let appRed = Color(ColorResource.appRed)
+    public static let appWhite = DesignSystemAsset.appWhite.swiftUIColor
+    public static let appGreen = DesignSystemAsset.appGreen.swiftUIColor
+    public static let appRed = DesignSystemAsset.appRed.swiftUIColor
 
     // MARK: - Derived
 
-    static func pastel(for seed: String) -> Color {
+    public static func pastel(for seed: String) -> Color {
         Color(hue: Double(abs(seed.hashValue % 300)) / 360.0, saturation: 0.30, brightness: 0.95)
     }
 }

@@ -36,7 +36,7 @@ struct ToastModifier: ViewModifier {
 
 extension View {
     /// 표시할 문구는 Reducer state가 가진다. `onDismiss`에서 문구를 비운다
-    func toast(message: String?, onDismiss: @escaping () -> Void) -> some View {
+    public func toast(message: String?, onDismiss: @escaping () -> Void) -> some View {
         modifier(ToastModifier(message: message, onDismiss: onDismiss))
     }
 }

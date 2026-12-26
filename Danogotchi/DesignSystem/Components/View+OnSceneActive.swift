@@ -2,7 +2,7 @@ import SwiftUI
 
 extension View {
     /// 앱이 백그라운드에 갔다가 다시 활성 상태가 될 때 실행한다
-    func onSceneActive(_ action: @escaping () -> Void) -> some View {
+    public func onSceneActive(_ action: @escaping () -> Void) -> some View {
         modifier(SceneActiveModifier(action: action))
     }
 }

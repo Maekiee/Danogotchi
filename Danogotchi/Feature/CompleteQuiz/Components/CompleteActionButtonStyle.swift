@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 /// 학습 완료 화면의 버튼 모양

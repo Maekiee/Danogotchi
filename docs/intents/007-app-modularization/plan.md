@@ -150,9 +150,9 @@ Status: approved
 
 ### 5번. `DesignSystem` (`refactor/module-design-system`)
 
-- [ ] 5-1. 고치기 전에 주요 화면을 한국어와 일본어, 라이트와 다크로 찍어 둔다.
-- [ ] 5-2. 색 28개를 `DesignSystem/Colors/Colors.xcassets`로 옮긴다. `backgroundColor`는 시작 화면이 쓰므로 `App`에도 하나 둔다.
-- [ ] 5-3. 모듈로 뗀다. 하위 폴더 4개를 하나씩 적고, Xcode의 색 심볼 생성을 끈다.
+- [x] 5-1. 고치기 전에 주요 화면을 한국어와 일본어, 라이트와 다크로 찍어 둔다.
+- [x] 5-2. 색 28개를 `DesignSystem/Colors/Colors.xcassets`로 옮긴다. `backgroundColor`는 시작 화면이 쓰므로 `App`에도 하나 둔다.
+- [x] 5-3. 모듈로 뗀다. 하위 폴더 4개를 하나씩 적고, Xcode의 색 심볼 생성을 끈다.
   - `AppColor.swift`의 28줄을 `DesignSystemAsset.coral.swiftUIColor` 같은 형태로 바꾼다.
   - 스프라이트를 찾는 2곳(`SpriteSheetLoader`, `SpriteSheetManifest`)은 `Bundle.main`을 `Bundle.module`로 바꾼다.
 - [ ] 5-4. `AppColorTests`로 색 토큰 30개를 확인한다. 토큰 하나를 없는 색으로 바꾸면 실패하는지도 본다.

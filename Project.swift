@@ -89,6 +89,10 @@ let project = Project(
             .target(name: "Domain"),
             .target(name: "Util")
         ], settings: BuildSettings.extensionSafeModule),
+        module("DesignSystem", subfolders: ["Colors", "Components", "Sprites", "Tokens"], [
+            .target(name: "Domain"),
+            .target(name: "Util")
+        ], settings: BuildSettings.designSystem),
         module("Vendor", [
             .target(name: "Domain"),
             .target(name: "Util"),
@@ -116,7 +120,6 @@ let project = Project(
                         "Secret/Secrets.xcconfig"
                     ])
                 ])),
-                "Danogotchi/DesignSystem",
                 "Danogotchi/Feature"
             ],
             scripts: [
@@ -167,6 +170,7 @@ let project = Project(
             dependencies: [
                 .target(name: "Core"),
                 .target(name: "Data"),
+                .target(name: "DesignSystem"),
                 .target(name: "Domain"),
                 .target(name: "DomainTesting"),
                 .target(name: "Util"),
@@ -230,5 +234,5 @@ let project = Project(
         moduleScheme("Domain"),
         moduleScheme("Data", skippedTests: ["ImagePipelineMeasurementTests"])
     ],
-    resourceSynthesizers: []
+    resourceSynthesizers: [.assets()]
 )

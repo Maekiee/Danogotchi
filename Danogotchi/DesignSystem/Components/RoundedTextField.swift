@@ -1,13 +1,18 @@
 import SwiftUI
 
 /// 둥근 테두리 입력칸. 자동 대문자·자동 수정을 끈다
-struct RoundedTextField: View {
+public struct RoundedTextField: View {
     let placeholder: String
     @Binding var text: String
 
     @FocusState private var isFocused: Bool
 
-    var body: some View {
+    public init(placeholder: String, text: Binding<String>) {
+        self.placeholder = placeholder
+        _text = text
+    }
+
+    public var body: some View {
         TextField("", text: $text, prompt: Text(placeholder).foregroundStyle(AppColor.gray45))
             .font(AppFont.title2)
             .foregroundStyle(AppColor.textPrimary)

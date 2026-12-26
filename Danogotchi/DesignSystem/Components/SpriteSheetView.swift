@@ -2,18 +2,27 @@ import Domain
 import SwiftUI
 
 /// 시트에서 칸을 잘라 재생 순서대로 보여 준다. 칸 사이는 보간하지 않고, 동작 줄이기를 켜면 한 칸만 보인다
-struct SpriteSheetView: View {
+public struct SpriteSheetView: View {
     let key: String
     let sheet: CGImage
     let frames: [CGRect]
     let fps: Double
     let loops: Bool
-    var stretches = false
+    let stretches: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var animation: SpriteAnimation?
 
-    var body: some View {
+    public init(key: String, sheet: CGImage, frames: [CGRect], fps: Double, loops: Bool, stretches: Bool = false) {
+        self.key = key
+        self.sheet = sheet
+        self.frames = frames
+        self.fps = fps
+        self.loops = loops
+        self.stretches = stretches
+    }
+
+    public var body: some View {
         let images = frames.compactMap(crop)
         if images.count > 1, fps > 0, !reduceMotion {
             TimelineView(.animation(minimumInterval: 1 / fps)) { context in

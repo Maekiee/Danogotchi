@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 /// 연속 학습·총 학습일 칩 UI

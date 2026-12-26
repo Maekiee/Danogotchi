@@ -2,14 +2,14 @@ import Domain
 import Foundation
 
 extension PetType {
-    var title: String {
+    public var title: String {
         switch self {
         case .sprout:
             String(localized: "새싹이")
         }
     }
     
-    func sheetName(level: Int) -> String {
+    public func sheetName(level: Int) -> String {
         switch self {
         case .sprout:
             "spritesheet\(min(max(0, level), Pet.maxLevel))"

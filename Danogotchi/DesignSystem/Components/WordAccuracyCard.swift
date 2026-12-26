@@ -1,14 +1,14 @@
 import SwiftUI
 
 /// 단어와 정답률을 보여 주는 학습 카드
-struct WordAccuracyCard: View {
+public struct WordAccuracyCard: View {
     let partTitle: String
     let countText: String
     let word: String
     let meaning: String
     let percent: Int
 
-    var body: some View {
+    public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: AppSpacing.space8) {
                 PartOfSpeechChip(title: partTitle)

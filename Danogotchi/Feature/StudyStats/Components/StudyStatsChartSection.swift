@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 /// 카드 밖 왼쪽 위에 제목이 있는 차트 영역
