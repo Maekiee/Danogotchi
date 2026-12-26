@@ -1,6 +1,6 @@
 import Foundation
 
-protocol LocalNotificationScheduling: Sendable {
+public protocol LocalNotificationScheduling: Sendable {
     func schedule(_ reminder: StudyReminder)
     func cancel(ids: [String])
 }

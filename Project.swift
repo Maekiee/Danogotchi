@@ -4,6 +4,45 @@ import ProjectDescriptionHelpers
 let deploymentTargets: DeploymentTargets = .iOS("17.0")
 let swiftLint: TargetDependency = .package(product: "SwiftLintBuildToolPlugin", type: .plugin)
 
+/// 레이어 모듈, 폴더 이름과 모듈 이름이 같음
+func module(_ name: String, _ dependencies: [TargetDependency] = [], settings: Settings = BuildSettings.module) -> Target {
+    .target(
+        name: name,
+        destinations: [.iPhone],
+        product: .staticFramework,
+        bundleId: "com.maekie.Danogotchi.\(name)",
+        deploymentTargets: deploymentTargets,
+        infoPlist: nil,
+        buildableFolders: [.folder("Danogotchi/\(name)")],
+        dependencies: dependencies + [swiftLint],
+        settings: settings
+    )
+}
+
+/// 앱을 띄우지 않는 모듈 테스트
+func moduleTests(_ name: String, folders: [String], _ dependencies: [TargetDependency]) -> Target {
+    .target(
+        name: "\(name)Tests",
+        destinations: [.iPhone],
+        product: .unitTests,
+        bundleId: "com.maekie.Danogotchi.\(name)Tests",
+        deploymentTargets: deploymentTargets,
+        infoPlist: nil,
+        buildableFolders: folders.map { .folder("DanogotchiTests/\($0)") },
+        dependencies: dependencies + [swiftLint],
+        settings: BuildSettings.moduleTests
+    )
+}
+
+/// 모듈 스킴, 앱을 빌드하지 않고 그 모듈의 테스트만 실행
+func moduleScheme(_ name: String) -> Scheme {
+    .scheme(
+        name: name,
+        buildAction: .buildAction(targets: ["\(name)Tests"]),
+        testAction: .targets(["\(name)Tests"], options: .options(language: "ko", region: "KR"))
+    )
+}
+
 /// 앱 스킴, run은 앱을 실행할 때 쓰는 구성
 func appScheme(_ name: String, run: ConfigurationName) -> Scheme {
     .scheme(
@@ -29,10 +68,19 @@ let project = Project(
             traits: ["ComposableArchitecture2Deprecations"]
         ),
         .package(url: "https://github.com/SimplyDanny/SwiftLintPlugins", from: "0.65.1"),
-        .package(url: "https://github.com/amplitude/Amplitude-Swift", from: "1.20.2")
+        .package(url: "https://github.com/amplitude/Amplitude-Swift", from: "1.20.2"),
+        .package(url: "https://github.com/pointfreeco/swift-concurrency-extras", from: "1.4.1"),
+        .package(url: "https://github.com/pointfreeco/swift-issue-reporting", from: "2.1.2")
     ],
     settings: BuildSettings.project,
     targets: [
+        module("Domain", settings: BuildSettings.extensionSafeModule),
+        module("Util", settings: BuildSettings.extensionSafeModule),
+        module("DomainTesting", [
+            .target(name: "Domain"),
+            .package(product: "ConcurrencyExtras"),
+            .package(product: "IssueReporting")
+        ]),
         .target(
             name: "Danogotchi",
             destinations: [.iPhone],
@@ -41,14 +89,18 @@ let project = Project(
             deploymentTargets: deploymentTargets,
             infoPlist: .file(path: "Danogotchi/Info.plist"),
             buildableFolders: [
-                .folder("Danogotchi", exceptions: .exceptions([
+                .folder("Danogotchi/App", exceptions: .exceptions([
                     .exception(excluded: [
-                        "App/Secret/Firebase/Debug/GoogleService-Info.plist",
-                        "App/Secret/Firebase/Release/GoogleService-Info.plist",
-                        "App/Secret/Secrets.xcconfig",
-                        "Info.plist"
+                        "Secret/Firebase/Debug/GoogleService-Info.plist",
+                        "Secret/Firebase/Release/GoogleService-Info.plist",
+                        "Secret/Secrets.xcconfig"
                     ])
-                ]))
+                ])),
+                "Danogotchi/Core",
+                "Danogotchi/Data",
+                "Danogotchi/DesignSystem",
+                "Danogotchi/Feature",
+                "Danogotchi/Vendor"
             ],
             scripts: [
                 .post(
@@ -96,6 +148,9 @@ let project = Project(
                 )
             ],
             dependencies: [
+                .target(name: "Domain"),
+                .target(name: "DomainTesting"),
+                .target(name: "Util"),
                 .package(product: "AmplitudeSwift"),
                 .package(product: "ComposableArchitecture"),
                 .package(product: "FirebaseAnalyticsCore"),
@@ -107,6 +162,11 @@ let project = Project(
             ],
             settings: BuildSettings.app
         ),
+        moduleTests("Domain", folders: ["Domain", "Support/Base", "Support/Domain"], [
+            .target(name: "Domain"),
+            .target(name: "DomainTesting"),
+            .package(product: "ConcurrencyExtras")
+        ]),
         .target(
             name: "DanogotchiTests",
             destinations: [.iPhone, .iPad],
@@ -114,7 +174,17 @@ let project = Project(
             bundleId: "personal.DanogotchiTests",
             deploymentTargets: deploymentTargets,
             infoPlist: nil,
-            buildableFolders: ["DanogotchiTests"],
+            buildableFolders: [
+                "DanogotchiTests/App",
+                "DanogotchiTests/Data",
+                "DanogotchiTests/Feature",
+                "DanogotchiTests/Support/Base",
+                "DanogotchiTests/Support/Core",
+                "DanogotchiTests/Support/Data",
+                "DanogotchiTests/Support/Domain",
+                "DanogotchiTests/Support/Feature",
+                "DanogotchiTests/Support/FeatureSetup"
+            ],
             dependencies: [.target(name: "Danogotchi"), swiftLint],
             settings: BuildSettings.unitTests
         ),
@@ -132,7 +202,8 @@ let project = Project(
     ],
     schemes: [
         appScheme("Danogotchi", run: .release),
-        appScheme("Danogotchi-dev", run: .debug)
+        appScheme("Danogotchi-dev", run: .debug),
+        moduleScheme("Domain")
     ],
     resourceSynthesizers: []
 )

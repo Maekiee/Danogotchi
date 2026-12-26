@@ -2,14 +2,14 @@ import Foundation
 
 /// 사용 기록 전송 진입점, 연결 전 호출은 무시
 @MainActor
-enum AnalyticsReporter {
+public enum AnalyticsReporter {
     private static var sender: AnalyticsSending?
 
-    static func connect(_ sender: AnalyticsSending) {
+    public static func connect(_ sender: AnalyticsSending) {
         self.sender = sender
     }
 
-    static func track(name: String, properties: [String: Any]) {
+    public static func track(name: String, properties: [String: Any]) {
         sender?.track(name: name, properties: properties)
     }
 
@@ -18,7 +18,7 @@ enum AnalyticsReporter {
     }
 
     /// 단위 테스트 호스트·UI 테스트 실행이면 전송하지 않음
-    nonisolated static func isTestRun(environment: [String: String], arguments: [String]) -> Bool {
+    public nonisolated static func isTestRun(environment: [String: String], arguments: [String]) -> Bool {
         environment["XCTestConfigurationFilePath"] != nil
             || arguments.contains { $0.hasPrefix("-uiTesting") }
             || environment.keys.contains { $0.hasSuffix("_UI_TEST") }

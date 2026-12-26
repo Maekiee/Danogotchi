@@ -1,4 +1,5 @@
 import CoreData
+import Domain
 
 @objc(QuizSessionEntity)
 public class QuizSessionEntity: NSManagedObject {

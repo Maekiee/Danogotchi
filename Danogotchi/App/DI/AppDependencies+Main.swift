@@ -1,6 +1,8 @@
 import ComposableArchitecture
+import Domain
 import Foundation
 import OSLog
+import Util
 
 extension AppDependencies {
     /// 메인 화면(탐색·펫·캘린더·학습 통계)의 클라이언트 live 값 설치

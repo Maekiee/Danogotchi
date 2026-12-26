@@ -1,13 +1,13 @@
 import Foundation
 
 /// 돌보기 대상 수치
-enum PetCareStat: String, CaseIterable {
+public enum PetCareStat: String, CaseIterable, Sendable {
     case satiety
     case hydration
     case fun
     case cleanliness
 
-    var keyPath: WritableKeyPath<PetState, Double> {
+    public var keyPath: WritableKeyPath<PetState, Double> {
         switch self {
         case .satiety:
             \.satiety

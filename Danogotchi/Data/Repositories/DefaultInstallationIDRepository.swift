@@ -1,3 +1,4 @@
+import Domain
 import Foundation
 
 /// 익명 설치 ID 생성·조회

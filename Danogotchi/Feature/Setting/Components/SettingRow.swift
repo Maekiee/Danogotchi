@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import Domain
 import SwiftUI
 
 /// 설정 메뉴 한 줄, 메뉴 종류에 따라 스위치·선택·값·이동을 보인다

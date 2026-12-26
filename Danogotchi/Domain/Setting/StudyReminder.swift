@@ -1,12 +1,12 @@
 import Foundation
 
 /// 학습 리마인더 알림 한 건과 시각·문구 규칙
-struct StudyReminder: Equatable {
-    let id: String
-    let title: String
-    let body: String
-    let dateComponents: DateComponents
-    let repeats: Bool
+public struct StudyReminder: Equatable, Sendable {
+    public let id: String
+    public let title: String
+    public let body: String
+    public let dateComponents: DateComponents
+    public let repeats: Bool
 }
 
 extension StudyReminder {

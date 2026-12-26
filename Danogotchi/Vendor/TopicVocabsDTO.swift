@@ -1,3 +1,4 @@
+import Domain
 import Foundation
 
 /// Firestore `topicVocabs/{topic}_{level}` 문서

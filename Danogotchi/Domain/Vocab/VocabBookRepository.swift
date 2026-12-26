@@ -1,7 +1,7 @@
 import Foundation
 
 @MainActor
-protocol VocabBookRepository: Sendable {
+public protocol VocabBookRepository: Sendable {
     nonisolated var activeBookChanged: AsyncStream<Void> { get }
     func readActiveBooks() throws -> [VocabBook]
     /// 단어장별 학습중 여부 변경, 꺼도 단어 유지

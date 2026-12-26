@@ -2,13 +2,13 @@ import CoreData
 import Foundation
 import OSLog
 
-enum CrashReporter {
+public enum CrashReporter {
     /// Crashlytics 전송을 허용하는 userInfo 키
-    enum InfoKey {
-        static let httpStatus = "http_status"
-        static let urlErrorCode = "url_error_code"
-        static let decodingKind = "decoding_kind"
-        static let codingPath = "coding_path"
+    public enum InfoKey {
+        public static let httpStatus = "http_status"
+        public static let urlErrorCode = "url_error_code"
+        public static let decodingKind = "decoding_kind"
+        public static let codingPath = "coding_path"
         static let underlyingDomain = "underlying_domain"
         static let underlyingCode = "underlying_code"
         static let hangDurationMs = "hang_duration_ms"
@@ -21,7 +21,7 @@ enum CrashReporter {
     }
 
     /// Crashlytics custom key 이름
-    enum CustomKey: String {
+    public enum CustomKey: String, Sendable {
         case currentScreen = "current_screen"
         case networkType = "network_type"
         case lowPowerMode = "low_power_mode"
@@ -32,7 +32,7 @@ enum CrashReporter {
 
     private static let recordRule = OSAllocatedUnfairLock<@Sendable (Error) -> Bool>(initialState: { _ in true })
 
-    static var shouldRecord: @Sendable (Error) -> Bool {
+    public static var shouldRecord: @Sendable (Error) -> Bool {
         get { recordRule.withLock { $0 } }
         set { recordRule.withLock { $0 = newValue } }
     }
@@ -42,21 +42,21 @@ enum CrashReporter {
     static var sender: CrashReportSending? { connectedSender.withLock { $0 } }
 
     /// 기록을 보낼 SDK 연결, 연결 전 호출은 무시
-    static func connect(_ sender: CrashReportSending) {
+    public static func connect(_ sender: CrashReportSending) {
         connectedSender.withLock { $0 = sender }
     }
 
     /// 익명 설치 ID 설정, 기기 식별자·개인정보 사용 금지
-    static func setUserID(_ id: String) {
+    public static func setUserID(_ id: String) {
         sender?.setUserID(id)
     }
 
-    static func setValue(_ value: Any, for key: CustomKey) {
+    public static func setValue(_ value: Any, for key: CustomKey) {
         sender?.setValue(value, forKey: key.rawValue)
     }
 
     /// 화면 breadcrumb와 current_screen 갱신, Amplitude 화면 조회 전송
-    @MainActor static func screenDidAppear(_ name: String) {
+    @MainActor public static func screenDidAppear(_ name: String) {
         log("screen: \(name)")
         #if DEBUG
             AppLogger.ui.debug("screen: \(name, privacy: .public)")
@@ -66,13 +66,13 @@ enum CrashReporter {
     }
 
     /// non-fatal 에러 기록
-    static func record(_ error: Error) {
+    public static func record(_ error: Error) {
         guard shouldRecord(error) else { return }
         sender?.record(sanitized(error))
     }
 
     /// breadcrumb용 맥락 로그, 단독 전송 없음
-    static func log(_ message: String) {
+    public static func log(_ message: String) {
         sender?.log(message)
     }
 

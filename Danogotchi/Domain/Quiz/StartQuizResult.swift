@@ -1,6 +1,6 @@
 import Foundation
 
-enum StartQuizResult {
+public enum StartQuizResult: Sendable {
     case success(QuizData)
     case noWords
     case notEnoughWords

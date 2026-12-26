@@ -1,3 +1,4 @@
+import Domain
 import FirebaseFirestore
 import Foundation
 

@@ -20,13 +20,13 @@ XCODEBUILD = [
 # 고칠 줄: 파일, 찾을 글, 바꿀 글({n}은 잴 때마다 달라지는 수)
 EDITS = {
     "Domain": ("Danogotchi/Domain/Pet/Pet.swift", "pet.level += 1\n", "pet.level += 1; _ = {n}\n"),
-    "Domain 공개 선언": ("Danogotchi/Domain/Pet/PetState.swift", "static let maxHP", "static let probe{n} = {n}\n    static let maxHP"),
+    "Domain 공개 선언": ("Danogotchi/Domain/Pet/PetState.swift", "public static let maxHP", "public static let probe{n} = {n}\n    public static let maxHP"),
     "Data": ("Danogotchi/Data/Repositories/DefaultPetRepository.swift", "request.fetchLimit = 1\n", "request.fetchLimit = 1; _ = {n}\n"),
     "Feature": ("Danogotchi/Feature/Setting/Reducer/SettingFeature.swift", "client.appInfo()\n", "client.appInfo(); _ = {n}\n"),
 }
 # 고친 줄을 확인하는 테스트: 스킴, 테스트
 TESTS = {
-    "Domain": ("Danogotchi-dev", "DanogotchiTests/PetTests"),
+    "Domain": ("Domain", "DomainTests/PetTests"),
     "Data": ("Danogotchi-dev", "DanogotchiTests/PetPersistenceTests"),
     "Feature": ("Danogotchi-dev", "DanogotchiTests/SettingFeatureTests"),
 }

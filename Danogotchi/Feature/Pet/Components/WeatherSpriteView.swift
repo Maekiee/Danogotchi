@@ -1,5 +1,7 @@
+import Domain
 import OSLog
 import SwiftUI
+import Util
 
 /// 날씨 배경 스프라이트. 날씨마다 한 줄짜리 시트를 쓰고, 비율을 무시하고 영역을 채운다
 struct WeatherSpriteView: View {

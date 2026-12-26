@@ -15,6 +15,14 @@
       "parallelizable" : false,
       "target" : {
         "containerPath" : "container:Danogotchi.xcodeproj",
+        "identifier" : "6BE5C68B5AB7BC8323C763E3",
+        "name" : "DomainTests"
+      }
+    },
+    {
+      "parallelizable" : false,
+      "target" : {
+        "containerPath" : "container:Danogotchi.xcodeproj",
         "identifier" : "EBE87422A0909808B8ECB7E2",
         "name" : "DanogotchiTests"
       }

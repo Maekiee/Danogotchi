@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import Domain
 import SwiftUI
 
 /// 퀴즈를 루트로, 학습 완료를 전체 화면으로 띄운다

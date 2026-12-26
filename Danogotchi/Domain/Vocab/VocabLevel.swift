@@ -1,6 +1,6 @@
 import Foundation
 
-enum VocabLevel: String, CaseIterable {
+public enum VocabLevel: String, CaseIterable, Sendable {
     case a1 = "A1"
     case a2 = "A2"
     case b1 = "B1"

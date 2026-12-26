@@ -1,5 +1,6 @@
 import FirebaseCrashlytics
 import Foundation
+import Util
 
 /// Crashlytics로 오류 기록 전송, FirebaseApp.configure() 뒤에 사용
 struct CrashlyticsSender: CrashReportSending {

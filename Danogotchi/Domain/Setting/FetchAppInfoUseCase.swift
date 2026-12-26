@@ -1,14 +1,18 @@
 import Foundation
 
-protocol FetchAppInfoUseCase: Sendable {
+public protocol FetchAppInfoUseCase: Sendable {
     /// 앱 버전과 기기 정보 조회
     func execute() -> AppInfo
 }
 
-struct DefaultFetchAppInfoUseCase: FetchAppInfoUseCase {
+public struct DefaultFetchAppInfoUseCase: FetchAppInfoUseCase {
     let appEnv: AppEnvProvider
 
-    func execute() -> AppInfo {
+    public init(appEnv: AppEnvProvider) {
+        self.appEnv = appEnv
+    }
+
+    public func execute() -> AppInfo {
         appEnv.appInfo
     }
 }

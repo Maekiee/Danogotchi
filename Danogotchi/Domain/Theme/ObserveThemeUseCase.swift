@@ -1,16 +1,21 @@
 import Foundation
 
 @MainActor
-protocol ObserveThemeUseCase: Sendable {
+public protocol ObserveThemeUseCase: Sendable {
     /// 배경 이미지 파일 URL과 변경분 방출, 저장된 이미지가 없으면 nil
     func execute() -> AsyncStream<URL?>
 }
 
-struct DefaultObserveThemeUseCase: ObserveThemeUseCase {
+public struct DefaultObserveThemeUseCase: ObserveThemeUseCase {
     let themeImageRepository: ThemeImageRepository
     let onRestoreFailed: @Sendable (Error) -> Void
 
-    func execute() -> AsyncStream<URL?> {
+    public init(themeImageRepository: ThemeImageRepository, onRestoreFailed: @escaping @Sendable (Error) -> Void) {
+        self.themeImageRepository = themeImageRepository
+        self.onRestoreFailed = onRestoreFailed
+    }
+
+    public func execute() -> AsyncStream<URL?> {
         let images = themeImageRepository.storedImageChanged
         Task { await restoreIfNeeded() }
         return images

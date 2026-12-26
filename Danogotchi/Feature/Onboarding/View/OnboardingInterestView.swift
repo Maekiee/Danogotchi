@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import Domain
 import SwiftUI
 
 struct OnboardingInterestView: View {

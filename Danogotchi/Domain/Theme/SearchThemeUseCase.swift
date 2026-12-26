@@ -1,13 +1,17 @@
 import Foundation
 
-protocol SearchThemeUseCase: Sendable {
+public protocol SearchThemeUseCase: Sendable {
     func execute(query: String, page: Int) async throws -> ThemePhotoPage
 }
 
-struct DefaultSearchThemeUseCase: SearchThemeUseCase {
+public struct DefaultSearchThemeUseCase: SearchThemeUseCase {
     let repository: SearchThemeRepository
 
-    func execute(query: String, page: Int) async throws -> ThemePhotoPage {
+    public init(repository: SearchThemeRepository) {
+        self.repository = repository
+    }
+
+    public func execute(query: String, page: Int) async throws -> ThemePhotoPage {
         try await repository.searchPhotos(query: query, page: page)
     }
 }

@@ -22,7 +22,11 @@
 ### 레이어와 의존성 방향
 
 - **P1. 의존성은 `Presentation(Reducer/View) → Domain ← Data` 한 방향으로만 향한다**
-  - SwiftLint로 검사한다. 린트가 잡지 못하는 방향은 `CLAUDE.md`에 적고 코드 리뷰에서 검사한다.
+  - `Project.swift`에 모듈로 적은 레이어는 거기에 적은 모듈만 import할 수 있다. 그 밖의 방향은 SwiftLint로 검사하고, 린트가 잡지 못하는 방향은 `CLAUDE.md`에 적고 코드 리뷰에서 검사한다.
+  - 모듈의 선언은 `internal`로 두고, 다른 모듈이 쓰는 것에만 `public`을 붙인다.
+    - `public` struct와 `case`가 있는 enum에는 `Sendable`을 직접 적는다. 컴파일러는 `public`이 아닌 타입에만 자동으로 붙여 준다.
+    - 다른 모듈에서 만드는 struct에는 `public init`을 쓴다.
+    - 앱 코드에 `@testable import`를 쓰지 않는다. Debug에서는 빌드되고 Release에서만 실패한다.
 - **P2. Repository와 UseCase의 계약(protocol)은 Domain이 소유한다**
   - Repository 구현은 Data에 둔다. Firebase를 쓰는 구현(Firestore 단어장)만 Vendor에 둔다.
 - **P3. Domain은 순수 Swift로 유지한다**
@@ -136,10 +140,10 @@
 ### 테스트 더블
 
 - **D10. Mock 타입은 `#if DEBUG`로 감싼다**
-  - Tuist로 Testing 타깃을 분리하기 전까지 쓰는 격리 방법이다.
-  - Mock, Fake, Entity의 예시 값(`.mock`)은 `Danogotchi/Testing/`에 `#if DEBUG`로 둔다.
-  - `Testing`은 Domain과 테스트 지원 라이브러리(`IssueReporting`, `ConcurrencyExtras`)만 쓴다.
-  - `Testing`은 App, 테스트, `#Preview`에서만 쓴다.
+  - `DomainTesting`이 앱에 링크되므로 이 조건이 Release 앱에서 Mock을 뺀다.
+  - Mock, Fake, Entity의 예시 값(`.mock`)은 `Danogotchi/DomainTesting/`에 `#if DEBUG`로 둔다.
+  - `DomainTesting`은 Domain과 테스트 지원 라이브러리(`IssueReporting`, `ConcurrencyExtras`)만 쓴다.
+  - `DomainTesting`은 App, 테스트, `#Preview`에서만 쓴다.
 - **D11. 테스트 더블은 protocol마다 closure 설정형 Mock 하나로 통일한다**
   - 메서드마다 `메서드명 + Handler` closure 프로퍼티를 둔다.
   - closure의 기본값은 `reportIssue`를 호출한 뒤 `UnimplementedError`를 던지는 것이다.
@@ -292,7 +296,7 @@ struct DefaultAccountRepository: AccountRepository {
   }
 }
 
-// Testing
+// DomainTesting
 #if DEBUG
 struct MockAccountRepository: AccountRepository {
   var fetchMineHandler: @Sendable () async throws -> Account = {
@@ -374,6 +378,7 @@ $0.transferClient.transfer = { _, _ in .mock }
 | 규칙 | SwiftLint 규칙 이름 |
 |---|---|
 | 레이어 의존 방향을 지킨다 (P1, A1, A3) | `data_types_outside_data`, `core_types_in_presentation`, `presentation_types_below`, `design_tokens_below`, `util_types_in_domain`, `app_types_outside_app`, `repository_outside_domain_data` |
+| 앱 코드에 `@testable import`·`@_exported import`를 쓰지 않는다 (P1) | `testable_import_in_app` |
 | 레이어마다 쓸 수 있는 프레임워크만 import한다 (P3, A4) | `domain_framework_import`, `ui_framework_in_domain_core`, `presentation_persistence_import`, `presentation_lib_below`, `uikit_in_presentation` |
 | 저장·파일·네트워크 접근은 Data·Core에 둔다 (UA2) | `system_io_outside_data` |
 | Domain 타입으로 바꾸는 메서드 이름은 `toDomain`이다 (P5) | `data_mapper_naming` |
@@ -383,7 +388,7 @@ $0.transferClient.transfer = { _, _ in .mock }
 | `Common`·`Shared` 폴더를 쓰지 않는다 (A8) | `ambiguous_folder` |
 | 테스트 더블에서 `fatalError`·`XCTFail`을 쓰지 않는다 (A11) | `test_double_crash` |
 | 실제 구현의 이름은 `Default`로 시작한다 (D9) | `implementation_naming` |
-| 테스트 더블은 `Danogotchi/Testing/`의 `#if DEBUG` 안에 두고 Domain만 쓴다 (D10, D14) | `test_double_location`, `testing_debug_only`, `testing_import` |
+| 테스트 더블은 `Danogotchi/DomainTesting/`의 `#if DEBUG` 안에 두고 Domain만 쓴다 (D10, D14) | `test_double_location`, `testing_debug_only`, `testing_import` |
 | UseCase용 Mock과 `Unimplemented` 타입을 만들지 않는다 (D11, D13) | `redundant_test_double` |
 | UseCase는 `execute` 하나만 공개하는 struct다 (U2, U5) | `usecase_single_execute`, `usecase_value_type` |
 | Domain은 시각·UUID·난수를 직접 만들지 않는다 (U11) | `domain_uncontrolled_dependency` |

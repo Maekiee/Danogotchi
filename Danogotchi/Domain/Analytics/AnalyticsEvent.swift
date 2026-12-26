@@ -1,7 +1,7 @@
 import Foundation
 
 /// spec 이벤트 목록, 이름·속성 키 변경 시 지난 데이터와 이어지지 않음
-enum AnalyticsEvent: Equatable {
+public enum AnalyticsEvent: Equatable, Sendable {
     case interestSelected(topic: BookTopic)
     case themeSaved(source: ThemeSource)
     case petCreated(type: PetType)
@@ -16,12 +16,12 @@ enum AnalyticsEvent: Equatable {
     case studyReminderToggled(isEnabled: Bool)
     case appearanceModeChanged(mode: AppearanceMode)
 
-    enum ThemeSource: String {
+    public enum ThemeSource: String, Sendable {
         case search
         case photo
     }
 
-    var name: String {
+    public var name: String {
         switch self {
         case .interestSelected: "interest_selected"
         case .themeSaved: "theme_saved"
@@ -39,7 +39,7 @@ enum AnalyticsEvent: Equatable {
         }
     }
 
-    var properties: [String: AnyHashable] {
+    public var properties: [String: AnyHashable] {
         switch self {
         case let .interestSelected(topic):
             ["topic": topic.rawValue]

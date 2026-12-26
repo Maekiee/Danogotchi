@@ -1,9 +1,15 @@
 import Foundation
 
-struct ExperienceGain: Equatable {
+public struct ExperienceGain: Equatable, Sendable {
     let earned: Int
-    let perfectBonus: Int
-    var total: Int { earned + perfectBonus }
+    public let perfectBonus: Int
+
+    public init(earned: Int, perfectBonus: Int) {
+        self.earned = earned
+        self.perfectBonus = perfectBonus
+    }
+
+    public var total: Int { earned + perfectBonus }
 }
 
 extension ExperienceGain {

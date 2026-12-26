@@ -1,11 +1,11 @@
 import Foundation
 
-struct PetActionResult {
-    let info: PetStatus
-    let rejection: PetActionRejection?
+public struct PetActionResult: Sendable {
+    public let info: PetStatus
+    public let rejection: PetActionRejection?
 }
 
-enum PetActionRejection {
+public enum PetActionRejection: Sendable {
     case alreadyFull
     case dead
     case notEnoughExperience

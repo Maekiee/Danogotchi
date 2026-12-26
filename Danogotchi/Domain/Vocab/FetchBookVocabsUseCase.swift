@@ -1,17 +1,27 @@
 import Foundation
 
 @MainActor
-protocol FetchBookVocabsUseCase: Sendable {
+public protocol FetchBookVocabsUseCase: Sendable {
     /// 단어 조회, CoreData → loaded → 서버 순
     func execute(key: VocabBookKey, loaded: [Vocab]) async throws -> [LearningVocab]
 }
 
-struct DefaultFetchBookVocabsUseCase: FetchBookVocabsUseCase {
+public struct DefaultFetchBookVocabsUseCase: FetchBookVocabsUseCase {
     let vocabBookRepository: VocabBookRepository
     let remoteVocabBookRepository: RemoteVocabBookRepository
     let learningHistoryRepository: LearningHistoryRepository
 
-    func execute(key: VocabBookKey, loaded: [Vocab]) async throws -> [LearningVocab] {
+    public init(
+        vocabBookRepository: VocabBookRepository,
+        remoteVocabBookRepository: RemoteVocabBookRepository,
+        learningHistoryRepository: LearningHistoryRepository
+    ) {
+        self.vocabBookRepository = vocabBookRepository
+        self.remoteVocabBookRepository = remoteVocabBookRepository
+        self.learningHistoryRepository = learningHistoryRepository
+    }
+
+    public func execute(key: VocabBookKey, loaded: [Vocab]) async throws -> [LearningVocab] {
         async let stats = learningHistoryRepository.fetchStatsByVocab()
         let vocabs: [Vocab]
         if let book = try vocabBookRepository.readBookSummary(key: key) {

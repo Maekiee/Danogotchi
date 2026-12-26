@@ -142,7 +142,7 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 ### Preview
 
 - 화면과 `DesignSystem/Components/`의 뷰에는 `#Preview`를 둔다. Preview만 모은 파일에 두어도 된다.
-- 보여 줄 Entity 값은 `Danogotchi/Testing/`의 예시 값을 쓴다(D10).
+- 보여 줄 Entity 값은 `Danogotchi/DomainTesting/`의 예시 값을 쓴다(D10).
 - 다른 화면을 담기만 하는 뷰(`*FlowView`, `AppView`, `MainView`)와 Feature의 `Components/`에는 두지 않아도 된다.
 
 ### 리스트

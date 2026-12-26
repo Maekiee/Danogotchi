@@ -1,5 +1,9 @@
 import ComposableArchitecture
+import Domain
 import SwiftUI
+#if DEBUG
+    import DomainTesting
+#endif
 
 struct VocabBookDetailView: View {
     @Bindable var store: StoreOf<VocabBookDetailFeature>

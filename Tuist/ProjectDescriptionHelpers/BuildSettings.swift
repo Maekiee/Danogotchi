@@ -84,10 +84,15 @@ public enum BuildSettings {
         xcconfig: secrets
     )
 
+    public static let module = settings(base: framework)
+
+    public static let extensionSafeModule = settings(base: framework.merging(["APPLICATION_EXTENSION_API_ONLY": "YES"]))
+
     public static let app = settings(
         base: [
             "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
             "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
+            "DIAGNOSE_MISSING_TARGET_DEPENDENCIES": "YES_ERROR",
             "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.lifestyle",
             "INFOPLIST_KEY_NSLocationWhenInUseUsageDescription": "현재 위치의 날씨를 보여주기 위해 위치 정보를 사용합니다.",
             "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents": "YES",
@@ -125,10 +130,18 @@ public enum BuildSettings {
         "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/Danogotchi.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Danogotchi"
     ]))
 
+    public static let moduleTests = settings(base: tests)
+
     public static let uiTests = settings(base: tests.merging([
         "DEVELOPMENT_TEAM": "HVS8D6M24R",
         "TEST_TARGET_NAME": "Danogotchi"
     ]))
+
+    private static let framework: SettingsDictionary = [
+        "CODE_SIGNING_ALLOWED": "NO",
+        "DIAGNOSE_MISSING_TARGET_DEPENDENCIES": "YES_ERROR",
+        "SKIP_INSTALL": "YES"
+    ]
 
     private static let tests: SettingsDictionary = [
         "CODE_SIGN_STYLE": "Automatic",

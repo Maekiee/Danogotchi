@@ -1,4 +1,5 @@
 import CoreLocation
+import Domain
 
 final class DefaultLocationProvider: NSObject, LocationProviding {
     private var manager: CLLocationManager?

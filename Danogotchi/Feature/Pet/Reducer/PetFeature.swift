@@ -1,6 +1,8 @@
 import ComposableArchitecture
+import Domain
 import Foundation
 import OSLog
+import Util
 
 /// 펫 화면: 상태 정산, 돌보기, 레벨업, 부활, 날씨 배경
 @Reducer

@@ -22,6 +22,21 @@
           ".live"
         ]
       },
+      "target" : {
+        "containerPath" : "container:Danogotchi.xcodeproj",
+        "identifier" : "6BE5C68B5AB7BC8323C763E3",
+        "name" : "DomainTests"
+      }
+    },
+    {
+      "parallelizable" : false,
+      "skippedTags" : {
+        "mode" : "or",
+        "tags" : [
+          ".integration",
+          ".live"
+        ]
+      },
       "skippedTests" : [
         "ImagePipelineMeasurementTests"
       ],

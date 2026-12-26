@@ -1,6 +1,8 @@
 #if DEBUG
     import ComposableArchitecture
     import CoreData
+    import Domain
+    import DomainTesting
     import Foundation
     import ImageIO
     import UniformTypeIdentifiers

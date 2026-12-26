@@ -1,5 +1,6 @@
 import AmplitudeSwift
 import Foundation
+import Util
 
 /// Amplitude로 사용 기록 전송
 struct AmplitudeSender: AnalyticsSending {

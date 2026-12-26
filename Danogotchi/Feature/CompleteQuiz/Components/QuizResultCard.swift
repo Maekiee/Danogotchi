@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import Domain
 import SwiftUI
 
 /// 점수·정답/오답 개수·획득 경험치 요약 카드

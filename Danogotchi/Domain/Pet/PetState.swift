@@ -1,18 +1,27 @@
 import Foundation
 
 /// 시간에 따라 변하는 펫 수치와 밸런스 상수
-struct PetState: Equatable {
-    var satiety: Double
-    var hydration: Double
-    var fun: Double
-    var cleanliness: Double
-    var hp: Double
-    var updatedAt: Date
+public struct PetState: Equatable, Sendable {
+    public var satiety: Double
+    public var hydration: Double
+    public var fun: Double
+    public var cleanliness: Double
+    public var hp: Double
+    public var updatedAt: Date
 
-    var isDead: Bool { hp <= 0 }
+    public init(satiety: Double, hydration: Double, fun: Double, cleanliness: Double, hp: Double, updatedAt: Date) {
+        self.satiety = satiety
+        self.hydration = hydration
+        self.fun = fun
+        self.cleanliness = cleanliness
+        self.hp = hp
+        self.updatedAt = updatedAt
+    }
 
-    static let maxStat: Double = 100
-    static let maxHP: Double = 40
+    public var isDead: Bool { hp <= 0 }
+
+    public static let maxStat: Double = 100
+    public static let maxHP: Double = 40
     static let careRecovery: Double = 25
     static let careThreshold: Double = 80
     static let initialStat: Double = 70
@@ -46,7 +55,7 @@ struct PetState: Equatable {
 
 extension PetState {
     /// 경과 시간만큼 돌봄 수치와 HP 정산, 모든 액션에서 먼저 호출
-    func settled(now: Date) -> PetState {
+    public func settled(now: Date) -> PetState {
         var settled = self
         settled.updatedAt = now
 
@@ -137,12 +146,12 @@ extension PetState {
 
 extension PetState {
     /// HP가 줄기 시작하는 위험 수치인지 판정
-    func isInDanger(_ stat: PetCareStat) -> Bool {
+    public func isInDanger(_ stat: PetCareStat) -> Bool {
         self[keyPath: stat.keyPath] <= Self.dangerThreshold
     }
 
     /// 살아 있고 아직 충분하지 않은 수치만 돌볼 수 있음
-    func canCare(_ stat: PetCareStat) -> Bool {
+    public func canCare(_ stat: PetCareStat) -> Bool {
         !isDead && self[keyPath: stat.keyPath] < Self.careThreshold
     }
 
@@ -176,7 +185,7 @@ extension PetState {
 extension PetState {
     static let unitsPerHeart = 4
 
-    static var heartCount: Int {
+    public static var heartCount: Int {
         Int(maxHP) / unitsPerHeart
     }
 

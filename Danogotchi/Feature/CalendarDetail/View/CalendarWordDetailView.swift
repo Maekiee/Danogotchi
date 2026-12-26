@@ -1,4 +1,8 @@
+import Domain
 import SwiftUI
+#if DEBUG
+    import DomainTesting
+#endif
 
 /// 캘린더 단어 상세 시트, 그날 풀이만 표시
 struct CalendarWordDetailView: View {

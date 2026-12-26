@@ -1,18 +1,24 @@
 import Foundation
 
 @MainActor
-protocol CarePetUseCase: Sendable {
+public protocol CarePetUseCase: Sendable {
     /// 정산 후 대상 수치 회복, 펫이 없으면 nil
     func execute(stat: PetCareStat) throws -> PetActionResult?
 }
 
-struct DefaultCarePetUseCase: CarePetUseCase {
+public struct DefaultCarePetUseCase: CarePetUseCase {
     let petRepository: PetRepository
     let analytics: AnalyticsTracking
     let now: @Sendable () -> Date
 
+    public init(petRepository: PetRepository, analytics: AnalyticsTracking, now: @escaping @Sendable () -> Date) {
+        self.petRepository = petRepository
+        self.analytics = analytics
+        self.now = now
+    }
+
     /// 돌보기가 거절돼도 정산분 저장
-    func execute(stat: PetCareStat) throws -> PetActionResult? {
+    public func execute(stat: PetCareStat) throws -> PetActionResult? {
         guard var pet = try petRepository.readPet() else { return nil }
 
         let rejection: PetActionRejection?
