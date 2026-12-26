@@ -146,25 +146,25 @@ custom_rules:
     message: "Data·Util·Vendor는 화면 라이브러리를 import하지 않는다"
     severity: error
   data_types_outside_data:
-    included: '/Danogotchi/(Feature|DesignSystem|Domain|Core|Util|Testing)/'
+    included: '/Danogotchi/(Feature|DesignSystem|Domain|Core|Util|DomainTesting)/'
     regex: '\b(Default\w+Repository|\w+DTO|\w+ApiRouter|APIConfig|[A-Z]\w*Entity|DefaultDatabasePreparer|DatabaseSeeder|StoreModel|StudyStatsMigration|DatabasePreparationError|DefaultAnalyticsTracker|DefaultSpeechSynthesizer|DefaultLocalNotificationScheduler|DefaultLocationProvider|ThemeImageRenderer)\b'
     match_kinds: [identifier, typeidentifier]
     message: "Data 구현 타입은 Data·App에서만 — 프로토콜로 주입한다. *Entity는 Core Data 타입에만 쓰는 이름이다"
     severity: error
   core_types_in_presentation:
-    included: '/Danogotchi/(Feature|DesignSystem|Domain|Util|Testing)/'
+    included: '/Danogotchi/(Feature|DesignSystem|Domain|Util|DomainTesting)/'
     regex: '\b(CoreDataStack|ApiClient|DefaultApiClient|ImageFileStorage|NetworkError|Endpoint|HTTPMethod|APIHeader|ErrorResponse|NSManagedObjectContext|NSManagedObject)\b'
     match_kinds: [identifier, typeidentifier]
     message: "Core 타입은 Data·App에서만 쓴다"
     severity: error
   presentation_types_below:
-    included: '/Danogotchi/(Domain|Data|Core|Util|Testing)/'
+    included: '/Danogotchi/(Domain|Data|Core|Util|DomainTesting)/'
     regex: '\b(?!NSPersistentStore)[A-Z]\w*(ViewModel|ViewController|Coordinator|DIContainer|Reducer)\b|\bAppDependencies\b'
     match_kinds: [identifier, typeidentifier]
     message: "Domain·Data·Core·Util은 화면·조립 타입을 모른다"
     severity: error
   design_tokens_below:
-    included: '/Danogotchi/(Domain|Data|Core|Util|Testing)/'
+    included: '/Danogotchi/(Domain|Data|Core|Util|DomainTesting)/'
     regex: '\bApp(Color|Font|Spacing|Radius|Border)\b'
     match_kinds: [identifier, typeidentifier]
     message: "DesignSystem 토큰은 Feature·DesignSystem에서만 쓴다"
@@ -176,7 +176,7 @@ custom_rules:
     message: "Domain은 Util을 모른다 — Domain 프로토콜이나 클로저로 받는다"
     severity: error
   app_types_outside_app:
-    included: '/Danogotchi/(Feature|DesignSystem|Domain|Data|Core|Util|Testing)/'
+    included: '/Danogotchi/(Feature|DesignSystem|Domain|Data|Core|Util|DomainTesting)/'
     regex: '\b(AppDIContainer|AppDependencies|AppDelegate|AppRootView|DefaultAppEnvProvider|ScreenSize|ScreenSizeReader|CrashReportPolicy|CrashContext|DefaultAppearanceApplier|SceneLifecycleLogger|UITestingSupport)\b'
     match_kinds: [identifier, typeidentifier]
     message: "App 타입은 App에서만 쓴다 — 다른 레이어가 필요하면 Domain 프로토콜로 옮긴다"
@@ -244,7 +244,7 @@ custom_rules:
     message: "Common·Shared 폴더를 쓰지 않는다 — 하는 일로 이름 붙인 폴더에 둔다 (A8)"
     severity: error
   test_double_crash:
-    included: '/Danogotchi/Testing/'
+    included: '/Danogotchi/DomainTesting/'
     regex: '\b(fatalError|XCTFail)\('
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "테스트 더블에서 fatalError·XCTFail을 쓰지 않는다 — reportIssue를 쓴다 (A11)"
@@ -259,22 +259,22 @@ custom_rules:
   test_double_location:
     included: '/Danogotchi(Tests)?/'
     excluded:
-      - '/Danogotchi/Testing/'
+      - '/Danogotchi/DomainTesting/'
       - '/DanogotchiUITests/'
     regex: '\b(struct|class|actor)\s+(Mock|Fake|Spy)[A-Z]\w*'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
-    message: "Mock·Fake는 Danogotchi/Testing/에 두고, Spy는 Mock 안에 호출 기록으로 만든다 (D10, D14)"
+    message: "Mock·Fake는 Danogotchi/DomainTesting/에 두고, Spy는 Mock 안에 호출 기록으로 만든다 (D10, D14)"
     severity: error
   testing_debug_only:
-    included: '/Danogotchi/Testing/'
+    included: '/Danogotchi/DomainTesting/'
     regex: '^(@\w+\s+)*((final|private|fileprivate)\s+)*(struct|class|actor|enum|extension|func|let|var)\b'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
-    message: "Testing의 코드는 #if DEBUG 안에 둔다 (D10)"
+    message: "DomainTesting의 코드는 #if DEBUG 안에 둔다 (D10)"
     severity: error
   testing_import:
-    included: '/Danogotchi/Testing/'
+    included: '/Danogotchi/DomainTesting/'
     regex: '^\s*import\s+(?!Foundation\b|CoreGraphics\b|IssueReporting\b|ConcurrencyExtras\b)\w+'
-    message: "Testing은 Domain과 IssueReporting·ConcurrencyExtras만 쓴다 (D10)"
+    message: "DomainTesting은 Domain과 IssueReporting·ConcurrencyExtras만 쓴다 (D10)"
     severity: error
   redundant_test_double:
     included: '/Danogotchi(Tests)?/'

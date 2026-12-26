@@ -136,10 +136,10 @@
 ### 테스트 더블
 
 - **D10. Mock 타입은 `#if DEBUG`로 감싼다**
-  - Tuist로 Testing 타깃을 분리하기 전까지 쓰는 격리 방법이다.
-  - Mock, Fake, Entity의 예시 값(`.mock`)은 `Danogotchi/Testing/`에 `#if DEBUG`로 둔다.
-  - `Testing`은 Domain과 테스트 지원 라이브러리(`IssueReporting`, `ConcurrencyExtras`)만 쓴다.
-  - `Testing`은 App, 테스트, `#Preview`에서만 쓴다.
+  - `DomainTesting`이 앱에 링크되므로 이 조건이 Release 앱에서 Mock을 뺀다.
+  - Mock, Fake, Entity의 예시 값(`.mock`)은 `Danogotchi/DomainTesting/`에 `#if DEBUG`로 둔다.
+  - `DomainTesting`은 Domain과 테스트 지원 라이브러리(`IssueReporting`, `ConcurrencyExtras`)만 쓴다.
+  - `DomainTesting`은 App, 테스트, `#Preview`에서만 쓴다.
 - **D11. 테스트 더블은 protocol마다 closure 설정형 Mock 하나로 통일한다**
   - 메서드마다 `메서드명 + Handler` closure 프로퍼티를 둔다.
   - closure의 기본값은 `reportIssue`를 호출한 뒤 `UnimplementedError`를 던지는 것이다.
@@ -292,7 +292,7 @@ struct DefaultAccountRepository: AccountRepository {
   }
 }
 
-// Testing
+// DomainTesting
 #if DEBUG
 struct MockAccountRepository: AccountRepository {
   var fetchMineHandler: @Sendable () async throws -> Account = {
@@ -383,7 +383,7 @@ $0.transferClient.transfer = { _, _ in .mock }
 | `Common`·`Shared` 폴더를 쓰지 않는다 (A8) | `ambiguous_folder` |
 | 테스트 더블에서 `fatalError`·`XCTFail`을 쓰지 않는다 (A11) | `test_double_crash` |
 | 실제 구현의 이름은 `Default`로 시작한다 (D9) | `implementation_naming` |
-| 테스트 더블은 `Danogotchi/Testing/`의 `#if DEBUG` 안에 두고 Domain만 쓴다 (D10, D14) | `test_double_location`, `testing_debug_only`, `testing_import` |
+| 테스트 더블은 `Danogotchi/DomainTesting/`의 `#if DEBUG` 안에 두고 Domain만 쓴다 (D10, D14) | `test_double_location`, `testing_debug_only`, `testing_import` |
 | UseCase용 Mock과 `Unimplemented` 타입을 만들지 않는다 (D11, D13) | `redundant_test_double` |
 | UseCase는 `execute` 하나만 공개하는 struct다 (U2, U5) | `usecase_single_execute`, `usecase_value_type` |
 | Domain은 시각·UUID·난수를 직접 만들지 않는다 (U11) | `domain_uncontrolled_dependency` |

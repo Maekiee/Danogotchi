@@ -122,7 +122,7 @@ Status: approved
   - 도우미: `Support/{Base,Core,Domain,Data,Feature,FeatureSetup}`에 둔다. 여러 레이어가 섞인 `PetTestSupport`, `StudyStatsTestSupport`, `NetworkTestSupport`는 파일을 나눈다.
   - `Domain`과 `Data`의 테스트가 TCA를 쓰지 않게, 그 도우미의 `ComposableArchitecture` import를 `ConcurrencyExtras`로 바꾼다.
   - 함께 고칠 경로: `boot-simulator.sh`의 사진, 린트의 테스트 규칙 4개, `core-data.md`의 `testModel`
-- [ ] 3-2. `Testing`을 `DomainTesting`으로 바꾼다. 경로에 `Testing`이 있는 린트 규칙 9개도 고친다.
+- [x] 3-2. `Testing`을 `DomainTesting`으로 바꾼다. 경로에 `Testing`이 있는 린트 규칙 9개도 고친다.
 - [ ] 3-3. `Util`을 먼저 모듈로 떼어 방법을 확인하고, `Domain`과 `DomainTesting`을 뗀다.
   - `public`은 컴파일 오류가 가리키는 선언에만 붙인다. 양이 많은 `Domain`은 일회용 스크립트로 붙이고, 스크립트는 커밋하지 않는다.
   - 린트: `public`이 붙은 선언도 검사하게 고치고, 앱 코드의 `@testable import`를 막는 규칙을 더한다.
