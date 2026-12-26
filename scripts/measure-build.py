@@ -24,11 +24,11 @@ EDITS = {
     "Data": ("Danogotchi/Data/Repositories/DefaultPetRepository.swift", "request.fetchLimit = 1\n", "request.fetchLimit = 1; _ = {n}\n"),
     "Feature": ("Danogotchi/Feature/Setting/Reducer/SettingFeature.swift", "client.appInfo()\n", "client.appInfo(); _ = {n}\n"),
 }
-# 고친 줄을 확인하는 테스트: 스킴, 테스트
+# 고친 줄을 확인하는 테스트: 이름은 스킴과 같음
 TESTS = {
-    "Domain": ("Domain", "DomainTests/PetTests"),
-    "Data": ("Data", "DataTests/PetPersistenceTests"),
-    "Feature": ("Feature", "FeatureTests/SettingFeatureTests"),
+    "Domain": "DomainTests/PetTests",
+    "Data": "DataTests/PetPersistenceTests",
+    "Feature": "FeatureTests/SettingFeatureTests",
 }
 originals = {}
 
@@ -82,8 +82,8 @@ def measure(label, prepare, *args):
 
 boot_simulator()
 try:
-    for name, (scheme, test) in TESTS.items():
-        args = ("-scheme", scheme, "test", f"-only-testing:{test}")
+    for name, test in TESTS.items():
+        args = ("-scheme", name, "test", f"-only-testing:{test}")
         run(*args)
         measure(f"{name} 고치고 테스트", lambda: edit(name), *args)
     build = ("-scheme", "Danogotchi-dev", "build")

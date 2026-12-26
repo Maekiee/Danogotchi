@@ -2,7 +2,7 @@ import ComposableArchitecture
 import SwiftUI
 
 public struct StudyStatsFlowView: View {
-    @Bindable private var store: StoreOf<StudyStatsFlowFeature>
+    @Bindable var store: StoreOf<StudyStatsFlowFeature>
 
     public init(store: StoreOf<StudyStatsFlowFeature>) {
         self.store = store

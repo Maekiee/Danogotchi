@@ -40,7 +40,7 @@
 ## 규칙
 
 - 새 단위 테스트와 통합 테스트는 Swift Testing으로, UI 테스트는 XCUITest로 쓴다.
-- 단위 테스트와 통합 테스트는 확인하는 레이어의 폴더(`DanogotchiTests/{App,Domain,Data,Feature}`)에, 도우미는 `DanogotchiTests/Support/`에 둔다. `Core`와 `Util`의 테스트는 `Data` 폴더에, `DesignSystem`의 테스트는 `Feature` 폴더에 둔다. 폴더마다 컴파일하는 타깃이 `Project.swift`에 정해져 있다.
+- 단위 테스트와 통합 테스트는 확인하는 레이어의 폴더(`DanogotchiTests/{App,Domain,Data,Feature}`)에, 도우미는 `DanogotchiTests/Support/`에 둔다. `Core`와 `Util`의 테스트는 `Data` 폴더에, `DesignSystem`의 테스트는 `Feature` 폴더에 둔다. `App` 폴더에는 앱이 떠 있어야 하는 테스트(창, `Info.plist` 값, Firebase)와, `Feature`와 `Data`처럼 모듈 테스트 타깃 하나가 함께 쓰지 못하는 레이어를 잇는 테스트도 둔다. 폴더마다 컴파일하는 타깃이 `Project.swift`에 정해져 있다.
 - Integration과 UI Test는 실제 API를 호출하지 않는다. 가짜 네트워크·mock 데이터·DEBUG 시드를 쓴다.
 - 앱 코드를 바꾼 PR 전에는 로컬 iOS 26.5에서도 Unit·Integration을 돌린다. CI의 테스트는 iOS 27.2에서만 돌고, 실행 확인은 앱이 뜨는지만 봐서 iOS 26.5에서만 실패하는 테스트(#73)를 잡지 못한다.
 - main PR CI의 `release-build`는 배포와 같은 코드(`fastlane verify_release`)로 서명하고 `.ipa`까지 내보낸다. 업로드하지 않으므로 App Store가 업로드 뒤에 하는 검사는 확인하지 못한다.

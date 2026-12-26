@@ -4,10 +4,10 @@ import SwiftUI
 import Util
 
 public struct AppView: View {
-    @Bindable private var store: StoreOf<AppFeature>
+    @State private var store: StoreOf<AppFeature>
 
     public init() {
-        store = Store(initialState: AppFeature.State()) { AppFeature() }
+        _store = State(initialValue: Store(initialState: AppFeature.State()) { AppFeature() })
     }
 
     public var body: some View {

@@ -12,7 +12,7 @@ xcodebuild -workspace Danogotchi.xcworkspace -scheme Danogotchi-dev -destination
 - 빌드: `build`
 - Unit: `test -testPlan Unit`, Integration: `test -testPlan Integration`, 둘 다: `test -skip-testing:DanogotchiUITests`
 - `Domain`, `Data`(`Core`·`Util` 포함), `Feature`(`DesignSystem` 포함)의 테스트는 앱을 빌드하지 않는 같은 이름의 스킴으로 돌린다. 예: `-scheme Feature … test -only-testing:FeatureTests/LibraryFeatureTests` (테스트 하나는 `-only-testing:'FeatureTests/LibraryFeatureTests/이름()'`, 괄호가 없으면 0개가 돌고 실패로 보이지 않음)
-- 앱 조립과 Live 테스트는 앱 스킴으로 돌린다. 예: `test -only-testing:DanogotchiTests/LiveClientsTests`
+- `DanogotchiTests/App`의 테스트(앱 조립, 창이나 앱 설정값이 필요한 것, Live)는 앱 스킴으로 돌린다. 예: `test -only-testing:DanogotchiTests/LiveClientsTests`
 - 스모크 UI 테스트: `test -testPlan Smoke`
 - UI 테스트 전체: `test -only-testing:DanogotchiUITests`
 - 린트: `$(find ~/Library/Developer/Xcode/DerivedData/Danogotchi-*/SourcePackages/artifacts -path '*macos/swiftlint' -type f | head -1) lint --quiet`

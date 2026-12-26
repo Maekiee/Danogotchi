@@ -204,7 +204,7 @@ let project = Project(
             .target(name: "Util"),
             .package(product: "ConcurrencyExtras")
         ]),
-        moduleTests("Feature", folders: ["Feature", "Support/Base", "Support/Domain", "Support/Feature", "Support/FeatureSetup"], [
+        moduleTests("Feature", folders: ["Feature", "Support/Base", "Support/Domain", "Support/Feature"], [
             .target(name: "DesignSystem"),
             .target(name: "Domain"),
             .target(name: "DomainTesting"),
@@ -223,8 +223,7 @@ let project = Project(
                 "DanogotchiTests/App",
                 "DanogotchiTests/Support/Base",
                 "DanogotchiTests/Support/Core",
-                "DanogotchiTests/Support/Domain",
-                "DanogotchiTests/Support/Feature"
+                "DanogotchiTests/Support/Domain"
             ],
             dependencies: [.target(name: "Danogotchi"), swiftLint],
             settings: BuildSettings.unitTests

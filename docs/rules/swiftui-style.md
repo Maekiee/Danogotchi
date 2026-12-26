@@ -68,7 +68,7 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 - 두 개 이상의 화면이 쓰는 UI는 `DesignSystem/Components/`에 공통 컴포넌트로 둔다. 여러 화면이 쓰는 `ViewModifier`와 `extension View`도 같다.
 - 입력 글자, 진행률, 재생 상태처럼 자주 바뀌는 값을 읽는 부분은 크기와 상관없이 나눈다. 가끔 바뀌는 값은 한 body에서 함께 읽어도 된다.
 - `init`에서는 입력을 저장 프로퍼티에 복사하는 일만 한다. 디코딩, 파일 접근, 날짜 포맷, 큰 할당을 넣지 않는다.
-  - `AppView`는 예외로 `init()`에서 `Store`를 만든다. `AppDelegate`가 하나만 만들어 갖고 있게 하고, `body` 안에서 `AppView()`를 부르지 않는다. 부르면 앱 상태가 처음으로 돌아갈 수 있다.
+  - `AppView`는 예외로 `init()`에서 `Store`를 만들어 `@State`로 갖는다. `AppView`는 `AppDelegate`가 하나만 만든다.
 - 컴포넌트는 struct마다 파일 하나로 둔다. 그 파일 안에서만 쓰는 보조 타입(라벨 모양, `ButtonStyle`, `ViewModifier`)은 같은 파일의 `private` 타입으로 둔다.
 - 한 body 안에서만 두세 번 쓰는 조각은 그 body의 지역 `let`으로 둘 수 있다.
 

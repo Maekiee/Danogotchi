@@ -396,7 +396,7 @@ custom_rules:
     severity: error
   tca_private_cancel_id:
     included: '/Danogotchi/Feature/\w+/Reducer/'
-    regex: '^[ \t]*(public\s+)?enum\s+CancelID\b'
+    regex: '^[ \t]*((?!private\b)\w+[ \t]+)*enum\s+CancelID\b'
     message: "CancelID는 private enum으로 둔다"
     severity: error
   tca_run_catch:
@@ -442,7 +442,7 @@ custom_rules:
     severity: error
   tca_unused_bindable:
     included: '/Danogotchi/Feature/'
-    regex: '@Bindable\s+(private\s+)?var\s+store\b(?![\s\S]*\$store\b)'
+    regex: '@Bindable\s+(\w+\s+)*var\s+store\b(?![\s\S]*\$store\b)'
     message: "$store를 쓰는 뷰만 @Bindable로 받는다 (2-6)"
     severity: error
   tca_high_frequency_action:
