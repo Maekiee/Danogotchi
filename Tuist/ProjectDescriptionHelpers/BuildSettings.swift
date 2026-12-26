@@ -4,7 +4,6 @@ import ProjectDescription
 public enum BuildSettings {
     private static let secrets: Path = "Danogotchi/App/Secret/Secrets.xcconfig"
 
-    /// 모든 타깃이 물려받는 값
     public static let project = settings(
         base: [
             "ALWAYS_SEARCH_USER_PATHS": "NO",
