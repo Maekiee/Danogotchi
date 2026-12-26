@@ -77,7 +77,8 @@ Status: approved
 - [x] 1-5. 로컬 훅에 생성 명령을 더하고 `.mobilebuildmcp`를 workspace로 바꾼다.
   - 확인(A6): 새 worktree가 바로 빌드된다.
 - [x] 1-6. `CLAUDE.md`의 명령, `tca-rules.md` 8-1, `image-pipeline-fixtures.md`의 측정 명령을 고친다. SwiftLint와 SwiftFormat에서 `Derived`를 뺀다.
-- [ ] 1-7. 머지한 뒤 배포 미리 보기를 돌린다. 실패하면 고칠 때까지 2번을 시작하지 않는다.
+- [x] 1-7. 머지한 뒤 배포 미리 보기를 돌린다. 실패하면 고칠 때까지 2번을 시작하지 않는다.
+  - 결과: #92의 `release-build`가 통과했다(run 51913269859). 서명, 내보내기, 버전 확인, dSYM 업로드 도구 찾기까지 돌았다.
 
 ### 2번. 외부 SDK, 모델, 문구 (`refactor/vendor-sdk`)
 
