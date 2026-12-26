@@ -182,7 +182,7 @@ Status: approved
 - [x] 7-2. `FeatureSupport`, 네 묶음, `FeatureMain` 순서로 뗀다. 네 묶음에서는 `FeatureMain`이 띄우는 흐름과 Client만 공개한다.
 - [ ] 7-3. 6-5와 같은 방법으로 시간을 재고 기록 문서를 완성한다.
 - [x] 7-4. `architecture-rules.md`의 "보류" 절을 지우고, 정한 것을 규칙에 넣는다.
-- [ ] 7-5. 확인한다.
+- [x] 7-5. 확인한다.
   - A7: `FeatureLibrary`에서 `FeatureQuiz`나 `Data`를 import하면 빌드가 실패한다.
   - A8: 다른 모듈에서 단어장의 셀을 쓰면 빌드가 실패한다.
   - A14: 2-5와 같은 방법으로 확인한다.
