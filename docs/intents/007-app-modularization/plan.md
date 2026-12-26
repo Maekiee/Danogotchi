@@ -233,3 +233,4 @@ Status: approved
 - 2026-12-26, 3-3: `Sendable`은 `case`가 있는 enum에만 적는다. `AppLogger`, `ImageDecoder`처럼 함수와 상수만 묶은 enum은 값을 만들 수 없어 필요 없다.
 - 2026-12-26, 3-1: 측정용 사진(`Fixtures/ImagePipeline`, 26.8MB)은 spec에 적은 `Support/Base`가 아니라 `DanogotchiTests/Data`에 둔다. `Support/Base`는 모든 테스트 타깃이 함께 넣는 폴더라, 사진이 테스트 번들마다 복사되기 때문이다.
 - 2026-12-26, 4-3: 테스트용 `DefaultSpeechSynthesizer(playsAudio: false)`가 음성 합성기를 만들지 않게 고쳤다. 앱 없이 도는 `DataTests`에서 합성기를 여러 개 이어서 만들면 iOS 26.5의 음성 라이브러리가 가끔 죽는다. 앱에서 쓰는 동작은 그대로다.
+- 2026-12-26, 4-4: 엔티티 4개의 `@NSManaged` 속성을 `+CoreDataProperties` 확장에서 클래스 안으로 옮겼다. 정적 모듈에 든 확장은 Release 링크에서 빠질 수 있다. A9처럼 `Domain`, `Data`, `Core`만 쓰는 임시 앱을 Release로 빌드했더니, 펫의 레벨과 경험치가 오류 없이 틀리게 읽혔다. 앱은 TCA가 넣어 주는 링커 옵션 `-ObjC` 덕분에 괜찮았지만, 위젯에는 TCA가 없다. 확장에 다시 쓰지 못하게 린트 규칙 `managed_property_in_extension`을 더했다.

@@ -27,6 +27,7 @@
     - `public` struct와 `case`가 있는 enum에는 `Sendable`을 직접 적는다. 컴파일러는 `public`이 아닌 타입에만 자동으로 붙여 준다.
     - 다른 모듈에서 만드는 struct에는 `public init`을 쓴다.
     - 앱 코드에 `@testable import`를 쓰지 않는다. Debug에서는 빌드되고 Release에서만 실패한다.
+  - `@NSManaged`는 확장이 아니라 클래스 안에 쓴다. 확장은 Release 링크에서 빠질 수 있고, 그러면 정수 값이 오류 없이 잘못 읽힌다.
 - **P2. Repository와 UseCase의 계약(protocol)은 Domain이 소유한다**
   - Repository 구현은 Data에 둔다. Firebase를 쓰는 구현(Firestore 단어장)만 Vendor에 둔다.
 - **P3. Domain은 순수 Swift로 유지한다**
