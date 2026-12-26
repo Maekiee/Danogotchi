@@ -144,7 +144,7 @@ Status: approved
 - [x] 4-1. 세 모듈을 차례로 뗀다. `Data`는 하위 폴더 5개를 하나씩 적는다.
 - [x] 4-2. `StudyStatsMigration`과 테스트의 `testModel`, `legacyModel()`이 `StoreModel`로 모델을 찾게 한다.
 - [x] 4-3. `DataTests` 타깃과 `Data` 스킴을 만들고 테스트 플랜 3개에 넣는다.
-- [ ] 4-4. 확인한다.
+- [x] 4-4. 확인한다.
   - A1: `main`의 앱에서 펫, 단어장, 학습 기록, 설정을 만들고 새 앱을 덮어 설치한다. 모두 그대로 보인다. 옛 모델의 저장소는 `StudyStatsMigrationTests`로 확인한다.
   - A9: `Domain`, `Data`, `Core`만 쓰는 임시 위젯 타깃을 빌드하고, Firebase·Amplitude·TCA 심볼이 없는지 본다. 이 타깃은 커밋하지 않는다.
 
