@@ -12,7 +12,9 @@ public struct DefaultSetActiveBookUseCase: SetActiveBookUseCase {
     let analytics: AnalyticsTracking
 
     public init(
-        vocabBookRepository: VocabBookRepository, remoteVocabBookRepository: RemoteVocabBookRepository, analytics: AnalyticsTracking
+        vocabBookRepository: VocabBookRepository,
+        remoteVocabBookRepository: RemoteVocabBookRepository,
+        analytics: AnalyticsTracking
     ) {
         self.vocabBookRepository = vocabBookRepository
         self.remoteVocabBookRepository = remoteVocabBookRepository
