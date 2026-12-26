@@ -12,8 +12,9 @@ import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DERIVED = pathlib.Path(sys.argv[1]).resolve()
+DEVICE, OS = "iPhone 17", "27.2"
 XCODEBUILD = [
-    "xcodebuild", "-workspace", "Danogotchi.xcworkspace", "-destination", "platform=iOS Simulator,name=iPhone 17,OS=27.2",
+    "xcodebuild", "-workspace", "Danogotchi.xcworkspace", "-destination", f"platform=iOS Simulator,name={DEVICE},OS={OS}",
     "-derivedDataPath", str(DERIVED), "-skipMacroValidation", "-skipPackagePluginValidation", "-parallel-testing-enabled", "NO",
 ]
 # 고칠 줄: 파일, 찾을 글, 바꿀 글({n}은 잴 때마다 달라지는 수)
@@ -35,7 +36,8 @@ originals = {}
 def boot_simulator():
     """꺼져 있으면 xcodebuild가 테스트할 때마다 켜고 꺼서 10초 넘게 더 걸림"""
     devices = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))["devices"]
-    udid = next(d["udid"] for d in devices["com.apple.CoreSimulator.SimRuntime.iOS-27-2"] if d["name"] == "iPhone 17")
+    runtime = f"com.apple.CoreSimulator.SimRuntime.iOS-{OS.replace('.', '-')}"
+    udid = next(d["udid"] for d in devices[runtime] if d["name"] == DEVICE)
     subprocess.run(["xcrun", "simctl", "bootstatus", udid, "-b"], check=True, stdout=subprocess.DEVNULL)
 
 
@@ -66,7 +68,7 @@ def remove_app_products():
     targets = {folder.stem for folder in intermediates.glob("*/*.build")}
     shutil.rmtree(intermediates)
     for product in (DERIVED / "Build/Products").glob("*/*"):
-        if product.stem in targets or product.name.startswith("Danogotchi"):
+        if product.stem in targets:
             shutil.rmtree(product) if product.is_dir() else product.unlink()
 
 

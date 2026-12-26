@@ -30,6 +30,8 @@ platform :ios do
       scheme: SCHEME,
       configuration: "Release",
       export_method: "app-store",
+      # 프로젝트를 생성할 때 이미 받음
+      skip_package_dependencies_resolution: true,
       xcargs: "#{SKIP_VALIDATION} MARKETING_VERSION=#{options[:version]} CURRENT_PROJECT_VERSION=#{options[:build_number]}"
     )
 

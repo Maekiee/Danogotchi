@@ -1,5 +1,5 @@
 name: Compilation cache
-description: Xcode 컴파일 캐시 폴더를 캐시에서 복원하고, xcodebuild에 넘길 설정을 COMPILATION_CACHE_ARGS로 내보낸다
+description: Xcode 컴파일 캐시 폴더를 캐시에서 복원하고, xcodebuild에 넘길 설정을 COMPILATION_CACHE_ARGS로 내보낸다. 호출 전에 packages가 필요하다
 
 inputs:
   save:
@@ -21,7 +21,7 @@ runs:
       uses: actions/cache/restore@v6
       with:
         path: ~/Library/Caches/XcodeCompilationCache
-        key: xcode-cas-${{ runner.os }}-${{ hashFiles('.github/actions/setup/action.yml', 'Project.swift', 'Tuist.swift', 'Tuist/**', '.package.resolved') }}
+        key: xcode-cas-${{ runner.os }}-${{ hashFiles('.github/actions/setup/action.yml', 'Danogotchi.xcodeproj/project.pbxproj', '.package.resolved') }}
         restore-keys: xcode-cas-${{ runner.os }}-
 
     # 이미 있으면 받지 않고 넘어감, 없으면 호출한 쪽이 빌드해 채운 폴더를 job 끝에 저장
@@ -31,7 +31,7 @@ runs:
       uses: actions/cache@v6
       with:
         path: ~/Library/Caches/XcodeCompilationCache
-        key: xcode-cas-${{ runner.os }}-${{ hashFiles('.github/actions/setup/action.yml', 'Project.swift', 'Tuist.swift', 'Tuist/**', '.package.resolved') }}
+        key: xcode-cas-${{ runner.os }}-${{ hashFiles('.github/actions/setup/action.yml', 'Danogotchi.xcodeproj/project.pbxproj', '.package.resolved') }}
         lookup-only: true
 
     # 인자 두 개를 담아 run에서 따옴표 없이 펼쳐 씀

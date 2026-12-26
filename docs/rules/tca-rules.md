@@ -363,15 +363,7 @@ await store.finish()
 
 ### 8-1. `ComposableArchitecture2Deprecations` trait를 항상 켠다 [필수]
 
-`ComposableArchitecture2DeprecationOverloads`는 컴파일 시간을 늘릴 수 있으므로 이전 작업 중에만 켠다. `Project.swift`의 `packages`에서 켠다.
-
-```swift
-.package(
-  url: "https://github.com/pointfreeco/swift-composable-architecture",
-  from: "1.27.1",
-  traits: ["ComposableArchitecture2Deprecations"]
-)
-```
+`Project.swift`의 `packages`에서 켠다. `ComposableArchitecture2DeprecationOverloads`는 컴파일 시간을 늘릴 수 있으므로 이전 작업 중에만 켠다.
 
 ### 8-2. 다음 API를 쓰지 않는다 [필수]
 

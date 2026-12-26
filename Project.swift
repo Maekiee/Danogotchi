@@ -5,15 +5,12 @@ let deploymentTargets: DeploymentTargets = .iOS("17.0")
 let swiftLint: TargetDependency = .package(product: "SwiftLintBuildToolPlugin", type: .plugin)
 
 /// 앱 스킴, run은 앱을 실행할 때 쓰는 구성
-func appScheme(_ name: String, run: ConfigurationName, test: TestAction) -> Scheme {
+func appScheme(_ name: String, run: ConfigurationName) -> Scheme {
     .scheme(
         name: name,
         buildAction: .buildAction(targets: ["Danogotchi"]),
-        testAction: test,
-        runAction: .runAction(configuration: run, executable: "Danogotchi"),
-        archiveAction: .archiveAction(configuration: .release),
-        profileAction: .profileAction(configuration: .release, executable: "Danogotchi"),
-        analyzeAction: .analyzeAction(configuration: .debug)
+        testAction: .testPlans(["AllTests.xctestplan", "Smoke.xctestplan", "Unit.xctestplan", "Integration.xctestplan"]),
+        runAction: .runAction(configuration: run)
     )
 }
 
@@ -134,22 +131,8 @@ let project = Project(
         )
     ],
     schemes: [
-        appScheme(
-            "Danogotchi",
-            run: .release,
-            test: .targets(
-                [
-                    .testableTarget(target: "DanogotchiTests", parallelization: .enabled),
-                    .testableTarget(target: "DanogotchiUITests", parallelization: .enabled)
-                ],
-                options: .options(language: "ko", region: "KR")
-            )
-        ),
-        appScheme(
-            "Danogotchi-dev",
-            run: .debug,
-            test: .testPlans(["AllTests.xctestplan", "Smoke.xctestplan", "Unit.xctestplan", "Integration.xctestplan"])
-        )
+        appScheme("Danogotchi", run: .release),
+        appScheme("Danogotchi-dev", run: .debug)
     ],
     resourceSynthesizers: []
 )

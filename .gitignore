@@ -54,7 +54,6 @@ DerivedData/
 *.hmap
 /*.gcno
 timeline.xctimeline
-playground.xcworkspace
 iOSInjectionProject/
 
 # Tuist가 생성하는 프로젝트
