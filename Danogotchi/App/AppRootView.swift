@@ -6,7 +6,7 @@ struct AppRootView: View {
 
     var body: some View {
         ScreenSizeReader(screenSize: appDelegate.container.screenSize) {
-            AppView(store: appDelegate.store)
+            appDelegate.appView
         }
     }
 }

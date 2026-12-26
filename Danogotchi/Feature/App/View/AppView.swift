@@ -4,7 +4,11 @@ import SwiftUI
 import Util
 
 struct AppView: View {
-    @Bindable var store: StoreOf<AppFeature>
+    @Bindable private var store: StoreOf<AppFeature>
+
+    init() {
+        store = Store(initialState: AppFeature.State()) { AppFeature() }
+    }
 
     var body: some View {
         ZStack {
