@@ -8,14 +8,15 @@ let swiftLint: TargetDependency = .package(product: "SwiftLintBuildToolPlugin", 
 func module(
     _ name: String, subfolders: [String] = [], _ dependencies: [TargetDependency] = [], settings: Settings = BuildSettings.module
 ) -> Target {
-    .target(
+    let folders = subfolders.isEmpty ? [name] : subfolders.map { "\(name)/\($0)" }
+    return .target(
         name: name,
         destinations: [.iPhone],
         product: .staticFramework,
         bundleId: "com.maekie.Danogotchi.\(name)",
         deploymentTargets: deploymentTargets,
         infoPlist: nil,
-        buildableFolders: subfolders.isEmpty ? [.folder("Danogotchi/\(name)")] : subfolders.map { .folder("Danogotchi/\(name)/\($0)") },
+        buildableFolders: folders.map { .folder("Danogotchi/\($0)") },
         dependencies: dependencies + [swiftLint],
         settings: settings
     )
@@ -36,7 +37,7 @@ func moduleTests(_ name: String, folders: [String], _ dependencies: [TargetDepen
     )
 }
 
-/// 모듈 스킴, 앱을 빌드하지 않고 그 모듈의 테스트만 실행, 커버리지는 앱 스킴과 컴파일 옵션이 같아야 오갈 때 다시 컴파일하지 않아 켬
+/// 모듈 스킴, 앱을 빌드하지 않고 그 모듈의 테스트만 실행, 커버리지는 앱 스킴과 맞춤(다르면 오갈 때마다 다시 컴파일함)
 func moduleScheme(_ name: String, skippedTests: [String] = []) -> Scheme {
     .scheme(
         name: name,
