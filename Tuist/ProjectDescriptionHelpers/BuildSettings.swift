@@ -130,6 +130,8 @@ public enum BuildSettings {
         "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/Danogotchi.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Danogotchi"
     ]))
 
+    public static let moduleTests = settings(base: tests)
+
     public static let uiTests = settings(base: tests.merging([
         "DEVELOPMENT_TEAM": "HVS8D6M24R",
         "TEST_TARGET_NAME": "Danogotchi"

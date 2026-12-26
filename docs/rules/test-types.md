@@ -8,7 +8,7 @@
 
 | 종류 | 검증하는 것 | 외부 의존 | 위치 | 실행 |
 |---|---|---|---|---|
-| Unit | Entity·UseCase·Reducer 로직 | 테스트 더블 | `DanogotchiTests` | `test -testPlan Unit` (`integration`·`live` 태그 제외) |
+| Unit | Entity·UseCase·Reducer 로직 | 테스트 더블 | `DomainTests`, `DanogotchiTests` | `test -testPlan Unit` (`integration`·`live` 태그 제외) |
 | Integration | Repository·ApiClient·Core Data 영속화를 함께 거치는 동작 (`ApiClientTests`, `DefaultVocabBookRepositoryTests`, `SQLitePersistenceTests` 등) | 가짜 네트워크(`StubURLProtocol`)·mock 데이터·인메모리·임시 폴더 저장소 | `DanogotchiTests` | `test -testPlan Integration` (`integration` 태그만) |
 | UI Test | 화면 흐름 (XCUITest) | DEBUG 시드·가짜 네트워크 | `DanogotchiUITests` | Smoke `-testPlan Smoke`, 전체 `-only-testing:DanogotchiUITests` |
 | 실행 확인 | 이전 iOS(26.5)에서 앱이 실행 직후 죽지 않는지 | DEBUG 첫 설치 상태·가짜 네트워크 | `.github/scripts/launch-check.sh` | `launch-check.sh <앱.app> <시뮬레이터 UDID>` |
@@ -40,6 +40,7 @@
 ## 규칙
 
 - 새 단위 테스트와 통합 테스트는 Swift Testing으로, UI 테스트는 XCUITest로 쓴다.
+- 단위 테스트와 통합 테스트는 확인하는 레이어의 폴더(`DanogotchiTests/{App,Domain,Data,Feature}`)에, 도우미는 `DanogotchiTests/Support/`에 둔다. 폴더마다 컴파일하는 타깃이 `Project.swift`에 정해져 있다.
 - Integration과 UI Test는 실제 API를 호출하지 않는다. 가짜 네트워크·mock 데이터·DEBUG 시드를 쓴다.
 - 앱 코드를 바꾼 PR 전에는 로컬 iOS 26.5에서도 Unit·Integration을 돌린다. CI의 테스트는 iOS 27.2에서만 돌고, 실행 확인은 앱이 뜨는지만 봐서 iOS 26.5에서만 실패하는 테스트(#73)를 잡지 못한다.
 - main PR CI의 `release-build`는 배포와 같은 코드(`fastlane verify_release`)로 서명하고 `.ipa`까지 내보낸다. 업로드하지 않으므로 App Store가 업로드 뒤에 하는 검사는 확인하지 못한다.

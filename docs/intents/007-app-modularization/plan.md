@@ -126,7 +126,7 @@ Status: approved
 - [x] 3-3. `Util`을 먼저 모듈로 떼어 방법을 확인하고, `Domain`과 `DomainTesting`을 뗀다.
   - `public`은 컴파일 오류가 가리키는 선언에만 붙인다. 양이 많은 `Domain`은 일회용 스크립트로 붙이고, 스크립트는 커밋하지 않는다.
   - 린트: `public`이 붙은 선언도 검사하게 고치고, 앱 코드의 `@testable import`를 막는 규칙을 더한다.
-- [ ] 3-4. `DomainTests` 타깃과 `Domain` 스킴을 만들고 테스트 플랜 3개에 넣는다. 타깃이 컴파일하는 폴더는 최종 구조에서 아래와 같다.
+- [x] 3-4. `DomainTests` 타깃과 `Domain` 스킴을 만들고 테스트 플랜 3개에 넣는다. 타깃이 컴파일하는 폴더는 최종 구조에서 아래와 같다.
   - `DomainTests`: `Domain`, `Support/{Base,Domain}`
   - `DataTests`(4번): `Data`, `Support/{Base,Core,Domain,Data}`
   - `FeatureTests`(6번): `Feature`, `Support/{Base,Domain,Feature,FeatureSetup}`

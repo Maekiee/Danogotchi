@@ -22,7 +22,11 @@
 ### 레이어와 의존성 방향
 
 - **P1. 의존성은 `Presentation(Reducer/View) → Domain ← Data` 한 방향으로만 향한다**
-  - SwiftLint로 검사한다. 린트가 잡지 못하는 방향은 `CLAUDE.md`에 적고 코드 리뷰에서 검사한다.
+  - 모듈로 뗀 레이어(`Domain`, `Util`, `DomainTesting`)는 `Project.swift`에 적은 모듈만 import할 수 있다. 그 밖의 방향은 SwiftLint로 검사하고, 린트가 잡지 못하는 방향은 `CLAUDE.md`에 적고 코드 리뷰에서 검사한다.
+  - 모듈의 선언은 `internal`로 두고, 다른 모듈이 쓰는 것에만 `public`을 붙인다.
+    - `public` struct와 `case`가 있는 enum에는 `Sendable`을 직접 적는다. 컴파일러는 `public`이 아닌 타입에만 자동으로 붙여 준다.
+    - 다른 모듈에서 만드는 struct에는 `public init`을 쓴다.
+    - 앱 코드에 `@testable import`를 쓰지 않는다. Debug에서는 빌드되고 Release에서만 실패한다.
 - **P2. Repository와 UseCase의 계약(protocol)은 Domain이 소유한다**
   - Repository 구현은 Data에 둔다. Firebase를 쓰는 구현(Firestore 단어장)만 Vendor에 둔다.
 - **P3. Domain은 순수 Swift로 유지한다**
@@ -374,6 +378,7 @@ $0.transferClient.transfer = { _, _ in .mock }
 | 규칙 | SwiftLint 규칙 이름 |
 |---|---|
 | 레이어 의존 방향을 지킨다 (P1, A1, A3) | `data_types_outside_data`, `core_types_in_presentation`, `presentation_types_below`, `design_tokens_below`, `util_types_in_domain`, `app_types_outside_app`, `repository_outside_domain_data` |
+| 앱 코드에 `@testable import`·`@_exported import`를 쓰지 않는다 (P1) | `testable_import_in_app` |
 | 레이어마다 쓸 수 있는 프레임워크만 import한다 (P3, A4) | `domain_framework_import`, `ui_framework_in_domain_core`, `presentation_persistence_import`, `presentation_lib_below`, `uikit_in_presentation` |
 | 저장·파일·네트워크 접근은 Data·Core에 둔다 (UA2) | `system_io_outside_data` |
 | Domain 타입으로 바꾸는 메서드 이름은 `toDomain`이다 (P5) | `data_mapper_naming` |
