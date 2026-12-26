@@ -1,4 +1,5 @@
 import AVFoundation
+import Util
 
 /// 앱에 하나만 두는 발음 재생기
 final class DefaultSpeechSynthesizer: NSObject, SpeechSynthesizing {

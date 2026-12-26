@@ -1,4 +1,5 @@
 import Foundation
+import Util
 
 final class DefaultUserSettingsRepository: UserSettingsRepository {
     private enum Keys {

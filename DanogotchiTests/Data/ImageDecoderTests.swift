@@ -1,7 +1,7 @@
-@testable import Danogotchi
 import Foundation
 import ImageIO
 import Testing
+@testable import Util
 
 final class ImageDecoderTests {
     @Test func heicIsValidatedAndDownsampledToPixelLimit() throws {

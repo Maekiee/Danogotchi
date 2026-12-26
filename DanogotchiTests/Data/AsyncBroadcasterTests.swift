@@ -1,6 +1,6 @@
-@testable import Danogotchi
 import Foundation
 import Testing
+@testable import Util
 
 final class AsyncBroadcasterTests {
     @Test("모든 구독자가 같은 값을 받는다") func allSubscribersReceiveSameValues() async {

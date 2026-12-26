@@ -1,5 +1,6 @@
 import CoreData
 import Foundation
+import Util
 
 @MainActor
 final class DefaultVocabBookRepository {

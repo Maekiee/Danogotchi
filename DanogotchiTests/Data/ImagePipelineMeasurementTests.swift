@@ -1,5 +1,5 @@
-@testable import Danogotchi
 import UIKit
+@testable import Util
 import XCTest
 
 /// 배경 이미지 처리 전·후 측정용. 픽스처·조건은 Support/Base/Fixtures/ImagePipeline/image-pipeline-fixtures.md

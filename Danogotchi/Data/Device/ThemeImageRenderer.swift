@@ -2,6 +2,7 @@ import CoreGraphics
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
+import Util
 
 /// 선택 영역을 화면 규격 이미지로 합성, targetPixelSize와 같은 종횡비 필수
 enum ThemeImageRenderer {

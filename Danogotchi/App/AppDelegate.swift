@@ -3,6 +3,7 @@ import FirebaseCore
 import FirebaseMessaging
 import OSLog
 import UIKit
+import Util
 
 class AppDelegate: UIResponder, UIApplicationDelegate {
     private(set) lazy var container = AppDIContainer()

@@ -1,6 +1,7 @@
 @testable import Danogotchi
 import Foundation
 import Testing
+@testable import Util
 
 final class NetworkErrorTests {
     /// code는 Crashlytics 이슈 묶음 기준이라 case 순서가 바뀌어도 그대로여야 한다

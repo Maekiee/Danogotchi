@@ -4,6 +4,21 @@ import ProjectDescriptionHelpers
 let deploymentTargets: DeploymentTargets = .iOS("17.0")
 let swiftLint: TargetDependency = .package(product: "SwiftLintBuildToolPlugin", type: .plugin)
 
+/// 레이어 모듈, 폴더 이름과 모듈 이름이 같음
+func module(_ name: String, _ dependencies: [TargetDependency] = [], settings: Settings = BuildSettings.module) -> Target {
+    .target(
+        name: name,
+        destinations: [.iPhone],
+        product: .staticFramework,
+        bundleId: "com.maekie.Danogotchi.\(name)",
+        deploymentTargets: deploymentTargets,
+        infoPlist: nil,
+        buildableFolders: [.folder("Danogotchi/\(name)")],
+        dependencies: dependencies + [swiftLint],
+        settings: settings
+    )
+}
+
 /// 앱 스킴, run은 앱을 실행할 때 쓰는 구성
 func appScheme(_ name: String, run: ConfigurationName) -> Scheme {
     .scheme(
@@ -33,6 +48,7 @@ let project = Project(
     ],
     settings: BuildSettings.project,
     targets: [
+        module("Util", settings: BuildSettings.extensionSafeModule),
         .target(
             name: "Danogotchi",
             destinations: [.iPhone],
@@ -41,14 +57,20 @@ let project = Project(
             deploymentTargets: deploymentTargets,
             infoPlist: .file(path: "Danogotchi/Info.plist"),
             buildableFolders: [
-                .folder("Danogotchi", exceptions: .exceptions([
+                .folder("Danogotchi/App", exceptions: .exceptions([
                     .exception(excluded: [
-                        "App/Secret/Firebase/Debug/GoogleService-Info.plist",
-                        "App/Secret/Firebase/Release/GoogleService-Info.plist",
-                        "App/Secret/Secrets.xcconfig",
-                        "Info.plist"
+                        "Secret/Firebase/Debug/GoogleService-Info.plist",
+                        "Secret/Firebase/Release/GoogleService-Info.plist",
+                        "Secret/Secrets.xcconfig"
                     ])
-                ]))
+                ])),
+                "Danogotchi/Core",
+                "Danogotchi/Data",
+                "Danogotchi/DesignSystem",
+                "Danogotchi/Domain",
+                "Danogotchi/DomainTesting",
+                "Danogotchi/Feature",
+                "Danogotchi/Vendor"
             ],
             scripts: [
                 .post(
@@ -96,6 +118,7 @@ let project = Project(
                 )
             ],
             dependencies: [
+                .target(name: "Util"),
                 .package(product: "AmplitudeSwift"),
                 .package(product: "ComposableArchitecture"),
                 .package(product: "FirebaseAnalyticsCore"),

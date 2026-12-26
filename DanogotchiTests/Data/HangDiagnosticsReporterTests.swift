@@ -1,6 +1,6 @@
-@testable import Danogotchi
 import Foundation
 import Testing
+@testable import Util
 
 final class HangDiagnosticsReporterTests {
     @Test func hangBecomesFixedDomainWithDurationAndBuildInUserInfo() {

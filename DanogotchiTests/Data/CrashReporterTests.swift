@@ -1,6 +1,7 @@
 import CoreData
 @testable import Danogotchi
 import Testing
+@testable import Util
 
 final class CrashReporterTests {
     @Test func sanitizedDropsRequestURLAndKeepsAllowedKeys() throws {

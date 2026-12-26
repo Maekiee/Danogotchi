@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Util
 
 struct CompleteQuizView: View {
     let store: StoreOf<CompleteQuizFeature>

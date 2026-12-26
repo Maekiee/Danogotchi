@@ -1,4 +1,5 @@
 import SwiftUI
+import Util
 
 /// 배경 테마 검색 결과 사진 한 칸
 struct ThemeImageCell: View {

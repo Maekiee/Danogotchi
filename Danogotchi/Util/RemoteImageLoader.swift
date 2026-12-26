@@ -1,12 +1,12 @@
 import CoreGraphics
 import Foundation
 
-final class RemoteImageLoader {
+public final class RemoteImageLoader {
     private let cache = NSCache<NSURL, CGImage>()
     private let session: URLSession
     private let decode: @concurrent @Sendable (Data) async -> CGImage?
 
-    init(
+    public init(
         session: URLSession = .shared,
         decode: @escaping @concurrent @Sendable (Data) async -> CGImage? = { ImageDecoder.decode(data: $0, maxPixelSize: nil) }
     ) {
@@ -15,11 +15,11 @@ final class RemoteImageLoader {
     }
 
     /// 메모리에 있는 이미지 즉시 반환, 셀 재사용 시 깜빡임 방지
-    func cachedImage(for url: URL) -> CGImage? {
+    public func cachedImage(for url: URL) -> CGImage? {
         cache.object(forKey: url as NSURL)
     }
 
-    func load(url: URL) async -> CGImage? {
+    public func load(url: URL) async -> CGImage? {
         if let cached = cachedImage(for: url) { return cached }
 
         guard let (data, response) = try? await session.data(from: url),

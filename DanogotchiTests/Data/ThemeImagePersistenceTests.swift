@@ -2,6 +2,7 @@ import ConcurrencyExtras
 @testable import Danogotchi
 import Testing
 import UIKit
+@testable import Util
 
 @Suite(.tags(.integration))
 @MainActor

@@ -1,4 +1,5 @@
 import Foundation
+import Util
 
 struct DefaultAnalyticsTracker: AnalyticsTracking {
     func track(_ event: AnalyticsEvent) {

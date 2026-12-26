@@ -1,6 +1,7 @@
 @testable import Danogotchi
 import Foundation
 import Testing
+@testable import Util
 
 /// 실제 Unsplash 응답이 아직 DTO로 디코딩되고, CDN 이미지가 테마 파일로 저장되는지 본다
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["LIVE_TESTS"] == "1", "LIVE_TESTS=1일 때만 실제 서버를 호출한다"), .tags(.live))

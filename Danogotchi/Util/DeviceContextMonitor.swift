@@ -2,11 +2,11 @@ import Foundation
 import Network
 
 /// 네트워크 종류·저전력 모드를 Crashlytics key로 갱신, 앱에서 한 번만 시작
-enum DeviceContextMonitor {
+public enum DeviceContextMonitor {
     private static let pathMonitor = NWPathMonitor()
     @MainActor private static var lowPowerObserver: NSObjectProtocol?
 
-    @MainActor static func start() {
+    @MainActor public static func start() {
         guard lowPowerObserver == nil else { return }
 
         pathMonitor.pathUpdateHandler = { path in

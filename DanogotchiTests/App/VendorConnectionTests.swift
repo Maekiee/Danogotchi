@@ -1,5 +1,6 @@
 @testable import Danogotchi
 import Testing
+@testable import Util
 
 @Suite(.tags(.integration))
 struct VendorConnectionTests {

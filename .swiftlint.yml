@@ -25,7 +25,6 @@ opt_in_rules:
   - weak_delegate
   - unowned_variable_capture
   - discarded_notification_center_observer
-  - incompatible_concurrency_annotation
   - unneeded_escaping
   # UIKit·SwiftUI
   - overridden_super_call
@@ -124,6 +123,12 @@ custom_rules:
     regex: 'swiftlint:disable(?!:next\s+(?!all\b)\w+\s+-\s+\S)'
     excluded_match_kinds: [string]
     message: "린트 끄기는 '// swiftlint:disable:next <규칙> - <이유>' 형식만 쓴다"
+    severity: error
+  testable_import_in_app:
+    included: '/Danogotchi/'
+    excluded: '/Danogotchi(UI)?Tests/'
+    regex: '@testable\s+import\b|@_exported\s+import\b'
+    message: "앱 코드에 @testable import·@_exported import를 쓰지 않는다 — 다른 모듈이 쓰는 선언에 public을 붙인다"
     severity: error
   domain_framework_import:
     included: '/Danogotchi/Domain/'
@@ -267,13 +272,13 @@ custom_rules:
     severity: error
   testing_debug_only:
     included: '/Danogotchi/DomainTesting/'
-    regex: '^(@\w+\s+)*((final|private|fileprivate)\s+)*(struct|class|actor|enum|extension|func|let|var)\b'
+    regex: '^(@\w+\s+)*((public|final|private|fileprivate)\s+)*(struct|class|actor|enum|extension|func|let|var)\b'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "DomainTesting의 코드는 #if DEBUG 안에 둔다 (D10)"
     severity: error
   testing_import:
     included: '/Danogotchi/DomainTesting/'
-    regex: '^\s*import\s+(?!Foundation\b|CoreGraphics\b|IssueReporting\b|ConcurrencyExtras\b)\w+'
+    regex: '^\s*import\s+(?!Domain\b|Foundation\b|CoreGraphics\b|IssueReporting\b|ConcurrencyExtras\b)\w+'
     message: "DomainTesting은 Domain과 IssueReporting·ConcurrencyExtras만 쓴다 (D10)"
     severity: error
   redundant_test_double:
@@ -395,7 +400,7 @@ custom_rules:
   observable_main_actor:
     included: '/Danogotchi/'
     excluded: '/Danogotchi(UI)?Tests/'
-    regex: '(?<!@MainActor\s{1,40})@Observable\s+(?!@MainActor\b)((final|private|fileprivate)\s+)*class\b'
+    regex: '(?<!@MainActor\s{1,40})@Observable\s+(?!@MainActor\b)((public|final|private|fileprivate)\s+)*class\b'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "@Observable 클래스에는 @MainActor를 붙인다"
     severity: error

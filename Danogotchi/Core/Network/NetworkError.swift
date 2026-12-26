@@ -1,4 +1,5 @@
 import Foundation
+import Util
 
 enum NetworkError: Error {
     case invalidURL

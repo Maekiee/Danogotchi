@@ -1,6 +1,7 @@
 @testable import Danogotchi
 import Testing
 import UIKit
+@testable import Util
 
 @MainActor
 final class PhotoCropScrollViewTests {

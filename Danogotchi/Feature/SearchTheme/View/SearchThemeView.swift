@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Util
 
 struct SearchThemeView: View {
     @Bindable var store: StoreOf<SearchThemeFeature>
