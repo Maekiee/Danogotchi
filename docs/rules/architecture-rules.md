@@ -13,7 +13,6 @@
   - **안티 패턴(A)**: 하지 않는 규칙
   - **트레이드 오프 선택(D)**: 직접 결정한 규칙
   - **UseCase 권장(U)·안티 패턴(UA)**: UseCase 부분을 구체화한 규칙
-- Tuist 관련 규칙은 Tuist 적용 시점까지 보류한다.
 
 ---
 
@@ -27,7 +26,7 @@
   - 모듈의 선언은 `internal`로 두고, 다른 모듈이 쓰는 것에만 `public`을 붙인다.
     - `public` struct와 `case`가 있는 enum에는 `Sendable`을 직접 적는다. 컴파일러는 `public`이 아닌 타입에만 자동으로 붙여 준다.
       - `View`, `ViewModifier`, `ButtonStyle`에는 적지 않는다. `@MainActor`라 이미 `Sendable`이다.
-      - TCA의 `@Reducer` 타입과 `Action`, `Delegate`에는 적지 않는다. TCA가 요구하지 않는다.
+      - TCA의 `@Reducer` 타입과 `Action`, `Delegate`에는 적지 않는다. TCA가 요구하지 않는다. 대신 `public` Reducer의 `.run`에서 `self`를 잡으면 컴파일 오류가 나므로 필요한 값만 캡처한다(`tca-rules.md` 1-2).
     - 다른 모듈에서 만드는 struct에는 `public init`을 쓴다.
     - 앱 코드에 `@testable import`를 쓰지 않는다. Debug에서는 빌드되고 Release에서만 실패한다.
   - `@NSManaged`는 확장이 아니라 클래스 안에 쓴다. 확장은 Release 링크에서 빠질 수 있고, 그러면 정수 값이 오류 없이 잘못 읽힌다.
@@ -128,6 +127,12 @@
   - **입력 검증:** 정책(예: 비밀번호 8자 이상)은 도메인, 화면 표시(예: 빨간 테두리)는 Reducer
   - **정렬·필터:** 정책으로 정한 순서는 도메인, 사용자가 고르는 정렬 토글은 Reducer
   - **캐시 만료:** 보통은 Data, 결제 금지 같은 정책이 걸리면 도메인
+- **D15. 모듈은 레이어로 나누고, 화면은 흐름 묶음으로 나눈다**
+  - 화면은 `Feature/` 아래 모듈 5개(`FeatureLibrary`, `FeatureQuiz`, `FeatureStudyStats`, `FeatureSetup`, `FeatureMain`)에 둔다. 새 화면은 그 화면을 띄우는 흐름의 모듈에 넣는다.
+  - `FeatureMain`만 나머지 넷을 쓴다. 넷은 서로 쓰지 않는다.
+  - 여러 묶음이 함께 쓰는 TCA 코드는 `FeatureSupport`에 둔다. (A8)
+  - 다른 모듈에는 흐름(`~FlowFeature`, `~FlowView`), Client, `AppView`만 공개한다. TCA에서는 부모의 State와 Action이 자식 것을 담으므로, 흐름이 담는 하위 화면의 State와 Action도 `public`이 된다.
+  - `Domain`은 모든 레이어가 함께 쓰는 모듈 하나로 둔다. Feature마다 Interface 모듈을 만들지 않는다.
 
 ### 환경
 
@@ -432,24 +437,15 @@ $0.transferClient.transfer = { _, _ in .mock }
 - **P12.** Client의 `live`는 전달만 한다.
 - **U11.** 시각, UUID, 난수는 밖에서 받는다.
 
----
+### Tuist를 적용하며 정한 것
 
-## 보류 (Tuist 적용 시 결정)
-
-### 트레이드 오프
-
-- 모듈 단위
-  - 레이어별 모듈과 Feature별 TMA 중 선택
-  - Domain을 공용 모듈로 둘지, Feature Interface에 흡수할지
-- D10(`#if DEBUG` 격리)을 Testing 타깃 격리로 바꿀지
-
-### Tuist 전제 패턴
-
-- 의존성 방향을 Tuist 매니페스트로 강제
-- Feature별 Interface / Source / Testing / Tests / Example 구조와 `tuist scaffold` 템플릿
-- 다른 Feature는 Interface에만 의존
-- Preview generation 플래그로 목 코드 격리
-- DI 전용 모듈이 Data를 re-export하지 않기
+| 보류했던 것 | 결정 | 이유 |
+|---|---|---|
+| 의존 방향을 Tuist 매니페스트로 강제한다 | 받는다 (P1) | 적지 않은 모듈을 import하면 빌드가 실패한다. |
+| 레이어별 모듈과 Feature별 TMA 중 하나를 고른다 | 레이어별 모듈에 화면 묶음을 더한다 (D15) | TCA에서는 부모가 자식의 구체 타입을 알아야 해서 Interface로 숨길 수 있는 것이 적다. |
+| Feature마다 Interface, Example 모듈과 `tuist scaffold` 템플릿을 둔다 | 받지 않는다 (D15) | 같은 이유로 모듈 수만 는다. |
+| Mock을 `#if DEBUG` 대신 타깃이나 Preview 플래그로 가른다 | 받지 않는다 (D10) | `#if DEBUG`로 이미 걸러진다. 플래그는 배포할 때 값을 잘못 줄 위험이 있다. |
+| DI 전용 모듈을 둔다 | 받지 않는다 (P8) | 조립은 `App/DI`에서 한다. |
 
 ---
 

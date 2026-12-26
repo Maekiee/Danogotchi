@@ -422,7 +422,6 @@ await store.finish()
 
 - [ ] Action을 `delegate` 외에 더 나눌지
 - [ ] 독립 Store로 분리하는 성능 기준
-- [ ] 모듈 단위 (Tuist를 적용할 때 정한다)
 - [ ] TCA 2.0 이전 시점
 
 ## 11. 원문에서 고친 것
@@ -436,7 +435,7 @@ await store.finish()
 | 6-2, 8-2 | `scope(state:action:)`을 `scope(_:action:)`로 바꿨다. | 8-1의 trait를 켜면 원문의 Good 예시도 경고가 난다. |
 | 7-1 | 통합·내비게이션 테스트도 exhaustive를 기본으로 바꿨다. | 지금 Flow 테스트가 모두 exhaustive이고, 공식 문서도 끄는 것을 필수로 하지 않는다. |
 | 8-1 | 켜는 위치를 `Project.swift`로 적었다. | 프로젝트에 `Package.swift`가 없고 패키지를 Tuist로 연결한다. |
-| 논의가 필요한 항목 | `liveValue` 위치, `@Shared` 키, Default Actor Isolation을 뺐다. | 각각 P8, 5-1, 8-4에서 정했다. |
+| 논의가 필요한 항목 | `liveValue` 위치, `@Shared` 키, Default Actor Isolation, 모듈 단위를 뺐다. | 각각 P8, 5-1, 8-4, D15에서 정했다. |
 
 원문에 없던 규칙(1-6부터 1-11까지, 2-4부터 2-6까지, 4-4, 4-5, 6-3부터 6-5까지, 7-3, 7-4, 8-3, 8-4)과 9절은 기존 코드의 방식과 이전 초안(`docs/tca-style.md`, 지금은 삭제)을 바탕으로 정했다.
 
