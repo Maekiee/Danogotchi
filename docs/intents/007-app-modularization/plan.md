@@ -104,7 +104,7 @@ Status: approved
 - [x] 2-2. `DefaultRemoteVocabBookRepository`, `TopicDTO`, `TopicVocabsDTO`를 `Vendor`로 옮긴다.
 - [x] 2-3. `CoreDataStack`이 모델을 인자로 받게 하고, 모델은 `StoreModel`이 읽는다. 저장 이름 `"Model"`은 바꾸지 않는다.
 - [x] 2-4. 문구 219개를 `manual`로 바꾸고 `missing-strings.sh`를 넣는다.
-- [ ] 2-5. 확인한다.
+- [x] 2-5. 확인한다.
   - A13: `VendorConnectionTests`가 통과하고, 연결하는 줄을 빼면 실패한다.
   - A14: Debug 앱의 실행 로그에서 `screen_viewed`의 이름과 순서가 1번 PR의 앱과 같다.
   - `missing-strings.sh`가 늘 나오는 10개만 출력한다.
