@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// SwiftUI 색 토큰 (Assets 컬러셋을 읽음)
+/// SwiftUI 색 토큰 (Colors.xcassets의 컬러셋을 읽음)
 public enum AppColor {
-    // MARK: - Palette (Assets 컬러셋과 1:1, white·black은 다크 모드에서도 바뀌지 않는 배경 위에서만)
+    // MARK: - Palette (Colors.xcassets의 컬러셋과 1:1, white·black은 다크 모드에서도 바뀌지 않는 배경 위에서만)
 
     static let coral = DesignSystemAsset.coral.swiftUIColor
     public static let sage = DesignSystemAsset.sage.swiftUIColor
