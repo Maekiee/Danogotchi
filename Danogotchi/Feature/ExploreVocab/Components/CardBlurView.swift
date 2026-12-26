@@ -1,4 +1,9 @@
+import DesignSystem
+import Domain
 import SwiftUI
+#if DEBUG
+    import DomainTesting
+#endif
 
 /// 배경 사진 위에 올리는 단어 카드
 struct CardBlurView: View {

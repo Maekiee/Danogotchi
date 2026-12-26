@@ -1,33 +1,35 @@
 import CoreData
 import OSLog
+import Util
 
 @MainActor
-final class CoreDataStack {
+public final class CoreDataStack {
     private let container: NSPersistentContainer
     private var isPrepared = false
-    private let willLoadStore: (URL, NSManagedObjectModel) throws -> Void
+    private let willLoadStore: (URL) throws -> Void
     private let didLoadStore: (NSManagedObjectContext) throws -> Void
 
-    var viewContext: NSManagedObjectContext { container.viewContext }
+    public var viewContext: NSManagedObjectContext { container.viewContext }
 
-    init(
-        modelName: String,
-        willLoadStore: @escaping (URL, NSManagedObjectModel) throws -> Void,
+    public init(
+        name: String,
+        model: NSManagedObjectModel,
+        willLoadStore: @escaping (URL) throws -> Void,
         didLoadStore: @escaping (NSManagedObjectContext) throws -> Void
     ) {
-        container = NSPersistentContainer(name: modelName)
+        container = NSPersistentContainer(name: name, managedObjectModel: model)
         self.willLoadStore = willLoadStore
         self.didLoadStore = didLoadStore
         container.viewContext.automaticallyMergesChangesFromParent = true
         container.viewContext.mergePolicy = NSMergePolicy.mergeByPropertyObjectTrump
     }
 
-    func prepareStore() throws {
+    public func prepareStore() throws {
         guard !isPrepared else { return }
         if container.persistentStoreCoordinator.persistentStores.isEmpty {
             for description in container.persistentStoreDescriptions {
                 if let url = description.url, description.type == NSSQLiteStoreType {
-                    try willLoadStore(url, container.managedObjectModel)
+                    try willLoadStore(url)
                 }
                 description.shouldAddStoreAsynchronously = false
                 description.shouldMigrateStoreAutomatically = true
@@ -44,7 +46,7 @@ final class CoreDataStack {
 
 extension NSManagedObjectContext {
     /// 저장 실패 시 변경 내용 롤백
-    func saveOrRollback() throws {
+    public func saveOrRollback() throws {
         guard hasChanges else { return }
         do {
             try save()

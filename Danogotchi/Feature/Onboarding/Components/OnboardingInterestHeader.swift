@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 /// 관심 주제 화면의 제목과 설명

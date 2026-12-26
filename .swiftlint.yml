@@ -1,7 +1,6 @@
-# Xcode가 생성하는 Core Data 코드는 검사 제외
+# Tuist가 생성하는 코드는 검사 제외
 excluded:
-  - Danogotchi/Data/Local/*+CoreDataProperties.swift
-  - Danogotchi/Data/Local/*+CoreDataClass.swift
+  - Derived
 
 disabled_rules:
   - todo
@@ -24,7 +23,6 @@ opt_in_rules:
   - weak_delegate
   - unowned_variable_capture
   - discarded_notification_center_observer
-  - incompatible_concurrency_annotation
   - unneeded_escaping
   # UIKit·SwiftUI
   - overridden_super_call
@@ -124,6 +122,12 @@ custom_rules:
     excluded_match_kinds: [string]
     message: "린트 끄기는 '// swiftlint:disable:next <규칙> - <이유>' 형식만 쓴다"
     severity: error
+  testable_import_in_app:
+    included: '/Danogotchi/'
+    excluded: '/Danogotchi(UI)?Tests/'
+    regex: '@testable\s+import\b|@_exported\s+import\b'
+    message: "앱 코드에 @testable import·@_exported import를 쓰지 않는다 — 다른 모듈이 쓰는 선언에 public을 붙인다"
+    severity: error
   domain_framework_import:
     included: '/Danogotchi/Domain/'
     regex: '^import\s+(?!Foundation\b|CoreGraphics\b)\w+'
@@ -140,42 +144,42 @@ custom_rules:
     message: "Feature·DesignSystem은 저장소·외부 SDK·기기 서비스를 import하지 않는다 — Domain 프로토콜로 받는다"
     severity: error
   presentation_lib_below:
-    included: '/Danogotchi/(Data|Util)/'
+    included: '/Danogotchi/(Data|Util|Vendor)/'
     regex: '^import\s+(UIKit|SwiftUI|ComposableArchitecture)\b'
-    message: "Data·Util은 화면 라이브러리를 import하지 않는다"
+    message: "Data·Util·Vendor는 화면 라이브러리를 import하지 않는다"
     severity: error
   data_types_outside_data:
-    included: '/Danogotchi/(Feature|DesignSystem|Domain|Core|Util|Testing)/'
-    regex: '\b(Default\w+Repository|\w+DTO|\w+ApiRouter|APIConfig|[A-Z]\w*Entity|DefaultDatabasePreparer|DatabaseSeeder|StudyStatsMigration|DatabasePreparationError|DefaultAnalyticsTracker|DefaultSpeechSynthesizer|DefaultLocalNotificationScheduler|DefaultLocationProvider|ThemeImageRenderer)\b'
+    included: '/Danogotchi/(Feature|DesignSystem|Domain|Core|Util|DomainTesting)/'
+    regex: '\b(Default\w+Repository|\w+DTO|\w+ApiRouter|APIConfig|[A-Z]\w*Entity|DefaultDatabasePreparer|DatabaseSeeder|StoreModel|StudyStatsMigration|DatabasePreparationError|DefaultAnalyticsTracker|DefaultSpeechSynthesizer|DefaultLocalNotificationScheduler|DefaultLocationProvider|ThemeImageRenderer)\b'
     match_kinds: [identifier, typeidentifier]
     message: "Data 구현 타입은 Data·App에서만 — 프로토콜로 주입한다. *Entity는 Core Data 타입에만 쓰는 이름이다"
     severity: error
   core_types_in_presentation:
-    included: '/Danogotchi/(Feature|DesignSystem|Domain|Util|Testing)/'
+    included: '/Danogotchi/(Feature|DesignSystem|Domain|Util|DomainTesting)/'
     regex: '\b(CoreDataStack|ApiClient|DefaultApiClient|ImageFileStorage|NetworkError|Endpoint|HTTPMethod|APIHeader|ErrorResponse|NSManagedObjectContext|NSManagedObject)\b'
     match_kinds: [identifier, typeidentifier]
     message: "Core 타입은 Data·App에서만 쓴다"
     severity: error
   presentation_types_below:
-    included: '/Danogotchi/(Domain|Data|Core|Util|Testing)/'
+    included: '/Danogotchi/(Domain|Data|Core|Util|DomainTesting)/'
     regex: '\b(?!NSPersistentStore)[A-Z]\w*(ViewModel|ViewController|Coordinator|DIContainer|Reducer)\b|\bAppDependencies\b'
     match_kinds: [identifier, typeidentifier]
     message: "Domain·Data·Core·Util은 화면·조립 타입을 모른다"
     severity: error
   design_tokens_below:
-    included: '/Danogotchi/(Domain|Data|Core|Util|Testing)/'
+    included: '/Danogotchi/(Domain|Data|Core|Util|DomainTesting)/'
     regex: '\bApp(Color|Font|Spacing|Radius|Border)\b'
     match_kinds: [identifier, typeidentifier]
     message: "DesignSystem 토큰은 Feature·DesignSystem에서만 쓴다"
     severity: error
   util_types_in_domain:
     included: '/Danogotchi/Domain/'
-    regex: '\b(AnalyticsReporter|AppLogger|AsyncBroadcaster|CrashReporter|DeviceContextMonitor|HangDiagnosticsReporter|ImageDecoder|RemoteImageLoader)\b'
+    regex: '\b(AnalyticsReporter|AnalyticsSending|AppLogger|AsyncBroadcaster|CrashReporter|CrashReportSending|DeviceContextMonitor|HangDiagnosticsReporter|ImageDecoder|RemoteImageLoader)\b'
     match_kinds: [identifier, typeidentifier]
     message: "Domain은 Util을 모른다 — Domain 프로토콜이나 클로저로 받는다"
     severity: error
   app_types_outside_app:
-    included: '/Danogotchi/(Feature|DesignSystem|Domain|Data|Core|Util|Testing)/'
+    included: '/Danogotchi/(Feature|DesignSystem|Domain|Data|Core|Util|DomainTesting)/'
     regex: '\b(AppDIContainer|AppDependencies|AppDelegate|AppRootView|DefaultAppEnvProvider|ScreenSize|ScreenSizeReader|CrashReportPolicy|CrashContext|DefaultAppearanceApplier|SceneLifecycleLogger|UITestingSupport)\b'
     match_kinds: [identifier, typeidentifier]
     message: "App 타입은 App에서만 쓴다 — 다른 레이어가 필요하면 Domain 프로토콜로 옮긴다"
@@ -199,9 +203,14 @@ custom_rules:
     message: "Domain은 시각·UUID·난수를 직접 만들지 않는다 — 인자나 init의 클로저로 받는다 (U11)"
     severity: error
   data_mapper_naming:
-    included: '/Danogotchi/Data/'
+    included: '/Danogotchi/(Data|Vendor)/'
     regex: '\bfunc\s+toEntity\b'
     message: "Domain 타입으로 바꾸는 메서드 이름은 toDomain으로 쓴다"
+    severity: error
+  managed_property_in_extension:
+    included: '/Danogotchi/Data/'
+    regex: '\bextension\s[^{]*\{\n(?:(?!\})[^\n]*\n)*?[^\n]*@NSManaged\b'
+    message: "@NSManaged는 클래스 안에 쓴다 — 확장은 Release 링크에서 빠질 수 있고, 그러면 정수 값이 잘못 읽힌다 (P1)"
     severity: error
   uikit_in_presentation:
     included: '/Danogotchi/(Feature|DesignSystem)/'
@@ -212,8 +221,10 @@ custom_rules:
     message: "Feature·DesignSystem은 UIKit을 import하지 않는다 — 허용 목록은 spec 006 '남는 UIKit'"
     severity: error
   unsanitized_error_log:
-    included: '/Danogotchi/(App|Core|Data|DesignSystem|Domain|Feature|Util)/'
-    excluded: '/Danogotchi/Util/AppLogger\.swift'
+    included: '/Danogotchi/'
+    excluded:
+      - '/Danogotchi/Util/AppLogger\.swift'
+      - '/Danogotchi(UI)?Tests/'
     regex: '\\\(\s*String\(describing:\s*error\s*\)'
     message: "에러 로그는 Logger.failure(_:_:)로 남긴다 — 민감 정보를 지운 에러만 기록한다"
     severity: error
@@ -241,7 +252,7 @@ custom_rules:
     message: "Common·Shared 폴더를 쓰지 않는다 — 하는 일로 이름 붙인 폴더에 둔다 (A8)"
     severity: error
   test_double_crash:
-    included: '/Danogotchi/Testing/'
+    included: '/Danogotchi/DomainTesting/'
     regex: '\b(fatalError|XCTFail)\('
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "테스트 더블에서 fatalError·XCTFail을 쓰지 않는다 — reportIssue를 쓴다 (A11)"
@@ -256,22 +267,22 @@ custom_rules:
   test_double_location:
     included: '/Danogotchi(Tests)?/'
     excluded:
-      - '/Danogotchi/Testing/'
+      - '/Danogotchi/DomainTesting/'
       - '/DanogotchiUITests/'
     regex: '\b(struct|class|actor)\s+(Mock|Fake|Spy)[A-Z]\w*'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
-    message: "Mock·Fake는 Danogotchi/Testing/에 두고, Spy는 Mock 안에 호출 기록으로 만든다 (D10, D14)"
+    message: "Mock·Fake는 Danogotchi/DomainTesting/에 두고, Spy는 Mock 안에 호출 기록으로 만든다 (D10, D14)"
     severity: error
   testing_debug_only:
-    included: '/Danogotchi/Testing/'
-    regex: '^(@\w+\s+)*((final|private|fileprivate)\s+)*(struct|class|actor|enum|extension|func|let|var)\b'
+    included: '/Danogotchi/DomainTesting/'
+    regex: '^[@a-z]'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
-    message: "Testing의 코드는 #if DEBUG 안에 둔다 (D10)"
+    message: "DomainTesting의 코드는 #if DEBUG 안에 둔다 (D10)"
     severity: error
   testing_import:
-    included: '/Danogotchi/Testing/'
-    regex: '^\s*import\s+(?!Foundation\b|CoreGraphics\b|IssueReporting\b|ConcurrencyExtras\b)\w+'
-    message: "Testing은 Domain과 IssueReporting·ConcurrencyExtras만 쓴다 (D10)"
+    included: '/Danogotchi/DomainTesting/'
+    regex: '^\s*import\s+(?!Domain\b|Foundation\b|CoreGraphics\b|IssueReporting\b|ConcurrencyExtras\b)\w+'
+    message: "DomainTesting은 Domain과 IssueReporting·ConcurrencyExtras만 쓴다 (D10)"
     severity: error
   redundant_test_double:
     included: '/Danogotchi(Tests)?/'
@@ -355,7 +366,7 @@ custom_rules:
   swiftui_system_color:
     included: '/Danogotchi/(App|Feature|DesignSystem/Components)/'
     excluded: '/Danogotchi/Feature/PhotoTheme/View/PhotoCropView\.swift'
-    regex: '(?:\bColor\.(black|white|gray|red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|primary|secondary|accentColor)\b|(?<![\w)\]>?])\.(black|white|gray|red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown)\b|\bColor\((red|hue|white|uiColor|\.s?RGB))(?:(?=[\s\S]*#Preview)|(?![\s\S]*#endif\s*\z))'
+    regex: '(?:\bColor\.(black|white|gray|red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|primary|secondary|accentColor)\b|(?<![\w)\]>?])\.(black|white|gray|red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown)\b|\bColor\((red|hue|white|uiColor|\.s?RGB)|\bDesignSystemAsset\b)(?:(?=[\s\S]*#Preview)|(?![\s\S]*#endif\s*\z))'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "색은 AppColor만 쓴다"
     severity: error
@@ -392,7 +403,7 @@ custom_rules:
   observable_main_actor:
     included: '/Danogotchi/'
     excluded: '/Danogotchi(UI)?Tests/'
-    regex: '(?<!@MainActor\s{1,40})@Observable\s+(?!@MainActor\b)((final|private|fileprivate)\s+)*class\b'
+    regex: '(?<!@MainActor\s{1,40})@Observable\s+(?!@MainActor\b)(\w+\s+)*class\b'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "@Observable 클래스에는 @MainActor를 붙인다"
     severity: error
@@ -503,23 +514,23 @@ custom_rules:
   # 테스트 규칙 (docs/rules/test-types.md) — 위반 시 빌드 실패
   unit_test_xctest:
     included: '/DanogotchiTests/'
-    excluded: '/DanogotchiTests/ImagePipelineMeasurementTests\.swift'
+    excluded: '/DanogotchiTests/Data/ImagePipelineMeasurementTests\.swift'
     regex: '^import\s+XCTest\b'
     message: "단위·통합 테스트는 Swift Testing으로 쓴다"
     severity: error
   unit_test_real_repository:
-    included: '/DanogotchiTests/\w*(UseCase|Feature)Tests\.swift'
+    included: '/DanogotchiTests/.*(UseCase|Feature)Tests\.swift'
     regex: '\bDefault\w+Repository\('
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "UseCase·Reducer 테스트에서 실제 Repository를 쓰지 않는다 — Mock이나 Client의 클로저로 바꾼다 (D13)"
     severity: error
   integration_test_tag:
-    included: '/DanogotchiTests/(Default\w+Repository|ApiClient)Tests\.swift'
+    included: '/DanogotchiTests/.*/(Default\w+Repository|ApiClient)Tests\.swift'
     regex: '\A(?![\s\S]*\.tags\(\.integration\))\s*\S+'
     message: "Repository·ApiClient suite에는 .tags(.integration)을 붙인다"
     severity: error
   live_test_gate:
-    included: '/DanogotchiTests/\w+LiveTests\.swift'
+    included: '/DanogotchiTests/.*LiveTests\.swift'
     regex: '\A(?![\s\S]*\.tags\(\.live\))\s*\S+|\A(?![\s\S]*"LIVE_TESTS")\s*\S+'
     message: "Live suite에는 .tags(.live)와 LIVE_TESTS 조건을 붙인다"
     severity: error

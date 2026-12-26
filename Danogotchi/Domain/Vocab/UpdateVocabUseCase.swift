@@ -1,15 +1,19 @@
 import Foundation
 
 @MainActor
-protocol UpdateVocabUseCase: Sendable {
+public protocol UpdateVocabUseCase: Sendable {
     /// 직접 추가한 단어 수정
     func execute(id: UUID, word: String, meaning: String, partOfSpeech: PartOfSpeech) throws
 }
 
-struct DefaultUpdateVocabUseCase: UpdateVocabUseCase {
+public struct DefaultUpdateVocabUseCase: UpdateVocabUseCase {
     let vocabRepository: VocabRepository
 
-    func execute(id: UUID, word: String, meaning: String, partOfSpeech: PartOfSpeech) throws {
+    public init(vocabRepository: VocabRepository) {
+        self.vocabRepository = vocabRepository
+    }
+
+    public func execute(id: UUID, word: String, meaning: String, partOfSpeech: PartOfSpeech) throws {
         try vocabRepository.updateVocab(
             id: id,
             word: word,

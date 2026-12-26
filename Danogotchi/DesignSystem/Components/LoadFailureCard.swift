@@ -1,10 +1,14 @@
 import SwiftUI
 
 /// 학습 기록을 불러오지 못했을 때의 안내와 다시 시도 버튼
-struct LoadFailureCard: View {
+public struct LoadFailureCard: View {
     let onRetry: () -> Void
 
-    var body: some View {
+    public init(onRetry: @escaping () -> Void) {
+        self.onRetry = onRetry
+    }
+
+    public var body: some View {
         SectionContainer {
             Image(systemName: "exclamationmark.circle").font(.largeTitle)
                 .accessibilityHidden(true)

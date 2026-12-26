@@ -1,7 +1,8 @@
+import Domain
 import SwiftUI
 
 extension BookTopic {
-    var color: Color {
+    public var color: Color {
         switch self {
         case .myBook:
             AppColor.lavender

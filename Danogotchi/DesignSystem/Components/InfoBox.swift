@@ -1,10 +1,14 @@
 import SwiftUI
 
 /// 옅은 배경의 안내 문구 상자
-struct InfoBox: View {
+public struct InfoBox: View {
     let text: String
 
-    var body: some View {
+    public init(text: String) {
+        self.text = text
+    }
+
+    public var body: some View {
         Text(text)
             .font(AppFont.footnote)
             .frame(maxWidth: .infinity, alignment: .leading)

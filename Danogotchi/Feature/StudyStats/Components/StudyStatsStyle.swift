@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 /// 통계 공통 스타일 (차트 비율·색)

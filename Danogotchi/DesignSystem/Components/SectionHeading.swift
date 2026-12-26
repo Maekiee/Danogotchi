@@ -1,11 +1,16 @@
 import SwiftUI
 
 /// 섹션 제목과 부제
-struct SectionHeading: View {
+public struct SectionHeading: View {
     let title: String
-    var subtitle: String?
+    let subtitle: String?
 
-    var body: some View {
+    public init(title: String, subtitle: String? = nil) {
+        self.title = title
+        self.subtitle = subtitle
+    }
+
+    public var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.space4) {
             Text(title).font(AppFont.title3)
                 .accessibilityAddTraits(.isHeader)

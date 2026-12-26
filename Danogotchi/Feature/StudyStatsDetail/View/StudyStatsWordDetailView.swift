@@ -1,3 +1,5 @@
+import DesignSystem
+import Domain
 import SwiftUI
 
 struct StudyStatsWordDetailView: View {

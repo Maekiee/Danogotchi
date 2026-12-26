@@ -1,10 +1,13 @@
 import CoreLocation
+import Domain
 
-final class DefaultLocationProvider: NSObject, LocationProviding {
+public final class DefaultLocationProvider: NSObject, LocationProviding {
     private var manager: CLLocationManager?
     private var continuation: CheckedContinuation<Coordinate, Error>?
 
-    func currentCoordinate() async throws -> Coordinate {
+    override public init() {}
+
+    public func currentCoordinate() async throws -> Coordinate {
         guard continuation == nil else { throw LocationError.requestInProgress }
 
         return try await withCheckedThrowingContinuation { continuation in
@@ -45,12 +48,12 @@ final class DefaultLocationProvider: NSObject, LocationProviding {
 
 /// CLLocationManager는 만든 스레드(메인)에서 콜백을 부름
 extension DefaultLocationProvider: CLLocationManagerDelegate {
-    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+    public func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         guard continuation != nil else { return }
         requestLocationIfAuthorized(manager)
     }
 
-    func locationManager(_: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+    public func locationManager(_: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let location = locations.last else { return }
         resume(with: .success(
             Coordinate(
@@ -60,7 +63,7 @@ extension DefaultLocationProvider: CLLocationManagerDelegate {
         ))
     }
 
-    func locationManager(_: CLLocationManager, didFailWithError error: Error) {
+    public func locationManager(_: CLLocationManager, didFailWithError error: Error) {
         resume(with: .failure(DomainError.network(underlying: error)))
     }
 }

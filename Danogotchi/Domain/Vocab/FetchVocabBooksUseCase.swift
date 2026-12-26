@@ -1,15 +1,19 @@
 import Foundation
 
 @MainActor
-protocol FetchVocabBooksUseCase: Sendable {
+public protocol FetchVocabBooksUseCase: Sendable {
     /// 단어장 목록, 나의 단어장 → 서버 목록 → 서버에 없는 받은 단어장 순
     func execute(remoteBooks: [RemoteVocabBook]) throws -> [VocabBookStatus]
 }
 
-struct DefaultFetchVocabBooksUseCase: FetchVocabBooksUseCase {
+public struct DefaultFetchVocabBooksUseCase: FetchVocabBooksUseCase {
     let vocabBookRepository: VocabBookRepository
 
-    func execute(remoteBooks: [RemoteVocabBook]) throws -> [VocabBookStatus] {
+    public init(vocabBookRepository: VocabBookRepository) {
+        self.vocabBookRepository = vocabBookRepository
+    }
+
+    public func execute(remoteBooks: [RemoteVocabBook]) throws -> [VocabBookStatus] {
         let localBooks = try vocabBookRepository.readBookSummaries()
         let localKeys = localBooks.map(\.key)
         let remoteKeys = remoteBooks.sorted { $0.order < $1.order }.map(\.key)

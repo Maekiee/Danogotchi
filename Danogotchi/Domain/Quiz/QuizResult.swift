@@ -1,8 +1,15 @@
 import Foundation
 
-struct QuizResult: Equatable {
-    let correct: Int
-    let total: Int
-    let incorrectWords: [Vocab]
-    let experience: ExperienceGain
+public struct QuizResult: Equatable, Sendable {
+    public let correct: Int
+    public let total: Int
+    public let incorrectWords: [Vocab]
+    public let experience: ExperienceGain
+
+    public init(correct: Int, total: Int, incorrectWords: [Vocab], experience: ExperienceGain) {
+        self.correct = correct
+        self.total = total
+        self.incorrectWords = incorrectWords
+        self.experience = experience
+    }
 }

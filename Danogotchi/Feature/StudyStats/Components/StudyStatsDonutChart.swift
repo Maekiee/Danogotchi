@@ -1,4 +1,6 @@
 import Charts
+import DesignSystem
+import Domain
 import SwiftUI
 
 /// 주제·품사 비율 도넛 차트 UI

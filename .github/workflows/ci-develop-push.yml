@@ -12,7 +12,7 @@ concurrency:
 
 # ci-develop-pr.yml의 Build for testing과 같은 값이어야 컴파일 캐시가 맞음
 env:
-  XCODEBUILD: -project Danogotchi.xcodeproj -scheme Danogotchi-dev -skipMacroValidation -skipPackagePluginValidation -quiet
+  XCODEBUILD: -workspace Danogotchi.xcworkspace -scheme Danogotchi-dev -skipMacroValidation -skipPackagePluginValidation -quiet
   DESTINATION: platform=iOS Simulator,name=iPhone 17,OS=27.2
 
 jobs:

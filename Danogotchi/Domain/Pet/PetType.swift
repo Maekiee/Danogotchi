@@ -1,5 +1,5 @@
 import Foundation
 
-enum PetType: String, CaseIterable {
+public enum PetType: String, CaseIterable, Sendable {
     case sprout
 }

@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import Domain
 import Foundation
 
 /// 퀴즈와 그 위에 뜨는 학습 완료

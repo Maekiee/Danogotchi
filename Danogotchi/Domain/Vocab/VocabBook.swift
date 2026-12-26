@@ -1,6 +1,6 @@
 import Foundation
 
-struct VocabBook: Hashable {
+public struct VocabBook: Hashable, Sendable {
     let id: UUID
     let title: String
     let bookType: BookTopic
@@ -8,6 +8,16 @@ struct VocabBook: Hashable {
     let vocabList: [Vocab]
     let isActive: Bool
     let createAt: Date
+
+    public init(id: UUID, title: String, bookType: BookTopic, level: VocabLevel?, vocabList: [Vocab], isActive: Bool, createAt: Date) {
+        self.id = id
+        self.title = title
+        self.bookType = bookType
+        self.level = level
+        self.vocabList = vocabList
+        self.isActive = isActive
+        self.createAt = createAt
+    }
 
     var key: VocabBookKey { VocabBookKey(topic: bookType, level: level) }
 }

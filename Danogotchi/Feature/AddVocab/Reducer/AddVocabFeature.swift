@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import Domain
 import Foundation
 
 /// 단어 추가, `editing`이 있으면 그 단어 수정

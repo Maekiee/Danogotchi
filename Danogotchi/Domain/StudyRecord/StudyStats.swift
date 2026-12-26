@@ -1,22 +1,22 @@
 import Foundation
 
-struct StudyStats: Equatable, Sendable {
-    struct Category: Equatable, Sendable, Identifiable {
-        let id: String
-        let total: Int
+public struct StudyStats: Equatable, Sendable {
+    public struct Category: Equatable, Sendable, Identifiable {
+        public let id: String
+        public let total: Int
     }
 
-    let totalAnswers: Int
+    public let totalAnswers: Int
     let totalCorrect: Int
-    let words: [VocabStats]
-    let topics: [Category]
-    let parts: [Category]
+    public let words: [VocabStats]
+    public let topics: [Category]
+    public let parts: [Category]
 
-    var accuracyPercent: Int { LearningStats(correct: totalCorrect, total: totalAnswers).accuracyPercent }
+    public var accuracyPercent: Int { LearningStats(correct: totalCorrect, total: totalAnswers).accuracyPercent }
 }
 
 extension StudyStats {
-    init(records: StudyStatsRecords, now: Date) {
+    public init(records: StudyStatsRecords, now: Date) {
         let rows = records.histories.filter { $0.createAt <= now }
         let words = rows.vocabStats()
         let partGroups = Dictionary(grouping: words) {

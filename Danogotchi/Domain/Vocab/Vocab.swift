@@ -1,22 +1,44 @@
 import Foundation
 
-struct Vocab: Hashable, Identifiable {
-    let id: UUID
-    let word: String
-    let meaning: String
-    let bookType: BookTopic
-    let level: VocabLevel?
-    let partOfSpeech: PartOfSpeech?
-    let sourceWordId: UUID?
-    let createAt: Date
-    var originalTopic: String?
+public struct Vocab: Hashable, Identifiable, Sendable {
+    public let id: UUID
+    public let word: String
+    public let meaning: String
+    public let bookType: BookTopic
+    public let level: VocabLevel?
+    public let partOfSpeech: PartOfSpeech?
+    public let sourceWordId: UUID?
+    public let createAt: Date
+    public let originalTopic: String?
+
+    public init(
+        id: UUID,
+        word: String,
+        meaning: String,
+        bookType: BookTopic,
+        level: VocabLevel?,
+        partOfSpeech: PartOfSpeech?,
+        sourceWordId: UUID?,
+        createAt: Date,
+        originalTopic: String? = nil
+    ) {
+        self.id = id
+        self.word = word
+        self.meaning = meaning
+        self.bookType = bookType
+        self.level = level
+        self.partOfSpeech = partOfSpeech
+        self.sourceWordId = sourceWordId
+        self.createAt = createAt
+        self.originalTopic = originalTopic
+    }
 
     var studyTopic: String? {
         bookType == .myBook ? originalTopic : bookType.rawValue
     }
 
-    var isSaveable: Bool { bookType != .myBook }
-    var isEditable: Bool { sourceWordId == nil }
+    public var isSaveable: Bool { bookType != .myBook }
+    public var isEditable: Bool { sourceWordId == nil }
 }
 
 extension Vocab {

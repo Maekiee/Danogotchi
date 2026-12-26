@@ -11,7 +11,7 @@ private struct CenteredLinesModifier: ViewModifier {
 
 extension View {
     /// 글자가 커져 줄이 나뉘는 버튼·안내 문구에 쓴다
-    func centeredLinesWhenEnlarged() -> some View {
+    public func centeredLinesWhenEnlarged() -> some View {
         modifier(CenteredLinesModifier())
     }
 }

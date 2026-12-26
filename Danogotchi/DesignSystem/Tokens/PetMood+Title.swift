@@ -1,7 +1,8 @@
+import Domain
 import Foundation
 
 extension PetMood {
-    var title: String {
+    public var title: String {
         switch self {
         case .happy:
             String(localized: "행복함")

@@ -1,6 +1,6 @@
 import Foundation
 
-protocol LearningHistoryRepository: Sendable {
+public protocol LearningHistoryRepository: Sendable {
     func addHistory(_ answer: QuizAnswer) throws
     func fetchAllHistory() async throws -> [LearningHistory]
     /// 가장 최근 기록, 없으면 nil

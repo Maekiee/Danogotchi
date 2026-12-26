@@ -1,7 +1,8 @@
+import Domain
 import SwiftUI
 
 extension PetCareStat {
-    var color: Color {
+    public var color: Color {
         switch self {
         case .satiety:
             AppColor.butter
@@ -14,7 +15,7 @@ extension PetCareStat {
         }
     }
 
-    var actionTitle: String {
+    public var actionTitle: String {
         switch self {
         case .satiety:
             String(localized: "밥주기")

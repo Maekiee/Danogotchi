@@ -1,16 +1,21 @@
 import Foundation
 
 @MainActor
-protocol ApplySavedAppearanceModeUseCase: Sendable {
+public protocol ApplySavedAppearanceModeUseCase: Sendable {
     /// 앱 시작 시 저장된 화면 모드 적용
     func execute()
 }
 
-struct DefaultApplySavedAppearanceModeUseCase: ApplySavedAppearanceModeUseCase {
+public struct DefaultApplySavedAppearanceModeUseCase: ApplySavedAppearanceModeUseCase {
     let userSettings: UserSettingsRepository
     let applier: AppearanceApplying
 
-    func execute() {
+    public init(userSettings: UserSettingsRepository, applier: AppearanceApplying) {
+        self.userSettings = userSettings
+        self.applier = applier
+    }
+
+    public func execute() {
         applier.apply(userSettings.appearanceMode)
     }
 }

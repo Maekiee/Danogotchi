@@ -1,3 +1,4 @@
+import Domain
 import Foundation
 
 enum StudyStatsDestination: Equatable, Sendable {

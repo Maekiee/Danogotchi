@@ -1,0 +1,238 @@
+import ProjectDescription
+import ProjectDescriptionHelpers
+
+let deploymentTargets: DeploymentTargets = .iOS("17.0")
+let swiftLint: TargetDependency = .package(product: "SwiftLintBuildToolPlugin", type: .plugin)
+
+/// 레이어 모듈, 폴더 이름과 모듈 이름이 같음, 리소스가 있으면 통째로 넣지 않고 하위 폴더를 하나씩 적음
+func module(
+    _ name: String, subfolders: [String] = [], _ dependencies: [TargetDependency] = [], settings: Settings = BuildSettings.module
+) -> Target {
+    let folders = subfolders.isEmpty ? [name] : subfolders.map { "\(name)/\($0)" }
+    return .target(
+        name: name,
+        destinations: [.iPhone],
+        product: .staticFramework,
+        bundleId: "com.maekie.Danogotchi.\(name)",
+        deploymentTargets: deploymentTargets,
+        infoPlist: nil,
+        buildableFolders: folders.map { .folder("Danogotchi/\($0)") },
+        dependencies: dependencies + [swiftLint],
+        settings: settings
+    )
+}
+
+/// 앱을 띄우지 않는 모듈 테스트
+func moduleTests(_ name: String, folders: [String], _ dependencies: [TargetDependency]) -> Target {
+    .target(
+        name: "\(name)Tests",
+        destinations: [.iPhone],
+        product: .unitTests,
+        bundleId: "com.maekie.Danogotchi.\(name)Tests",
+        deploymentTargets: deploymentTargets,
+        infoPlist: nil,
+        buildableFolders: folders.map { .folder("DanogotchiTests/\($0)") },
+        dependencies: dependencies + [swiftLint],
+        settings: BuildSettings.moduleTests
+    )
+}
+
+/// 모듈 스킴, 앱을 빌드하지 않고 그 모듈의 테스트만 실행, 커버리지는 앱 스킴과 맞춤(다르면 오갈 때마다 다시 컴파일함)
+func moduleScheme(_ name: String, skippedTests: [String] = []) -> Scheme {
+    .scheme(
+        name: name,
+        buildAction: .buildAction(targets: ["\(name)Tests"]),
+        testAction: .targets(
+            ["\(name)Tests"],
+            options: .options(language: "ko", region: "KR", coverage: true),
+            skippedTests: skippedTests
+        )
+    )
+}
+
+/// 앱 스킴, run은 앱을 실행할 때 쓰는 구성
+func appScheme(_ name: String, run: ConfigurationName) -> Scheme {
+    .scheme(
+        name: name,
+        buildAction: .buildAction(targets: ["Danogotchi"]),
+        testAction: .testPlans(["AllTests.xctestplan", "Smoke.xctestplan", "Unit.xctestplan", "Integration.xctestplan"]),
+        runAction: .runAction(configuration: run)
+    )
+}
+
+let project = Project(
+    name: "Danogotchi",
+    options: .options(
+        automaticSchemesOptions: .disabled,
+        defaultKnownRegions: ["Base", "ko", "ja"],
+        developmentRegion: "ko"
+    ),
+    packages: [
+        .package(url: "https://github.com/firebase/firebase-ios-sdk.git", from: "12.4.0"),
+        .package(
+            url: "https://github.com/pointfreeco/swift-composable-architecture",
+            from: "1.27.1",
+            traits: ["ComposableArchitecture2Deprecations"]
+        ),
+        .package(url: "https://github.com/SimplyDanny/SwiftLintPlugins", from: "0.65.1"),
+        .package(url: "https://github.com/amplitude/Amplitude-Swift", from: "1.20.2"),
+        .package(url: "https://github.com/pointfreeco/swift-concurrency-extras", from: "1.4.1"),
+        .package(url: "https://github.com/pointfreeco/swift-issue-reporting", from: "2.1.2")
+    ],
+    settings: BuildSettings.project,
+    targets: [
+        module("Domain", settings: BuildSettings.extensionSafeModule),
+        module("Util", settings: BuildSettings.extensionSafeModule),
+        module("Core", [.target(name: "Util")], settings: BuildSettings.extensionSafeModule),
+        module("Data", subfolders: ["Analytics", "Device", "Local", "Remote", "Repositories"], [
+            .target(name: "Core"),
+            .target(name: "Domain"),
+            .target(name: "Util")
+        ], settings: BuildSettings.extensionSafeModule),
+        module("DesignSystem", subfolders: ["Colors", "Components", "Sprites", "Tokens"], [
+            .target(name: "Domain"),
+            .target(name: "Util")
+        ]),
+        module("Vendor", [
+            .target(name: "Domain"),
+            .target(name: "Util"),
+            .package(product: "AmplitudeSwift"),
+            .package(product: "FirebaseCrashlytics"),
+            .package(product: "FirebaseFirestore")
+        ]),
+        module("DomainTesting", [
+            .target(name: "Domain"),
+            .package(product: "ConcurrencyExtras"),
+            .package(product: "IssueReporting")
+        ]),
+        .target(
+            name: "Danogotchi",
+            destinations: [.iPhone],
+            product: .app,
+            bundleId: "com.maekie.Danogotchi$(APP_BUNDLE_ID_SUFFIX)",
+            deploymentTargets: deploymentTargets,
+            infoPlist: .file(path: "Danogotchi/Info.plist"),
+            buildableFolders: [
+                .folder("Danogotchi/App", exceptions: .exceptions([
+                    .exception(excluded: [
+                        "Secret/Firebase/Debug/GoogleService-Info.plist",
+                        "Secret/Firebase/Release/GoogleService-Info.plist",
+                        "Secret/Secrets.xcconfig"
+                    ])
+                ])),
+                "Danogotchi/Feature"
+            ],
+            scripts: [
+                .post(
+                    script: #"""
+                    
+                    set -eu
+                    set -x
+                    
+                    case "${CONFIGURATION}" in
+                      *Debug*)  SRC="${PROJECT_DIR}/${PROJECT_NAME}/App/Secret/Firebase/Debug/GoogleService-Info.plist" ;;
+                      *)        SRC="${PROJECT_DIR}/${PROJECT_NAME}/App/Secret/Firebase/Release/GoogleService-Info.plist" ;;
+                    esac
+                    
+                    if [ ! -r "$SRC" ]; then
+                      echo "Source not readable: $SRC"
+                      exit 2
+                    fi
+                    
+                    DEST="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleService-Info.plist"
+                    mkdir -p "$(dirname "$DEST")"
+                    cp -f "$SRC" "$DEST"
+                    echo "Using: $SRC"
+                    echo "Placed: $DEST"
+                    
+                    """#,
+                    name: "Copy Firebase Config",
+                    inputPaths: [
+                        "$(PROJECT_DIR)/Danogotchi/App/Secret/Firebase/Debug/GoogleService-Info.plist",
+                        "$(PROJECT_DIR)/Danogotchi/App/Secret/Firebase/Release/GoogleService-Info.plist"
+                    ],
+                    outputPaths: ["$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist"]
+                ),
+                .post(
+                    script: #"""
+                    "${BUILD_DIR%Build/*}"/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run \
+                      -gsp "${PROJECT_DIR}/Danogotchi/App/Secret/Firebase/${CONFIGURATION}/GoogleService-Info.plist"
+                    
+                    """#,
+                    name: "Upload Crashlytics dSYM",
+                    inputPaths: [
+                        "$(SRCROOT)/Danogotchi/App/Secret/Firebase/$(CONFIGURATION)/GoogleService-Info.plist",
+                        "${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}"
+                    ],
+                    outputPaths: ["$(DERIVED_FILE_DIR)/crashlytics-upload.stamp"]
+                )
+            ],
+            dependencies: [
+                .target(name: "Core"),
+                .target(name: "Data"),
+                .target(name: "DesignSystem"),
+                .target(name: "Domain"),
+                .target(name: "DomainTesting"),
+                .target(name: "Util"),
+                .target(name: "Vendor"),
+                .package(product: "ComposableArchitecture"),
+                .package(product: "FirebaseAnalyticsCore"),
+                .package(product: "FirebaseFirestore"),
+                .package(product: "FirebaseMessaging"),
+                .package(product: "FirebaseRemoteConfig"),
+                swiftLint
+            ],
+            settings: BuildSettings.app
+        ),
+        moduleTests("Domain", folders: ["Domain", "Support/Base", "Support/Domain"], [
+            .target(name: "Domain"),
+            .target(name: "DomainTesting"),
+            .package(product: "ConcurrencyExtras")
+        ]),
+        moduleTests("Data", folders: ["Data", "Support/Base", "Support/Core", "Support/Data", "Support/Domain"], [
+            .target(name: "Core"),
+            .target(name: "Data"),
+            .target(name: "Domain"),
+            .target(name: "DomainTesting"),
+            .target(name: "Util"),
+            .package(product: "ConcurrencyExtras")
+        ]),
+        .target(
+            name: "DanogotchiTests",
+            destinations: [.iPhone, .iPad],
+            product: .unitTests,
+            bundleId: "personal.DanogotchiTests",
+            deploymentTargets: deploymentTargets,
+            infoPlist: nil,
+            buildableFolders: [
+                "DanogotchiTests/App",
+                "DanogotchiTests/Feature",
+                "DanogotchiTests/Support/Base",
+                "DanogotchiTests/Support/Core",
+                "DanogotchiTests/Support/Domain",
+                "DanogotchiTests/Support/Feature",
+                "DanogotchiTests/Support/FeatureSetup"
+            ],
+            dependencies: [.target(name: "Danogotchi"), swiftLint],
+            settings: BuildSettings.unitTests
+        ),
+        .target(
+            name: "DanogotchiUITests",
+            destinations: [.iPhone, .iPad],
+            product: .uiTests,
+            bundleId: "com.maekie.DanogotchiUITests",
+            deploymentTargets: deploymentTargets,
+            infoPlist: nil,
+            buildableFolders: ["DanogotchiUITests"],
+            dependencies: [.target(name: "Danogotchi"), swiftLint],
+            settings: BuildSettings.uiTests
+        )
+    ],
+    schemes: [
+        appScheme("Danogotchi", run: .release),
+        appScheme("Danogotchi-dev", run: .debug),
+        moduleScheme("Domain"),
+        moduleScheme("Data", skippedTests: ["ImagePipelineMeasurementTests"])
+    ],
+    resourceSynthesizers: [.assets()]
+)

@@ -1,3 +1,5 @@
+import DesignSystem
+import Domain
 import SwiftUI
 
 /// 날짜별 단어 카드 UI (단어장 상세 카드 모양, 북마크 없음)

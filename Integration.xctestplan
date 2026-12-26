@@ -22,7 +22,33 @@
       },
       "target" : {
         "containerPath" : "container:Danogotchi.xcodeproj",
-        "identifier" : "5A153F47302F01CC0091AB19",
+        "identifier" : "6BE5C68B5AB7BC8323C763E3",
+        "name" : "DomainTests"
+      }
+    },
+    {
+      "parallelizable" : false,
+      "selectedTags" : {
+        "tags" : [
+          ".integration"
+        ]
+      },
+      "target" : {
+        "containerPath" : "container:Danogotchi.xcodeproj",
+        "identifier" : "7F1C76EDB09589EB0A6E45B9",
+        "name" : "DataTests"
+      }
+    },
+    {
+      "parallelizable" : false,
+      "selectedTags" : {
+        "tags" : [
+          ".integration"
+        ]
+      },
+      "target" : {
+        "containerPath" : "container:Danogotchi.xcodeproj",
+        "identifier" : "EBE87422A0909808B8ECB7E2",
         "name" : "DanogotchiTests"
       }
     }

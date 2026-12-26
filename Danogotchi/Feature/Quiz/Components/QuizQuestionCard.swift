@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 /// 문제 단어 카드, 배경색은 단어마다 다르다

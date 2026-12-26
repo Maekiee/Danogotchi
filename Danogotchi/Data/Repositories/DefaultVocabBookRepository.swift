@@ -1,12 +1,15 @@
+import Core
 import CoreData
+import Domain
 import Foundation
+import Util
 
 @MainActor
-final class DefaultVocabBookRepository {
+public final class DefaultVocabBookRepository {
     private let context: NSManagedObjectContext
     private let activeBookChangedBroadcaster = AsyncBroadcaster<Void>()
 
-    init(context: NSManagedObjectContext) {
+    public init(context: NSManagedObjectContext) {
         self.context = context
     }
 
@@ -27,11 +30,11 @@ final class DefaultVocabBookRepository {
 }
 
 extension DefaultVocabBookRepository: VocabBookRepository {
-    nonisolated var activeBookChanged: AsyncStream<Void> {
+    public nonisolated var activeBookChanged: AsyncStream<Void> {
         activeBookChangedBroadcaster.stream()
     }
 
-    func readActiveBooks() throws -> [VocabBook] {
+    public func readActiveBooks() throws -> [VocabBook] {
         try DomainError.wrappingStorage {
             let request = Self.booksRequest()
             request.predicate = NSPredicate(format: "isActive == YES")
@@ -41,7 +44,7 @@ extension DefaultVocabBookRepository: VocabBookRepository {
         }
     }
 
-    func setActive(id: UUID, isActive: Bool) throws {
+    public func setActive(id: UUID, isActive: Bool) throws {
         try DomainError.wrappingStorage {
             guard let vocabBookEntity = try fetchBookEntity(id: id) else { throw PersistenceError.entityNotFound }
             vocabBookEntity.isActive = isActive
@@ -51,7 +54,7 @@ extension DefaultVocabBookRepository: VocabBookRepository {
         activeBookChangedBroadcaster.send(())
     }
 
-    func importBook(key: VocabBookKey, vocabs: [Vocab], isActive: Bool) throws -> VocabBook {
+    public func importBook(key: VocabBookKey, vocabs: [Vocab], isActive: Bool) throws -> VocabBook {
         let book = try DomainError.wrappingStorage {
             let vocabBookEntity = VocabBookEntity(context: context)
             vocabBookEntity.id = UUID()
@@ -78,11 +81,11 @@ extension DefaultVocabBookRepository: VocabBookRepository {
         return book
     }
 
-    func readBookSummaries() throws -> [VocabBookSummary] {
+    public func readBookSummaries() throws -> [VocabBookSummary] {
         try DomainError.wrappingStorage { try context.fetch(Self.booksRequest()).map { $0.toSummary() } }
     }
 
-    func addVocab(_ vocab: Vocab, toBookId id: UUID) throws -> Vocab {
+    public func addVocab(_ vocab: Vocab, toBookId id: UUID) throws -> Vocab {
         try DomainError.wrappingStorage {
             guard let vocabBookEntity = try fetchBookEntity(id: id) else { throw PersistenceError.entityNotFound }
             if let sourceWordId = vocab.sourceWordId, let saved = try findVocab(inBookId: id, sourceWordId: sourceWordId) {
@@ -100,7 +103,7 @@ extension DefaultVocabBookRepository: VocabBookRepository {
         }
     }
 
-    func fetchVocabs(inBookId id: UUID) throws -> [Vocab] {
+    public func fetchVocabs(inBookId id: UUID) throws -> [Vocab] {
         try DomainError.wrappingStorage {
             let request = VocabEntity.fetchRequest()
             request.predicate = NSPredicate(format: "vocabBook.id == %@", id as CVarArg)
@@ -110,7 +113,7 @@ extension DefaultVocabBookRepository: VocabBookRepository {
         }
     }
 
-    func findVocab(inBookId id: UUID, sourceWordId: UUID) throws -> Vocab? {
+    public func findVocab(inBookId id: UUID, sourceWordId: UUID) throws -> Vocab? {
         try DomainError.wrappingStorage {
             let request = VocabEntity.fetchRequest()
             request.predicate = NSPredicate(

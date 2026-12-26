@@ -1,16 +1,18 @@
+import Core
 import CoreData
+import Domain
 
-final class DefaultLearningHistoryRepository: LearningHistoryRepository {
+public final class DefaultLearningHistoryRepository: LearningHistoryRepository {
     private let context: NSManagedObjectContext
     private let readContext: NSManagedObjectContext
 
-    init(context: NSManagedObjectContext) {
+    public init(context: NSManagedObjectContext) {
         self.context = context
         readContext = NSManagedObjectContext(concurrencyType: .privateQueueConcurrencyType)
         readContext.persistentStoreCoordinator = context.persistentStoreCoordinator
     }
 
-    func addHistory(_ answer: QuizAnswer) throws {
+    public func addHistory(_ answer: QuizAnswer) throws {
         try DomainError.wrappingStorage {
             try context.performAndWait {
                 let previousPolicy = context.mergePolicy
@@ -77,13 +79,13 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
         try context.saveOrRollback()
     }
 
-    func fetchAllHistory() async throws -> [LearningHistory] {
+    public func fetchAllHistory() async throws -> [LearningHistory] {
         try await readLatest { context in
             try context.fetch(Self.historyRequest()).map { try $0.toDomain() }
         }
     }
 
-    func fetchLatestHistory() throws -> LearningHistory? {
+    public func fetchLatestHistory() throws -> LearningHistory? {
         try DomainError.wrappingStorage {
             try context.performAndWait {
                 let request = LearningHistoryEntity.fetchRequest()
@@ -94,7 +96,7 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
         }
     }
 
-    func fetchHistory(vocabId: UUID) throws -> [LearningHistory] {
+    public func fetchHistory(vocabId: UUID) throws -> [LearningHistory] {
         try DomainError.wrappingStorage {
             try context.performAndWait {
                 let request = Self.historyRequest()
@@ -104,7 +106,7 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
         }
     }
 
-    func fetchStatsRecords() async throws -> StudyStatsRecords {
+    public func fetchStatsRecords() async throws -> StudyStatsRecords {
         try await readLatest { context in
             try Task.checkCancellation()
             try context.setQueryGenerationFrom(.current)
@@ -115,7 +117,7 @@ final class DefaultLearningHistoryRepository: LearningHistoryRepository {
     }
 
     /// 단어 id와 정답 여부만 읽어 셈, 메모리 스토어는 GROUP BY를 지원하지 않음
-    func fetchStatsByVocab() async throws -> [UUID: LearningStats] {
+    public func fetchStatsByVocab() async throws -> [UUID: LearningStats] {
         try await readLatest { context in
             let request = NSFetchRequest<NSDictionary>(entityName: "LearningHistoryEntity")
             request.resultType = .dictionaryResultType

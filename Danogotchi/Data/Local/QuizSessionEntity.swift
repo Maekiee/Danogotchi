@@ -1,13 +1,14 @@
 import CoreData
+import Domain
 
 @objc(QuizSessionEntity)
-public class QuizSessionEntity: NSManagedObject {
-    @NSManaged public var id: UUID?
-    @NSManaged public var startedAt: Date?
-    @NSManaged public var questionCount: Int64
-    @NSManaged public var histories: NSSet?
+class QuizSessionEntity: NSManagedObject {
+    @NSManaged var id: UUID?
+    @NSManaged var startedAt: Date?
+    @NSManaged var questionCount: Int64
+    @NSManaged var histories: NSSet?
 
-    @nonobjc public class func fetchRequest() -> NSFetchRequest<QuizSessionEntity> {
+    @nonobjc class func fetchRequest() -> NSFetchRequest<QuizSessionEntity> {
         NSFetchRequest<QuizSessionEntity>(entityName: "QuizSessionEntity")
     }
 

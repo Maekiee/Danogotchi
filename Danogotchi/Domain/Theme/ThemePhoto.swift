@@ -1,12 +1,20 @@
 import Foundation
 
 /// 배경 후보 사진 한 장
-struct ThemePhoto: Equatable, Identifiable {
-    let id: String
+public struct ThemePhoto: Equatable, Identifiable, Sendable {
+    public let id: String
     let width: Int
     let height: Int
-    let rawURL: String
-    let smallURL: String
+    public let rawURL: String
+    public let smallURL: String
 
-    var aspectRatio: Double { Double(height) / Double(width) }
+    public init(id: String, width: Int, height: Int, rawURL: String, smallURL: String) {
+        self.id = id
+        self.width = width
+        self.height = height
+        self.rawURL = rawURL
+        self.smallURL = smallURL
+    }
+
+    public var aspectRatio: Double { Double(height) / Double(width) }
 }

@@ -1,6 +1,6 @@
 import Foundation
 
-enum StudyStatsCategoryKind: Sendable {
+public enum StudyStatsCategoryKind: Sendable {
     case topic, partOfSpeech
 
     var identifiers: [String] {

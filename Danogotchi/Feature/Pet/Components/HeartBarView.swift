@@ -1,3 +1,5 @@
+import DesignSystem
+import Domain
 import SwiftUI
 
 /// 하트 칸마다 채움 정도만큼만 색을 칠한다

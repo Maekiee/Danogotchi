@@ -12,7 +12,7 @@ concurrency:
 
 # 인자 여러 개를 담아 run에서 따옴표 없이 펼쳐 씀
 env:
-  XCODEBUILD: -project Danogotchi.xcodeproj -scheme Danogotchi-dev -skipMacroValidation -skipPackagePluginValidation -quiet
+  XCODEBUILD: -workspace Danogotchi.xcworkspace -scheme Danogotchi-dev -skipMacroValidation -skipPackagePluginValidation -quiet
   # 병렬 끔: CI 러너의 시뮬레이터 클론 멈춤 방지, Swift Testing 병렬은 메인 액터 대기로 더 느리고 짧은 기다림이 실패함
   # 멈춘 테스트는 1분 뒤 실패
   TEST_OPTIONS: -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 60
@@ -69,6 +69,12 @@ jobs:
           app-secrets: ${{ secrets.APP_SECRETS }}
 
       - uses: ./.github/actions/packages
+
+      # 두 가지 모두 빌드가 알려 주지 않음: 어느 타깃에도 없는 파일은 조용히 빠지고, 쓰지 않는 의존은 남아 있어도 빌드됨
+      - name: Check targets and dependencies
+        run: |
+          .github/scripts/check-orphan-files.sh
+          mise exec -- tuist inspect dependencies --only redundant
 
       # 막 부팅된 시뮬레이터는 시스템 서비스가 늦게 준비되어 앱 시작이 멈추므로 미리 부팅
       - name: Boot simulator
@@ -161,7 +167,7 @@ jobs:
 
       - uses: ./.github/actions/packages
 
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@c04864c8440636611d91260c6d4f607989d5d39e # v1.351.0
         with:
           ruby-version: "3.4"
           bundler-cache: true

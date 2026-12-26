@@ -1,5 +1,7 @@
 #if DEBUG
     import ComposableArchitecture
+    import Domain
+    import DomainTesting
     import SwiftUI
 
     private struct StudyStatsPreview: View {

@@ -1,10 +1,14 @@
 import SwiftUI
 
 /// 파스텔 카드 위의 품사 표시
-struct PartOfSpeechChip: View {
+public struct PartOfSpeechChip: View {
     let title: String
 
-    var body: some View {
+    public init(title: String) {
+        self.title = title
+    }
+
+    public var body: some View {
         Text(title)
             .font(AppFont.label)
             .foregroundStyle(AppColor.black)

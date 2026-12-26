@@ -1,13 +1,20 @@
 import Foundation
 
 /// 단어와 학습 기록·저장 여부
-struct LearningVocab: Hashable {
-    let word: Vocab
-    let learningCount: Int
+public struct LearningVocab: Hashable, Sendable {
+    public let word: Vocab
+    public let learningCount: Int
     let accuracy: Double
-    var isSaved: Bool = false
+    public var isSaved: Bool
 
-    var accuracyPercent: Int { Int(accuracy * 100) }
+    public init(word: Vocab, learningCount: Int, accuracy: Double, isSaved: Bool = false) {
+        self.word = word
+        self.learningCount = learningCount
+        self.accuracy = accuracy
+        self.isSaved = isSaved
+    }
+
+    public var accuracyPercent: Int { Int(accuracy * 100) }
 }
 
 extension LearningVocab {

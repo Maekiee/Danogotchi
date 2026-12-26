@@ -1,12 +1,12 @@
 import Foundation
 
 @MainActor
-protocol StartQuizUseCase: Sendable {
+public protocol StartQuizUseCase: Sendable {
     /// 학습중 단어장 단어를 합쳐 출제 세트를 선정
     func execute() async throws -> StartQuizResult
 }
 
-struct DefaultStartQuizUseCase: StartQuizUseCase {
+public struct DefaultStartQuizUseCase: StartQuizUseCase {
     static let maxQuizWordCount = 20
 
     let vocabBookRepository: VocabBookRepository
@@ -14,8 +14,20 @@ struct DefaultStartQuizUseCase: StartQuizUseCase {
     let analytics: AnalyticsTracking
     let makeRandomNumberGenerator: @Sendable () -> any RandomNumberGenerator
 
+    public init(
+        vocabBookRepository: VocabBookRepository,
+        learningHistoryRepository: LearningHistoryRepository,
+        analytics: AnalyticsTracking,
+        makeRandomNumberGenerator: @escaping @Sendable () -> any RandomNumberGenerator
+    ) {
+        self.vocabBookRepository = vocabBookRepository
+        self.learningHistoryRepository = learningHistoryRepository
+        self.analytics = analytics
+        self.makeRandomNumberGenerator = makeRandomNumberGenerator
+    }
+
     /// 골라낼 필요가 없으면 학습 기록을 읽지 않고 섞기만 함
-    func execute() async throws -> StartQuizResult {
+    public func execute() async throws -> StartQuizResult {
         let allWords = try vocabBookRepository.readActiveBooks().learningVocabs
         guard !allWords.isEmpty else { return .noWords }
 

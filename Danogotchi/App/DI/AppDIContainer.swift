@@ -1,5 +1,10 @@
 import ComposableArchitecture
+import Core
+import Data
+import Domain
 import Foundation
+import Util
+import Vendor
 
 /// Composition Root, 앱 스코프 인스턴스 생성과 클라이언트 live 값 설치
 @MainActor
@@ -14,10 +19,11 @@ final class AppDIContainer {
         reportError: @escaping @Sendable (Error) -> Void = { CrashReporter.record(CrashReportPolicy.unwrapped($0)) }
     ) {
         let coreDataStack = CoreDataStack(
-            modelName: "Model",
-            willLoadStore: { url, model in
+            name: "Model",
+            model: StoreModel.model,
+            willLoadStore: { url in
                 try DatabasePreparationError.tagging(.preflight) {
-                    try StudyStatsMigration.preflight(storeURL: url, destinationModel: model)
+                    try StudyStatsMigration.preflight(storeURL: url, destinationModel: StoreModel.model)
                 }
             },
             didLoadStore: { context in

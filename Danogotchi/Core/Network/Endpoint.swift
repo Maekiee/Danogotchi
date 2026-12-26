@@ -1,6 +1,6 @@
 import Foundation
 
-enum HTTPMethod: String, Sendable {
+public enum HTTPMethod: String, Sendable {
     case get = "GET"
     case post = "POST"
     case put = "PUT"
@@ -8,7 +8,7 @@ enum HTTPMethod: String, Sendable {
     case patch = "PATCH"
 }
 
-protocol Endpoint: Sendable {
+public protocol Endpoint: Sendable {
     var baseURL: String { get }
     var path: String { get }
     var method: HTTPMethod { get }
@@ -18,7 +18,6 @@ protocol Endpoint: Sendable {
 }
 
 extension Endpoint {
-    var headers: [String: String] { APIHeader.dict([.applicationJSON]) }
-    var body: Data? { nil }
-    var queryItems: [URLQueryItem]? { nil }
+    public var headers: [String: String] { APIHeader.dict([.applicationJSON]) }
+    public var body: Data? { nil }
 }

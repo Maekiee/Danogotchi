@@ -211,3 +211,4 @@ CI는 `-quiet`라 작업별 시간이 로그에 없다. 로컬(M5 Pro, Xcode 27.
 | 2026-12-12 | #48 | develop PR의 UI 단계를 UI 전체에서 Smoke 플랜(5개)으로 줄임, UI 전체는 main PR CI에서만 | 측정 중 |
 | 2026-12-17 | #75 | develop PR에 `launch` job 추가: `test`가 만든 앱을 암호화해 넘기고 macos-26의 iOS 26.5에서 실행되는지 확인. xcode-27에 iOS 26 런타임이 없고, 매번 받으면 약 8.5GB | run 50067370040: `test`는 16초 추가(암호화 10초, 업로드 6초). `launch`는 `test`가 끝난 뒤 5분 18초(부팅 3분 14초, 실행 확인 1분 6초). macOS 러너가 부족해 `launch`가 시작 전에 다섯 번 취소됐고 여섯 번째에 실행됨, 앱 문제가 아니라 그 job만 다시 돌리면 됨 |
 | 2026-12-20~21 | #81 | develop PR 빌드에 Xcode 컴파일 캐시 적용: PR은 시뮬레이터 부팅 전에 복원만, develop push에서 캐시가 없을 때 빌드해 저장 | 위 "시험: 컴파일 캐시"와 그 안의 "적용". 머지 뒤 다시 측정 |
+| 2026-12-26 | #91 | 프로젝트를 Tuist로 생성: `setup`에서 Tuist를 설치하고, `packages`에서 프로젝트를 만들며 패키지를 받음. `release.yml`에도 `packages`를 더함. SPM 캐시와 컴파일 캐시의 키가 바뀜 | 첫 실행은 SPM 캐시가 없고 컴파일 캐시도 일부만 맞아 비교하지 않음. 모듈로 나누기 전후의 시간은 `docs/records/app-modularization.md`에 적음 |

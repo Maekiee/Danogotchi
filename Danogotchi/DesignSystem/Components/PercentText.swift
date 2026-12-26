@@ -1,10 +1,14 @@
 import SwiftUI
 
 /// 큰 숫자 뒤에 작은 %를 붙인 정답률
-struct PercentText: View {
+public struct PercentText: View {
     let percent: Int
 
-    var body: some View {
+    public init(percent: Int) {
+        self.percent = percent
+    }
+
+    public var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             Text(verbatim: "\(percent)")
                 .font(AppFont.largeDisplay)

@@ -1,7 +1,8 @@
+import Domain
 import Foundation
 
 extension PetCareStat {
-    var title: String {
+    public var title: String {
         switch self {
         case .satiety:
             String(localized: "포만감")

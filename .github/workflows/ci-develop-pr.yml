@@ -12,7 +12,7 @@ concurrency:
 
 # 인자 여러 개를 담아 run에서 따옴표 없이 펼쳐 씀
 env:
-  XCODEBUILD: -project Danogotchi.xcodeproj -scheme Danogotchi-dev -skipMacroValidation -skipPackagePluginValidation -quiet
+  XCODEBUILD: -workspace Danogotchi.xcworkspace -scheme Danogotchi-dev -skipMacroValidation -skipPackagePluginValidation -quiet
   # 병렬 끔: CI 러너의 시뮬레이터 클론 멈춤 방지, Swift Testing 병렬은 메인 액터 대기로 더 느리고 짧은 기다림이 실패함
   # 멈춘 테스트는 1분 뒤 실패
   TEST_OPTIONS: -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 60
@@ -67,6 +67,12 @@ jobs:
           app-secrets: ${{ secrets.APP_SECRETS }}
 
       - uses: ./.github/actions/packages
+
+      # 두 가지 모두 빌드가 알려 주지 않음: 어느 타깃에도 없는 파일은 조용히 빠지고, 쓰지 않는 의존은 남아 있어도 빌드됨
+      - name: Check targets and dependencies
+        run: |
+          .github/scripts/check-orphan-files.sh
+          mise exec -- tuist inspect dependencies --only redundant
 
       # 컴파일 캐시는 복원만 함, 저장은 ci-develop-push.yml이 한다
       # 시뮬레이터 부팅과 겹치면 푸는 데 4~5분이 걸려 부팅보다 먼저 복원

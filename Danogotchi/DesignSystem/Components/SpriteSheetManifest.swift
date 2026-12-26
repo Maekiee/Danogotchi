@@ -1,13 +1,13 @@
 import Foundation
 
 /// 스프라이트 시트 매니페스트(json), 클립마다 시트의 한 행을 쓴다
-struct SpriteSheetManifest: Decodable {
-    struct Clip: Decodable {
+public struct SpriteSheetManifest: Decodable, Sendable {
+    public struct Clip: Decodable, Sendable {
         let name: String
         let row: Int
         let frameCount: Int
-        let fps: Double
-        let loop: Bool
+        public let fps: Double
+        public let loop: Bool
         var restFrames: Int?
         var cycleSeconds: Double?
 
@@ -26,19 +26,19 @@ struct SpriteSheetManifest: Decodable {
     let clips: [Clip]
 
     static let pet = load("pet")
-    static let weather = load("weather")
+    public static let weather = load("weather")
 
     private static func load(_ resource: String) -> Self? {
-        guard let url = Bundle.main.url(forResource: resource, withExtension: "json"),
+        guard let url = Bundle.module.url(forResource: resource, withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(Self.self, from: data)
     }
 
-    func clip(named name: String) -> Clip? {
+    public func clip(named name: String) -> Clip? {
         clips.first { $0.name == name }
     }
 
-    func unitRects(of clip: Clip, sheetPixelSize: CGSize) -> [CGRect] {
+    public func unitRects(of clip: Clip, sheetPixelSize: CGSize) -> [CGRect] {
         guard frameWidth > 0, frameHeight > 0 else { return [] }
 
         let columns = sheetPixelSize.width / CGFloat(frameWidth)

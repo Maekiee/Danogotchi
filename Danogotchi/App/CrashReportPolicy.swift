@@ -1,4 +1,6 @@
+import Core
 import CoreLocation
+import Domain
 import FirebaseFirestore
 import Foundation
 import UserNotifications

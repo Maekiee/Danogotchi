@@ -15,7 +15,6 @@ Nit는 리뷰당 최대 5개까지만 보고한다.
 
 ## 보고하지 않을 것
 - SwiftLint·SwiftFormat이 이미 잡는 것: 포맷, 강제 언래핑, 줄 길이 등
-- `*+CoreDataClass.swift`, `*+CoreDataProperties.swift`의 생성 코드 형태
 - `Localizable.xcstrings`의 번역 문장 품질
 - PR이 건드리지 않은 기존 코드의 문제 (Pre-existing은 한 줄 요약만)
 

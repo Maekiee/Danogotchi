@@ -1,14 +1,21 @@
 import Foundation
 
 /// 원본 단어 기준 풀이 통계
-struct VocabStats: Equatable, Sendable, Identifiable {
-    let id: UUID
-    let snapshot: LearningHistory
-    let total: Int
-    let correct: Int
+public struct VocabStats: Equatable, Sendable, Identifiable {
+    public let id: UUID
+    public let snapshot: LearningHistory
+    public let total: Int
+    public let correct: Int
+
+    public init(id: UUID, snapshot: LearningHistory, total: Int, correct: Int) {
+        self.id = id
+        self.snapshot = snapshot
+        self.total = total
+        self.correct = correct
+    }
 
     var accuracy: Double { Double(correct) / Double(total) }
-    var accuracyPercent: Int { LearningStats(correct: correct, total: total).accuracyPercent }
+    public var accuracyPercent: Int { LearningStats(correct: correct, total: total).accuracyPercent }
 }
 
 extension [LearningHistory] {
@@ -32,12 +39,12 @@ extension [LearningHistory] {
 }
 
 extension VocabStats {
-    enum Order: Sendable { case highAccuracy, lowAccuracy }
+    public enum Order: Sendable { case highAccuracy, lowAccuracy }
 }
 
 extension [VocabStats] {
     /// 정렬·품사 필터, part가 nil이면 전체 품사
-    func sorted(by order: VocabStats.Order, part: PartOfSpeech?) -> [VocabStats] {
+    public func sorted(by order: VocabStats.Order, part: PartOfSpeech?) -> [VocabStats] {
         let isLow = order == .lowAccuracy
         return filter { part == nil || $0.snapshot.partOfSpeechSnapshot == part?.rawValue }.sorted {
             if $0.accuracyPercent != $1.accuracyPercent { return ($0.accuracyPercent < $1.accuracyPercent) == isLow }

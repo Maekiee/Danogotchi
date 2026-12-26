@@ -1,3 +1,5 @@
+import DesignSystem
+import Domain
 import SwiftUI
 
 /// 단어장 카드, 화살표 버튼만 누를 수 있다

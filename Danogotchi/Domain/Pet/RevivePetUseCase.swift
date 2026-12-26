@@ -1,18 +1,24 @@
 import Foundation
 
 @MainActor
-protocol RevivePetUseCase: Sendable {
+public protocol RevivePetUseCase: Sendable {
     /// 사망 상태에서만 HP·돌봄 수치 복구, 펫이 없으면 nil
     func execute() throws -> PetActionResult?
 }
 
-struct DefaultRevivePetUseCase: RevivePetUseCase {
+public struct DefaultRevivePetUseCase: RevivePetUseCase {
     let petRepository: PetRepository
     let analytics: AnalyticsTracking
     let now: @Sendable () -> Date
 
+    public init(petRepository: PetRepository, analytics: AnalyticsTracking, now: @escaping @Sendable () -> Date) {
+        self.petRepository = petRepository
+        self.analytics = analytics
+        self.now = now
+    }
+
     /// 복구와 페널티를 한 번에 저장
-    func execute() throws -> PetActionResult? {
+    public func execute() throws -> PetActionResult? {
         guard let pet = try petRepository.readPet() else { return nil }
 
         let settled: Pet

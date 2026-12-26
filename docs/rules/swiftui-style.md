@@ -32,7 +32,7 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 | Feature 밖의 `@Observable` 클래스에는 `@MainActor`를 붙인다 | SwiftLint | `observable_main_actor` |
 | `@State`는 `private`으로 둔다 | SwiftLint | `private_swiftui_state` (warning) |
 | 뜻이 있는 이미지에는 `accessibilityLabel`을, 장식 이미지에는 `accessibilityHidden(true)`를 붙인다 | SwiftLint | `accessibility_label_for_image` (warning) |
-| 뷰의 입력 프로퍼티는 `internal`로 두고 자동 생성 `init`을 쓴다 | SwiftFormat | `--prefer-synthesized-init-for-internal-structs View,ViewModifier,ButtonStyle` |
+| 뷰의 입력 프로퍼티는 `internal`로 두고 자동 생성 `init`을 쓴다(`public` 뷰 제외) | SwiftFormat | `--prefer-synthesized-init-for-internal-structs View,ViewModifier,ButtonStyle` |
 | `@ViewBuilder` 대신 `@ContentBuilder`를 쓰고, 없어도 되는 빌더 속성은 지운다 | SwiftFormat | `contentBuilder`, `--prefer-content-builder true` |
 | 내용을 감싸기만 하는 `Group`을 지운다 | SwiftFormat | `redundantSwiftUIGroup` |
 | `else { EmptyView() }`를 지운다 | SwiftFormat | `redundantEmptyView` |
@@ -85,7 +85,7 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 - 화면 상태는 `@Reducer`의 `@ObservableState`에 둔다.
 - `@State`는 스크롤 위치, 차트 선택 값, 드래그 중인 값처럼 reducer가 알 필요 없는 UI 상태에만 쓴다. 시트·알림 표시 여부는 State에 두고 `$store.x`나 `$store.scope`로 연결한다.
 - State와 그 프로퍼티 타입은 `Equatable`로 둔다.
-- 일반 입력 프로퍼티는 `internal`로 두고 자동 생성 `init`을 쓴다.
+- 일반 입력 프로퍼티는 `internal`로 두고 자동 생성 `init`을 쓴다. 다른 모듈에서 만드는 뷰에만 `public init`을 직접 쓴다.
 - Feature 밖의 `@Observable` 클래스에는 `@MainActor`를 붙인다. 프로젝트 기본 격리가 MainActor가 아니기 때문이다.
 - store 상태가 바뀔 때 상태를 바꾸거나 effect를 실행하는 일은 뷰의 `onChange`가 아니라 reducer에서 처리한다. `ScrollViewProxy`, 포커스, 드래그용 `@State` 맞추기처럼 뷰만 할 수 있는 반응은 뷰에 둔다.
 - 렌더링에는 쓰지 않고 `onChange`에서만 읽는 환경 값은, body가 무거운 뷰라면 `ViewModifier`로 빼낸다.
@@ -142,7 +142,7 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 ### Preview
 
 - 화면과 `DesignSystem/Components/`의 뷰에는 `#Preview`를 둔다. Preview만 모은 파일에 두어도 된다.
-- 보여 줄 Entity 값은 `Danogotchi/Testing/`의 예시 값을 쓴다(D10).
+- 보여 줄 Entity 값은 `Danogotchi/DomainTesting/`의 예시 값을 쓴다(D10).
 - 다른 화면을 담기만 하는 뷰(`*FlowView`, `AppView`, `MainView`)와 Feature의 `Components/`에는 두지 않아도 된다.
 
 ### 리스트

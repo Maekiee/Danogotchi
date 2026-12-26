@@ -2,15 +2,17 @@
 
 ## 명령어
 
-빌드와 테스트는 아래 명령 뒤에 인자를 붙여 실행한다.
+프로젝트는 Tuist로 생성하고 Git에 넣지 않는다. 빌드와 테스트는 아래 명령 뒤에 인자를 붙여 실행한다.
 
 ```sh
-xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination 'platform=iOS Simulator,name=iPhone 17'
+xcodebuild -workspace Danogotchi.xcworkspace -scheme Danogotchi-dev -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
+- 프로젝트 생성: `mise exec -- tuist generate --no-open`(mise는 `brew install mise`). `Danogotchi.xcodeproj/project.pbxproj`가 없을 때(새 worktree, `main`에 다녀온 뒤)와 `Project.swift`, `Workspace.swift`, `Tuist/`, `mise.toml`이 바뀌었을 때 실행한다. `Data/Local`의 Swift 파일을 지우거나 이름을 바꿨을 때(안 하면 "Build input file cannot be found"로 실패)와 `DesignSystem`에 색을 더하거나 색 이름을 바꿨을 때(안 하면 `AppColor.swift`에서 컴파일 오류)도 실행한다. `Data`나 `DesignSystem` 바로 아래에 새 폴더를 만들면 `Project.swift`에 적는다.
 - 빌드: `build`
-- Unit: `test -testPlan Unit`, Integration: `test -testPlan Integration`, 둘 다: `test -only-testing:DanogotchiTests`
-- 단위 테스트 하나: `test -only-testing:DanogotchiTests/PetTests` (테스트 하나는 `-only-testing:'DanogotchiTests/PetTests/이름()'`, 괄호가 없으면 0개가 돌고 실패로 보이지 않음)
+- Unit: `test -testPlan Unit`, Integration: `test -testPlan Integration`, 둘 다: `test -skip-testing:DanogotchiUITests`
+- 단위 테스트 하나: `test -only-testing:DanogotchiTests/LibraryFeatureTests` (테스트 하나는 `-only-testing:'DanogotchiTests/LibraryFeatureTests/이름()'`, 괄호가 없으면 0개가 돌고 실패로 보이지 않음)
+- `Domain`과 `Data`(`Core`·`Util` 포함)의 테스트는 앱을 빌드하지 않는 같은 이름의 스킴으로 돌린다. 예: `-scheme Domain … test -only-testing:DomainTests/PetTests`
 - 스모크 UI 테스트: `test -testPlan Smoke`
 - UI 테스트 전체: `test -only-testing:DanogotchiUITests`
 - 린트: `$(find ~/Library/Developer/Xcode/DerivedData/Danogotchi-*/SourcePackages/artifacts -path '*macos/swiftlint' -type f | head -1) lint --quiet`
@@ -45,10 +47,10 @@ xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination 'pl
 - 계산 규칙은 엔티티에 둔다. 엔티티의 값을 정하거나 바꾸거나 검사하는 규칙(초기 수치, 레벨업, 단어 복사, 답안 유효성)은 Domain 엔티티나 그 확장에 쓴다. 유스케이스는 읽기 → 엔티티 규칙 → 저장 순서를 조율하고, 여러 엔티티가 필요한 계산만 직접 한다. 저장소 구현은 저장과 변환만 맡는다.
 - 외부 API의 코드와 필드 모양(날씨 코드, 아이콘 코드)은 `Data/Remote`의 DTO에서 Domain 타입으로 바꾼다. Domain에는 앱이 쓰는 값만 둔다.
 - 저장소 프로토콜에는 앱 코드가 부르는 메서드만 선언한다. 테스트 준비에만 쓰는 메서드는 구현 타입에만 둔다.
-- 새 파일에는 최상위 타입을 하나만 둔다. 프로토콜과 기본 구현, 뷰 컨트롤러와 Delegate, `private` 타입은 함께 둘 수 있다. Mock과 Fake는 `Danogotchi/Testing/`에 둔다.
+- 새 파일에는 최상위 타입을 하나만 둔다. 프로토콜과 기본 구현, 뷰 컨트롤러와 Delegate, `private` 타입은 함께 둘 수 있다. Mock과 Fake는 `Danogotchi/DomainTesting/`에 둔다.
 - 주석은 타입과 함수 선언 바로 위에만 개조식 한 줄로 쓴다. 속성, 조건문, `body` 안의 뷰 위에는 쓰지 않는다(SwiftLint `comment_placement`). `swiftlint:`, `MARK:`, `shortcut:` 줄은 예외다.
 - 동시성 에러는 격리(`@MainActor`·`actor`)·`Sendable`·`@concurrent`로 고친다. `@unchecked Sendable` 같은 탈출구를 쓰거나 언어 모드를 낮추지 않는다. SDK 타입을 상속할 때처럼 피할 수 없으면 `swiftlint:disable:next`에 이유를 적는다.
-- 화면 문구를 추가하면 `Localizable.xcstrings`에 일본어 번역도 넣는다.
+- 화면 문구를 추가하면 `Localizable.xcstrings`에 문구와 일본어 번역을 직접 넣고 `extractionState`는 `manual`로 둔다. 빠진 문구는 Debug로 빌드한 뒤 `scripts/missing-strings.sh <DerivedData 폴더>`로 찾는다.
 - Domain·Data·`App/DI`·Mock을 쓰거나 고칠 때는 `docs/rules/architecture-rules.md`를 따른다.
 - SwiftUI 뷰를 쓰거나 고칠 때는 `docs/rules/swiftui-style.md`를 따른다.
 - Reducer·Client와 그 테스트를 쓰거나 고칠 때는 `docs/rules/tca-rules.md`를 따른다.
@@ -75,9 +77,9 @@ xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination 'pl
 
 ## 주의할 점
 
-- 레이어가 쓸 수 있는 대상: `App`은 전부, `Feature`는 `Domain`·`DesignSystem`·`Util`, `DesignSystem`은 `Domain`·`Util`, `Data`는 `Domain`·`Core`·`Util`, `Core`는 `Util`, `Domain`과 `Util`은 없음. `Testing`은 `Domain`만 쓰고, `App`·테스트·`#Preview`에서만 쓴다.
+- 레이어가 쓸 수 있는 대상: `App`은 전부, `Feature`는 `Domain`·`DesignSystem`·`Util`, `DesignSystem`은 `Domain`·`Util`, `Data`는 `Domain`·`Core`·`Util`, `Vendor`(Firebase·Amplitude를 쓰는 구현)는 `Domain`·`Util`, `Core`는 `Util`, `Domain`과 `Util`은 없음. `DomainTesting`은 `Domain`만 쓰고, `App`·테스트·`#Preview`에서만 쓴다.
 - SwiftLint가 잡지 못하는 의존 방향도 지킨다: `Core`와 `Util`은 `Domain`을, `DesignSystem`은 `Feature`를 쓰지 않는다.
 - SwiftLint의 의존 방향 규칙은 타입 이름 목록으로 검사한다. `App`, `Data`, `Core`, `Util`에 타입을 추가하면 `.swiftlint.yml`의 목록에도 넣는다.
-- Xcode 프로젝트가 폴더와 자동 동기화되므로 파일을 추가할 때 `project.pbxproj`를 고치지 않는다.
-- `Danogotchi/App/Secret/`은 Git에 없다. 새 worktree에는 기존 작업 폴더의 로컬 훅 `.git/hooks/post-checkout`이 복사해 준다. 훅이 없거나 훅보다 먼저 만든 worktree는 사람이 직접 복사해야 빌드된다. Claude는 이 폴더를 읽거나 복사하지 않는다.
+- 프로젝트 설정은 `Project.swift`와 `Tuist/`에서 고친다. 생성된 `Danogotchi.xcodeproj`는 고치지 않는다. 타깃 폴더와 자동 동기화되므로 파일을 추가할 때는 아무것도 고치지 않는다.
+- `Danogotchi/App/Secret/`은 Git에 없다. 새 worktree에는 기존 작업 폴더의 로컬 훅 `.git/hooks/post-checkout`이 복사하고 프로젝트를 생성해 준다. 훅이 없거나 훅보다 먼저 만든 worktree는 사람이 직접 복사한 뒤 생성해야 빌드된다. Claude는 이 폴더를 읽거나 복사하지 않는다.
 - `Secret/`의 파일을 바꾸면 GitHub secret `APP_SECRETS`도 갱신해야 CI와 배포에 반영된다.

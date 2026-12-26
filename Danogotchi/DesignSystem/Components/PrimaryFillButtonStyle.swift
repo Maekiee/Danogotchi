@@ -1,10 +1,10 @@
 import SwiftUI
 
 /// 화면의 주 동작 버튼 모양. 가로를 채우고 높이는 48부터 시작한다
-struct PrimaryFillButtonStyle: ButtonStyle {
+public struct PrimaryFillButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
-    func makeBody(configuration: Configuration) -> some View {
+    public func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(AppFont.title3)
             .foregroundStyle(isEnabled ? AnyShapeStyle(AppColor.onInverse) : AnyShapeStyle(AppColor.textPrimary.tertiary))
@@ -20,7 +20,7 @@ struct PrimaryFillButtonStyle: ButtonStyle {
 }
 
 extension ButtonStyle where Self == PrimaryFillButtonStyle {
-    static var primaryFill: Self { PrimaryFillButtonStyle() }
+    public static var primaryFill: Self { PrimaryFillButtonStyle() }
 }
 
 #if DEBUG

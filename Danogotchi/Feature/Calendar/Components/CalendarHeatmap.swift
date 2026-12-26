@@ -1,4 +1,6 @@
 import ComposableArchitecture
+import DesignSystem
+import Domain
 import SwiftUI
 
 /// 최근 53주 학습 잔디 UI (열 = 주, 행 = 요일)

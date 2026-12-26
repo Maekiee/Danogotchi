@@ -1,7 +1,8 @@
+import Domain
 import Foundation
 
 extension AppearanceMode {
-    var symbolName: String {
+    public var symbolName: String {
         switch self {
         case .system: "circle.lefthalf.filled"
         case .light: "sun.max"
@@ -9,7 +10,7 @@ extension AppearanceMode {
         }
     }
 
-    var title: String {
+    public var title: String {
         switch self {
         case .system: String(localized: "시스템")
         case .light: String(localized: "라이트")

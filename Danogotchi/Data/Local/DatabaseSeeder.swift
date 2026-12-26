@@ -1,4 +1,5 @@
 import CoreData
+import Domain
 import Foundation
 
 /// 최초 실행 시 나의 단어장 생성

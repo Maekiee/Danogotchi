@@ -1,15 +1,17 @@
+import Core
+import Domain
 import Foundation
 
-final class DefaultWeatherRepository {
+public final class DefaultWeatherRepository {
     private let apiClient: ApiClient
 
-    init(apiClient: ApiClient) {
+    public init(apiClient: ApiClient) {
         self.apiClient = apiClient
     }
 }
 
 extension DefaultWeatherRepository: WeatherRepository {
-    func fetchCurrentWeather(lat: Double, lon: Double) async throws -> CurrentWeather {
+    public func fetchCurrentWeather(lat: Double, lon: Double) async throws -> CurrentWeather {
         do {
             return try await apiClient.request(
                 WeatherApiRouter.currentWeather(lat: lat, lon: lon),

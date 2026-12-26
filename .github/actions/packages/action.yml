@@ -1,5 +1,5 @@
-name: Swift packages
-description: SPM 패키지를 캐시에서 복원하고 빌드 전에 받아 둔다
+name: Project and packages
+description: SPM 패키지를 캐시에서 복원하고, Tuist로 프로젝트를 만들면서 빠진 패키지를 받는다. 호출 전에 setup이 필요하다
 
 runs:
   using: composite
@@ -10,9 +10,8 @@ runs:
     - uses: actions/cache@v6
       with:
         path: ~/Library/Developer/Xcode/DerivedData/Danogotchi-*/SourcePackages
-        key: spm-${{ runner.os }}-${{ hashFiles('Danogotchi.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+        key: spm-workspace-${{ runner.os }}-${{ hashFiles('.package.resolved') }}
 
-    # 빌드 시간과 따로 재려고 별도 단계로 받음
-    - name: Resolve packages
+    - name: Generate project
       shell: bash
-      run: xcodebuild -resolvePackageDependencies -project Danogotchi.xcodeproj -scheme Danogotchi-dev -skipPackagePluginValidation -quiet
+      run: mise exec -- tuist generate --no-open

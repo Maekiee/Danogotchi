@@ -1,10 +1,12 @@
-enum PetSpriteClip: String, CaseIterable {
+import Domain
+
+public enum PetSpriteClip: String, CaseIterable, Sendable {
     case idle
     case sad
     case sleep
     case sick
 
-    init(mood: PetMood, isDead: Bool) {
+    public init(mood: PetMood, isDead: Bool) {
         guard !isDead else {
             self = .sleep
             return

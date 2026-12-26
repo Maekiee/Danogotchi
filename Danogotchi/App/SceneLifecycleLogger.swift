@@ -1,4 +1,5 @@
 import SwiftUI
+import Util
 
 /// 크래시 리포트에 남기는 씬 상태 기록
 struct SceneLifecycleLogger: ViewModifier {

@@ -1,17 +1,18 @@
 import CoreData
+import Domain
 
-enum StudyStatsMigration {
+public enum StudyStatsMigration {
     private static let backfillVersionKey = "com.maekie.Danogotchi.studyReportBackfillVersion"
     private static let backfillVersion = 1
 
-    static func preflight(storeURL: URL, destinationModel: NSManagedObjectModel) throws {
+    public static func preflight(storeURL: URL, destinationModel: NSManagedObjectModel) throws {
         guard FileManager.default.fileExists(atPath: storeURL.path) else { return }
         let metadata = try NSPersistentStoreCoordinator.metadataForPersistentStore(
             ofType: NSSQLiteStoreType, at: storeURL, options: [NSReadOnlyPersistentStoreOption: true]
         )
         guard !destinationModel.isConfiguration(withName: nil, compatibleWithStoreMetadata: metadata) else { return }
         guard let sourceModel = NSManagedObjectModel.mergedModel(
-            from: [Bundle(for: LearningHistoryEntity.self)], forStoreMetadata: metadata
+            from: [StoreModel.bundle], forStoreMetadata: metadata
         ) else { throw StudyStatsDataError.invalidRecord }
 
         let coordinator = NSPersistentStoreCoordinator(managedObjectModel: sourceModel)
@@ -42,7 +43,7 @@ enum StudyStatsMigration {
         }
     }
 
-    static func backfillIfNeeded(context: NSManagedObjectContext) throws {
+    public static func backfillIfNeeded(context: NSManagedObjectContext) throws {
         try context.performAndWait {
             guard let coordinator = context.persistentStoreCoordinator,
                   let store = coordinator.persistentStores.first else {

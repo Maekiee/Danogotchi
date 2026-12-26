@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 /// 색 점이 붙은 항목 이름과 그 값
