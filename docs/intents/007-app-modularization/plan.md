@@ -226,5 +226,6 @@ Status: approved
 - 2026-12-26, spec의 "지금" 앱 크기: 시험판에서 잰 93,096KB를 89,016KB로 바로잡았다. 기록 문서에 적은 방법으로 다시 잰 값이다.
 - 2026-12-26, 1-3: SwiftLint와 SwiftFormat에서 `Derived`를 빼는 일을 1-6에서 당겨 왔다. Tuist가 생성한 파일이 린트에 걸려 빌드가 실패하기 때문이다.
 - 2026-12-26, 1-4: 컴파일 캐시 키를 spec에 적은 `Project.swift`, `Tuist.swift`, `Tuist/` 대신 생성된 `project.pbxproj`로 만든다. Tuist 버전이 바뀐 것도 반영되고, 주석이나 스킴만 고쳤을 때는 캐시를 새로 채우지 않는다.
+- 2026-12-26, 1-4: 외부 액션 3개(`setup-xcode`, `mise-action`, `setup-ruby`)를 태그 대신 커밋으로 고정했다. 서명용 비밀값을 쓰는 job에서 도는데, 태그는 다른 커밋으로 옮겨질 수 있다. 새 버전은 저절로 들어오지 않으므로 직접 올린다.
 - 2026-12-26, 1-3: `Danogotchi` 스킴이 테스트 대상을 따로 적지 않고 `Danogotchi-dev`와 같은 테스트 플랜을 쓰게 한다. 따로 적으면 뒤 PR에서 더하는 테스트 타깃이 이 스킴에서만 빠진다.
 - 2026-12-26, 1-3: spec의 파일 목록에 없던 `Workspace.swift`를 더했다. 옛 프로젝트에 있던 `LastUpgradeCheck` 값을 넣고, Tuist가 자동으로 만드는 스킴 2개(`Danogotchi-Workspace`, `Generate Project`)를 끈다. 스킴 목록이 이전과 같아진다.
