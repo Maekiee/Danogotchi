@@ -251,8 +251,7 @@ final class StudyStatsMigrationTests {
     }
 
     private func legacyModel() throws -> NSManagedObjectModel {
-        let bundle = Bundle(for: LearningHistoryEntity.self)
-        let directory = try #require(bundle.url(forResource: "Model", withExtension: "momd"))
+        let directory = try #require(StoreModel.bundle.url(forResource: "Model", withExtension: "momd"))
         return try #require(NSManagedObjectModel(contentsOf: directory.appendingPathComponent("Model.mom")))
     }
 

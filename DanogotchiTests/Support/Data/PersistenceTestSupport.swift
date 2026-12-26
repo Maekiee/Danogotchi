@@ -2,7 +2,7 @@ import CoreData
 @testable import Danogotchi
 import Foundation
 
-@MainActor let testModel = NSPersistentContainer(name: "Model").managedObjectModel
+@MainActor let testModel = StoreModel.model
 
 /// 테스트마다 빈 스토어를 만든다. `CoreDataStack` 싱글턴은 건드리지 않는다.
 @MainActor

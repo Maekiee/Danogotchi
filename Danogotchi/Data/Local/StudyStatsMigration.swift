@@ -12,7 +12,7 @@ enum StudyStatsMigration {
         )
         guard !destinationModel.isConfiguration(withName: nil, compatibleWithStoreMetadata: metadata) else { return }
         guard let sourceModel = NSManagedObjectModel.mergedModel(
-            from: [Bundle(for: LearningHistoryEntity.self)], forStoreMetadata: metadata
+            from: [StoreModel.bundle], forStoreMetadata: metadata
         ) else { throw StudyStatsDataError.invalidRecord }
 
         let coordinator = NSPersistentStoreCoordinator(managedObjectModel: sourceModel)
