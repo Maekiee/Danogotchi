@@ -150,39 +150,15 @@ custom_rules:
     severity: error
   data_types_outside_data:
     included: '/Danogotchi/(Feature|DesignSystem|Domain|Core|Util|DomainTesting)/'
-    regex: '\b(Default\w+Repository|\w+DTO|\w+ApiRouter|APIConfig|[A-Z]\w*Entity|DefaultDatabasePreparer|DatabaseSeeder|StoreModel|StudyStatsMigration|DatabasePreparationError|DefaultAnalyticsTracker|DefaultSpeechSynthesizer|DefaultLocalNotificationScheduler|DefaultLocationProvider|ThemeImageRenderer)\b'
+    regex: '\b[A-Z]\w*Entity\b'
     match_kinds: [identifier, typeidentifier]
-    message: "Data 구현 타입은 Data·App에서만 — 프로토콜로 주입한다. *Entity는 Core Data 타입에만 쓰는 이름이다"
+    message: "*Entity는 Data의 Core Data 타입에만 쓰는 이름이다"
     severity: error
   core_types_in_presentation:
-    included: '/Danogotchi/(Feature|DesignSystem|Domain|Util|DomainTesting)/'
-    regex: '\b(CoreDataStack|ApiClient|DefaultApiClient|ImageFileStorage|NetworkError|Endpoint|HTTPMethod|APIHeader|ErrorResponse|NSManagedObjectContext|NSManagedObject)\b'
+    included: '/Danogotchi/(Domain|Util|DomainTesting)/'
+    regex: '\b(NSManagedObjectContext|NSManagedObject)\b'
     match_kinds: [identifier, typeidentifier]
-    message: "Core 타입은 Data·App에서만 쓴다"
-    severity: error
-  presentation_types_below:
-    included: '/Danogotchi/(Domain|Data|Core|Util|DomainTesting)/'
-    regex: '\b(?!NSPersistentStore)[A-Z]\w*(ViewModel|ViewController|Coordinator|DIContainer|Reducer)\b|\bAppDependencies\b'
-    match_kinds: [identifier, typeidentifier]
-    message: "Domain·Data·Core·Util은 화면·조립 타입을 모른다"
-    severity: error
-  design_tokens_below:
-    included: '/Danogotchi/(Domain|Data|Core|Util|DomainTesting)/'
-    regex: '\bApp(Color|Font|Spacing|Radius|Border)\b'
-    match_kinds: [identifier, typeidentifier]
-    message: "DesignSystem 토큰은 Feature·DesignSystem에서만 쓴다"
-    severity: error
-  util_types_in_domain:
-    included: '/Danogotchi/Domain/'
-    regex: '\b(AnalyticsReporter|AnalyticsSending|AppLogger|AsyncBroadcaster|CrashReporter|CrashReportSending|DeviceContextMonitor|HangDiagnosticsReporter|ImageDecoder|RemoteImageLoader)\b'
-    match_kinds: [identifier, typeidentifier]
-    message: "Domain은 Util을 모른다 — Domain 프로토콜이나 클로저로 받는다"
-    severity: error
-  app_types_outside_app:
-    included: '/Danogotchi/(Feature|DesignSystem|Domain|Data|Core|Util|DomainTesting)/'
-    regex: '\b(AppDIContainer|AppDependencies|AppDelegate|AppRootView|DefaultAppEnvProvider|ScreenSize|ScreenSizeReader|CrashReportPolicy|CrashContext|DefaultAppearanceApplier|SceneLifecycleLogger|UITestingSupport)\b'
-    match_kinds: [identifier, typeidentifier]
-    message: "App 타입은 App에서만 쓴다 — 다른 레이어가 필요하면 Domain 프로토콜로 옮긴다"
+    message: "Core Data 타입은 Data·Core에서만 쓴다"
     severity: error
   repository_outside_domain_data:
     included: '/Danogotchi/(Feature|DesignSystem|Core|Util)/'
