@@ -112,7 +112,7 @@ Status: approved
 
 ### 3번. `Domain`, `Util`, `DomainTesting` (`refactor/module-domain`)
 
-- [ ] 3-1. 테스트를 폴더로 나눈다.
+- [x] 3-1. 테스트를 폴더로 나눈다.
   - `App` 17개: `*LiveTests` 3개와 아래 타입의 테스트 14개
     - `AnalyticsReporter`, `ApiRouter`, `CrashContext`, `CrashReportPolicy`, `DefaultAppearanceApplier`, `DefaultAppEnvProvider`, `DefaultSearchThemeRepository`
     - `DefaultWeatherRepository`, `LiveClients`, `PhotoCropScrollView`, `SceneLifecycleLogger`, `TopicDTO`, `TopicVocabsDTO`, `WaterfallColumns`

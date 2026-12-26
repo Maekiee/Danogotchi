@@ -2,7 +2,7 @@
 import UIKit
 import XCTest
 
-/// 배경 이미지 처리 전·후 측정용. 픽스처·조건은 Fixtures/ImagePipeline/image-pipeline-fixtures.md
+/// 배경 이미지 처리 전·후 측정용. 픽스처·조건은 Support/Base/Fixtures/ImagePipeline/image-pipeline-fixtures.md
 final class ImagePipelineMeasurementTests: XCTestCase {
     private static let screenPixelSize = CGSize(width: 1206, height: 2622)
     private static let maxPixelSize = Int(screenPixelSize.height)

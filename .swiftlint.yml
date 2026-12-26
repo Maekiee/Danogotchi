@@ -506,23 +506,23 @@ custom_rules:
   # 테스트 규칙 (docs/rules/test-types.md) — 위반 시 빌드 실패
   unit_test_xctest:
     included: '/DanogotchiTests/'
-    excluded: '/DanogotchiTests/ImagePipelineMeasurementTests\.swift'
+    excluded: '/DanogotchiTests/Data/ImagePipelineMeasurementTests\.swift'
     regex: '^import\s+XCTest\b'
     message: "단위·통합 테스트는 Swift Testing으로 쓴다"
     severity: error
   unit_test_real_repository:
-    included: '/DanogotchiTests/\w*(UseCase|Feature)Tests\.swift'
+    included: '/DanogotchiTests/\w+/\w*(UseCase|Feature)Tests\.swift'
     regex: '\bDefault\w+Repository\('
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "UseCase·Reducer 테스트에서 실제 Repository를 쓰지 않는다 — Mock이나 Client의 클로저로 바꾼다 (D13)"
     severity: error
   integration_test_tag:
-    included: '/DanogotchiTests/(Default\w+Repository|ApiClient)Tests\.swift'
+    included: '/DanogotchiTests/\w+/(Default\w+Repository|ApiClient)Tests\.swift'
     regex: '\A(?![\s\S]*\.tags\(\.integration\))\s*\S+'
     message: "Repository·ApiClient suite에는 .tags(.integration)을 붙인다"
     severity: error
   live_test_gate:
-    included: '/DanogotchiTests/\w+LiveTests\.swift'
+    included: '/DanogotchiTests/\w+/\w+LiveTests\.swift'
     regex: '\A(?![\s\S]*\.tags\(\.live\))\s*\S+|\A(?![\s\S]*"LIVE_TESTS")\s*\S+'
     message: "Live suite에는 .tags(.live)와 LIVE_TESTS 조건을 붙인다"
     severity: error

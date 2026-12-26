@@ -17,7 +17,7 @@ if ! xcrun simctl bootstatus "$udid" -b; then
   xcrun simctl bootstatus "$udid" -b
 fi
 # 기본 사진이 준비되지 않은 채 부팅되는 러너가 있어, 사진첩 UI 테스트가 고를 작은 사진(320×160)을 직접 넣음
-xcrun simctl addmedia "$udid" "$(dirname "$0")/../../DanogotchiTests/Fixtures/theme-pattern.heic"
+xcrun simctl addmedia "$udid" "$(dirname "$0")/../../DanogotchiTests/Support/Base/Fixtures/theme-pattern.heic"
 # 사진 앱을 한 번 띄워 사진첩 준비를 테스트 전에 끝냄, 느린 러너에서 사진 선택 화면이 늦게 뜨는 것을 줄임
 # shortcut: 10초는 어림값, 사진첩 테스트가 다시 흔들리면 사진첩 준비 완료를 확인하는 방법으로 바꾼다
 xcrun simctl launch "$udid" com.apple.mobileslideshow >/dev/null

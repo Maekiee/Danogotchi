@@ -1,4 +1,4 @@
-import ComposableArchitecture
+import ConcurrencyExtras
 import Foundation
 import Testing
 
