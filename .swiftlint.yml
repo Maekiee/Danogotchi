@@ -141,13 +141,13 @@ custom_rules:
     message: "Feature·DesignSystem은 저장소·외부 SDK·기기 서비스를 import하지 않는다 — Domain 프로토콜로 받는다"
     severity: error
   presentation_lib_below:
-    included: '/Danogotchi/(Data|Util)/'
+    included: '/Danogotchi/(Data|Util|Vendor)/'
     regex: '^import\s+(UIKit|SwiftUI|ComposableArchitecture)\b'
-    message: "Data·Util은 화면 라이브러리를 import하지 않는다"
+    message: "Data·Util·Vendor는 화면 라이브러리를 import하지 않는다"
     severity: error
   data_types_outside_data:
     included: '/Danogotchi/(Feature|DesignSystem|Domain|Core|Util|Testing)/'
-    regex: '\b(Default\w+Repository|\w+DTO|\w+ApiRouter|APIConfig|[A-Z]\w*Entity|DefaultDatabasePreparer|DatabaseSeeder|StudyStatsMigration|DatabasePreparationError|DefaultAnalyticsTracker|DefaultSpeechSynthesizer|DefaultLocalNotificationScheduler|DefaultLocationProvider|ThemeImageRenderer)\b'
+    regex: '\b(Default\w+Repository|\w+DTO|\w+ApiRouter|APIConfig|[A-Z]\w*Entity|DefaultDatabasePreparer|DatabaseSeeder|StoreModel|StudyStatsMigration|DatabasePreparationError|DefaultAnalyticsTracker|DefaultSpeechSynthesizer|DefaultLocalNotificationScheduler|DefaultLocationProvider|ThemeImageRenderer)\b'
     match_kinds: [identifier, typeidentifier]
     message: "Data 구현 타입은 Data·App에서만 — 프로토콜로 주입한다. *Entity는 Core Data 타입에만 쓰는 이름이다"
     severity: error
@@ -171,7 +171,7 @@ custom_rules:
     severity: error
   util_types_in_domain:
     included: '/Danogotchi/Domain/'
-    regex: '\b(AnalyticsReporter|AppLogger|AsyncBroadcaster|CrashReporter|DeviceContextMonitor|HangDiagnosticsReporter|ImageDecoder|RemoteImageLoader)\b'
+    regex: '\b(AnalyticsReporter|AnalyticsSending|AppLogger|AsyncBroadcaster|CrashReporter|CrashReportSending|DeviceContextMonitor|HangDiagnosticsReporter|ImageDecoder|RemoteImageLoader)\b'
     match_kinds: [identifier, typeidentifier]
     message: "Domain은 Util을 모른다 — Domain 프로토콜이나 클로저로 받는다"
     severity: error
@@ -200,7 +200,7 @@ custom_rules:
     message: "Domain은 시각·UUID·난수를 직접 만들지 않는다 — 인자나 init의 클로저로 받는다 (U11)"
     severity: error
   data_mapper_naming:
-    included: '/Danogotchi/Data/'
+    included: '/Danogotchi/(Data|Vendor)/'
     regex: '\bfunc\s+toEntity\b'
     message: "Domain 타입으로 바꾸는 메서드 이름은 toDomain으로 쓴다"
     severity: error
@@ -213,8 +213,10 @@ custom_rules:
     message: "Feature·DesignSystem은 UIKit을 import하지 않는다 — 허용 목록은 spec 006 '남는 UIKit'"
     severity: error
   unsanitized_error_log:
-    included: '/Danogotchi/(App|Core|Data|DesignSystem|Domain|Feature|Util)/'
-    excluded: '/Danogotchi/Util/AppLogger\.swift'
+    included: '/Danogotchi/'
+    excluded:
+      - '/Danogotchi/Util/AppLogger\.swift'
+      - '/Danogotchi(UI)?Tests/'
     regex: '\\\(\s*String\(describing:\s*error\s*\)'
     message: "에러 로그는 Logger.failure(_:_:)로 남긴다 — 민감 정보를 지운 에러만 기록한다"
     severity: error

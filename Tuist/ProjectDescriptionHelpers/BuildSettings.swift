@@ -54,7 +54,7 @@ public enum BuildSettings {
             "MTL_FAST_MATH": "YES",
             "PRODUCT_NAME": "$(TARGET_NAME)",
             "SDKROOT": "iphoneos",
-            "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
+            "STRING_CATALOG_GENERATE_SYMBOLS": "NO",
             "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
             "SWIFT_EMIT_LOC_STRINGS": "YES",
             "SWIFT_VERSION": "6.0"
@@ -133,7 +133,6 @@ public enum BuildSettings {
     private static let tests: SettingsDictionary = [
         "CODE_SIGN_STYLE": "Automatic",
         "MARKETING_VERSION": "1.0",
-        "STRING_CATALOG_GENERATE_SYMBOLS": "NO",
         "SWIFT_EMIT_LOC_STRINGS": "NO",
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES"
     ]

@@ -14,10 +14,11 @@ final class AppDIContainer {
         reportError: @escaping @Sendable (Error) -> Void = { CrashReporter.record(CrashReportPolicy.unwrapped($0)) }
     ) {
         let coreDataStack = CoreDataStack(
-            modelName: "Model",
-            willLoadStore: { url, model in
+            name: "Model",
+            model: StoreModel.model,
+            willLoadStore: { url in
                 try DatabasePreparationError.tagging(.preflight) {
-                    try StudyStatsMigration.preflight(storeURL: url, destinationModel: model)
+                    try StudyStatsMigration.preflight(storeURL: url, destinationModel: StoreModel.model)
                 }
             },
             didLoadStore: { context in

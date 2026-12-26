@@ -1,5 +1,4 @@
 import CoreData
-import FirebaseCrashlytics
 import Foundation
 import OSLog
 
@@ -38,13 +37,22 @@ enum CrashReporter {
         set { recordRule.withLock { $0 = newValue } }
     }
 
+    private static let connectedSender = OSAllocatedUnfairLock<CrashReportSending?>(initialState: nil)
+
+    static var sender: CrashReportSending? { connectedSender.withLock { $0 } }
+
+    /// 기록을 보낼 SDK 연결, 연결 전 호출은 무시
+    static func connect(_ sender: CrashReportSending) {
+        connectedSender.withLock { $0 = sender }
+    }
+
     /// 익명 설치 ID 설정, 기기 식별자·개인정보 사용 금지
     static func setUserID(_ id: String) {
-        Crashlytics.crashlytics().setUserID(id)
+        sender?.setUserID(id)
     }
 
     static func setValue(_ value: Any, for key: CustomKey) {
-        Crashlytics.crashlytics().setCustomValue(value, forKey: key.rawValue)
+        sender?.setValue(value, forKey: key.rawValue)
     }
 
     /// 화면 breadcrumb와 current_screen 갱신, Amplitude 화면 조회 전송
@@ -60,12 +68,12 @@ enum CrashReporter {
     /// non-fatal 에러 기록
     static func record(_ error: Error) {
         guard shouldRecord(error) else { return }
-        Crashlytics.crashlytics().record(error: sanitized(error))
+        sender?.record(sanitized(error))
     }
 
     /// breadcrumb용 맥락 로그, 단독 전송 없음
     static func log(_ message: String) {
-        Crashlytics.crashlytics().log(message)
+        sender?.log(message)
     }
 
     /// 민감 정보 제거를 위해 허용된 userInfo 키만 유지

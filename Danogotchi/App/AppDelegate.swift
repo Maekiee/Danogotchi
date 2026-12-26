@@ -13,11 +13,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
         FirebaseApp.configure()
+        CrashReporter.connect(CrashlyticsSender())
         let installationID = DefaultInstallationIDRepository().installationID
         CrashReporter.setUserID(installationID)
         let processInfo = ProcessInfo.processInfo
-        if !AnalyticsReporter.isTestRun(environment: processInfo.environment, arguments: processInfo.arguments) {
-            AnalyticsReporter.configure(apiKey: APIConfig.Amplitude.apiKey, userID: installationID)
+        if !AnalyticsReporter.isTestRun(environment: processInfo.environment, arguments: processInfo.arguments),
+           let sender = AmplitudeSender(apiKey: APIConfig.Amplitude.apiKey, userID: installationID) {
+            AnalyticsReporter.connect(sender)
         }
         CrashReporter.shouldRecord = CrashReportPolicy.shouldRecord
         CrashReporter.setValue(Bundle.main.preferredLocalizations.first ?? "unknown", for: .appLanguage)
