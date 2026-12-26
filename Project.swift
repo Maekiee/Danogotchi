@@ -180,6 +180,14 @@ let project = Project(
             .target(name: "DomainTesting"),
             .package(product: "ConcurrencyExtras")
         ]),
+        moduleTests("Data", folders: ["Data", "Support/Base", "Support/Core", "Support/Data", "Support/Domain"], [
+            .target(name: "Core"),
+            .target(name: "Data"),
+            .target(name: "Domain"),
+            .target(name: "DomainTesting"),
+            .target(name: "Util"),
+            .package(product: "ConcurrencyExtras")
+        ]),
         .target(
             name: "DanogotchiTests",
             destinations: [.iPhone, .iPad],
@@ -189,7 +197,6 @@ let project = Project(
             infoPlist: nil,
             buildableFolders: [
                 "DanogotchiTests/App",
-                "DanogotchiTests/Data",
                 "DanogotchiTests/Feature",
                 "DanogotchiTests/Support/Base",
                 "DanogotchiTests/Support/Core",
@@ -216,7 +223,8 @@ let project = Project(
     schemes: [
         appScheme("Danogotchi", run: .release),
         appScheme("Danogotchi-dev", run: .debug),
-        moduleScheme("Domain")
+        moduleScheme("Domain"),
+        moduleScheme("Data")
     ],
     resourceSynthesizers: []
 )

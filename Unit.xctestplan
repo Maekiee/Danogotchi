@@ -42,6 +42,21 @@
       ],
       "target" : {
         "containerPath" : "container:Danogotchi.xcodeproj",
+        "identifier" : "7F1C76EDB09589EB0A6E45B9",
+        "name" : "DataTests"
+      }
+    },
+    {
+      "parallelizable" : false,
+      "skippedTags" : {
+        "mode" : "or",
+        "tags" : [
+          ".integration",
+          ".live"
+        ]
+      },
+      "target" : {
+        "containerPath" : "container:Danogotchi.xcodeproj",
         "identifier" : "EBE87422A0909808B8ECB7E2",
         "name" : "DanogotchiTests"
       }

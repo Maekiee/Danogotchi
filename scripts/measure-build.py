@@ -27,7 +27,7 @@ EDITS = {
 # 고친 줄을 확인하는 테스트: 스킴, 테스트
 TESTS = {
     "Domain": ("Domain", "DomainTests/PetTests"),
-    "Data": ("Danogotchi-dev", "DanogotchiTests/PetPersistenceTests"),
+    "Data": ("Data", "DataTests/PetPersistenceTests"),
     "Feature": ("Danogotchi-dev", "DanogotchiTests/SettingFeatureTests"),
 }
 originals = {}
