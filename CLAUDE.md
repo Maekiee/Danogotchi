@@ -8,7 +8,7 @@
 xcodebuild -workspace Danogotchi.xcworkspace -scheme Danogotchi-dev -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
-- 프로젝트 생성: `mise exec -- tuist generate --no-open`(mise는 `brew install mise`). `Danogotchi.xcodeproj/project.pbxproj`가 없을 때(새 worktree, `main`에 다녀온 뒤)와 `Project.swift`, `Tuist/`, `mise.toml`이 바뀌었을 때 실행한다.
+- 프로젝트 생성: `mise exec -- tuist generate --no-open`(mise는 `brew install mise`). `Danogotchi.xcodeproj/project.pbxproj`가 없을 때(새 worktree, `main`에 다녀온 뒤)와 `Project.swift`, `Workspace.swift`, `Tuist/`, `mise.toml`이 바뀌었을 때 실행한다.
 - 빌드: `build`
 - Unit: `test -testPlan Unit`, Integration: `test -testPlan Integration`, 둘 다: `test -only-testing:DanogotchiTests`
 - 단위 테스트 하나: `test -only-testing:DanogotchiTests/PetTests` (테스트 하나는 `-only-testing:'DanogotchiTests/PetTests/이름()'`, 괄호가 없으면 0개가 돌고 실패로 보이지 않음)
