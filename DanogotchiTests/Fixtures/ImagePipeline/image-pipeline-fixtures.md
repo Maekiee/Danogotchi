@@ -43,9 +43,9 @@ done
 
 ```sh
 D='platform=iOS Simulator,name=iPhone 17 Pro,OS=26.5'
-xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination "$D" build-for-testing
+xcodebuild -workspace Danogotchi.xcworkspace -scheme Danogotchi-dev -destination "$D" build-for-testing
 for t in test_before_originalJPEGDecodedAtFullResolution test_after_cdnHEICDecodedWithImageDecoder test_baseline_emptyBlock; do
-  xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination "$D" \
+  xcodebuild -workspace Danogotchi.xcworkspace -scheme Danogotchi-dev -destination "$D" \
     -parallel-testing-enabled NO \
     -only-testing:DanogotchiTests/ImagePipelineMeasurementTests/$t test-without-building
 done

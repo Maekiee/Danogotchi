@@ -2,12 +2,13 @@
 
 ## 명령어
 
-빌드와 테스트는 아래 명령 뒤에 인자를 붙여 실행한다.
+프로젝트는 Tuist로 생성하고 Git에 넣지 않는다. 빌드와 테스트는 아래 명령 뒤에 인자를 붙여 실행한다.
 
 ```sh
-xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination 'platform=iOS Simulator,name=iPhone 17'
+xcodebuild -workspace Danogotchi.xcworkspace -scheme Danogotchi-dev -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
+- 프로젝트 생성: `mise exec -- tuist generate --no-open`(mise는 `brew install mise`). `Danogotchi.xcodeproj/project.pbxproj`가 없을 때(새 worktree, `main`에 다녀온 뒤)와 `Project.swift`, `Workspace.swift`, `Tuist/`, `mise.toml`이 바뀌었을 때 실행한다.
 - 빌드: `build`
 - Unit: `test -testPlan Unit`, Integration: `test -testPlan Integration`, 둘 다: `test -only-testing:DanogotchiTests`
 - 단위 테스트 하나: `test -only-testing:DanogotchiTests/PetTests` (테스트 하나는 `-only-testing:'DanogotchiTests/PetTests/이름()'`, 괄호가 없으면 0개가 돌고 실패로 보이지 않음)
@@ -78,6 +79,6 @@ xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination 'pl
 - 레이어가 쓸 수 있는 대상: `App`은 전부, `Feature`는 `Domain`·`DesignSystem`·`Util`, `DesignSystem`은 `Domain`·`Util`, `Data`는 `Domain`·`Core`·`Util`, `Core`는 `Util`, `Domain`과 `Util`은 없음. `Testing`은 `Domain`만 쓰고, `App`·테스트·`#Preview`에서만 쓴다.
 - SwiftLint가 잡지 못하는 의존 방향도 지킨다: `Core`와 `Util`은 `Domain`을, `DesignSystem`은 `Feature`를 쓰지 않는다.
 - SwiftLint의 의존 방향 규칙은 타입 이름 목록으로 검사한다. `App`, `Data`, `Core`, `Util`에 타입을 추가하면 `.swiftlint.yml`의 목록에도 넣는다.
-- Xcode 프로젝트가 폴더와 자동 동기화되므로 파일을 추가할 때 `project.pbxproj`를 고치지 않는다.
-- `Danogotchi/App/Secret/`은 Git에 없다. 새 worktree에는 기존 작업 폴더의 로컬 훅 `.git/hooks/post-checkout`이 복사해 준다. 훅이 없거나 훅보다 먼저 만든 worktree는 사람이 직접 복사해야 빌드된다. Claude는 이 폴더를 읽거나 복사하지 않는다.
+- 프로젝트 설정은 `Project.swift`와 `Tuist/`에서 고친다. 생성된 `Danogotchi.xcodeproj`는 고치지 않는다. 타깃 폴더와 자동 동기화되므로 파일을 추가할 때는 아무것도 고치지 않는다.
+- `Danogotchi/App/Secret/`은 Git에 없다. 새 worktree에는 기존 작업 폴더의 로컬 훅 `.git/hooks/post-checkout`이 복사하고 프로젝트를 생성해 준다. 훅이 없거나 훅보다 먼저 만든 worktree는 사람이 직접 복사한 뒤 생성해야 빌드된다. Claude는 이 폴더를 읽거나 복사하지 않는다.
 - `Secret/`의 파일을 바꾸면 GitHub secret `APP_SECRETS`도 갱신해야 CI와 배포에 반영된다.

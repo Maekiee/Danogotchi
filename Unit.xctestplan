@@ -27,7 +27,7 @@
       ],
       "target" : {
         "containerPath" : "container:Danogotchi.xcodeproj",
-        "identifier" : "5A153F47302F01CC0091AB19",
+        "identifier" : "EBE87422A0909808B8ECB7E2",
         "name" : "DanogotchiTests"
       }
     }

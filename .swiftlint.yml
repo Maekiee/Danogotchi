@@ -1,5 +1,6 @@
-# Xcode가 생성하는 Core Data 코드는 검사 제외
+# Xcode와 Tuist가 생성하는 코드는 검사 제외
 excluded:
+  - Derived
   - Danogotchi/Data/Local/*+CoreDataProperties.swift
   - Danogotchi/Data/Local/*+CoreDataClass.swift
 

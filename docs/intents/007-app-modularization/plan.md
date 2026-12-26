@@ -62,21 +62,21 @@ Status: approved
 
 ### 1번. Tuist로 바꾸기 (`refactor/tuist-project`)
 
-- [ ] 1-1. `scripts/measure-build.py`를 만들고 "지금" 값을 재서 기록 문서에 적는다.
+- [x] 1-1. `scripts/measure-build.py`를 만들고 "지금" 값을 재서 기록 문서에 적는다.
   - 확인: 스크립트가 고친 파일을 되돌려 놓는다(`git status`가 깨끗하다).
-- [ ] 1-2. 타깃 3개의 빌드 설정(Debug, Release)과 앱의 빌드 단계를 저장소 밖에 저장한다. 1-3에서 비교한다.
-- [ ] 1-3. 프로젝트를 Tuist로 만들고 옛 프로젝트 파일을 지운다. 타깃은 지금처럼 3개다.
+- [x] 1-2. 타깃 3개의 빌드 설정(Debug, Release)과 앱의 빌드 단계를 저장소 밖에 저장한다. 1-3에서 비교한다.
+- [x] 1-3. 프로젝트를 Tuist로 만들고 옛 프로젝트 파일을 지운다. 타깃은 지금처럼 3개다.
   - 시험판 설정(`docs/private/v2.7.0-modularization-trial/`)에서 시작한다. 거기에 없는 `Danogotchi` 스킴과 Crashlytics 실행 스크립트를 더한다.
   - spec의 "바꾸는 값 네 가지"는 아직 넣지 않는다. 2번부터 5번까지 필요한 PR에서 켠다.
   - 확인: 1-2와 비교해 까닭을 아는 차이만 남는다. 예: 빈 Embed Frameworks 단계, 리소스에 잘못 들어 있던 `.gitignore`
-- [ ] 1-4. CI와 배포를 바꾼다.
+- [x] 1-4. CI와 배포를 바꾼다.
   - `setup`: `jdx/mise-action@v5`로 Tuist를 설치한다. 저장소의 캐시 한도가 거의 차서 이 액션의 캐시는 끈다.
   - `packages`: 캐시를 복원한 뒤 프로젝트를 생성한다. 캐시 키의 앞부분을 바꾼다.
   - 워크플로 5개와 `Fastfile`: `-workspace`로 바꾼다. `release.yml`에는 `packages`를 더한다.
   - 확인(A10): develop PR CI가 통과한다.
-- [ ] 1-5. 로컬 훅에 생성 명령을 더하고 `.mobilebuildmcp`를 workspace로 바꾼다.
+- [x] 1-5. 로컬 훅에 생성 명령을 더하고 `.mobilebuildmcp`를 workspace로 바꾼다.
   - 확인(A6): 새 worktree가 바로 빌드된다.
-- [ ] 1-6. `CLAUDE.md`의 명령, `tca-rules.md` 8-1, `image-pipeline-fixtures.md`의 측정 명령을 고친다. SwiftLint와 SwiftFormat에서 `Derived`를 뺀다.
+- [x] 1-6. `CLAUDE.md`의 명령, `tca-rules.md` 8-1, `image-pipeline-fixtures.md`의 측정 명령을 고친다. SwiftLint와 SwiftFormat에서 `Derived`를 뺀다.
 - [ ] 1-7. 머지한 뒤 배포 미리 보기를 돌린다. 실패하면 고칠 때까지 2번을 시작하지 않는다.
 
 ### 2번. 외부 SDK, 모델, 문구 (`refactor/vendor-sdk`)
@@ -224,3 +224,8 @@ Status: approved
   - 인증서를 받은 뒤, 빌드에 필요 없는 비밀값 3개를 환경 변수에서 지운다. 빌드 중에 도는 패키지와 스크립트가 읽지 못하게 한다.
   - 넘긴 버전과 빌드 번호가 `.ipa`에 들어갔는지 확인한다. 그래서 실제 배포도 업로드하기 전에 확인한다.
 - 2026-12-26, spec의 "지금" 앱 크기: 시험판에서 잰 93,096KB를 89,016KB로 바로잡았다. 기록 문서에 적은 방법으로 다시 잰 값이다.
+- 2026-12-26, 1-3: SwiftLint와 SwiftFormat에서 `Derived`를 빼는 일을 1-6에서 당겨 왔다. Tuist가 생성한 파일이 린트에 걸려 빌드가 실패하기 때문이다.
+- 2026-12-26, 1-4: 컴파일 캐시 키를 spec에 적은 `Project.swift`, `Tuist.swift`, `Tuist/` 대신 생성된 `project.pbxproj`로 만든다. Tuist 버전이 바뀐 것도 반영되고, 주석이나 스킴만 고쳤을 때는 캐시를 새로 채우지 않는다.
+- 2026-12-26, 1-4: 외부 액션 3개(`setup-xcode`, `mise-action`, `setup-ruby`)를 태그 대신 커밋으로 고정했다. 서명용 비밀값을 쓰는 job에서 도는데, 태그는 다른 커밋으로 옮겨질 수 있다. 새 버전은 저절로 들어오지 않으므로 직접 올린다.
+- 2026-12-26, 1-3: `Danogotchi` 스킴이 테스트 대상을 따로 적지 않고 `Danogotchi-dev`와 같은 테스트 플랜을 쓰게 한다. 따로 적으면 뒤 PR에서 더하는 테스트 타깃이 이 스킴에서만 빠진다.
+- 2026-12-26, 1-3: spec의 파일 목록에 없던 `Workspace.swift`를 더했다. 옛 프로젝트에 있던 `LastUpgradeCheck` 값을 넣고, Tuist가 자동으로 만드는 스킴 2개(`Danogotchi-Workspace`, `Generate Project`)를 끈다. 스킴 목록이 이전과 같아진다.
