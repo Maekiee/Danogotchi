@@ -28,7 +28,7 @@ EDITS = {
 TESTS = {
     "Domain": ("Domain", "DomainTests/PetTests"),
     "Data": ("Data", "DataTests/PetPersistenceTests"),
-    "Feature": ("Danogotchi-dev", "DanogotchiTests/SettingFeatureTests"),
+    "Feature": ("Feature", "FeatureTests/SettingFeatureTests"),
 }
 originals = {}
 

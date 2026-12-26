@@ -204,6 +204,14 @@ let project = Project(
             .target(name: "Util"),
             .package(product: "ConcurrencyExtras")
         ]),
+        moduleTests("Feature", folders: ["Feature", "Support/Base", "Support/Domain", "Support/Feature", "Support/FeatureSetup"], [
+            .target(name: "DesignSystem"),
+            .target(name: "Domain"),
+            .target(name: "DomainTesting"),
+            .target(name: "Feature"),
+            .package(product: "ComposableArchitecture"),
+            .package(product: "ConcurrencyExtras")
+        ]),
         .target(
             name: "DanogotchiTests",
             destinations: [.iPhone, .iPad],
@@ -213,12 +221,10 @@ let project = Project(
             infoPlist: nil,
             buildableFolders: [
                 "DanogotchiTests/App",
-                "DanogotchiTests/Feature",
                 "DanogotchiTests/Support/Base",
                 "DanogotchiTests/Support/Core",
                 "DanogotchiTests/Support/Domain",
-                "DanogotchiTests/Support/Feature",
-                "DanogotchiTests/Support/FeatureSetup"
+                "DanogotchiTests/Support/Feature"
             ],
             dependencies: [.target(name: "Danogotchi"), swiftLint],
             settings: BuildSettings.unitTests
@@ -239,7 +245,8 @@ let project = Project(
         appScheme("Danogotchi", run: .release),
         appScheme("Danogotchi-dev", run: .debug),
         moduleScheme("Domain"),
-        moduleScheme("Data", skippedTests: ["ImagePipelineMeasurementTests"])
+        moduleScheme("Data", skippedTests: ["ImagePipelineMeasurementTests"]),
+        moduleScheme("Feature")
     ],
     resourceSynthesizers: [.assets()]
 )
