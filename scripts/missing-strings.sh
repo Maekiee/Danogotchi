@@ -3,7 +3,6 @@
 # Preview와 DEBUG에서만 쓰는 9개와 빈 문자열은 늘 나온다
 # 사용: scripts/missing-strings.sh <DerivedData 폴더>
 set -euo pipefail
-export LC_ALL=C   # 한글 정렬 순서를 고정
 catalog="$(dirname "$0")/../Danogotchi/App/Localizable.xcstrings"
 objects="$1/Build/Intermediates.noindex/Danogotchi.build"
 if [ -z "$(find "$objects" -name '*.stringsdata' -print -quit 2>/dev/null)" ]; then
@@ -14,5 +13,4 @@ tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 cp "$catalog" "$tmp/Localizable.xcstrings"   # sync는 파일 이름을 테이블 이름으로 봄
 find "$objects" -name '*.stringsdata' -print0 |
   xargs -0 xcrun xcstringstool sync "$tmp/Localizable.xcstrings" --skip-marking-strings-stale --stringsdata
-keys() { jq -r '.strings | keys[]' "$1" | sort; }
-comm -13 <(keys "$catalog") <(keys "$tmp/Localizable.xcstrings")
+jq -rs '(.[1].strings | keys) - (.[0].strings | keys) | .[]' "$catalog" "$tmp/Localizable.xcstrings"

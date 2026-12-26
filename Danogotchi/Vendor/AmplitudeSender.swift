@@ -2,7 +2,6 @@ import AmplitudeSwift
 import Foundation
 
 /// Amplitude로 사용 기록 전송
-@MainActor
 struct AmplitudeSender: AnalyticsSending {
     private let amplitude: Amplitude
 

@@ -16,9 +16,9 @@ final class AppDIContainer {
         let coreDataStack = CoreDataStack(
             name: "Model",
             model: StoreModel.model,
-            willLoadStore: { url, model in
+            willLoadStore: { url in
                 try DatabasePreparationError.tagging(.preflight) {
-                    try StudyStatsMigration.preflight(storeURL: url, destinationModel: model)
+                    try StudyStatsMigration.preflight(storeURL: url, destinationModel: StoreModel.model)
                 }
             },
             didLoadStore: { context in

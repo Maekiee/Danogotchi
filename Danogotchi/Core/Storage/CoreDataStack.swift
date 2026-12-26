@@ -5,7 +5,7 @@ import OSLog
 final class CoreDataStack {
     private let container: NSPersistentContainer
     private var isPrepared = false
-    private let willLoadStore: (URL, NSManagedObjectModel) throws -> Void
+    private let willLoadStore: (URL) throws -> Void
     private let didLoadStore: (NSManagedObjectContext) throws -> Void
 
     var viewContext: NSManagedObjectContext { container.viewContext }
@@ -13,7 +13,7 @@ final class CoreDataStack {
     init(
         name: String,
         model: NSManagedObjectModel,
-        willLoadStore: @escaping (URL, NSManagedObjectModel) throws -> Void,
+        willLoadStore: @escaping (URL) throws -> Void,
         didLoadStore: @escaping (NSManagedObjectContext) throws -> Void
     ) {
         container = NSPersistentContainer(name: name, managedObjectModel: model)
@@ -28,7 +28,7 @@ final class CoreDataStack {
         if container.persistentStoreCoordinator.persistentStores.isEmpty {
             for description in container.persistentStoreDescriptions {
                 if let url = description.url, description.type == NSSQLiteStoreType {
-                    try willLoadStore(url, container.managedObjectModel)
+                    try willLoadStore(url)
                 }
                 description.shouldAddStoreAsynchronously = false
                 description.shouldMigrateStoreAutomatically = true
