@@ -1,12 +1,13 @@
+import Core
 import CoreData
 import Domain
 import Foundation
 
 @MainActor
-final class DefaultPetRepository {
+public final class DefaultPetRepository {
     private let context: NSManagedObjectContext
 
-    init(context: NSManagedObjectContext) {
+    public init(context: NSManagedObjectContext) {
         self.context = context
     }
 
@@ -24,7 +25,7 @@ final class DefaultPetRepository {
 
 extension DefaultPetRepository: PetRepository {
     /// 전달받은 Pet을 그대로 저장
-    func createPet(_ pet: Pet) throws -> Pet {
+    public func createPet(_ pet: Pet) throws -> Pet {
         try DomainError.wrappingStorage {
             if let existing = try fetchPetEntity() { return existing.toDomain() }
 
@@ -37,11 +38,11 @@ extension DefaultPetRepository: PetRepository {
         }
     }
 
-    func readPet() throws -> Pet? {
+    public func readPet() throws -> Pet? {
         try DomainError.wrappingStorage { try fetchPetEntity()?.toDomain() }
     }
 
-    func updatePet(_ pet: Pet) throws {
+    public func updatePet(_ pet: Pet) throws {
         try DomainError.wrappingStorage {
             guard let petEntity = try fetchPetEntity() else { throw PersistenceError.entityNotFound }
             petEntity.apply(pet)

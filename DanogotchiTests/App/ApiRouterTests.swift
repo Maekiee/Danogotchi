@@ -1,4 +1,5 @@
-@testable import Danogotchi
+@testable import Core
+@testable import Data
 import Foundation
 import Testing
 

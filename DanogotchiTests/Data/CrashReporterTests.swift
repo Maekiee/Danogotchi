@@ -1,5 +1,6 @@
+@testable import Core
 import CoreData
-@testable import Danogotchi
+@testable import Data
 import Testing
 @testable import Util
 

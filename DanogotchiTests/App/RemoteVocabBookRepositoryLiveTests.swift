@@ -1,7 +1,7 @@
-@testable import Danogotchi
 @testable import Domain
 import Foundation
 import Testing
+@testable import Vendor
 
 /// 실제 Firestore 문서가 아직 DTO로 디코딩되는지 본다. 테스트 호스트 앱이 FirebaseApp을 구성해 둔다
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["LIVE_TESTS"] == "1", "LIVE_TESTS=1일 때만 실제 서버를 호출한다"), .tags(.live))

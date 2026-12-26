@@ -3,15 +3,15 @@ import OSLog
 import Util
 
 @MainActor
-final class CoreDataStack {
+public final class CoreDataStack {
     private let container: NSPersistentContainer
     private var isPrepared = false
     private let willLoadStore: (URL) throws -> Void
     private let didLoadStore: (NSManagedObjectContext) throws -> Void
 
-    var viewContext: NSManagedObjectContext { container.viewContext }
+    public var viewContext: NSManagedObjectContext { container.viewContext }
 
-    init(
+    public init(
         name: String,
         model: NSManagedObjectModel,
         willLoadStore: @escaping (URL) throws -> Void,
@@ -24,7 +24,7 @@ final class CoreDataStack {
         container.viewContext.mergePolicy = NSMergePolicy.mergeByPropertyObjectTrump
     }
 
-    func prepareStore() throws {
+    public func prepareStore() throws {
         guard !isPrepared else { return }
         if container.persistentStoreCoordinator.persistentStores.isEmpty {
             for description in container.persistentStoreDescriptions {
@@ -46,7 +46,7 @@ final class CoreDataStack {
 
 extension NSManagedObjectContext {
     /// 저장 실패 시 변경 내용 롤백
-    func saveOrRollback() throws {
+    public func saveOrRollback() throws {
         guard hasChanges else { return }
         do {
             try save()

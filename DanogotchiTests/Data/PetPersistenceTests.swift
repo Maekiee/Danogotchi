@@ -1,5 +1,5 @@
 import CoreData
-@testable import Danogotchi
+@testable import Data
 @testable import Domain
 import Testing
 

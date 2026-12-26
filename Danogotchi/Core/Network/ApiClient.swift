@@ -1,21 +1,21 @@
 import Foundation
 
-protocol ApiClient: Sendable {
+public protocol ApiClient: Sendable {
     func request<T: Decodable & Sendable>(_ endpoint: Endpoint, responseType: T.Type) async throws -> T
 
     /// 절대 URL에서 원시 바이트 다운로드
     func data(from url: URL) async throws -> Data
 }
 
-final class DefaultApiClient: ApiClient {
+public final class DefaultApiClient: ApiClient {
     private let session: URLSession
     
-    init(session: URLSession = .shared) {
+    public init(session: URLSession = .shared) {
         self.session = session
     }
     
     /// 응답 디코딩까지 호출한 쪽 actor 밖에서 실행
-    @concurrent func request<T: Decodable & Sendable>(_ endpoint: Endpoint, responseType _: T.Type) async throws -> T {
+    @concurrent public func request<T: Decodable & Sendable>(_ endpoint: Endpoint, responseType _: T.Type) async throws -> T {
         let (data, http) = try await send(makeRequest(endpoint))
         try checkStatus(http.statusCode, data: data)
 
@@ -28,7 +28,7 @@ final class DefaultApiClient: ApiClient {
         }
     }
     
-    func data(from url: URL) async throws -> Data {
+    public func data(from url: URL) async throws -> Data {
         let (data, http) = try await send(URLRequest(url: url))
 
         guard (200..<300).contains(http.statusCode) else {

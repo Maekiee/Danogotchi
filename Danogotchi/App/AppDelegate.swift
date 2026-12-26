@@ -1,10 +1,12 @@
 import ComposableArchitecture
+import Data
 import Domain
 import FirebaseCore
 import FirebaseMessaging
 import OSLog
 import UIKit
 import Util
+import Vendor
 
 class AppDelegate: UIResponder, UIApplicationDelegate {
     private(set) lazy var container = AppDIContainer()
@@ -19,8 +21,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         let installationID = DefaultInstallationIDRepository().installationID
         CrashReporter.setUserID(installationID)
         let processInfo = ProcessInfo.processInfo
+        let amplitudeAPIKey = Bundle.main.object(forInfoDictionaryKey: "AmplitudeAPIKey") as? String ?? ""
         if !AnalyticsReporter.isTestRun(environment: processInfo.environment, arguments: processInfo.arguments),
-           let sender = AmplitudeSender(apiKey: APIConfig.Amplitude.apiKey, userID: installationID) {
+           let sender = AmplitudeSender(apiKey: amplitudeAPIKey, userID: installationID) {
             AnalyticsReporter.connect(sender)
         }
         CrashReporter.shouldRecord = CrashReportPolicy.shouldRecord

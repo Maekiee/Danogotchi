@@ -40,6 +40,7 @@ done
   - 후: `ImageDecoder.decode(data:maxPixelSize: 2622)` (앱 `backgroundMaxPixelSize` = 화면 높이 픽셀)
 - 1회 = 5장을 차례로 처리, 장마다 `autoreleasepool`로 해제. `XCTClockMetric` + `XCTMemoryMetric`, 10회
 - 테스트마다 별도 프로세스로 실행 (순서 영향 제거)
+- `Data` 스킴은 이 테스트를 건너뛰므로 앱 스킴으로 실행
 
 ```sh
 D='platform=iOS Simulator,name=iPhone 17 Pro,OS=26.5'
@@ -47,6 +48,6 @@ xcodebuild -workspace Danogotchi.xcworkspace -scheme Danogotchi-dev -destination
 for t in test_before_originalJPEGDecodedAtFullResolution test_after_cdnHEICDecodedWithImageDecoder test_baseline_emptyBlock; do
   xcodebuild -workspace Danogotchi.xcworkspace -scheme Danogotchi-dev -destination "$D" \
     -parallel-testing-enabled NO \
-    -only-testing:DanogotchiTests/ImagePipelineMeasurementTests/$t test-without-building
+    -only-testing:DataTests/ImagePipelineMeasurementTests/$t test-without-building
 done
 ```

@@ -1,10 +1,11 @@
+import Core
 import Domain
 import Foundation
 import OSLog
 import Util
 
 @MainActor
-final class DefaultThemeImageRepository {
+public final class DefaultThemeImageRepository {
     /// 내려받을 이미지 포맷, 선언 순서대로 시도
     private enum Format: String, CaseIterable {
         case heic
@@ -18,7 +19,7 @@ final class DefaultThemeImageRepository {
     private let userSettings: UserSettingsRepository
     private let targetPixelSize: () -> CGSize
 
-    init(
+    public init(
         apiClient: ApiClient,
         storage: ImageFileStorage,
         userSettings: UserSettingsRepository,
@@ -32,7 +33,7 @@ final class DefaultThemeImageRepository {
 }
 
 extension DefaultThemeImageRepository: ThemeImageRepository {
-    var storedImageChanged: AsyncStream<URL?> {
+    public var storedImageChanged: AsyncStream<URL?> {
         let fileNames = userSettings.themeImageFileNameChanges
         let (stream, continuation) = AsyncStream.makeStream(of: URL?.self, bufferingPolicy: .bufferingNewest(1))
         let task = Task { [storage] in
@@ -45,22 +46,22 @@ extension DefaultThemeImageRepository: ThemeImageRepository {
         return stream
     }
 
-    var lastSelectedRawUrl: String? {
+    public var lastSelectedRawUrl: String? {
         userSettings.currentThemeUrl
     }
 
-    func storedImageFileURL() -> URL? {
+    public func storedImageFileURL() -> URL? {
         guard let fileName = userSettings.currentThemeImageFileName else { return nil }
         return storage.existingFileURL(fileName: fileName)
     }
 
     /// 검색 테마 저장·사라진 배경 복구 공용
-    func replace(rawUrl: String) async throws {
+    public func replace(rawUrl: String) async throws {
         try await performReplace(rawUrl: rawUrl)
         CrashReporter.log("theme: save_url")
     }
 
-    func replace(imageData: Data, crop: PhotoThemeCrop) async throws {
+    public func replace(imageData: Data, crop: PhotoThemeCrop) async throws {
         try await performReplace(imageData: imageData, crop: crop)
         CrashReporter.log("theme: save_photo")
     }

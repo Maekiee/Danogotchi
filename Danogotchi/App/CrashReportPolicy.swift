@@ -1,3 +1,4 @@
+import Core
 import CoreLocation
 import Domain
 import FirebaseFirestore

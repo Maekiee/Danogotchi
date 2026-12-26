@@ -1,8 +1,6 @@
-# Xcode와 Tuist가 생성하는 코드는 검사 제외
+# Tuist가 생성하는 코드는 검사 제외
 excluded:
   - Derived
-  - Danogotchi/Data/Local/*+CoreDataProperties.swift
-  - Danogotchi/Data/Local/*+CoreDataClass.swift
 
 disabled_rules:
   - todo
@@ -208,6 +206,11 @@ custom_rules:
     included: '/Danogotchi/(Data|Vendor)/'
     regex: '\bfunc\s+toEntity\b'
     message: "Domain 타입으로 바꾸는 메서드 이름은 toDomain으로 쓴다"
+    severity: error
+  managed_property_in_extension:
+    included: '/Danogotchi/Data/'
+    regex: '\bextension\s[^{]*\{\n(?:(?!\})[^\n]*\n)*?[^\n]*@NSManaged\b'
+    message: "@NSManaged는 클래스 안에 쓴다 — 확장은 Release 링크에서 빠질 수 있고, 그러면 정수 값이 잘못 읽힌다 (P1)"
     severity: error
   uikit_in_presentation:
     included: '/Danogotchi/(Feature|DesignSystem)/'

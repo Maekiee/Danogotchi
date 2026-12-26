@@ -4,16 +4,19 @@ import ProjectDescriptionHelpers
 let deploymentTargets: DeploymentTargets = .iOS("17.0")
 let swiftLint: TargetDependency = .package(product: "SwiftLintBuildToolPlugin", type: .plugin)
 
-/// 레이어 모듈, 폴더 이름과 모듈 이름이 같음
-func module(_ name: String, _ dependencies: [TargetDependency] = [], settings: Settings = BuildSettings.module) -> Target {
-    .target(
+/// 레이어 모듈, 폴더 이름과 모듈 이름이 같음, 리소스가 있으면 통째로 넣지 않고 하위 폴더를 하나씩 적음
+func module(
+    _ name: String, subfolders: [String] = [], _ dependencies: [TargetDependency] = [], settings: Settings = BuildSettings.module
+) -> Target {
+    let folders = subfolders.isEmpty ? [name] : subfolders.map { "\(name)/\($0)" }
+    return .target(
         name: name,
         destinations: [.iPhone],
         product: .staticFramework,
         bundleId: "com.maekie.Danogotchi.\(name)",
         deploymentTargets: deploymentTargets,
         infoPlist: nil,
-        buildableFolders: [.folder("Danogotchi/\(name)")],
+        buildableFolders: folders.map { .folder("Danogotchi/\($0)") },
         dependencies: dependencies + [swiftLint],
         settings: settings
     )
@@ -34,12 +37,16 @@ func moduleTests(_ name: String, folders: [String], _ dependencies: [TargetDepen
     )
 }
 
-/// 모듈 스킴, 앱을 빌드하지 않고 그 모듈의 테스트만 실행
-func moduleScheme(_ name: String) -> Scheme {
+/// 모듈 스킴, 앱을 빌드하지 않고 그 모듈의 테스트만 실행, 커버리지는 앱 스킴과 맞춤(다르면 오갈 때마다 다시 컴파일함)
+func moduleScheme(_ name: String, skippedTests: [String] = []) -> Scheme {
     .scheme(
         name: name,
         buildAction: .buildAction(targets: ["\(name)Tests"]),
-        testAction: .targets(["\(name)Tests"], options: .options(language: "ko", region: "KR"))
+        testAction: .targets(
+            ["\(name)Tests"],
+            options: .options(language: "ko", region: "KR", coverage: true),
+            skippedTests: skippedTests
+        )
     )
 }
 
@@ -76,6 +83,19 @@ let project = Project(
     targets: [
         module("Domain", settings: BuildSettings.extensionSafeModule),
         module("Util", settings: BuildSettings.extensionSafeModule),
+        module("Core", [.target(name: "Util")], settings: BuildSettings.extensionSafeModule),
+        module("Data", subfolders: ["Analytics", "Device", "Local", "Remote", "Repositories"], [
+            .target(name: "Core"),
+            .target(name: "Domain"),
+            .target(name: "Util")
+        ], settings: BuildSettings.extensionSafeModule),
+        module("Vendor", [
+            .target(name: "Domain"),
+            .target(name: "Util"),
+            .package(product: "AmplitudeSwift"),
+            .package(product: "FirebaseCrashlytics"),
+            .package(product: "FirebaseFirestore")
+        ]),
         module("DomainTesting", [
             .target(name: "Domain"),
             .package(product: "ConcurrencyExtras"),
@@ -96,11 +116,8 @@ let project = Project(
                         "Secret/Secrets.xcconfig"
                     ])
                 ])),
-                "Danogotchi/Core",
-                "Danogotchi/Data",
                 "Danogotchi/DesignSystem",
-                "Danogotchi/Feature",
-                "Danogotchi/Vendor"
+                "Danogotchi/Feature"
             ],
             scripts: [
                 .post(
@@ -148,13 +165,14 @@ let project = Project(
                 )
             ],
             dependencies: [
+                .target(name: "Core"),
+                .target(name: "Data"),
                 .target(name: "Domain"),
                 .target(name: "DomainTesting"),
                 .target(name: "Util"),
-                .package(product: "AmplitudeSwift"),
+                .target(name: "Vendor"),
                 .package(product: "ComposableArchitecture"),
                 .package(product: "FirebaseAnalyticsCore"),
-                .package(product: "FirebaseCrashlytics"),
                 .package(product: "FirebaseFirestore"),
                 .package(product: "FirebaseMessaging"),
                 .package(product: "FirebaseRemoteConfig"),
@@ -167,6 +185,14 @@ let project = Project(
             .target(name: "DomainTesting"),
             .package(product: "ConcurrencyExtras")
         ]),
+        moduleTests("Data", folders: ["Data", "Support/Base", "Support/Core", "Support/Data", "Support/Domain"], [
+            .target(name: "Core"),
+            .target(name: "Data"),
+            .target(name: "Domain"),
+            .target(name: "DomainTesting"),
+            .target(name: "Util"),
+            .package(product: "ConcurrencyExtras")
+        ]),
         .target(
             name: "DanogotchiTests",
             destinations: [.iPhone, .iPad],
@@ -176,11 +202,9 @@ let project = Project(
             infoPlist: nil,
             buildableFolders: [
                 "DanogotchiTests/App",
-                "DanogotchiTests/Data",
                 "DanogotchiTests/Feature",
                 "DanogotchiTests/Support/Base",
                 "DanogotchiTests/Support/Core",
-                "DanogotchiTests/Support/Data",
                 "DanogotchiTests/Support/Domain",
                 "DanogotchiTests/Support/Feature",
                 "DanogotchiTests/Support/FeatureSetup"
@@ -203,7 +227,8 @@ let project = Project(
     schemes: [
         appScheme("Danogotchi", run: .release),
         appScheme("Danogotchi-dev", run: .debug),
-        moduleScheme("Domain")
+        moduleScheme("Domain"),
+        moduleScheme("Data", skippedTests: ["ImagePipelineMeasurementTests"])
     ],
     resourceSynthesizers: []
 )

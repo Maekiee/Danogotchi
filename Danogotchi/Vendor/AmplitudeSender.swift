@@ -3,11 +3,11 @@ import Foundation
 import Util
 
 /// Amplitude로 사용 기록 전송
-struct AmplitudeSender: AnalyticsSending {
+public struct AmplitudeSender: AnalyticsSending {
     private let amplitude: Amplitude
 
     /// 빈 키(Release 키 미설정·APP_SECRETS 누락)면 만들지 않음
-    init?(apiKey: String, userID: String) {
+    public init?(apiKey: String, userID: String) {
         guard !apiKey.isEmpty else {
             AppLogger.lifecycle.warning("Amplitude API 키가 비어 있어 이벤트를 보내지 않음")
             return nil
@@ -29,11 +29,11 @@ struct AmplitudeSender: AnalyticsSending {
         ))
     }
 
-    func track(name: String, properties: [String: Any]) {
+    public func track(name: String, properties: [String: Any]) {
         amplitude.track(eventType: name, eventProperties: properties)
     }
 
-    func screenViewed(_ name: String) {
+    public func screenViewed(_ name: String) {
         amplitude.track(event: ScreenViewedEvent(screenName: name))
     }
 }

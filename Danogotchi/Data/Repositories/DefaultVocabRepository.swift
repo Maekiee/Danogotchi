@@ -1,12 +1,13 @@
+import Core
 import CoreData
 import Domain
 import Foundation
 
 @MainActor
-final class DefaultVocabRepository {
+public final class DefaultVocabRepository {
     private let context: NSManagedObjectContext
 
-    init(context: NSManagedObjectContext) {
+    public init(context: NSManagedObjectContext) {
         self.context = context
     }
 
@@ -21,11 +22,11 @@ final class DefaultVocabRepository {
 }
 
 extension DefaultVocabRepository: VocabRepository {
-    func countAllVocabs() throws -> Int {
+    public func countAllVocabs() throws -> Int {
         try DomainError.wrappingStorage { try context.count(for: VocabEntity.fetchRequest()) }
     }
 
-    func updateVocab(id: UUID, word: String?, meaning: String?, partOfSpeech: PartOfSpeech?) throws {
+    public func updateVocab(id: UUID, word: String?, meaning: String?, partOfSpeech: PartOfSpeech?) throws {
         try DomainError.wrappingStorage {
             guard let vocabEntity = try fetchEntity(id: id) else { throw PersistenceError.entityNotFound }
 
@@ -45,7 +46,7 @@ extension DefaultVocabRepository: VocabRepository {
         }
     }
 
-    func deleteVocab(id: UUID) throws {
+    public func deleteVocab(id: UUID) throws {
         try DomainError.wrappingStorage {
             guard let vocabEntity = try fetchEntity(id: id) else { throw PersistenceError.entityNotFound }
 
