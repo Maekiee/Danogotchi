@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import DesignSystem
 import SwiftUI
 
 /// 내 사진을 배경으로 지정하는 화면을 여는 버튼

@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 /// 4지선다 답안 버튼 모양, 정답 공개 시 correct·wrong으로 바뀐다. 눌림·비활성에서도 색을 바꾸지 않는다(UIKit 버튼과 같음)

@@ -150,13 +150,13 @@ Status: approved
 
 ### 5번. `DesignSystem` (`refactor/module-design-system`)
 
-- [ ] 5-1. 고치기 전에 주요 화면을 한국어와 일본어, 라이트와 다크로 찍어 둔다.
-- [ ] 5-2. 색 28개를 `DesignSystem/Colors/Colors.xcassets`로 옮긴다. `backgroundColor`는 시작 화면이 쓰므로 `App`에도 하나 둔다.
-- [ ] 5-3. 모듈로 뗀다. 하위 폴더 4개를 하나씩 적고, Xcode의 색 심볼 생성을 끈다.
+- [x] 5-1. 고치기 전에 주요 화면을 한국어와 일본어, 라이트와 다크로 찍어 둔다.
+- [x] 5-2. 색 28개를 `DesignSystem/Colors/Colors.xcassets`로 옮긴다. `backgroundColor`는 시작 화면이 쓰므로 `App`에도 하나 둔다.
+- [x] 5-3. 모듈로 뗀다. 하위 폴더 4개를 하나씩 적고, Xcode의 색 심볼 생성을 끈다.
   - `AppColor.swift`의 28줄을 `DesignSystemAsset.coral.swiftUIColor` 같은 형태로 바꾼다.
   - 스프라이트를 찾는 2곳(`SpriteSheetLoader`, `SpriteSheetManifest`)은 `Bundle.main`을 `Bundle.module`로 바꾼다.
-- [ ] 5-4. `AppColorTests`로 색 토큰 30개를 확인한다. 토큰 하나를 없는 색으로 바꾸면 실패하는지도 본다.
-- [ ] 5-5. 확인한다.
+- [x] 5-4. `AppColorTests`로 색 토큰 30개를 확인한다. 토큰 하나를 없는 색으로 바꾸면 실패하는지도 본다.
+- [x] 5-5. 확인한다.
   - A3: 5-1과 같은 화면을 찍어 비교한다.
   - Preview 14개(사용자)
 - [ ] 5-6. 머지한 뒤 배포 미리 보기를 돌린다.
@@ -239,3 +239,8 @@ Status: approved
 - 2026-12-26, 4-3: 모듈 스킴에 두 가지를 더했다.
   - 커버리지를 켠다. 앱 스킴은 켜져 있어서, 다르면 두 스킴을 오갈 때마다 같은 모듈을 다시 컴파일한다(파일 400개 안팎).
   - `Data` 스킴은 `Unit.xctestplan`처럼 측정용 테스트(`ImagePipelineMeasurementTests`)를 건너뛴다. 테스트 시간의 대부분을 이 테스트가 썼다.
+- 2026-12-26, 5-3: Xcode의 색 심볼 생성을 `DesignSystem`뿐 아니라 모든 모듈에서 끈다. static 모듈이면 어디서나 앱 번들을 찾아 색이 투명해지기 때문이다.
+- 2026-12-26, 5-4: spec에 없던 검사 두 가지를 더했다.
+  - `LaunchBackgroundColorTests`: 시작 화면 배경색이 `App`과 `DesignSystem`에 하나씩 있게 되어, 한쪽만 고치면 실패하게 한다.
+  - `swiftui_system_color`: 화면에서 Tuist가 만든 `DesignSystemAsset`을 바로 쓰면 막는다. 색은 `AppColor`로만 쓴다.
+- 2026-12-26, 5-5: Preview는 사람이 여는 대신 Xcode의 MCP 도구 `RenderPreview`로 그려서 확인했다. 14개 모두 오류 없이 그려졌다. 6번과 7번도 같은 방법으로 확인한다.

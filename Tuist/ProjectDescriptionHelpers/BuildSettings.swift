@@ -138,6 +138,7 @@ public enum BuildSettings {
     ]))
 
     private static let framework: SettingsDictionary = [
+        "ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS": "NO",
         "CODE_SIGNING_ALLOWED": "NO",
         "DIAGNOSE_MISSING_TARGET_DEPENDENCIES": "YES_ERROR",
         "SKIP_INSTALL": "YES"

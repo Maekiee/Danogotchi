@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 /// 알 선택 한 칸. 펫 종류가 없는 칸은 준비중으로 그린다

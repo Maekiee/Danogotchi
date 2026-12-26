@@ -1,13 +1,18 @@
 import SwiftUI
 
 /// 캡슐 모양 진행 막대. 값이 바뀌면 0.25초 동안 움직인다
-struct CustomProgressView: View {
+public struct CustomProgressView: View {
     let progress: Double
-    var fillColor: Color = AppColor.inverse
+    let fillColor: Color
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    public init(progress: Double, fillColor: Color = AppColor.inverse) {
+        self.progress = progress
+        self.fillColor = fillColor
+    }
+
+    public var body: some View {
         GeometryReader { proxy in
             Capsule()
                 .fill(fillColor)

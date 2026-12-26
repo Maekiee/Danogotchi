@@ -366,7 +366,7 @@ custom_rules:
   swiftui_system_color:
     included: '/Danogotchi/(App|Feature|DesignSystem/Components)/'
     excluded: '/Danogotchi/Feature/PhotoTheme/View/PhotoCropView\.swift'
-    regex: '(?:\bColor\.(black|white|gray|red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|primary|secondary|accentColor)\b|(?<![\w)\]>?])\.(black|white|gray|red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown)\b|\bColor\((red|hue|white|uiColor|\.s?RGB))(?:(?=[\s\S]*#Preview)|(?![\s\S]*#endif\s*\z))'
+    regex: '(?:\bColor\.(black|white|gray|red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|primary|secondary|accentColor)\b|(?<![\w)\]>?])\.(black|white|gray|red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown)\b|\bColor\((red|hue|white|uiColor|\.s?RGB)|\bDesignSystemAsset\b)(?:(?=[\s\S]*#Preview)|(?![\s\S]*#endif\s*\z))'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "색은 AppColor만 쓴다"
     severity: error

@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 /// 캘린더 공통 스타일 (잔디 칸 크기·날짜·농도 색)
