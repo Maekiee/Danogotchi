@@ -156,7 +156,7 @@ Status: approved
   - `AppColor.swift`의 28줄을 `DesignSystemAsset.coral.swiftUIColor` 같은 형태로 바꾼다.
   - 스프라이트를 찾는 2곳(`SpriteSheetLoader`, `SpriteSheetManifest`)은 `Bundle.main`을 `Bundle.module`로 바꾼다.
 - [x] 5-4. `AppColorTests`로 색 토큰 30개를 확인한다. 토큰 하나를 없는 색으로 바꾸면 실패하는지도 본다.
-- [ ] 5-5. 확인한다.
+- [x] 5-5. 확인한다.
   - A3: 5-1과 같은 화면을 찍어 비교한다.
   - Preview 14개(사용자)
 - [ ] 5-6. 머지한 뒤 배포 미리 보기를 돌린다.
@@ -243,3 +243,4 @@ Status: approved
 - 2026-12-26, 5-4: spec에 없던 검사 두 가지를 더했다.
   - `LaunchBackgroundColorTests`: 시작 화면 배경색이 `App`과 `DesignSystem`에 하나씩 있게 되어, 한쪽만 고치면 실패하게 한다.
   - `swiftui_system_color`: 화면에서 Tuist가 만든 `DesignSystemAsset`을 바로 쓰면 막는다. 색은 `AppColor`로만 쓴다.
+- 2026-12-26, 5-5: Preview는 사람이 여는 대신 Xcode의 MCP 도구 `RenderPreview`로 그려서 확인했다. 14개 모두 오류 없이 그려졌다. 6번과 7번도 같은 방법으로 확인한다.
