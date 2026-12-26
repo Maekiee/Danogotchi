@@ -96,8 +96,8 @@
   - 여러 곳이 쓰는 코드는 하는 일에 따라 둘 곳이 정해져 있다.
     - 여러 화면이 쓰는 뷰와 modifier, 환경 값: `DesignSystem/Components/`
     - Domain 타입의 표시 이름: `DesignSystem/Tokens/`
-    - 알림(`AlertState+Notice`, `Duration+AlertDismissal`): `Feature/Alert/`
-    - 화면 이동(`VisibleScreen`): `Feature/Navigation/`
+    - 알림(`AlertState+Notice`, `Duration+AlertDismissal`): `Feature/FeatureSupport/Alert/`
+    - 화면 이동(`VisibleScreen`): `Feature/FeatureSupport/Navigation/`
   - `Core`와 `Util`은 레이어 이름이라 대상이 아니다.
 
 ### TCA 사용 실수
