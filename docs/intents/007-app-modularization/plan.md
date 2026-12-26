@@ -239,3 +239,7 @@ Status: approved
 - 2026-12-26, 4-3: 모듈 스킴에 두 가지를 더했다.
   - 커버리지를 켠다. 앱 스킴은 켜져 있어서, 다르면 두 스킴을 오갈 때마다 같은 모듈을 다시 컴파일한다(파일 400개 안팎).
   - `Data` 스킴은 `Unit.xctestplan`처럼 측정용 테스트(`ImagePipelineMeasurementTests`)를 건너뛴다. 테스트 시간의 대부분을 이 테스트가 썼다.
+- 2026-12-26, 5-3: Xcode의 색 심볼 생성을 `DesignSystem`뿐 아니라 모든 모듈에서 끈다. static 모듈이면 어디서나 앱 번들을 찾아 색이 투명해지기 때문이다.
+- 2026-12-26, 5-4: spec에 없던 검사 두 가지를 더했다.
+  - `LaunchBackgroundColorTests`: 시작 화면 배경색이 `App`과 `DesignSystem`에 하나씩 있게 되어, 한쪽만 고치면 실패하게 한다.
+  - `swiftui_system_color`: 화면에서 Tuist가 만든 `DesignSystemAsset`을 바로 쓰면 막는다. 색은 `AppColor`로만 쓴다.

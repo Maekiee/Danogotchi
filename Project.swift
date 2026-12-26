@@ -92,7 +92,7 @@ let project = Project(
         module("DesignSystem", subfolders: ["Colors", "Components", "Sprites", "Tokens"], [
             .target(name: "Domain"),
             .target(name: "Util")
-        ], settings: BuildSettings.designSystem),
+        ]),
         module("Vendor", [
             .target(name: "Domain"),
             .target(name: "Util"),
