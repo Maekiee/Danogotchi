@@ -17,12 +17,12 @@ XCODEBUILD = [
     "xcodebuild", "-workspace", "Danogotchi.xcworkspace", "-destination", f"platform=iOS Simulator,name={DEVICE},OS={OS}",
     "-derivedDataPath", str(DERIVED), "-skipMacroValidation", "-skipPackagePluginValidation", "-parallel-testing-enabled", "NO",
 ]
-# 고칠 줄: 파일, 찾을 글, 바꿀 글({n}은 잴 때마다 달라지는 수)
+# 고칠 줄: 파일, 찾을 글, 바꿀 글({n}은 잴 때마다 달라지는 수), 컴파일 결과가 같으면 링크를 건너뛰어서 수를 함수에 넘김
 EDITS = {
-    "Domain": ("Danogotchi/Domain/Pet/Pet.swift", "pet.level += 1\n", "pet.level += 1; _ = {n}\n"),
+    "Domain": ("Danogotchi/Domain/Pet/Pet.swift", "pet.level += 1\n", "pet.level += 1; _ = String({n})\n"),
     "Domain 공개 선언": ("Danogotchi/Domain/Pet/PetState.swift", "public static let maxHP", "public static let probe{n} = {n}\n    public static let maxHP"),
-    "Data": ("Danogotchi/Data/Repositories/DefaultPetRepository.swift", "request.fetchLimit = 1\n", "request.fetchLimit = 1; _ = {n}\n"),
-    "Feature": ("Danogotchi/Feature/Setting/Reducer/SettingFeature.swift", "client.appInfo()\n", "client.appInfo(); _ = {n}\n"),
+    "Data": ("Danogotchi/Data/Repositories/DefaultPetRepository.swift", "request.fetchLimit = 1\n", "request.fetchLimit = 1; _ = String({n})\n"),
+    "Feature": ("Danogotchi/Feature/Setting/Reducer/SettingFeature.swift", "client.appInfo()\n", "client.appInfo(); _ = String({n})\n"),
 }
 # 고친 줄을 확인하는 테스트: 이름은 스킴과 같음
 TESTS = {

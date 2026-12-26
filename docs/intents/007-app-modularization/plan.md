@@ -245,3 +245,4 @@ Status: approved
   - `swiftui_system_color`: 화면에서 Tuist가 만든 `DesignSystemAsset`을 바로 쓰면 막는다. 색은 `AppColor`로만 쓴다.
 - 2026-12-26, 5-5: Preview는 사람이 여는 대신 Xcode의 MCP 도구 `RenderPreview`로 그려서 확인했다. 14개 모두 오류 없이 그려졌다. 6번과 7번도 같은 방법으로 확인한다.
 - 2026-12-26, 6-2: 다른 모듈에 공개하는 TCA의 `@Reducer` 타입과 `Action`, `Delegate`에는 `Sendable`을 적지 않는다. spec은 공개하는 struct와 enum에 모두 적으라고 했지만, TCA가 요구하지 않고, 하나에 적으면 안에 담긴 하위 화면의 `Action`에도 모두 적어야 하기 때문이다.
+- 2026-12-26, 6-5: 측정 스크립트가 고치는 줄이 컴파일 결과를 바꾸지 않아 링크 시간이 빠져 있었다. 결과가 바뀌는 줄로 고치고 나누기 전부터 다시 쟀다. 목표는 spec의 숫자(`Domain` 9.6초, `Data` 9.4초, `Feature` 13.2초, 클린 빌드 18.7초)를 그대로 쓴다. 앱 크기도 커버리지 계측이 들어가는 `build` 대신 배포와 같은 `archive`로 다시 쟀다.
