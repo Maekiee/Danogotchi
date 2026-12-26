@@ -155,7 +155,7 @@ Status: approved
 - [x] 5-3. 모듈로 뗀다. 하위 폴더 4개를 하나씩 적고, Xcode의 색 심볼 생성을 끈다.
   - `AppColor.swift`의 28줄을 `DesignSystemAsset.coral.swiftUIColor` 같은 형태로 바꾼다.
   - 스프라이트를 찾는 2곳(`SpriteSheetLoader`, `SpriteSheetManifest`)은 `Bundle.main`을 `Bundle.module`로 바꾼다.
-- [ ] 5-4. `AppColorTests`로 색 토큰 30개를 확인한다. 토큰 하나를 없는 색으로 바꾸면 실패하는지도 본다.
+- [x] 5-4. `AppColorTests`로 색 토큰 30개를 확인한다. 토큰 하나를 없는 색으로 바꾸면 실패하는지도 본다.
 - [ ] 5-5. 확인한다.
   - A3: 5-1과 같은 화면을 찍어 비교한다.
   - Preview 14개(사용자)
