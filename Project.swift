@@ -4,8 +4,10 @@ import ProjectDescriptionHelpers
 let deploymentTargets: DeploymentTargets = .iOS("17.0")
 let swiftLint: TargetDependency = .package(product: "SwiftLintBuildToolPlugin", type: .plugin)
 
-/// 레이어 모듈, 폴더 이름과 모듈 이름이 같음
-func module(_ name: String, _ dependencies: [TargetDependency] = [], settings: Settings = BuildSettings.module) -> Target {
+/// 레이어 모듈, 폴더 이름과 모듈 이름이 같음, 리소스가 있으면 통째로 넣지 않고 하위 폴더를 하나씩 적음
+func module(
+    _ name: String, subfolders: [String] = [], _ dependencies: [TargetDependency] = [], settings: Settings = BuildSettings.module
+) -> Target {
     .target(
         name: name,
         destinations: [.iPhone],
@@ -13,7 +15,7 @@ func module(_ name: String, _ dependencies: [TargetDependency] = [], settings: S
         bundleId: "com.maekie.Danogotchi.\(name)",
         deploymentTargets: deploymentTargets,
         infoPlist: nil,
-        buildableFolders: [.folder("Danogotchi/\(name)")],
+        buildableFolders: subfolders.isEmpty ? [.folder("Danogotchi/\(name)")] : subfolders.map { .folder("Danogotchi/\(name)/\($0)") },
         dependencies: dependencies + [swiftLint],
         settings: settings
     )
@@ -76,6 +78,19 @@ let project = Project(
     targets: [
         module("Domain", settings: BuildSettings.extensionSafeModule),
         module("Util", settings: BuildSettings.extensionSafeModule),
+        module("Core", [.target(name: "Util")], settings: BuildSettings.extensionSafeModule),
+        module("Data", subfolders: ["Analytics", "Device", "Local", "Remote", "Repositories"], [
+            .target(name: "Core"),
+            .target(name: "Domain"),
+            .target(name: "Util")
+        ], settings: BuildSettings.extensionSafeModule),
+        module("Vendor", [
+            .target(name: "Domain"),
+            .target(name: "Util"),
+            .package(product: "AmplitudeSwift"),
+            .package(product: "FirebaseCrashlytics"),
+            .package(product: "FirebaseFirestore")
+        ]),
         module("DomainTesting", [
             .target(name: "Domain"),
             .package(product: "ConcurrencyExtras"),
@@ -96,11 +111,8 @@ let project = Project(
                         "Secret/Secrets.xcconfig"
                     ])
                 ])),
-                "Danogotchi/Core",
-                "Danogotchi/Data",
                 "Danogotchi/DesignSystem",
-                "Danogotchi/Feature",
-                "Danogotchi/Vendor"
+                "Danogotchi/Feature"
             ],
             scripts: [
                 .post(
@@ -148,13 +160,14 @@ let project = Project(
                 )
             ],
             dependencies: [
+                .target(name: "Core"),
+                .target(name: "Data"),
                 .target(name: "Domain"),
                 .target(name: "DomainTesting"),
                 .target(name: "Util"),
-                .package(product: "AmplitudeSwift"),
+                .target(name: "Vendor"),
                 .package(product: "ComposableArchitecture"),
                 .package(product: "FirebaseAnalyticsCore"),
-                .package(product: "FirebaseCrashlytics"),
                 .package(product: "FirebaseFirestore"),
                 .package(product: "FirebaseMessaging"),
                 .package(product: "FirebaseRemoteConfig"),

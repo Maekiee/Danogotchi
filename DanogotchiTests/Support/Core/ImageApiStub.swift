@@ -1,4 +1,4 @@
-@testable import Danogotchi
+@testable import Core
 import Foundation
 
 actor ImageApiStub: ApiClient {

@@ -3,24 +3,24 @@ import Domain
 import Util
 
 /// 앱에 하나만 두는 발음 재생기
-final class DefaultSpeechSynthesizer: NSObject, SpeechSynthesizing {
+public final class DefaultSpeechSynthesizer: NSObject, SpeechSynthesizing {
     private let synthesizer = AVSpeechSynthesizer()
     private let broadcaster = AsyncBroadcaster<String?>()
     private let playsAudio: Bool
     private(set) var currentUtterance: AVSpeechUtterance?
 
     /// playsAudio가 false면 음성 서비스를 부르지 않고 상태만 바꿈, 음성 조회가 멈추는 CI 시뮬레이터 테스트용
-    init(playsAudio: Bool = true) {
+    public init(playsAudio: Bool = true) {
         self.playsAudio = playsAudio
         super.init()
         synthesizer.delegate = self
     }
 
-    var speakingText: AsyncStream<String?> {
+    public var speakingText: AsyncStream<String?> {
         broadcaster.stream(current: { [text = currentUtterance?.speechString] in text })
     }
 
-    func speak(_ text: String) {
+    public func speak(_ text: String) {
         let utterance = AVSpeechUtterance(string: text)
         currentUtterance = utterance
         broadcaster.send(text)
@@ -41,12 +41,12 @@ final class DefaultSpeechSynthesizer: NSObject, SpeechSynthesizing {
 
 /// 콜백 스레드가 문서에 정해져 있지 않아 메인으로 옮겨 처리
 extension DefaultSpeechSynthesizer: AVSpeechSynthesizerDelegate {
-    nonisolated func speechSynthesizer(_: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+    public nonisolated func speechSynthesizer(_: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         let id = ObjectIdentifier(utterance)
         Task { @MainActor in finish(id) }
     }
 
-    nonisolated func speechSynthesizer(_: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+    public nonisolated func speechSynthesizer(_: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
         let id = ObjectIdentifier(utterance)
         Task { @MainActor in finish(id) }
     }

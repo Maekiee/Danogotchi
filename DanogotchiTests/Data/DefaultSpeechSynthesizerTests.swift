@@ -1,5 +1,5 @@
 import AVFoundation
-@testable import Danogotchi
+@testable import Data
 import Foundation
 import Testing
 

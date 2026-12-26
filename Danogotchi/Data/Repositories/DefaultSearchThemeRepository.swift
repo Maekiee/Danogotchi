@@ -1,16 +1,17 @@
+import Core
 import Domain
 import Foundation
 
-final class DefaultSearchThemeRepository {
+public final class DefaultSearchThemeRepository {
     private let apiClient: ApiClient
 
-    init(apiClient: ApiClient) {
+    public init(apiClient: ApiClient) {
         self.apiClient = apiClient
     }
 }
 
 extension DefaultSearchThemeRepository: SearchThemeRepository {
-    func searchPhotos(query: String, page: Int) async throws -> ThemePhotoPage {
+    public func searchPhotos(query: String, page: Int) async throws -> ThemePhotoPage {
         do {
             return try await apiClient.request(
                 UnsplashApiRouter.searchPhoto(query: query, page: page),

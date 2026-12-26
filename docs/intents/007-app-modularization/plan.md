@@ -141,7 +141,7 @@ Status: approved
 
 ### 4번. `Core`, `Data`, `Vendor` (`refactor/module-data`)
 
-- [ ] 4-1. 세 모듈을 차례로 뗀다. `Data`는 하위 폴더 5개를 하나씩 적는다.
+- [x] 4-1. 세 모듈을 차례로 뗀다. `Data`는 하위 폴더 5개를 하나씩 적는다.
 - [x] 4-2. `StudyStatsMigration`과 테스트의 `testModel`, `legacyModel()`이 `StoreModel`로 모델을 찾게 한다.
 - [ ] 4-3. `DataTests` 타깃과 `Data` 스킴을 만들고 테스트 플랜 3개에 넣는다.
 - [ ] 4-4. 확인한다.

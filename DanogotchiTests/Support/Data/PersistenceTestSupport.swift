@@ -1,5 +1,5 @@
 import CoreData
-@testable import Danogotchi
+@testable import Data
 import Foundation
 
 @MainActor let testModel = StoreModel.model

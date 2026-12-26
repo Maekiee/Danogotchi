@@ -3,10 +3,12 @@ import FirebaseFirestore
 import Foundation
 
 /// Firestore 단어장 저장소, 단어장 1권 = 문서 1개, 문서 변환은 호출한 쪽 actor 밖에서 실행
-final class DefaultRemoteVocabBookRepository {}
+public final class DefaultRemoteVocabBookRepository {
+    public init() {}
+}
 
 extension DefaultRemoteVocabBookRepository: RemoteVocabBookRepository {
-    @concurrent func fetchBooks() async throws -> [RemoteVocabBook] {
+    @concurrent public func fetchBooks() async throws -> [RemoteVocabBook] {
         do {
             let snapshot = try await Firestore.firestore().collection("topics").getDocuments(source: .server)
             return snapshot.documents.compactMap { try? $0.data(as: TopicDTO.self).toDomain() }
@@ -15,7 +17,7 @@ extension DefaultRemoteVocabBookRepository: RemoteVocabBookRepository {
         }
     }
 
-    @concurrent func fetchVocabs(key: VocabBookKey) async throws -> [Vocab] {
+    @concurrent public func fetchVocabs(key: VocabBookKey) async throws -> [Vocab] {
         do {
             let dto = try await Firestore.firestore().collection("topicVocabs").document(key.id)
                 .getDocument(as: TopicVocabsDTO.self)

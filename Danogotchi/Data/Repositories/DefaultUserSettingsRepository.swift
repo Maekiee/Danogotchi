@@ -2,7 +2,7 @@ import Domain
 import Foundation
 import Util
 
-final class DefaultUserSettingsRepository: UserSettingsRepository {
+public final class DefaultUserSettingsRepository: UserSettingsRepository {
     private enum Keys {
         static let themeUrl = "themeUrl"
         static let themeImageFileName = "themeImageFileName"
@@ -14,20 +14,20 @@ final class DefaultUserSettingsRepository: UserSettingsRepository {
     private nonisolated(unsafe) let defaults: UserDefaults
     private let themeImageFileNameBroadcaster = AsyncBroadcaster<String?>()
 
-    init(defaults: UserDefaults = .standard) {
+    public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
     }
 
-    var themeImageFileNameChanges: AsyncStream<String?> {
+    public var themeImageFileNameChanges: AsyncStream<String?> {
         themeImageFileNameBroadcaster.stream(current: { self.currentThemeImageFileName })
     }
 
-    var currentThemeUrl: String? {
+    public var currentThemeUrl: String? {
         get { defaults.string(forKey: Keys.themeUrl) }
         set { defaults.set(newValue, forKey: Keys.themeUrl) }
     }
 
-    var currentThemeImageFileName: String? {
+    public var currentThemeImageFileName: String? {
         get { defaults.string(forKey: Keys.themeImageFileName) }
         set {
             defaults.set(newValue, forKey: Keys.themeImageFileName)
@@ -35,12 +35,12 @@ final class DefaultUserSettingsRepository: UserSettingsRepository {
         }
     }
 
-    var isStudyReminderEnabled: Bool {
+    public var isStudyReminderEnabled: Bool {
         get { defaults.object(forKey: Keys.studyReminder) as? Bool ?? true }
         set { defaults.set(newValue, forKey: Keys.studyReminder) }
     }
 
-    var appearanceMode: AppearanceMode {
+    public var appearanceMode: AppearanceMode {
         get { AppearanceMode(rawValue: defaults.integer(forKey: Keys.appearanceMode)) ?? .system }
         set { defaults.set(newValue.rawValue, forKey: Keys.appearanceMode) }
     }

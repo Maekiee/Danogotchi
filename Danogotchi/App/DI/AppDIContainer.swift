@@ -1,7 +1,10 @@
 import ComposableArchitecture
+import Core
+import Data
 import Domain
 import Foundation
 import Util
+import Vendor
 
 /// Composition Root, 앱 스코프 인스턴스 생성과 클라이언트 live 값 설치
 @MainActor

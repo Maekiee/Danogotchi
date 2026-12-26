@@ -1,7 +1,7 @@
-@testable import Danogotchi
 import Foundation
 import Testing
 @testable import Util
+@testable import Vendor
 
 @MainActor
 final class AnalyticsReporterTests {

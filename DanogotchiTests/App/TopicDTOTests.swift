@@ -1,7 +1,7 @@
-@testable import Danogotchi
 @testable import Domain
 import Foundation
 import Testing
+@testable import Vendor
 
 final class TopicDTOTests {
     @Test func topicDecodesAndUnknownTopicOrLevelIsExcluded() throws {

@@ -1,6 +1,6 @@
 import Foundation
 
-enum APIHeader {
+public enum APIHeader: Sendable {
     case applicationJSON
     
     var field: (name: String, value: String) {
@@ -9,7 +9,7 @@ enum APIHeader {
         }
     }
 
-    static func dict(_ headers: [Self]) -> [String: String] {
+    public static func dict(_ headers: [Self]) -> [String: String] {
         Dictionary(uniqueKeysWithValues: headers.map { ($0.field.name, $0.field.value) })
     }
 }

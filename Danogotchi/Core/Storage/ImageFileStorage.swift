@@ -1,17 +1,17 @@
 import Foundation
 
-final class ImageFileStorage {
+public final class ImageFileStorage {
     private let directoryName: String
     private let fileManager: FileManager
 
-    init(directoryName: String, fileManager: FileManager = .default) {
+    public init(directoryName: String, fileManager: FileManager = .default) {
         self.directoryName = directoryName
         self.fileManager = fileManager
     }
 
     /// 디렉토리 생성 후 파일 저장, 저장된 URL 반환
     @discardableResult
-    func save(_ data: Data, fileName: String) throws -> URL {
+    public func save(_ data: Data, fileName: String) throws -> URL {
         let directory = try makeDirectoryIfNeeded()
         var fileURL = directory.appendingPathComponent(fileName)
 
@@ -25,14 +25,14 @@ final class ImageFileStorage {
     }
 
     /// 파일이 존재할 때만 URL 반환
-    func existingFileURL(fileName: String) -> URL? {
+    public func existingFileURL(fileName: String) -> URL? {
         guard let directory = try? makeDirectoryIfNeeded() else { return nil }
         let fileURL = directory.appendingPathComponent(fileName)
         return fileManager.fileExists(atPath: fileURL.path) ? fileURL : nil
     }
 
     /// 지정한 파일 외 전부 삭제
-    func removeAllExcept(fileName: String) {
+    public func removeAllExcept(fileName: String) {
         guard let directory = try? makeDirectoryIfNeeded(),
               let contents = try? fileManager.contentsOfDirectory(
                   at: directory,

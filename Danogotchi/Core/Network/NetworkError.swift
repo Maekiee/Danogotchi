@@ -1,7 +1,7 @@
 import Foundation
 import Util
 
-enum NetworkError: Error {
+public enum NetworkError: Error {
     case invalidURL
     case transport(URLError)
     case unauthorized
@@ -32,9 +32,9 @@ extension NetworkError {
 // MARK: - Crashlytics 이슈 묶음 — code는 case 순서와 무관한 고정 값
 
 extension NetworkError: CustomNSError {
-    static var errorDomain: String { "danogotchi.network" }
+    public static var errorDomain: String { "danogotchi.network" }
 
-    var errorCode: Int {
+    public var errorCode: Int {
         switch self {
         case .invalidURL: 1
         case .transport: 2
@@ -48,7 +48,7 @@ extension NetworkError: CustomNSError {
         }
     }
 
-    var errorUserInfo: [String: Any] {
+    public var errorUserInfo: [String: Any] {
         switch self {
         case let .transport(error):
             return [CrashReporter.InfoKey.urlErrorCode: error.code.rawValue, NSUnderlyingErrorKey: error]

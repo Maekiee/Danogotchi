@@ -1,10 +1,12 @@
 import ComposableArchitecture
+import Data
 import Domain
 import FirebaseCore
 import FirebaseMessaging
 import OSLog
 import UIKit
 import Util
+import Vendor
 
 class AppDelegate: UIResponder, UIApplicationDelegate {
     private(set) lazy var container = AppDIContainer()
