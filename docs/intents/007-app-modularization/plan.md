@@ -134,7 +134,7 @@ Status: approved
 - [x] 3-5. CI `test` job에 검사 2개를 넣는다.
   - `check-orphan-files.sh`: `tuist dump project`에서 타깃 폴더를 읽어, 그 밖에 있는 Swift 파일을 찾으면 실패한다.
   - `tuist inspect dependencies --only redundant`: 쓰지 않는 모듈 의존을 찾는다.
-- [ ] 3-6. 확인한다.
+- [x] 3-6. 확인한다.
   - A4: `Domain` 스킴의 테스트가 앱을 빌드하지 않고 끝난다.
   - A5: 파일을 더하고, 지우고, 이름을 바꾼 뒤 다시 생성하지 않아도 빌드된다.
   - 타깃 폴더 밖에 파일을 두면 `check-orphan-files.sh`가 실패한다.
