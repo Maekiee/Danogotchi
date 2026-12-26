@@ -1,7 +1,7 @@
 import Domain
 import Foundation
 
-struct EggItem: Hashable {
+public struct EggItem: Hashable, Sendable {
     let index: Int
     let petType: PetType?
     let isSelected: Bool

@@ -1,11 +1,12 @@
 import ComposableArchitecture
 import Domain
+import FeatureSupport
 import Foundation
 
 @Reducer
-struct OnboardingInterestFeature {
+public struct OnboardingInterestFeature {
     @ObservableState
-    struct State: Equatable {
+    public struct State: Equatable, Sendable {
         enum SelectStatus: Equatable { case idle, selecting }
 
         let topics = BookTopic.allCases.filter { $0 != .myBook }
@@ -16,7 +17,7 @@ struct OnboardingInterestFeature {
         var isNextEnabled: Bool { selectedTopic != nil && selectStatus == .idle }
     }
 
-    enum Action {
+    public enum Action {
         case topicTapped(BookTopic)
         case nextButtonTapped
         case selectResponse(Result<Void, Error>)
@@ -24,14 +25,14 @@ struct OnboardingInterestFeature {
         case delegate(Delegate)
 
         @CasePathable
-        enum Delegate: Equatable {
+        public enum Delegate: Equatable {
             case finished
         }
     }
 
     @Dependency(\.onboardingClient) var client
 
-    var body: some ReducerOf<Self> {
+    public var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
             case let .topicTapped(topic):

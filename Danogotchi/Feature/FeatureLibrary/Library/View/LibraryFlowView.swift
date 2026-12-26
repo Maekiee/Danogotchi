@@ -2,10 +2,14 @@ import ComposableArchitecture
 import DesignSystem
 import SwiftUI
 
-struct LibraryFlowView: View {
+public struct LibraryFlowView: View {
     @Bindable var store: StoreOf<LibraryFlowFeature>
 
-    var body: some View {
+    public init(store: StoreOf<LibraryFlowFeature>) {
+        self.store = store
+    }
+
+    public var body: some View {
         NavigationStack(path: $store.scope(\.path, action: \.path)) {
             LibraryView(store: store.scope(\.library, action: \.library))
         } destination: { store in

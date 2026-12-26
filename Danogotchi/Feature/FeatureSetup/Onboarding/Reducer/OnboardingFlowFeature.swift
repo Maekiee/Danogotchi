@@ -1,39 +1,40 @@
 import ComposableArchitecture
 import Domain
+import FeatureSupport
 import Foundation
 
 /// 관심 주제 → 배경 테마 → 알 선택 → 펫 이름. 테마를 이미 골랐으면 알 선택에서 시작한다
 @Reducer
-struct OnboardingFlowFeature {
+public struct OnboardingFlowFeature {
     @Reducer
-    enum RootScreen {
+    public enum RootScreen {
         case interest(OnboardingInterestFeature)
         case eggSelection(EggSelectionFeature)
     }
 
     @Reducer
-    enum Path {
+    public enum Path {
         case searchTheme(SearchThemeFeature)
         case eggSelection(EggSelectionFeature)
         case petName(OnboardingPetNameFeature)
     }
 
     @ObservableState
-    struct State: Equatable {
+    public struct State: Equatable, Sendable {
         var root: RootScreen.State
         var path = StackState<Path.State>()
         @Presents var photoTheme: PhotoThemeFeature.State?
         @Presents var alert: AlertState<Action.Alert>?
         var isPhotoThemeSaved = false
 
-        init(hasSelectedTheme: Bool) {
+        public init(hasSelectedTheme: Bool) {
             root = hasSelectedTheme
                 ? .eggSelection(EggSelectionFeature.State())
                 : .interest(OnboardingInterestFeature.State())
         }
     }
 
-    enum Action {
+    public enum Action {
         case root(RootScreen.Action)
         case path(StackActionOf<Path>)
         case photoTheme(PresentationAction<PhotoThemeFeature.Action>)
@@ -42,12 +43,12 @@ struct OnboardingFlowFeature {
         case alert(PresentationAction<Alert>)
         case delegate(Delegate)
 
-        enum Alert: Equatable {
+        public enum Alert: Equatable, Sendable {
             case retryButtonTapped
         }
 
         @CasePathable
-        enum Delegate: Equatable {
+        public enum Delegate: Equatable {
             case completed
         }
     }
@@ -55,7 +56,9 @@ struct OnboardingFlowFeature {
     @Dependency(\.onboardingClient) var client
     @Dependency(\.continuousClock) var clock
 
-    var body: some ReducerOf<Self> {
+    public init() {}
+
+    public var body: some ReducerOf<Self> {
         Scope(\.root, action: \.root) {
             RootScreen.body
         }
@@ -119,15 +122,15 @@ struct OnboardingFlowFeature {
 
     /// 테마를 저장한 뒤 펫까지 있으면 온보딩을 끝내고, 없으면 알 선택으로 간다
     private func checkProgress(after delay: Duration? = nil) -> Effect<Action> {
-        .run { [client] send in
+        .run { [client, clock] send in
             if let delay { try await clock.sleep(for: delay) }
             await send(.progressResponse(Result { try await client.fetchProgress() }))
         }
     }
 }
 
-extension OnboardingFlowFeature.RootScreen.State: Equatable {}
-extension OnboardingFlowFeature.Path.State: Equatable {}
+extension OnboardingFlowFeature.RootScreen.State: Equatable, Sendable {}
+extension OnboardingFlowFeature.Path.State: Equatable, Sendable {}
 
 extension AlertState where Action == OnboardingFlowFeature.Action.Alert {
     fileprivate static var progressFailed: Self {
@@ -142,7 +145,7 @@ extension AlertState where Action == OnboardingFlowFeature.Action.Alert {
 }
 
 extension OnboardingFlowFeature.State {
-    var visibleScreen: VisibleScreen {
+    public var visibleScreen: VisibleScreen {
         if photoTheme != nil { return VisibleScreen(name: "PhotoThemeView") }
         switch path.last {
         case .searchTheme: return VisibleScreen(name: "SearchThemeViewController")

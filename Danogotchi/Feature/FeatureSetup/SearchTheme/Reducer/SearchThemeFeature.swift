@@ -1,13 +1,14 @@
 import ComposableArchitecture
 import Domain
+import FeatureSupport
 import Foundation
 import OSLog
 import Util
 
 @Reducer
-struct SearchThemeFeature {
+public struct SearchThemeFeature {
     @ObservableState
-    struct State: Equatable {
+    public struct State: Equatable, Sendable {
         enum LoadStatus: Equatable { case idle, loading }
         enum SaveStatus: Equatable { case idle, saving }
 
@@ -30,7 +31,7 @@ struct SearchThemeFeature {
         }
     }
 
-    enum Action: BindableAction {
+    public enum Action: BindableAction {
         case appeared
         case binding(BindingAction<State>)
         case searchSubmitted
@@ -44,7 +45,7 @@ struct SearchThemeFeature {
         case delegate(Delegate)
 
         @CasePathable
-        enum Delegate: Equatable {
+        public enum Delegate: Equatable {
             case themeSaved
             case myPhotoTapped
         }
@@ -54,7 +55,7 @@ struct SearchThemeFeature {
 
     @Dependency(\.searchThemeClient) var client
 
-    var body: some ReducerOf<Self> {
+    public var body: some ReducerOf<Self> {
         BindingReducer()
         Reduce { state, action in
             switch action {

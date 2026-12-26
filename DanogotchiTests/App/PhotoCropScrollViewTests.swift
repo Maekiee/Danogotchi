@@ -1,6 +1,6 @@
 @testable import Data
 @testable import Domain
-@testable import Feature
+@testable import FeatureSetup
 import Testing
 import UIKit
 @testable import Util

@@ -3,12 +3,16 @@ import DesignSystem
 import Domain
 import SwiftUI
 
-struct SettingFlowView: View {
+public struct SettingFlowView: View {
     private static let inquiryRecipient = "pdwssf@gmail.com"
 
     @Bindable var store: StoreOf<SettingFlowFeature>
 
-    var body: some View {
+    public init(store: StoreOf<SettingFlowFeature>) {
+        self.store = store
+    }
+
+    public var body: some View {
         NavigationStack(path: $store.scope(\.path, action: \.path)) {
             SettingView(store: store.scope(\.setting, action: \.setting))
         } destination: { store in

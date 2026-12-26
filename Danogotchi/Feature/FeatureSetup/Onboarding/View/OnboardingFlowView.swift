@@ -1,10 +1,14 @@
 import ComposableArchitecture
 import SwiftUI
 
-struct OnboardingFlowView: View {
+public struct OnboardingFlowView: View {
     @Bindable var store: StoreOf<OnboardingFlowFeature>
 
-    var body: some View {
+    public init(store: StoreOf<OnboardingFlowFeature>) {
+        self.store = store
+    }
+
+    public var body: some View {
         NavigationStack(path: $store.scope(\.path, action: \.path)) {
             switch store.scope(\.root, action: \.root).case {
             case let .interest(store): OnboardingInterestView(store: store)

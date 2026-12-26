@@ -3,7 +3,11 @@ import CoreGraphics
 @testable import Danogotchi
 @testable import Domain
 @testable import DomainTesting
-@testable import Feature
+@testable import FeatureLibrary
+@testable import FeatureMain
+@testable import FeatureQuiz
+@testable import FeatureSetup
+@testable import FeatureStudyStats
 import Foundation
 import Testing
 

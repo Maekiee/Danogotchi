@@ -1,13 +1,14 @@
 import ComposableArchitecture
 import Domain
+import FeatureSupport
 import Foundation
 import OSLog
 import Util
 
 @Reducer
-struct QuizFeature {
+public struct QuizFeature {
     @ObservableState
-    struct State: Equatable {
+    public struct State: Equatable, Sendable {
         enum Phase: Equatable {
             case acceptingAnswer
             case unsavedAnswer(PendingAnswer)
@@ -56,7 +57,7 @@ struct QuizFeature {
         }
     }
 
-    enum Action {
+    public enum Action {
         case choiceButtonTapped(Int)
         case recordResponse(Result<Int, Error>)
         case advance
@@ -65,13 +66,13 @@ struct QuizFeature {
         case alert(PresentationAction<Alert>)
         case delegate(Delegate)
 
-        enum Alert: Equatable {
+        public enum Alert: Equatable, Sendable {
             case retryButtonTapped
             case endButtonTapped
         }
 
         @CasePathable
-        enum Delegate: Equatable {
+        public enum Delegate: Equatable {
             case completed(QuizResult)
             case aborted
         }
@@ -84,7 +85,7 @@ struct QuizFeature {
     @Dependency(\.uuid) var uuid
     @Dependency(\.date.now) var now
 
-    var body: some ReducerOf<Self> {
+    public var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
             case let .choiceButtonTapped(selected):
@@ -173,7 +174,7 @@ struct QuizFeature {
 
     /// 정오답을 1초 보여 준 뒤 진행, 저장 실패 알림과 겹치지 않게 중단을 묻는 동안은 멈춤
     private func advanceAfterReveal() -> Effect<Action> {
-        .run { send in
+        .run { [clock] send in
             try await clock.sleep(for: .seconds(1))
             await send(.advance)
         }
@@ -183,7 +184,7 @@ struct QuizFeature {
     private func save(_ pending: State.PendingAnswer, in state: inout State,
                       after delay: Duration? = nil) -> Effect<Action> {
         state.phase = .unsavedAnswer(pending)
-        return .run { [client] send in
+        return .run { [client, clock] send in
             if let delay { try await clock.sleep(for: delay) }
             await send(.recordResponse(Result { try await client.record(pending.answer) }))
         }
@@ -191,7 +192,7 @@ struct QuizFeature {
 
     private func commit(_ state: inout State, after delay: Duration? = nil) -> Effect<Action> {
         state.phase = .unsavedResult
-        return .run { [client, earned = state.earnedExperience, correct = state.correctCount,
+        return .run { [client, clock, earned = state.earnedExperience, correct = state.correctCount,
                        total = state.quizData.words.count] send in
                 if let delay { try await clock.sleep(for: delay) }
                 await send(.commitResponse(Result { try await client.commit(earned, correct, total) }))

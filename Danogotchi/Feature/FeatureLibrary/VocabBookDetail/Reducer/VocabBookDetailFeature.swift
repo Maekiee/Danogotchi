@@ -1,11 +1,12 @@
 import ComposableArchitecture
 import Domain
+import FeatureSupport
 import Foundation
 
 @Reducer
-struct VocabBookDetailFeature {
+public struct VocabBookDetailFeature {
     @ObservableState
-    struct State: Equatable {
+    public struct State: Equatable, Sendable {
         enum LoadStatus: Equatable { case idle, loading }
         enum ActiveChangeStatus: Equatable { case idle, waitingForWords(Bool), changing }
 
@@ -29,7 +30,7 @@ struct VocabBookDetailFeature {
         }
     }
 
-    enum Action {
+    public enum Action {
         case appeared
         case wordsResponse(Result<[LearningVocab], Error>)
         case activeResponse(Result<Bool?, Error>)
@@ -45,13 +46,13 @@ struct VocabBookDetailFeature {
         case alert(PresentationAction<Never>)
         case delegate(Delegate)
 
-        enum Menu: Equatable {
+        public enum Menu: Equatable, Sendable {
             case editButtonTapped(Vocab)
             case deleteButtonTapped(Vocab)
         }
 
         @CasePathable
-        enum Delegate: Equatable {
+        public enum Delegate: Equatable {
             case addTapped
             case editTapped(Vocab)
         }
@@ -61,7 +62,7 @@ struct VocabBookDetailFeature {
 
     @Dependency(\.vocabBookDetailClient) var client
 
-    var body: some ReducerOf<Self> {
+    public var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
             case .appeared:

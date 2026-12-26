@@ -1,6 +1,6 @@
 #if DEBUG
     import Domain
-    import Feature
+    import FeatureStudyStats
     import Foundation
 
     /// UI 테스트용 단어 예시

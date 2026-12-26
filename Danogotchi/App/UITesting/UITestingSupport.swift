@@ -3,7 +3,9 @@
     import CoreData
     import Domain
     import DomainTesting
-    import Feature
+    import FeatureMain
+    import FeatureQuiz
+    import FeatureStudyStats
     import Foundation
     import ImageIO
     import UniformTypeIdentifiers

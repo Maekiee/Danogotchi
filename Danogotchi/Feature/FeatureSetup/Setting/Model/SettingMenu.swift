@@ -1,6 +1,6 @@
 import Foundation
 
-struct SettingMenu: Hashable {
+public struct SettingMenu: Hashable, Sendable {
     enum Category: CaseIterable, CustomStringConvertible {
         case general
         case support
@@ -45,7 +45,7 @@ struct SettingMenu: Hashable {
         }
     }
     
-    enum Action: String {
+    public enum Action: String, Sendable {
         case studyReminder
         case appearanceMode
         case searchTheme

@@ -1,17 +1,18 @@
 import ComposableArchitecture
 import Domain
+import FeatureSupport
 import OSLog
 import PhotosUI
 import SwiftUI
 import Util
 
 @Reducer
-struct PhotoThemeFeature {
+public struct PhotoThemeFeature {
     private static let retryMessage = TextState("잠시후 다시 시도해주세요")
     private static let unsupportedMessage = TextState("지원하지 않는 이미지 형식이에요. 다른 사진을 선택해주세요")
 
     @ObservableState
-    struct State: Equatable {
+    public struct State: Equatable, Sendable {
         enum LoadStatus: Equatable { case idle, loading }
         enum SaveStatus: Equatable { case idle, saving }
 
@@ -32,7 +33,7 @@ struct PhotoThemeFeature {
         }
     }
 
-    enum Action: BindableAction {
+    public enum Action: BindableAction {
         case binding(BindingAction<State>)
         case appeared
         case photoPicked(PhotosPickerItem?)
@@ -44,7 +45,7 @@ struct PhotoThemeFeature {
         case delegate(Delegate)
 
         @CasePathable
-        enum Delegate: Equatable {
+        public enum Delegate: Equatable {
             case themeSaved
             case close
         }
@@ -54,7 +55,7 @@ struct PhotoThemeFeature {
 
     @Dependency(\.photoThemeClient) var client
 
-    var body: some ReducerOf<Self> {
+    public var body: some ReducerOf<Self> {
         BindingReducer()
         Reduce { state, action in
             switch action {

@@ -3,9 +3,9 @@ import Domain
 import Foundation
 
 @Reducer
-struct EggSelectionFeature {
+public struct EggSelectionFeature {
     @ObservableState
-    struct State: Equatable {
+    public struct State: Equatable, Sendable {
         static let slotCount = 9
 
         var selectedType: PetType?
@@ -21,18 +21,18 @@ struct EggSelectionFeature {
         var isNextEnabled: Bool { selectedType != nil }
     }
 
-    enum Action {
+    public enum Action {
         case eggTapped(EggItem)
         case nextButtonTapped
         case delegate(Delegate)
 
         @CasePathable
-        enum Delegate: Equatable {
+        public enum Delegate: Equatable {
             case selected(PetType)
         }
     }
 
-    var body: some ReducerOf<Self> {
+    public var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
             case let .eggTapped(egg):

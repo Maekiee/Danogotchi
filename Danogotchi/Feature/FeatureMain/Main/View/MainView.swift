@@ -1,4 +1,8 @@
 import ComposableArchitecture
+import FeatureLibrary
+import FeatureQuiz
+import FeatureSetup
+import FeatureStudyStats
 import SwiftUI
 
 struct MainView: View {

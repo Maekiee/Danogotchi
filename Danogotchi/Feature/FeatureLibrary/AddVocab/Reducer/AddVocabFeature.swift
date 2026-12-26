@@ -1,12 +1,13 @@
 import ComposableArchitecture
 import Domain
+import FeatureSupport
 import Foundation
 
 /// 단어 추가, `editing`이 있으면 그 단어 수정
 @Reducer
-struct AddVocabFeature {
+public struct AddVocabFeature {
     @ObservableState
-    struct State: Equatable {
+    public struct State: Equatable, Sendable {
         enum SaveStatus: Equatable { case idle, saving }
 
         let editingVocab: Vocab?
@@ -33,7 +34,7 @@ struct AddVocabFeature {
         fileprivate var trimmedMeaning: String { meaning.trimmingCharacters(in: .whitespacesAndNewlines) }
     }
 
-    enum Action: BindableAction {
+    public enum Action: BindableAction {
         case binding(BindingAction<State>)
         case saveButtonTapped
         case saveResponse(Result<Void, Error>)
@@ -42,14 +43,14 @@ struct AddVocabFeature {
         case delegate(Delegate)
 
         @CasePathable
-        enum Delegate: Equatable {
+        public enum Delegate: Equatable {
             case editCompleted
         }
     }
 
     @Dependency(\.addVocabClient) var client
 
-    var body: some ReducerOf<Self> {
+    public var body: some ReducerOf<Self> {
         BindingReducer()
         Reduce { state, action in
             switch action {

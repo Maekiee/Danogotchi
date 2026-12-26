@@ -1,13 +1,14 @@
 import ComposableArchitecture
 import Domain
+import FeatureSupport
 import Foundation
 import OSLog
 import Util
 
 @Reducer
-struct LibraryFeature {
+public struct LibraryFeature {
     @ObservableState
-    struct State: Equatable {
+    public struct State: Equatable, Sendable {
         enum RemoteBooksStatus: Equatable { case idle, fetching }
 
         var books: [VocabBookStatus] = []
@@ -16,7 +17,7 @@ struct LibraryFeature {
         @Presents var alert: AlertState<Never>?
     }
 
-    enum Action {
+    public enum Action {
         case task
         case appeared
         case activeBookChanged
@@ -28,7 +29,7 @@ struct LibraryFeature {
         case delegate(Delegate)
 
         @CasePathable
-        enum Delegate: Equatable {
+        public enum Delegate: Equatable {
             case openBook(VocabBookKey)
             case close
         }
@@ -40,7 +41,7 @@ struct LibraryFeature {
 
     @Dependency(\.libraryClient) var client
 
-    var body: some ReducerOf<Self> {
+    public var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
             case .task:

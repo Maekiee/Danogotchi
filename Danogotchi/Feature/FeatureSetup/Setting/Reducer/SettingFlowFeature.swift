@@ -1,32 +1,35 @@
 import ComposableArchitecture
 import Domain
+import FeatureSupport
 import Foundation
 
 /// 설정 → 배경 테마 검색 → 내 사진 테마, 문의 메일과 개인정보 처리방침
 @Reducer
-struct SettingFlowFeature {
+public struct SettingFlowFeature {
     static let appStoreURL = URL(string: "itms-apps://itunes.apple.com/app/6753820016")
     static let privacyPolicyURL = URL(
         string: "https://nebulous-coffee-e6d.notion.site/27ef47543db2800eb0d0d6e910c09cfc?source=copy_link"
     )
 
     @Reducer
-    enum Path {
+    public enum Path {
         case searchTheme(SearchThemeFeature)
         case photoTheme(PhotoThemeFeature)
     }
 
     @ObservableState
-    struct State: Equatable {
+    public struct State: Equatable, Sendable {
         var setting = SettingFeature.State()
         var path = StackState<Path.State>()
         var inquiryInfo: AppInfo?
         var isMailSent = false
         var isPrivacyPolicyPresented = false
         @Presents var alert: AlertState<Never>?
+
+        public init() {}
     }
 
-    enum Action: BindableAction {
+    public enum Action: BindableAction {
         case setting(SettingFeature.Action)
         case path(StackActionOf<Path>)
         case binding(BindingAction<State>)
@@ -37,7 +40,7 @@ struct SettingFlowFeature {
         case delegate(Delegate)
 
         @CasePathable
-        enum Delegate: Equatable {
+        public enum Delegate: Equatable {
             case close
         }
     }
@@ -45,7 +48,9 @@ struct SettingFlowFeature {
     @Dependency(\.settingClient) var client
     @Dependency(\.openURL) var openURL
 
-    var body: some ReducerOf<Self> {
+    public init() {}
+
+    public var body: some ReducerOf<Self> {
         BindingReducer()
         Scope(\.setting, action: \.setting) { SettingFeature() }
         Reduce { state, action in
@@ -125,10 +130,10 @@ struct SettingFlowFeature {
     }
 }
 
-extension SettingFlowFeature.Path.State: Equatable {}
+extension SettingFlowFeature.Path.State: Equatable, Sendable {}
 
 extension SettingFlowFeature.State {
-    var visibleScreen: VisibleScreen {
+    public var visibleScreen: VisibleScreen {
         switch path.last {
         case .searchTheme: VisibleScreen(name: "SearchThemeViewController")
         case .photoTheme: VisibleScreen(name: "PhotoThemeView")

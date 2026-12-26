@@ -1,32 +1,37 @@
 import ComposableArchitecture
+import FeatureSupport
 
 /// 단어장 목록 → 단어장 상세 → 단어 추가·수정
 @Reducer
-struct LibraryFlowFeature {
+public struct LibraryFlowFeature {
     @Reducer
-    enum Path {
+    public enum Path {
         case bookDetail(VocabBookDetailFeature)
         case addVocab(AddVocabFeature)
     }
 
     @ObservableState
-    struct State: Equatable {
+    public struct State: Equatable, Sendable {
         var library = LibraryFeature.State()
         var path = StackState<Path.State>()
+
+        public init() {}
     }
 
-    enum Action {
+    public enum Action {
         case library(LibraryFeature.Action)
         case path(StackActionOf<Path>)
         case delegate(Delegate)
 
         @CasePathable
-        enum Delegate: Equatable {
+        public enum Delegate: Equatable {
             case close
         }
     }
 
-    var body: some ReducerOf<Self> {
+    public init() {}
+
+    public var body: some ReducerOf<Self> {
         Scope(\.library, action: \.library) { LibraryFeature() }
         Reduce { state, action in
             switch action {
@@ -60,10 +65,10 @@ struct LibraryFlowFeature {
     }
 }
 
-extension LibraryFlowFeature.Path.State: Equatable {}
+extension LibraryFlowFeature.Path.State: Equatable, Sendable {}
 
 extension LibraryFlowFeature.State {
-    var visibleScreen: VisibleScreen {
+    public var visibleScreen: VisibleScreen {
         switch path.last {
         case .bookDetail: VisibleScreen(name: "VocabBookDetailViewController")
         case .addVocab: VisibleScreen(name: "AddVocabViewController")

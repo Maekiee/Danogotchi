@@ -1,5 +1,5 @@
 import CoreGraphics
-@testable import Feature
+@testable import FeatureSetup
 import Testing
 
 struct FlowLayoutTests {

@@ -3,9 +3,9 @@ import Domain
 import Foundation
 
 @Reducer
-struct CompleteQuizFeature {
+public struct CompleteQuizFeature {
     @ObservableState
-    struct State: Equatable {
+    public struct State: Equatable, Sendable {
         let result: QuizResult
 
         var summaryText: String {
@@ -20,21 +20,21 @@ struct CompleteQuizFeature {
         }
     }
 
-    enum Action {
+    public enum Action {
         case primaryButtonTapped
         case secondaryButtonTapped
         case endLearningButtonTapped
         case delegate(Delegate)
 
         @CasePathable
-        enum Delegate: Equatable {
+        public enum Delegate: Equatable {
             case nextQuiz
             case retryIncorrect([Vocab])
             case finish
         }
     }
 
-    var body: some ReducerOf<Self> {
+    public var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
             case .primaryButtonTapped:

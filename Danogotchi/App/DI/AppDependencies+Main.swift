@@ -1,7 +1,8 @@
 import ComposableArchitecture
 import Data
 import Domain
-import Feature
+import FeatureMain
+import FeatureStudyStats
 import Foundation
 import OSLog
 import Util

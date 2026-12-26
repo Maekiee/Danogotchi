@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import Domain
+import FeatureSupport
 import Foundation
 
 /// 캘린더 → 학습 통계 → 학습한 단어, 단어 상세 시트
@@ -87,7 +88,7 @@ public struct StudyStatsFlowFeature {
 extension StudyStatsFlowFeature.Path.State: Equatable, Sendable {}
 
 extension StudyStatsFlowFeature.State {
-    var visibleScreen: VisibleScreen {
+    public var visibleScreen: VisibleScreen {
         if let wordDetail {
             return VisibleScreen(name: wordDetail.isDaily ? "CalendarWordDetailView" : "StudyStatsWordDetailView")
         }

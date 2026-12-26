@@ -1,11 +1,12 @@
 import ComposableArchitecture
 import Domain
+import FeatureSupport
 import Foundation
 
 @Reducer
-struct OnboardingPetNameFeature {
+public struct OnboardingPetNameFeature {
     @ObservableState
-    struct State: Equatable {
+    public struct State: Equatable, Sendable {
         enum SaveStatus: Equatable { case idle, saving }
 
         let petType: PetType
@@ -22,7 +23,7 @@ struct OnboardingPetNameFeature {
         var isDoneEnabled: Bool { validName != nil }
     }
 
-    enum Action: BindableAction {
+    public enum Action: BindableAction {
         case binding(BindingAction<State>)
         case doneButtonTapped
         case createResponse(Result<Void, Error>)
@@ -30,14 +31,14 @@ struct OnboardingPetNameFeature {
         case delegate(Delegate)
 
         @CasePathable
-        enum Delegate: Equatable {
+        public enum Delegate: Equatable {
             case finished
         }
     }
 
     @Dependency(\.onboardingClient) var client
 
-    var body: some ReducerOf<Self> {
+    public var body: some ReducerOf<Self> {
         BindingReducer()
         Reduce { state, action in
             switch action {

@@ -1,6 +1,7 @@
 import ComposableArchitecture
 @testable import Domain
-@testable import Feature
+@testable import FeatureQuiz
+@testable import FeatureSupport
 import Foundation
 import Testing
 

@@ -1,12 +1,13 @@
 import ComposableArchitecture
 import Domain
+import FeatureSupport
 import Foundation
 
 /// 퀴즈와 그 위에 뜨는 학습 완료
 @Reducer
-struct QuizFlowFeature {
+public struct QuizFlowFeature {
     @ObservableState
-    struct State: Equatable {
+    public struct State: Equatable, Sendable {
         enum StartQuizStatus: Equatable { case idle, starting }
 
         var quiz: QuizFeature.State
@@ -14,12 +15,12 @@ struct QuizFlowFeature {
         @Presents var startFailureAlert: AlertState<Never>?
         var startQuizStatus = StartQuizStatus.idle
 
-        init(quizData: QuizData) {
+        public init(quizData: QuizData) {
             quiz = QuizFeature.State(quizData: quizData)
         }
     }
 
-    enum Action {
+    public enum Action {
         case quiz(QuizFeature.Action)
         case complete(PresentationAction<CompleteQuizFeature.Action>)
         case startFailureAlert(PresentationAction<Never>)
@@ -27,14 +28,16 @@ struct QuizFlowFeature {
         case delegate(Delegate)
 
         @CasePathable
-        enum Delegate: Equatable {
+        public enum Delegate: Equatable {
             case finished
         }
     }
 
     @Dependency(\.quizClient) var client
 
-    var body: some ReducerOf<Self> {
+    public init() {}
+
+    public var body: some ReducerOf<Self> {
         Scope(\.quiz, action: \.quiz) { QuizFeature() }
         Reduce { state, action in
             switch action {
@@ -87,7 +90,7 @@ struct QuizFlowFeature {
 }
 
 extension QuizFlowFeature.State {
-    var visibleScreen: VisibleScreen {
+    public var visibleScreen: VisibleScreen {
         complete == nil
             ? VisibleScreen(name: "QuizViewController", instance: quiz.session.id)
             : VisibleScreen(name: "CompleteQuizViewController")

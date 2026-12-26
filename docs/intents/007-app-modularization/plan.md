@@ -179,7 +179,7 @@ Status: approved
 ### 7번. `Feature`를 6개로, 2차 끝 (`refactor/feature-modules`)
 
 - [x] 7-1. 화면 폴더를 `Feature/<묶음>/` 아래로 옮긴다. 경로가 바뀌는 린트 규칙 12개를 고친다.
-- [ ] 7-2. `FeatureSupport`, 네 묶음, `FeatureMain` 순서로 뗀다. 네 묶음에서는 `FeatureMain`이 띄우는 흐름과 Client만 공개한다.
+- [x] 7-2. `FeatureSupport`, 네 묶음, `FeatureMain` 순서로 뗀다. 네 묶음에서는 `FeatureMain`이 띄우는 흐름과 Client만 공개한다.
 - [ ] 7-3. 6-5와 같은 방법으로 시간을 재고 기록 문서를 완성한다.
 - [ ] 7-4. `architecture-rules.md`의 "보류" 절을 지우고, 정한 것을 규칙에 넣는다.
 - [ ] 7-5. 확인한다.

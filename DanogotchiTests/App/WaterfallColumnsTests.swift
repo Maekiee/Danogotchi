@@ -1,5 +1,5 @@
 @testable import Domain
-@testable import Feature
+@testable import FeatureSetup
 import SwiftUI
 import Testing
 

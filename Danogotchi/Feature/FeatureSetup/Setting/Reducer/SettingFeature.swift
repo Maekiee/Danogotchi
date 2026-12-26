@@ -1,19 +1,20 @@
 import ComposableArchitecture
 import Domain
+import FeatureSupport
 import Foundation
 
 /// 설정 목록: 학습 알림, 화면 모드, 메뉴
 @Reducer
-struct SettingFeature {
+public struct SettingFeature {
     @ObservableState
-    struct State: Equatable {
+    public struct State: Equatable, Sendable {
         var appInfo: AppInfo?
         var isReminderOn = false
         var appearanceMode = AppearanceMode.system
         @Presents var alert: AlertState<Never>?
     }
 
-    enum Action {
+    public enum Action {
         case appeared
         case reminderToggled(Bool)
         case reminderResponse(Result<Void, Error>)
@@ -24,7 +25,7 @@ struct SettingFeature {
         case delegate(Delegate)
 
         @CasePathable
-        enum Delegate: Equatable {
+        public enum Delegate: Equatable {
             case menuTapped(SettingMenu.Action)
             case close
         }
@@ -32,7 +33,7 @@ struct SettingFeature {
 
     @Dependency(\.settingClient) var client
 
-    var body: some ReducerOf<Self> {
+    public var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
             case .appeared:
