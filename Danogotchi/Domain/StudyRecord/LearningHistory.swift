@@ -6,12 +6,12 @@ public struct LearningHistory: Hashable, Sendable {
     public let isCorrect: Bool
     public let createAt: Date
     public var sourceWordIdSnapshot: UUID?
-    public var wordSnapshot: String = ""
-    public var meaningSnapshot: String = ""
+    public var wordSnapshot: String
+    public var meaningSnapshot: String
     public var topicSnapshot: String?
     public var partOfSpeechSnapshot: String?
-    var sessionId: UUID?
-    var questionIndex: Int?
+    let sessionId: UUID?
+    let questionIndex: Int?
 
     public init(
         id: UUID,

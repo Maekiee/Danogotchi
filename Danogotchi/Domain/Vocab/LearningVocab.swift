@@ -5,7 +5,7 @@ public struct LearningVocab: Hashable, Sendable {
     public let word: Vocab
     public let learningCount: Int
     let accuracy: Double
-    public var isSaved: Bool = false
+    public var isSaved: Bool
 
     public init(word: Vocab, learningCount: Int, accuracy: Double, isSaved: Bool = false) {
         self.word = word

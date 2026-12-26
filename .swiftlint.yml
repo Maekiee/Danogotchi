@@ -272,7 +272,7 @@ custom_rules:
     severity: error
   testing_debug_only:
     included: '/Danogotchi/DomainTesting/'
-    regex: '^(@\w+\s+)*((public|final|private|fileprivate)\s+)*(struct|class|actor|enum|extension|func|let|var)\b'
+    regex: '^[@a-z]'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "DomainTesting의 코드는 #if DEBUG 안에 둔다 (D10)"
     severity: error
@@ -400,7 +400,7 @@ custom_rules:
   observable_main_actor:
     included: '/Danogotchi/'
     excluded: '/Danogotchi(UI)?Tests/'
-    regex: '(?<!@MainActor\s{1,40})@Observable\s+(?!@MainActor\b)((public|final|private|fileprivate)\s+)*class\b'
+    regex: '(?<!@MainActor\s{1,40})@Observable\s+(?!@MainActor\b)(\w+\s+)*class\b'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "@Observable 클래스에는 @MainActor를 붙인다"
     severity: error
@@ -516,18 +516,18 @@ custom_rules:
     message: "단위·통합 테스트는 Swift Testing으로 쓴다"
     severity: error
   unit_test_real_repository:
-    included: '/DanogotchiTests/\w+/\w*(UseCase|Feature)Tests\.swift'
+    included: '/DanogotchiTests/.*(UseCase|Feature)Tests\.swift'
     regex: '\bDefault\w+Repository\('
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "UseCase·Reducer 테스트에서 실제 Repository를 쓰지 않는다 — Mock이나 Client의 클로저로 바꾼다 (D13)"
     severity: error
   integration_test_tag:
-    included: '/DanogotchiTests/\w+/(Default\w+Repository|ApiClient)Tests\.swift'
+    included: '/DanogotchiTests/.*/(Default\w+Repository|ApiClient)Tests\.swift'
     regex: '\A(?![\s\S]*\.tags\(\.integration\))\s*\S+'
     message: "Repository·ApiClient suite에는 .tags(.integration)을 붙인다"
     severity: error
   live_test_gate:
-    included: '/DanogotchiTests/\w+/\w+LiveTests\.swift'
+    included: '/DanogotchiTests/.*LiveTests\.swift'
     regex: '\A(?![\s\S]*\.tags\(\.live\))\s*\S+|\A(?![\s\S]*"LIVE_TESTS")\s*\S+'
     message: "Live suite에는 .tags(.live)와 LIVE_TESTS 조건을 붙인다"
     severity: error

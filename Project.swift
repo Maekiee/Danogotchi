@@ -19,7 +19,7 @@ func module(_ name: String, _ dependencies: [TargetDependency] = [], settings: S
     )
 }
 
-/// 앱을 띄우지 않는 모듈 테스트, 다른 타깃이 바깥 폴더를 넣으면 안쪽 폴더가 오류 없이 빠지므로 겹치지 않게 적음
+/// 앱을 띄우지 않는 모듈 테스트
 func moduleTests(_ name: String, folders: [String], _ dependencies: [TargetDependency]) -> Target {
     .target(
         name: "\(name)Tests",

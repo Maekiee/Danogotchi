@@ -231,3 +231,4 @@ Status: approved
 - 2026-12-26, 1-3: `Danogotchi` 스킴이 테스트 대상을 따로 적지 않고 `Danogotchi-dev`와 같은 테스트 플랜을 쓰게 한다. 따로 적으면 뒤 PR에서 더하는 테스트 타깃이 이 스킴에서만 빠진다.
 - 2026-12-26, 1-3: spec의 파일 목록에 없던 `Workspace.swift`를 더했다. 옛 프로젝트에 있던 `LastUpgradeCheck` 값을 넣고, Tuist가 자동으로 만드는 스킴 2개(`Danogotchi-Workspace`, `Generate Project`)를 끈다. 스킴 목록이 이전과 같아진다.
 - 2026-12-26, 3-3: `Sendable`은 `case`가 있는 enum에만 적는다. `AppLogger`, `ImageDecoder`처럼 함수와 상수만 묶은 enum은 값을 만들 수 없어 필요 없다.
+- 2026-12-26, 3-1: 측정용 사진(`Fixtures/ImagePipeline`, 26.8MB)은 spec에 적은 `Support/Base`가 아니라 `DanogotchiTests/Data`에 둔다. `Support/Base`는 모든 테스트 타깃이 함께 넣는 폴더라, 사진이 테스트 번들마다 복사되기 때문이다.

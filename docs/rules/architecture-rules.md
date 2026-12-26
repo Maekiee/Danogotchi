@@ -22,7 +22,7 @@
 ### 레이어와 의존성 방향
 
 - **P1. 의존성은 `Presentation(Reducer/View) → Domain ← Data` 한 방향으로만 향한다**
-  - 모듈로 뗀 레이어(`Domain`, `Util`, `DomainTesting`)는 `Project.swift`에 적은 모듈만 import할 수 있다. 그 밖의 방향은 SwiftLint로 검사하고, 린트가 잡지 못하는 방향은 `CLAUDE.md`에 적고 코드 리뷰에서 검사한다.
+  - `Project.swift`에 모듈로 적은 레이어는 거기에 적은 모듈만 import할 수 있다. 그 밖의 방향은 SwiftLint로 검사하고, 린트가 잡지 못하는 방향은 `CLAUDE.md`에 적고 코드 리뷰에서 검사한다.
   - 모듈의 선언은 `internal`로 두고, 다른 모듈이 쓰는 것에만 `public`을 붙인다.
     - `public` struct와 `case`가 있는 enum에는 `Sendable`을 직접 적는다. 컴파일러는 `public`이 아닌 타입에만 자동으로 붙여 준다.
     - 다른 모듈에서 만드는 struct에는 `public init`을 쓴다.

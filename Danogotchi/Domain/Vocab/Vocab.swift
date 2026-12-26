@@ -9,7 +9,7 @@ public struct Vocab: Hashable, Identifiable, Sendable {
     public let partOfSpeech: PartOfSpeech?
     public let sourceWordId: UUID?
     public let createAt: Date
-    public var originalTopic: String?
+    public let originalTopic: String?
 
     public init(
         id: UUID,
