@@ -4,16 +4,57 @@ PROJECT = "Danogotchi.xcodeproj"
 SCHEME  = "Danogotchi"
 # TCA 매크로·SwiftLint 플러그인 CI 검증 생략
 SKIP_VALIDATION = "-skipMacroValidation -skipPackagePluginValidation"
+# SPM 패키지가 많아 showBuildSettings가 느림
+ENV["FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT"] ||= "120"
+
+# Crashlytics dSYM 업로드 도구, SPM이 받은 Firebase 안에 있음
+def upload_symbols_path
+  Dir[File.expand_path("~/Library/Developer/Xcode/DerivedData/Danogotchi-*/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/upload-symbols")].first ||
+    UI.user_error!("dSYM 업로드 도구(upload-symbols)를 찾지 못했습니다")
+end
 
 platform :ios do
+  # 서명해서 .ipa로 내보내기 — 배포(release)와 확인(verify_release)이 함께 씀
+  private_lane :build_signed do |options|
+    # CI 환경에서 임시 키체인 생성 (로컬에서는 아무것도 하지 않음)
+    setup_ci
+
+    # 인증서·프로파일 내려받기 (CI에서는 읽기 전용)
+    match(type: "appstore", readonly: true)
+    # 빌드에 필요 없는 비밀값을 하위 프로세스(패키지 스크립트·플러그인)가 물려받지 않게 지움
+    %w[MATCH_PASSWORD MATCH_GIT_BASIC_AUTHORIZATION ASC_KEY_CONTENT].each { |key| ENV.delete(key) }
+
+    # 프로젝트 파일은 건드리지 않고, 이번 빌드에만 값을 덮어씀
+    build_app(
+      project: PROJECT,
+      scheme: SCHEME,
+      configuration: "Release",
+      export_method: "app-store",
+      xcargs: "#{SKIP_VALIDATION} MARKETING_VERSION=#{options[:version]} CURRENT_PROJECT_VERSION=#{options[:build_number]}"
+    )
+
+    # 넘긴 버전이 들어갔는지 확인
+    { "CFBundleShortVersionString" => options[:version], "CFBundleVersion" => options[:build_number] }.each do |key, value|
+      actual = get_ipa_info_plist_value(key: key)
+      UI.user_error!("내보낸 앱의 #{key}가 다릅니다: #{actual} (넘긴 값 #{value})") unless actual == value.to_s
+    end
+  end
+
+  # ---------------------------------------------------------------
+  # CI: main PR에서 실행 → 배포와 같은 방법으로 서명하고 내보내기까지 확인, 업로드하지 않음
+  # ---------------------------------------------------------------
+  desc "서명과 내보내기가 되는지 확인 (업로드하지 않음)"
+  lane :verify_release do
+    # 프로젝트에 적힌 값과 다르게 넘겨야 덮어쓰기가 되는지 알 수 있음
+    build_signed(version: "0.0.1", build_number: 999)
+    UI.message("dSYM 업로드 도구: #{upload_symbols_path}")
+  end
+
   # ---------------------------------------------------------------
   # CD: v*.*.* 태그 push 때 실행 → TestFlight 업로드
   # ---------------------------------------------------------------
   desc "태그에서 버전을 읽어 TestFlight에 배포"
   lane :release do
-    # CI 환경에서 임시 키체인 생성 (로컬에서는 아무것도 하지 않음)
-    setup_ci
-
     # App Store Connect API Key 인증 (이후 액션들이 자동으로 사용)
     app_store_connect_api_key(
       key_id: ENV["ASC_KEY_ID"],
@@ -36,19 +77,10 @@ platform :ios do
 
     UI.important("배포 버전: #{version} (#{build_number})")
 
-    # 3) 인증서·프로파일 내려받기 (CI에서는 읽기 전용)
-    match(type: "appstore", readonly: true)
+    # 3) 서명·빌드
+    build_signed(version: version, build_number: build_number)
 
-    # 4) 빌드 — 프로젝트 파일은 건드리지 않고, 이번 빌드에만 값을 덮어씀
-    build_app(
-      project: PROJECT,
-      scheme: SCHEME,
-      configuration: "Release",
-      export_method: "app-store",
-      xcargs: "#{SKIP_VALIDATION} MARKETING_VERSION=#{version} CURRENT_PROJECT_VERSION=#{build_number}"
-    )
-
-    # 5) 이전 태그 이후 커밋을 TestFlight "What to Test"에 넣기
+    # 4) 이전 태그 이후 커밋을 TestFlight "What to Test"에 넣기
     prev_tag = sh("git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true").strip
     changelog =
       if prev_tag.empty?
@@ -61,16 +93,16 @@ platform :ios do
         )
       end
 
-    # 6) 업로드 (내부 테스터에게만 자동 배포, 외부 테스터는 수동)
+    # 5) 업로드 (내부 테스터에게만 자동 배포, 외부 테스터는 수동)
     upload_to_testflight(
       changelog: changelog
       # skip_waiting_for_build_processing: true  # macOS 사용 시간을 아끼려면 켜기 (단, changelog는 적용되지 않음)
     )
 
-    # 7) Crashlytics dSYM 업로드 — 빌드 스크립트의 백그라운드 업로드는 실패가 안 보여서 따로 실행
+    # 6) Crashlytics dSYM 업로드 — 빌드 스크립트의 백그라운드 업로드는 실패가 안 보여서 따로 실행
     upload_symbols_to_crashlytics(
       gsp_path: "Danogotchi/App/Secret/Firebase/Release/GoogleService-Info.plist",
-      binary_path: Dir[File.expand_path("~/Library/Developer/Xcode/DerivedData/Danogotchi-*/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/upload-symbols")].first
+      binary_path: upload_symbols_path
     )
   end
 end

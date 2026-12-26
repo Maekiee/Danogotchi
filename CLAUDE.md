@@ -24,7 +24,7 @@ xcodebuild -project Danogotchi.xcodeproj -scheme Danogotchi-dev -destination 'pl
 - 단계별 실행 시점은 `docs/rules/test-types.md`를 따른다.
 - UI 테스트에는 `-retry-tests-on-failure -test-iterations 2`를 붙여 한 번만 재시도한다. 그래도 실패하면 실패로 판단한다.
 - 기존 UI 테스트의 순서와 검증 내용은 수정하지 않는다. 테스트가 틀렸다고 판단되면 이유를 보고하고 멈춘다. 화면의 이름이나 식별자를 바꿨을 때 `DanogotchiUITests/Screens/`의 요소 찾기를 고치는 것과 새 시나리오를 추가하는 것은 할 수 있고, 무엇을 바꿨는지 보고한다.
-- `v*.*.*` 태그를 push하면 바로 TestFlight에 배포된다. push하기 전에 태그할 커밋이 들어온 `main` PR의 CI에서 UI 테스트 전체가 통과했는지 확인한다.
+- `v*.*.*` 태그를 push하면 바로 TestFlight에 배포된다. push하기 전에 태그할 커밋이 들어온 `main` PR의 CI에서 UI 테스트 전체와 `release-build`(서명과 내보내기)가 통과했는지 확인한다.
 
 ## 기능 문서 (SDD)
 
