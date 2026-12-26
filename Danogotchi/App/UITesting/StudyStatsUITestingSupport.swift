@@ -1,5 +1,6 @@
 #if DEBUG
     import ComposableArchitecture
+    import Domain
     import Foundation
 
     /// UI 테스트용 단어별 학습 기록 예시

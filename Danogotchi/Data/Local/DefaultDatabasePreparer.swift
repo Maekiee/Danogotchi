@@ -1,3 +1,4 @@
+import Domain
 import Foundation
 
 final class DefaultDatabasePreparer: DatabasePreparing {

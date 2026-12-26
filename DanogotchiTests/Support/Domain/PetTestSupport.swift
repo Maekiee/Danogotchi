@@ -1,4 +1,4 @@
-@testable import Danogotchi
+@testable import Domain
 import Foundation
 
 let testBase = Date(timeIntervalSince1970: 1_700_000_000)

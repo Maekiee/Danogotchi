@@ -1,5 +1,5 @@
 import Foundation
 
-protocol AppEnvProvider: Sendable {
+public protocol AppEnvProvider: Sendable {
     var appInfo: AppInfo { get }
 }

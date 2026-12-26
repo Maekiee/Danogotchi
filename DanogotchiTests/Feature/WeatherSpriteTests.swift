@@ -1,5 +1,6 @@
 import CoreGraphics
 @testable import Danogotchi
+@testable import Domain
 import Testing
 
 /// 매니페스트(`weather.json`)와 시트 에셋이 어긋나면 화면에 빈 칸이 조용히 렌더된다.

@@ -1,4 +1,5 @@
 import CoreData
+import Domain
 import Foundation
 import Util
 

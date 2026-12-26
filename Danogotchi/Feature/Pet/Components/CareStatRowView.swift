@@ -1,3 +1,4 @@
+import Domain
 import SwiftUI
 
 /// 돌봄 수치 이름·게이지·값 한 줄 UI

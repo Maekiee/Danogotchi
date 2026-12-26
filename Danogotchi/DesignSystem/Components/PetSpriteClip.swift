@@ -1,3 +1,5 @@
+import Domain
+
 enum PetSpriteClip: String, CaseIterable {
     case idle
     case sad

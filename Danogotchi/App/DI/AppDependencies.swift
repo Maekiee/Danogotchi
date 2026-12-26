@@ -1,3 +1,4 @@
+import Domain
 import Foundation
 
 /// 앱 스코프 공유 인스턴스, 상태를 가진 리포지토리와 외부 경계만 공유

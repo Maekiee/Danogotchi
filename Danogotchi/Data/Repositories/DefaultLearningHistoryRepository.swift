@@ -1,4 +1,5 @@
 import CoreData
+import Domain
 
 final class DefaultLearningHistoryRepository: LearningHistoryRepository {
     private let context: NSManagedObjectContext

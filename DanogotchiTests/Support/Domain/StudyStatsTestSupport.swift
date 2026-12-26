@@ -1,5 +1,5 @@
 import ConcurrencyExtras
-@testable import Danogotchi
+@testable import Domain
 import Foundation
 
 func makeQuizAnswer(_ word: Vocab, isCorrect: Bool = true, id: UUID = UUID(),

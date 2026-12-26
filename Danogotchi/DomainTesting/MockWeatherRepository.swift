@@ -1,4 +1,5 @@
 #if DEBUG
+    import Domain
     import Foundation
     import IssueReporting
 

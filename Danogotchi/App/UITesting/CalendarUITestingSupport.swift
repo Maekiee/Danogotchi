@@ -1,4 +1,5 @@
 #if DEBUG
+    import Domain
     import Foundation
 
     /// UI 테스트용 단어 예시

@@ -1,8 +1,13 @@
 import Foundation
 
-struct LearningStats {
+public struct LearningStats: Sendable {
     let correct: Int
     let total: Int
+
+    public init(correct: Int, total: Int) {
+        self.correct = correct
+        self.total = total
+    }
 
     var accuracy: Double {
         total > 0 ? Double(correct) / Double(total) : 0

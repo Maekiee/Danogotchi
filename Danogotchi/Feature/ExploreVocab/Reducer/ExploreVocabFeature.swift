@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import Domain
 import Foundation
 
 /// 단어 둘러보기: 학습중 단어 카드, 저장, 발음, 학습 시작, 배경 테마

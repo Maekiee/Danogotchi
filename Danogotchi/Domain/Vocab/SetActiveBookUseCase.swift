@@ -1,17 +1,25 @@
 import Foundation
 
 @MainActor
-protocol SetActiveBookUseCase: Sendable {
+public protocol SetActiveBookUseCase: Sendable {
     /// 단어장 학습중 여부 변경, 받지 않은 단어장을 켜면 단어 저장
     func execute(key: VocabBookKey, isActive: Bool, loaded: [Vocab]) async throws
 }
 
-struct DefaultSetActiveBookUseCase: SetActiveBookUseCase {
+public struct DefaultSetActiveBookUseCase: SetActiveBookUseCase {
     let vocabBookRepository: VocabBookRepository
     let remoteVocabBookRepository: RemoteVocabBookRepository
     let analytics: AnalyticsTracking
 
-    func execute(key: VocabBookKey, isActive: Bool, loaded: [Vocab]) async throws {
+    public init(
+        vocabBookRepository: VocabBookRepository, remoteVocabBookRepository: RemoteVocabBookRepository, analytics: AnalyticsTracking
+    ) {
+        self.vocabBookRepository = vocabBookRepository
+        self.remoteVocabBookRepository = remoteVocabBookRepository
+        self.analytics = analytics
+    }
+
+    public func execute(key: VocabBookKey, isActive: Bool, loaded: [Vocab]) async throws {
         if let book = try vocabBookRepository.readBookSummary(key: key) {
             try vocabBookRepository.setActive(id: book.id, isActive: isActive)
             analytics.track(.vocabBookToggled(key: key, isActive: isActive))

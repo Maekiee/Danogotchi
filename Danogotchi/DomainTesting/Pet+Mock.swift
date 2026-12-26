@@ -1,8 +1,9 @@
 #if DEBUG
+    import Domain
     import Foundation
 
     extension Pet {
-        static let mock = Pet(
+        public static let mock = Pet(
             id: UUID(),
             type: .sprout,
             name: "다노",

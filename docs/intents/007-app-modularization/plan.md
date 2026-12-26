@@ -123,7 +123,7 @@ Status: approved
   - `Domain`과 `Data`의 테스트가 TCA를 쓰지 않게, 그 도우미의 `ComposableArchitecture` import를 `ConcurrencyExtras`로 바꾼다.
   - 함께 고칠 경로: `boot-simulator.sh`의 사진, 린트의 테스트 규칙 4개, `core-data.md`의 `testModel`
 - [x] 3-2. `Testing`을 `DomainTesting`으로 바꾼다. 경로에 `Testing`이 있는 린트 규칙 9개도 고친다.
-- [ ] 3-3. `Util`을 먼저 모듈로 떼어 방법을 확인하고, `Domain`과 `DomainTesting`을 뗀다.
+- [x] 3-3. `Util`을 먼저 모듈로 떼어 방법을 확인하고, `Domain`과 `DomainTesting`을 뗀다.
   - `public`은 컴파일 오류가 가리키는 선언에만 붙인다. 양이 많은 `Domain`은 일회용 스크립트로 붙이고, 스크립트는 커밋하지 않는다.
   - 린트: `public`이 붙은 선언도 검사하게 고치고, 앱 코드의 `@testable import`를 막는 규칙을 더한다.
 - [ ] 3-4. `DomainTests` 타깃과 `Domain` 스킴을 만들고 테스트 플랜 3개에 넣는다. 타깃이 컴파일하는 폴더는 최종 구조에서 아래와 같다.
@@ -230,3 +230,4 @@ Status: approved
 - 2026-12-26, 1-4: 외부 액션 3개(`setup-xcode`, `mise-action`, `setup-ruby`)를 태그 대신 커밋으로 고정했다. 서명용 비밀값을 쓰는 job에서 도는데, 태그는 다른 커밋으로 옮겨질 수 있다. 새 버전은 저절로 들어오지 않으므로 직접 올린다.
 - 2026-12-26, 1-3: `Danogotchi` 스킴이 테스트 대상을 따로 적지 않고 `Danogotchi-dev`와 같은 테스트 플랜을 쓰게 한다. 따로 적으면 뒤 PR에서 더하는 테스트 타깃이 이 스킴에서만 빠진다.
 - 2026-12-26, 1-3: spec의 파일 목록에 없던 `Workspace.swift`를 더했다. 옛 프로젝트에 있던 `LastUpgradeCheck` 값을 넣고, Tuist가 자동으로 만드는 스킴 2개(`Danogotchi-Workspace`, `Generate Project`)를 끈다. 스킴 목록이 이전과 같아진다.
+- 2026-12-26, 3-3: `Sendable`은 `case`가 있는 enum에만 적는다. `AppLogger`, `ImageDecoder`처럼 함수와 상수만 묶은 enum은 값을 만들 수 없어 필요 없다.

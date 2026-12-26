@@ -1,11 +1,11 @@
 import Foundation
 
-struct QuizAnswer: Equatable, Sendable {
-    let history: LearningHistory
-    let session: QuizSession
-    let questionIndex: Int
+public struct QuizAnswer: Equatable, Sendable {
+    public let history: LearningHistory
+    public let session: QuizSession
+    public let questionIndex: Int
 
-    init(id: UUID, word: Vocab, isCorrect: Bool, createAt: Date, session: QuizSession, questionIndex: Int) {
+    public init(id: UUID, word: Vocab, isCorrect: Bool, createAt: Date, session: QuizSession, questionIndex: Int) {
         self.session = session
         self.questionIndex = questionIndex
         history = LearningHistory(

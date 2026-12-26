@@ -1,5 +1,6 @@
 import CoreLocation
 @testable import Danogotchi
+@testable import Domain
 import Foundation
 import Testing
 import UserNotifications

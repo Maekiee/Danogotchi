@@ -1,3 +1,4 @@
+import Domain
 import UIKit
 
 /// 앱의 모든 창에 화면 모드 적용, 나중에 보이는 창에도 적용

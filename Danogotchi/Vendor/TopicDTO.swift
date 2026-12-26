@@ -1,3 +1,4 @@
+import Domain
 import Foundation
 
 /// Firestore `topics/{topic}_{level}` 문서

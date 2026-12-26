@@ -1,5 +1,6 @@
 import CoreData
 @testable import Danogotchi
+@testable import Domain
 import Testing
 
 @Suite(.tags(.integration))

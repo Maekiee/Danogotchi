@@ -1,6 +1,6 @@
 import Foundation
 
-enum WeatherType: String, CaseIterable {
+public enum WeatherType: String, CaseIterable, Sendable {
     case thunderstorm
     case drizzle
     case rain

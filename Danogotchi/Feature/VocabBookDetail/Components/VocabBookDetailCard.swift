@@ -1,4 +1,8 @@
+import Domain
 import SwiftUI
+#if DEBUG
+    import DomainTesting
+#endif
 
 /// 단어 카드. 나의 단어장은 더보기, 다른 단어장은 저장 버튼을 보인다
 struct VocabBookDetailCard: View {

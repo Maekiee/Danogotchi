@@ -1,17 +1,17 @@
 import Foundation
 
 /// 캘린더 날짜별 학습 집계
-struct StudyCalendar: Equatable, Sendable {
-    struct Day: Equatable, Sendable {
-        let date: Date
-        let words: [VocabStats]
+public struct StudyCalendar: Equatable, Sendable {
+    public struct Day: Equatable, Sendable {
+        public let date: Date
+        public let words: [VocabStats]
         let answerCount: Int
         let correctCount: Int
-        let quizCount: Int
+        public let quizCount: Int
 
-        var accuracyPercent: Int { LearningStats(correct: correctCount, total: answerCount).accuracyPercent }
+        public var accuracyPercent: Int { LearningStats(correct: correctCount, total: answerCount).accuracyPercent }
 
-        var level: Int {
+        public var level: Int {
             switch words.count {
             case 0: 0
             case 1...20: 1
@@ -22,35 +22,35 @@ struct StudyCalendar: Equatable, Sendable {
         }
     }
 
-    let now: Date
-    let calendar: Calendar
-    let days: [Date: Day]
-    let streak: Int
+    public let now: Date
+    public let calendar: Calendar
+    public let days: [Date: Day]
+    public let streak: Int
 
-    var studiedDayCount: Int { days.count }
-    var today: Date { calendar.startOfDay(for: now) }
-    var currentMonth: Date { month(of: now) }
+    public var studiedDayCount: Int { days.count }
+    public var today: Date { calendar.startOfDay(for: now) }
+    public var currentMonth: Date { month(of: now) }
 
-    func month(of date: Date) -> Date {
+    public func month(of date: Date) -> Date {
         calendar.dateInterval(of: .month, for: date)?.start ?? calendar.startOfDay(for: date)
     }
 
     /// 해당 월의 학습 기록 유무
-    func hasRecords(inMonth month: Date) -> Bool {
+    public func hasRecords(inMonth month: Date) -> Bool {
         guard let interval = calendar.dateInterval(of: .month, for: month) else {
             return days.keys.contains { self.month(of: $0) == month }
         }
         return days.keys.contains { $0 >= interval.start && $0 < interval.end }
     }
 
-    var oldestMonth: Date {
+    public var oldestMonth: Date {
         let year = calendar.component(.year, from: now) - 4
         return calendar.date(from: DateComponents(year: year, month: 1, day: 1)) ?? currentMonth
     }
 }
 
 extension StudyCalendar {
-    init(histories: [LearningHistory], now: Date, calendar: Calendar) {
+    public init(histories: [LearningHistory], now: Date, calendar: Calendar) {
         let rows = histories.filter { $0.createAt <= now }
         let grouped = Dictionary(grouping: rows) { calendar.startOfDay(for: $0.createAt) }
         let days = Dictionary(uniqueKeysWithValues: grouped.map { date, answers in

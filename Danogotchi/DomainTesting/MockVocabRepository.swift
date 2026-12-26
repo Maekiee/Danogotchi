@@ -1,5 +1,6 @@
 #if DEBUG
     import ConcurrencyExtras
+    import Domain
     import Foundation
     import IssueReporting
 

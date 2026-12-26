@@ -1,8 +1,9 @@
 #if DEBUG
+    import Domain
     import Foundation
 
     extension VocabStats {
-        static func mock(
+        public static func mock(
             word: String = "journey", correct: Int = 267, total: Int = 342, part: String? = "noun",
             createAt: Date = Date(timeIntervalSince1970: 1_700_000_000)
         ) -> VocabStats {

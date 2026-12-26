@@ -1,4 +1,5 @@
 import CoreData
+import Domain
 
 enum StudyStatsMigration {
     private static let backfillVersionKey = "com.maekie.Danogotchi.studyReportBackfillVersion"

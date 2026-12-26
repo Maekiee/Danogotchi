@@ -1,14 +1,25 @@
 import Foundation
 
-struct Pet: Equatable {
-    let id: UUID
-    let type: PetType
-    let name: String
-    var level: Int
-    var experience: Int
-    var state: PetState
-    let createAt: Date
-    var isDead: Bool { state.isDead }
+public struct Pet: Equatable, Sendable {
+    public let id: UUID
+    public let type: PetType
+    public let name: String
+    public var level: Int
+    public var experience: Int
+    public var state: PetState
+    public let createAt: Date
+
+    public init(id: UUID, type: PetType, name: String, level: Int, experience: Int, state: PetState, createAt: Date) {
+        self.id = id
+        self.type = type
+        self.name = name
+        self.level = level
+        self.experience = experience
+        self.state = state
+        self.createAt = createAt
+    }
+
+    public var isDead: Bool { state.isDead }
 
     /// 지금까지 지난 시간을 반영한 펫
     func settled(now: Date) -> Self {
@@ -22,7 +33,7 @@ struct Pet: Equatable {
 
 extension Pet {
     /// 온보딩에서 만드는 첫 상태
-    static func newborn(id: UUID, type: PetType, name: String, now: Date) -> Pet {
+    public static func newborn(id: UUID, type: PetType, name: String, now: Date) -> Pet {
         Pet(
             id: id,
             type: type,
@@ -45,16 +56,16 @@ extension Pet {
 // MARK: - 이름
 
 extension Pet {
-    static let maxNameLength = 10
+    public static let maxNameLength = 10
 
     /// 앞뒤 공백을 뺀 이름, 비었거나 너무 길면 nil
-    static func validName(_ name: String) -> String? {
+    public static func validName(_ name: String) -> String? {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         return name.isEmpty || isNameTooLong(name) ? nil : name
     }
 
     /// 앞뒤 공백을 뺀 이름이 최대 길이를 넘는지 확인
-    static func isNameTooLong(_ name: String) -> Bool {
+    public static func isNameTooLong(_ name: String) -> Bool {
         name.trimmingCharacters(in: .whitespacesAndNewlines).count > maxNameLength
     }
 }
@@ -63,12 +74,12 @@ extension Pet {
 
 /// 레벨별 요구 경험치와 레벨업 조건 판정
 extension Pet {
-    static let maxLevel = 7
+    public static let maxLevel = 7
 
     private static let levelRequirements = [1000, 2105, 3347, 5063, 7423, 10639, 36189]
 
     /// 다음 레벨까지 필요한 경험치, 최고 레벨은 마지막 요구량 반환
-    static func requiredExperience(level: Int) -> Int {
+    public static func requiredExperience(level: Int) -> Int {
         levelRequirements[min(max(0, level), levelRequirements.count - 1)]
     }
 

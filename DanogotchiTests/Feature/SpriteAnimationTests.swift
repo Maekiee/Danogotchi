@@ -1,5 +1,6 @@
 import CoreGraphics
 @testable import Danogotchi
+@testable import Domain
 import Foundation
 import Testing
 

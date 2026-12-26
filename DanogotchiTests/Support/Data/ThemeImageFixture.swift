@@ -1,4 +1,5 @@
 @testable import Danogotchi
+@testable import DomainTesting
 import Testing
 import UIKit
 

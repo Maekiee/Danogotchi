@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import Domain
 import Foundation
 
 /// viewContext 저장소와 발음 합성기를 쓰므로 모두 메인에서 실행

@@ -1,6 +1,6 @@
 import Foundation
 
-enum PartOfSpeech: String, CaseIterable {
+public enum PartOfSpeech: String, CaseIterable, Sendable {
     case verb
     case noun
     case adj

@@ -1,9 +1,10 @@
 #if DEBUG
+    import Domain
     import Foundation
 
     extension StudyStatsRecords {
         /// 최근 3주 동안 8일에 걸쳐 단어 5개를 푼 예시 기록
-        static func mock(now: Date) -> StudyStatsRecords {
+        public static func mock(now: Date) -> StudyStatsRecords {
             func vocab(_ word: String, _ meaning: String, _ topic: BookTopic, _ part: PartOfSpeech) -> Vocab {
                 Vocab(
                     id: UUID(), word: word, meaning: meaning, bookType: topic,

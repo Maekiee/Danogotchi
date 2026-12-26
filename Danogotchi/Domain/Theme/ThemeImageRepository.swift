@@ -1,7 +1,7 @@
 import Foundation
 
 @MainActor
-protocol ThemeImageRepository: Sendable {
+public protocol ThemeImageRepository: Sendable {
     var storedImageChanged: AsyncStream<URL?> { get }
 
     var lastSelectedRawUrl: String? { get }

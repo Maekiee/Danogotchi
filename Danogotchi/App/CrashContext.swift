@@ -1,3 +1,4 @@
+import Domain
 import Foundation
 
 /// Crashlytics custom key 값, 구간·단계로 묶어 종류 최소화

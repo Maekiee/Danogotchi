@@ -1,4 +1,4 @@
-@testable import Danogotchi
+@testable import Domain
 import Testing
 
 /// 취소를 무시하고 응답하는 서버도 재현할 수 있도록 continuation을 직접 완료한다

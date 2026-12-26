@@ -44,11 +44,19 @@ let project = Project(
             traits: ["ComposableArchitecture2Deprecations"]
         ),
         .package(url: "https://github.com/SimplyDanny/SwiftLintPlugins", from: "0.65.1"),
-        .package(url: "https://github.com/amplitude/Amplitude-Swift", from: "1.20.2")
+        .package(url: "https://github.com/amplitude/Amplitude-Swift", from: "1.20.2"),
+        .package(url: "https://github.com/pointfreeco/swift-concurrency-extras", from: "1.4.1"),
+        .package(url: "https://github.com/pointfreeco/swift-issue-reporting", from: "2.1.2")
     ],
     settings: BuildSettings.project,
     targets: [
+        module("Domain", settings: BuildSettings.extensionSafeModule),
         module("Util", settings: BuildSettings.extensionSafeModule),
+        module("DomainTesting", [
+            .target(name: "Domain"),
+            .package(product: "ConcurrencyExtras"),
+            .package(product: "IssueReporting")
+        ]),
         .target(
             name: "Danogotchi",
             destinations: [.iPhone],
@@ -67,8 +75,6 @@ let project = Project(
                 "Danogotchi/Core",
                 "Danogotchi/Data",
                 "Danogotchi/DesignSystem",
-                "Danogotchi/Domain",
-                "Danogotchi/DomainTesting",
                 "Danogotchi/Feature",
                 "Danogotchi/Vendor"
             ],
@@ -118,6 +124,8 @@ let project = Project(
                 )
             ],
             dependencies: [
+                .target(name: "Domain"),
+                .target(name: "DomainTesting"),
                 .target(name: "Util"),
                 .package(product: "AmplitudeSwift"),
                 .package(product: "ComposableArchitecture"),
