@@ -22,7 +22,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         CrashReporter.setUserID(installationID)
         let processInfo = ProcessInfo.processInfo
         if !AnalyticsReporter.isTestRun(environment: processInfo.environment, arguments: processInfo.arguments),
-           let sender = AmplitudeSender(apiKey: APIConfig.Amplitude.apiKey, userID: installationID) {
+           let sender = AmplitudeSender(
+               apiKey: Bundle.main.object(forInfoDictionaryKey: "AmplitudeAPIKey") as? String ?? "",
+               userID: installationID
+           ) {
             AnalyticsReporter.connect(sender)
         }
         CrashReporter.shouldRecord = CrashReportPolicy.shouldRecord

@@ -42,10 +42,10 @@
 | Release 앱 크기 | 89,016KB | | | 아래 |
 | 테스트 수: Unit, Integration, UI | 442, 92, 43 | | | xcresult의 `totalTestCount` |
 
-- **`public` 선언 수:** Core Data 클래스(`*Entity`)는 뺀다. Xcode가 만들 때부터 `public`이 붙어 있다.
+- **`public` 선언 수:** 나누기 전에는 Xcode가 만든 Core Data 클래스(`*Entity`)에만 `public`이 붙어 있었으므로 0으로 적었다.
 
   ```sh
-  grep -rE --include='*.swift' --exclude-dir=Secret --exclude='*Entity*.swift' '^\s*(@\w+(\([^)]*\))?\s+)*public ' Danogotchi | wc -l
+  grep -rE --include='*.swift' --exclude-dir=Secret '^\s*(@\w+(\([^)]*\))?\s+)*(override )?public ' Danogotchi | wc -l
   ```
 
 - **Release 앱 크기:** 서명하지 않고(`CODE_SIGNING_ALLOWED=NO`) `generic/platform=iOS`로 빌드한 `Danogotchi.app`의 `du -sk` 값이다. 로컬에서 재면 Crashlytics 스크립트가 심볼을 올릴 수 있으므로, 새 DerivedData에 복사한 `SourcePackages`의 `upload-symbols`를 빈 스크립트로 바꾸고 빌드한다.

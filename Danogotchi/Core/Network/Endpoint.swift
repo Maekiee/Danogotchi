@@ -20,5 +20,4 @@ public protocol Endpoint: Sendable {
 extension Endpoint {
     public var headers: [String: String] { APIHeader.dict([.applicationJSON]) }
     public var body: Data? { nil }
-    public var queryItems: [URLQueryItem]? { nil }
 }

@@ -36,12 +36,16 @@ func moduleTests(_ name: String, folders: [String], _ dependencies: [TargetDepen
     )
 }
 
-/// 모듈 스킴, 앱을 빌드하지 않고 그 모듈의 테스트만 실행
-func moduleScheme(_ name: String) -> Scheme {
+/// 모듈 스킴, 앱을 빌드하지 않고 그 모듈의 테스트만 실행, 커버리지는 앱 스킴과 컴파일 옵션이 같아야 오갈 때 다시 컴파일하지 않아 켬
+func moduleScheme(_ name: String, skippedTests: [String] = []) -> Scheme {
     .scheme(
         name: name,
         buildAction: .buildAction(targets: ["\(name)Tests"]),
-        testAction: .targets(["\(name)Tests"], options: .options(language: "ko", region: "KR"))
+        testAction: .targets(
+            ["\(name)Tests"],
+            options: .options(language: "ko", region: "KR", coverage: true),
+            skippedTests: skippedTests
+        )
     )
 }
 
@@ -200,7 +204,6 @@ let project = Project(
                 "DanogotchiTests/Feature",
                 "DanogotchiTests/Support/Base",
                 "DanogotchiTests/Support/Core",
-                "DanogotchiTests/Support/Data",
                 "DanogotchiTests/Support/Domain",
                 "DanogotchiTests/Support/Feature",
                 "DanogotchiTests/Support/FeatureSetup"
@@ -224,7 +227,7 @@ let project = Project(
         appScheme("Danogotchi", run: .release),
         appScheme("Danogotchi-dev", run: .debug),
         moduleScheme("Domain"),
-        moduleScheme("Data")
+        moduleScheme("Data", skippedTests: ["ImagePipelineMeasurementTests"])
     ],
     resourceSynthesizers: []
 )

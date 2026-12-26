@@ -3,7 +3,7 @@ import AVFoundation
 import Foundation
 import Testing
 
-/// 음성 서비스는 CI 시뮬레이터에서 응답하지 않을 수 있으므로 소리 없이 상태만 확인하고 종료 전이는 delegate를 직접 호출한다
+/// 음성 서비스는 CI 시뮬레이터에서 응답하지 않을 수 있으므로 소리 없이 상태만 확인하고 종료 전이는 delegate를 직접 호출한다. 합성기를 여러 개 만들면 음성 서비스가 죽을 수 있어 하나를 함께 쓴다
 @MainActor
 final class DefaultSpeechSynthesizerTests {
     private static let callbackSource = AVSpeechSynthesizer()

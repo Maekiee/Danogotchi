@@ -1,6 +1,6 @@
 import Foundation
 
-public enum APIConfig {
+enum APIConfig {
     private static func value<T>(_ key: String) -> T {
         guard let value = Bundle.main.object(forInfoDictionaryKey: key) as? T else {
             fatalError("Info.plist에 \(key) 키가 없거나 타입이 맞지 않습니다.")
@@ -8,12 +8,6 @@ public enum APIConfig {
         return value
     }
     
-    // MARK: - Amplitude
-
-    public enum Amplitude {
-        public static let apiKey: String = APIConfig.value("AmplitudeAPIKey")
-    }
-
     // MARK: - Unsplash
 
     enum Unsplash {
