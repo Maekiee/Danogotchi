@@ -70,6 +70,12 @@ jobs:
 
       - uses: ./.github/actions/packages
 
+      # 두 가지 모두 빌드가 알려 주지 않음: 어느 타깃에도 없는 파일은 조용히 빠지고, 쓰지 않는 의존은 남아 있어도 빌드됨
+      - name: Check targets and dependencies
+        run: |
+          .github/scripts/check-orphan-files.sh
+          mise exec -- tuist inspect dependencies --only redundant
+
       # 막 부팅된 시뮬레이터는 시스템 서비스가 늦게 준비되어 앱 시작이 멈추므로 미리 부팅
       - name: Boot simulator
         run: .github/scripts/boot-simulator.sh "$DESTINATION"

@@ -131,7 +131,7 @@ Status: approved
   - `DataTests`(4번): `Data`, `Support/{Base,Core,Domain,Data}`
   - `FeatureTests`(6번): `Feature`, `Support/{Base,Domain,Feature,FeatureSetup}`
   - `DanogotchiTests`: `App`, `Support/{Base,Core,Domain,Data,Feature}`. 아직 떼지 않은 폴더도 여기서 컴파일한다.
-- [ ] 3-5. CI `test` job에 검사 2개를 넣는다.
+- [x] 3-5. CI `test` job에 검사 2개를 넣는다.
   - `check-orphan-files.sh`: `tuist dump project`에서 타깃 폴더를 읽어, 그 밖에 있는 Swift 파일을 찾으면 실패한다.
   - `tuist inspect dependencies --only redundant`: 쓰지 않는 모듈 의존을 찾는다.
 - [ ] 3-6. 확인한다.
