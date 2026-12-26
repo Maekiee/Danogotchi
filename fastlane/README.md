@@ -15,13 +15,13 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 ## iOS
 
-### ios test
+### ios verify_release
 
 ```sh
-[bundle exec] fastlane ios test
+[bundle exec] fastlane ios verify_release
 ```
 
-빌드 + 단위 테스트
+서명과 내보내기가 되는지 확인 (업로드하지 않음)
 
 ### ios release
 

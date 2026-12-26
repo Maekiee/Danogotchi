@@ -33,7 +33,7 @@
 | 에이전틱 테스트       | 변경한 부분  | 전체 흐름 + 변경 기능   |                  | 릴리스 범위 탐색    |               |                  |
 | 에이전틱 E2E       |         |                 |                  | ✓            |               |                  |
 | 실기기 E2E        |         |                 |                  | ✓            |               |                  |
-| Release 빌드     |         |                 |                  | ✓ (시뮬레이터)    | ✓             | ✓ (main push CI) |
+| Release 빌드     |         |                 |                  | ✓ (시뮬레이터)    | ✓ (서명·내보내기)  | ✓ (main push CI) |
 | 태그 커밋 CI 통과 확인 |         |                 |                  |              |               | ✓ (태그 push CD)   |
 | TestFlight 스모크 |         |                 |                  |              |               | ✓ (심사 제출 전)      |
 
@@ -42,6 +42,7 @@
 - 새 단위 테스트와 통합 테스트는 Swift Testing으로, UI 테스트는 XCUITest로 쓴다.
 - Integration과 UI Test는 실제 API를 호출하지 않는다. 가짜 네트워크·mock 데이터·DEBUG 시드를 쓴다.
 - 앱 코드를 바꾼 PR 전에는 로컬 iOS 26.5에서도 Unit·Integration을 돌린다. CI의 테스트는 iOS 27.2에서만 돌고, 실행 확인은 앱이 뜨는지만 봐서 iOS 26.5에서만 실패하는 테스트(#73)를 잡지 못한다.
+- main PR CI의 `release-build`는 배포와 같은 코드(`fastlane verify_release`)로 서명하고 `.ipa`까지 내보낸다. 업로드하지 않으므로 App Store가 업로드 뒤에 하는 검사는 확인하지 못한다.
 - 실행 확인은 main PR CI에 넣지 않는다. 출시 PR의 코드는 develop PR에서 이미 확인했고, main으로 바로 가는 핫픽스는 위의 로컬 확인으로 잡는다.
 - develop PR CI는 UI Test 중 Smoke만 돌린다. 새로 추가하거나 고친 UI Test는 develop PR 전에 로컬에서 직접 실행한다.
 - Integration suite에는 `.tags(.integration)`을 붙인다. 테스트 플랜은 태그로 거르므로 고치지 않는다.
