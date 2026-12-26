@@ -88,7 +88,7 @@ struct AppFeature {
     }
 
     private func start(after delay: Duration? = nil) -> Effect<Action> {
-        .run { [client] send in
+        .run { [client, clock] send in
             if let delay { try await clock.sleep(for: delay) }
             await send(.startResponse(Result {
                 try await client.prepareDatabase()

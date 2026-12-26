@@ -130,6 +130,7 @@
 - **D15. 모듈은 레이어로 나누고, 화면은 흐름 묶음으로 나눈다**
   - 화면은 `Feature/` 아래 모듈 5개(`FeatureLibrary`, `FeatureQuiz`, `FeatureStudyStats`, `FeatureSetup`, `FeatureMain`)에 둔다. 새 화면은 그 화면을 띄우는 흐름의 모듈에 넣는다.
   - `FeatureMain`만 나머지 넷을 쓴다. 넷은 서로 쓰지 않는다.
+  - 나누는 단위는 화면이 아니라 흐름이다. 서로 참조하거나 같은 화면을 띄우는 흐름은 한 모듈에 둔다. 예를 들어 온보딩과 설정은 배경 테마 화면을 함께 띄워서 `FeatureSetup`에 있다.
   - 여러 묶음이 함께 쓰는 TCA 코드는 `FeatureSupport`에 둔다. (A8)
   - 다른 모듈에는 흐름(`~FlowFeature`, `~FlowView`), Client, `AppView`만 공개한다. TCA에서는 부모의 State와 Action이 자식 것을 담으므로, 흐름이 담는 하위 화면의 State와 Action도 `public`이 된다.
   - `Domain`은 모든 레이어가 함께 쓰는 모듈 하나로 둔다. Feature마다 Interface 모듈을 만들지 않는다.
