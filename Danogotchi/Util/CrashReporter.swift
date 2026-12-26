@@ -37,12 +37,12 @@ enum CrashReporter {
         set { recordRule.withLock { $0 = newValue } }
     }
 
-    private static let connectedSender = OSAllocatedUnfairLock<any CrashReportSending?>(initialState: nil)
+    private static let connectedSender = OSAllocatedUnfairLock<CrashReportSending?>(initialState: nil)
 
-    static var sender: any CrashReportSending? { connectedSender.withLock { $0 } }
+    static var sender: CrashReportSending? { connectedSender.withLock { $0 } }
 
     /// 기록을 보낼 SDK 연결, 연결 전 호출은 무시
-    static func connect(_ sender: any CrashReportSending) {
+    static func connect(_ sender: CrashReportSending) {
         connectedSender.withLock { $0 = sender }
     }
 

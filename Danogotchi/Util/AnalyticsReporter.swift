@@ -3,9 +3,9 @@ import Foundation
 /// 사용 기록 전송 진입점, 연결 전 호출은 무시
 @MainActor
 enum AnalyticsReporter {
-    private static var sender: any AnalyticsSending?
+    private static var sender: AnalyticsSending?
 
-    static func connect(_ sender: any AnalyticsSending) {
+    static func connect(_ sender: AnalyticsSending) {
         self.sender = sender
     }
 
