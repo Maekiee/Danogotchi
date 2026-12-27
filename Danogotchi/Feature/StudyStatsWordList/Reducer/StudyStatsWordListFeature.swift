@@ -3,9 +3,9 @@ import Domain
 import Foundation
 
 @Reducer
-struct StudyStatsWordListFeature {
+public struct StudyStatsWordListFeature {
     @ObservableState
-    struct State: Equatable {
+    public struct State: Equatable, Sendable {
         let words: [VocabStats]
         var order = VocabStats.Order.lowAccuracy
         var part: PartOfSpeech?
@@ -13,20 +13,20 @@ struct StudyStatsWordListFeature {
         var sortedWords: [VocabStats] { words.sorted(by: order, part: part) }
     }
 
-    enum Action: BindableAction {
+    public enum Action: BindableAction {
         case binding(BindingAction<State>)
         case wordTapped(VocabStats)
         case closeButtonTapped
         case delegate(Delegate)
 
         @CasePathable
-        enum Delegate: Equatable {
+        public enum Delegate: Equatable {
             case close
             case navigate(StudyStatsDestination)
         }
     }
 
-    var body: some ReducerOf<Self> {
+    public var body: some ReducerOf<Self> {
         BindingReducer()
         Reduce { _, action in
             switch action {

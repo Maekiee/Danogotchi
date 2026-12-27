@@ -3,17 +3,17 @@ import Domain
 import Foundation
 
 @DependencyClient
-struct StudyStatsClient {
-    var fetch: @Sendable () async throws -> StudyStats
-    var reportError: @Sendable (_ error: Error) -> Void
+public struct StudyStatsClient: Sendable {
+    public var fetch: @Sendable () async throws -> StudyStats
+    public var reportError: @Sendable (_ error: Error) -> Void
 }
 
 extension StudyStatsClient: TestDependencyKey {
-    static let testValue = Self()
+    public static let testValue = Self()
 }
 
 extension StudyStatsClient {
-    static func live(
+    public static func live(
         fetchStudyStatsUseCase: FetchStudyStatsUseCase,
         now: @escaping @Sendable () -> Date,
         reportError: @escaping @Sendable (Error) -> Void
@@ -26,7 +26,7 @@ extension StudyStatsClient {
 }
 
 extension DependencyValues {
-    var studyStatsClient: StudyStatsClient {
+    public var studyStatsClient: StudyStatsClient {
         get { self[StudyStatsClient.self] }
         set { self[StudyStatsClient.self] = newValue }
     }

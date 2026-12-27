@@ -5,9 +5,9 @@ import OSLog
 import Util
 
 @Reducer
-struct StudyStatsFeature {
+public struct StudyStatsFeature {
     @ObservableState
-    struct State: Equatable {
+    public struct State: Equatable, Sendable {
         enum LoadStatus: Equatable {
             case idle
             case loading
@@ -20,7 +20,7 @@ struct StudyStatsFeature {
         var selectedPart: String?
     }
 
-    enum Action {
+    public enum Action {
         case appeared
         case refresh
         case statsResponse(Result<StudyStats, Error>)
@@ -31,7 +31,7 @@ struct StudyStatsFeature {
         case delegate(Delegate)
 
         @CasePathable
-        enum Delegate: Equatable {
+        public enum Delegate: Equatable {
             case close
             case navigate(StudyStatsDestination)
         }
@@ -41,7 +41,7 @@ struct StudyStatsFeature {
 
     @Dependency(\.studyStatsClient) var client
 
-    var body: some ReducerOf<Self> {
+    public var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
             case .appeared:

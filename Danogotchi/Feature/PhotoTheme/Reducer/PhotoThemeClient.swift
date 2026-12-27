@@ -3,18 +3,18 @@ import Domain
 import Foundation
 
 @DependencyClient
-struct PhotoThemeClient {
+public struct PhotoThemeClient: Sendable {
     var save: @Sendable (_ imageData: Data, _ crop: PhotoThemeCrop) async throws -> Void
     var reportError: @Sendable (_ error: Error) -> Void
     var previewPixelSize: @MainActor @Sendable () -> Int = { 0 }
 }
 
 extension PhotoThemeClient: TestDependencyKey {
-    static let testValue = Self()
+    public static let testValue = Self()
 }
 
 extension PhotoThemeClient {
-    static func live(
+    public static func live(
         savePhotoThemeUseCase: SavePhotoThemeUseCase,
         previewPixelSize: @escaping @MainActor @Sendable () -> Int,
         reportError: @escaping @Sendable (Error) -> Void
@@ -28,7 +28,7 @@ extension PhotoThemeClient {
 }
 
 extension DependencyValues {
-    var photoThemeClient: PhotoThemeClient {
+    public var photoThemeClient: PhotoThemeClient {
         get { self[PhotoThemeClient.self] }
         set { self[PhotoThemeClient.self] = newValue }
     }

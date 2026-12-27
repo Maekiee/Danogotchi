@@ -4,7 +4,7 @@ import Foundation
 import MessageUI
 
 @DependencyClient
-struct SettingClient {
+public struct SettingClient: Sendable {
     var appInfo: @Sendable () -> AppInfo = {
         AppInfo(appVersion: nil, deviceModel: "", systemVersion: "", installationID: "")
     }
@@ -18,11 +18,11 @@ struct SettingClient {
 }
 
 extension SettingClient: TestDependencyKey {
-    static let testValue = Self()
+    public static let testValue = Self()
 }
 
 extension SettingClient {
-    static func live(
+    public static func live(
         fetchAppInfoUseCase: FetchAppInfoUseCase,
         fetchStudyReminderSettingUseCase: FetchStudyReminderSettingUseCase,
         setStudyReminderUseCase: SetStudyReminderUseCase,
@@ -43,7 +43,7 @@ extension SettingClient {
 }
 
 extension DependencyValues {
-    var settingClient: SettingClient {
+    public var settingClient: SettingClient {
         get { self[SettingClient.self] }
         set { self[SettingClient.self] = newValue }
     }

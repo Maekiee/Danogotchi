@@ -1,6 +1,6 @@
-@testable import Danogotchi
 @testable import Data
 @testable import Domain
+@testable import Feature
 import Testing
 import UIKit
 @testable import Util

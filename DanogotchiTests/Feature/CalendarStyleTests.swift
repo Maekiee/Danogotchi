@@ -1,4 +1,4 @@
-@testable import Danogotchi
+@testable import Feature
 import Foundation
 import SwiftUI
 import Testing

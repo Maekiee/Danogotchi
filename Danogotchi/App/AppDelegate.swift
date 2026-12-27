@@ -1,6 +1,7 @@
 import ComposableArchitecture
 import Data
 import Domain
+import Feature
 import FirebaseCore
 import FirebaseMessaging
 import OSLog
@@ -10,7 +11,7 @@ import Vendor
 
 class AppDelegate: UIResponder, UIApplicationDelegate {
     private(set) lazy var container = AppDIContainer()
-    private(set) lazy var store = Store(initialState: AppFeature.State()) { AppFeature() }
+    private(set) lazy var appView = AppView()
 
     func application(
         _ application: UIApplication,

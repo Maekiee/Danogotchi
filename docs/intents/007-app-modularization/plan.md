@@ -15,6 +15,7 @@ Status: approved
   - `Danogotchi/Vendor/`의 `CrashlyticsSender.swift`, `AmplitudeSender.swift` (2)
   - `Danogotchi/Data/Local/StoreModel.swift` (2)
   - 테스트 `VendorConnectionTests.swift` (2), `AppColorTests.swift` (5)
+  - `DanogotchiPreviews/PreviewHostApp.swift` (6)
   - `docs/records/app-modularization.md` (1)
 - **옮기는 파일**
   - `Package.resolved` → `.package.resolved` (1)
@@ -159,18 +160,19 @@ Status: approved
 - [x] 5-5. 확인한다.
   - A3: 5-1과 같은 화면을 찍어 비교한다.
   - Preview 14개(사용자)
-- [ ] 5-6. 머지한 뒤 배포 미리 보기를 돌린다.
+- [x] 5-6. 머지한 뒤 배포 미리 보기를 돌린다.
+  - 결과: #97의 `release-build`가 통과했다(run 51963612505). 서명, 내보내기, 버전 확인을 마쳤고, 리소스 번들 2개(`DesignSystem`, `Data`)도 배포용 앱에 들어갔다.
 
 ### 6번. `Feature`, 1차 끝 (`refactor/module-feature`)
 
-- [ ] 6-1. `AppView`가 `init()`에서 Store를 만들고, `AppDelegate`는 `AppView` 하나를 갖게 한다.
-- [ ] 6-2. `Feature`를 모듈로 뗀다. 공개하는 것은 `AppView`, `StudyStatsFlowFeature`, `StudyStatsFlowView`, Client 13개와 이들이 드러내는 타입이다.
-- [ ] 6-3. `FeatureTests` 타깃과 `Feature` 스킴을 만들고 테스트 플랜 3개에 넣는다.
-- [ ] 6-4. 의존 방향 린트 4개를 지우고 2개를 줄인다.
+- [x] 6-1. `AppView`가 `init()`에서 Store를 만들고, `AppDelegate`는 `AppView` 하나를 갖게 한다.
+- [x] 6-2. `Feature`를 모듈로 뗀다. 공개하는 것은 `AppView`, `StudyStatsFlowFeature`, `StudyStatsFlowView`, Client 13개와 이들이 드러내는 타입이다.
+- [x] 6-3. `FeatureTests` 타깃과 `Feature` 스킴을 만들고 테스트 플랜 3개에 넣는다.
+- [x] 6-4. 의존 방향 린트 4개를 지우고 2개를 줄인다.
 - [ ] 6-5. 시간을 재서 기록 문서의 "1차 뒤"에 적는다.
   - 로컬: `measure-build.py`
-  - CI: 0-4의 기준 실행과 이 PR의 실행을 같은 날 번갈아 5번씩 다시 돌린 중앙값
-- [ ] 6-6. 확인한다.
+  - CI: 0-4의 기준 실행과 이 PR의 실행을 같은 날 번갈아 5번씩 다시 돌린 중앙값. 머지한 뒤에 재서 다음 PR에 적는다.
+- [x] 6-6. 확인한다.
   - A7: `Domain`에서 `Util`을, `Feature`에서 `Data`를 import하면 빌드가 실패한다.
   - Preview 32개(사용자)
 
@@ -234,7 +236,7 @@ Status: approved
 - 2026-12-26, 3-1: 측정용 사진(`Fixtures/ImagePipeline`, 26.8MB)은 spec에 적은 `Support/Base`가 아니라 `DanogotchiTests/Data`에 둔다. `Support/Base`는 모든 테스트 타깃이 함께 넣는 폴더라, 사진이 테스트 번들마다 복사되기 때문이다.
 - 2026-12-26, 4-3: 테스트용 `DefaultSpeechSynthesizer(playsAudio: false)`가 음성 합성기를 만들지 않게 고쳤다. 앱 없이 도는 `DataTests`에서 합성기를 여러 개 이어서 만들면 iOS 26.5의 음성 라이브러리가 가끔 죽는다. 앱에서 쓰는 동작은 그대로다.
 - 2026-12-26, 4-4: 엔티티 4개의 `@NSManaged` 속성을 `+CoreDataProperties` 확장에서 클래스 안으로 옮겼다. 정적 모듈에 든 확장은 Release 링크에서 빠질 수 있다. A9처럼 `Domain`, `Data`, `Core`만 쓰는 임시 앱을 Release로 빌드했더니, 펫의 레벨과 경험치가 오류 없이 틀리게 읽혔다. 앱은 TCA가 넣어 주는 링커 옵션 `-ObjC` 덕분에 괜찮았지만, 위젯에는 TCA가 없다. 확장에 다시 쓰지 못하게 린트 규칙 `managed_property_in_extension`을 더했다.
-- 2026-12-26, 3-4: `DanogotchiTests`에서 `Support/Data`를 뺐다. 이 폴더를 쓰는 테스트가 모두 `DataTests`로 옮겨 갔다.
+- 2026-12-26, 3-4: `DanogotchiTests`에서 `Support/Data`(4번)와 `Support/Feature`(6번)를 뺐다. 이 폴더를 쓰는 테스트가 모두 `DataTests`와 `FeatureTests`로 옮겨 갔다. `Support/Feature`를 `FeatureTests`만 쓰게 되어, 따로 두었던 `Support/FeatureSetup`도 합쳤다.
 - 2026-12-26, 4-1: Amplitude 키를 `APIConfig` 대신 `AppDelegate`가 `Info.plist`에서 읽는다. `Data`에서 Amplitude를 떼어 냈는데 키만 남아 있었다.
 - 2026-12-26, 4-3: 모듈 스킴에 두 가지를 더했다.
   - 커버리지를 켠다. 앱 스킴은 켜져 있어서, 다르면 두 스킴을 오갈 때마다 같은 모듈을 다시 컴파일한다(파일 400개 안팎).
@@ -244,3 +246,10 @@ Status: approved
   - `LaunchBackgroundColorTests`: 시작 화면 배경색이 `App`과 `DesignSystem`에 하나씩 있게 되어, 한쪽만 고치면 실패하게 한다.
   - `swiftui_system_color`: 화면에서 Tuist가 만든 `DesignSystemAsset`을 바로 쓰면 막는다. 색은 `AppColor`로만 쓴다.
 - 2026-12-26, 5-5: Preview는 사람이 여는 대신 Xcode의 MCP 도구 `RenderPreview`로 그려서 확인했다. 14개 모두 오류 없이 그려졌다. 6번과 7번도 같은 방법으로 확인한다.
+- 2026-12-26, 6-2: 다른 모듈에 공개하는 TCA의 `@Reducer` 타입과 `Action`, `Delegate`에는 `Sendable`을 적지 않는다. spec은 공개하는 struct와 enum에 모두 적으라고 했지만, TCA가 요구하지 않고, 하나에 적으면 안에 담긴 하위 화면의 `Action`에도 모두 적어야 하기 때문이다.
+- 2026-12-26, 6-5: 측정 스크립트가 고치는 줄이 컴파일 결과를 바꾸지 않아 링크 시간이 빠져 있었다. 결과가 바뀌는 줄로 고치고 나누기 전부터 다시 쟀다. 목표는 spec의 숫자(`Domain` 9.6초, `Data` 9.4초, `Feature` 13.2초, 클린 빌드 18.7초)를 그대로 쓴다. 앱 크기도 커버리지 계측이 들어가는 `build` 대신 배포와 같은 `archive`로 다시 쟀다.
+- 2026-12-26, 6-6: Preview용 앱 `DanogotchiPreviews`와 `Previews` 스킴을 더했다.
+  - `Feature`를 모듈로 떼자 `Danogotchi-dev` 스킴에서 화면 Preview 32개가 모두 죽었다. Xcode는 static 모듈의 Preview를 띄울 때 TCA를 따로 한 벌 더 올린다. 앱에도 TCA가 있어서, 그 안의 `UIKitNavigation`이 같은 메서드를 두 번 바꿔치기하고 끝없이 되풀이된다.
+  - 이 앱은 글꼴, 이미지, 문구만 담고 `Feature`를 링크하지 않는다. 그래서 TCA가 한 벌만 올라오고, Preview가 나누기 전과 같게 나온다. 배포하는 앱과 CI 빌드에는 들어가지 않는다.
+  - spec에 적은 대응인 "Debug만 dynamic"은 시험했더니 링크가 실패해서 쓰지 않았다. TCA가 간접으로 넘겨주던 라이브러리 5개를 모듈에 직접 적어야 한다.
+- 2026-12-27, 6-5와 7-3: CI 시간은 PR을 머지해 `develop`에 컴파일 캐시가 저장된 뒤에 잰다. 6번의 값은 7번 PR에, 7번의 값은 마지막 문서 PR에 적는다. PR은 캐시를 저장하지 않아서, 머지 전에 다시 돌리면 옮긴 파일을 매번 새로 컴파일한다. 기준 실행(#90)은 캐시가 모두 맞은 실행이라 조건이 다르다.

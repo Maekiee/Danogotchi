@@ -5,9 +5,9 @@ import OSLog
 import Util
 
 @Reducer
-struct CalendarFeature {
+public struct CalendarFeature {
     @ObservableState
-    struct State: Equatable {
+    public struct State: Equatable, Sendable {
         enum LoadStatus: Equatable {
             case idle
             case loading
@@ -27,7 +27,7 @@ struct CalendarFeature {
         }
     }
 
-    enum Action: BindableAction {
+    public enum Action: BindableAction {
         case binding(BindingAction<State>)
         case appeared
         case refresh
@@ -47,7 +47,7 @@ struct CalendarFeature {
         case delegate(Delegate)
 
         @CasePathable
-        enum Delegate: Equatable {
+        public enum Delegate: Equatable {
             case close
             case navigate(StudyStatsDestination)
         }
@@ -57,7 +57,7 @@ struct CalendarFeature {
 
     @Dependency(\.calendarClient) var client
 
-    var body: some ReducerOf<Self> {
+    public var body: some ReducerOf<Self> {
         BindingReducer()
         Reduce { state, action in
             switch action {

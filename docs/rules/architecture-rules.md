@@ -22,9 +22,12 @@
 ### 레이어와 의존성 방향
 
 - **P1. 의존성은 `Presentation(Reducer/View) → Domain ← Data` 한 방향으로만 향한다**
-  - `Project.swift`에 모듈로 적은 레이어는 거기에 적은 모듈만 import할 수 있다. 그 밖의 방향은 SwiftLint로 검사하고, 린트가 잡지 못하는 방향은 `CLAUDE.md`에 적고 코드 리뷰에서 검사한다.
+  - 모듈마다 `Project.swift`에 적은 모듈만 import할 수 있다. 적지 않은 모듈을 import하면 빌드가 실패한다.
+  - 컴파일러가 막지 못하는 것만 SwiftLint로 검사한다. 예를 들어 `Feature`는 `Domain`을 쓰므로, `Domain`의 저장소 프로토콜까지 쓰는 것은 린트가 막는다.
   - 모듈의 선언은 `internal`로 두고, 다른 모듈이 쓰는 것에만 `public`을 붙인다.
-    - `public` struct와 `case`가 있는 enum에는 `Sendable`을 직접 적는다. 컴파일러는 `public`이 아닌 타입에만 자동으로 붙여 준다. `View`, `ViewModifier`, `ButtonStyle`은 `@MainActor`라 이미 `Sendable`이므로 적지 않는다.
+    - `public` struct와 `case`가 있는 enum에는 `Sendable`을 직접 적는다. 컴파일러는 `public`이 아닌 타입에만 자동으로 붙여 준다.
+      - `View`, `ViewModifier`, `ButtonStyle`에는 적지 않는다. `@MainActor`라 이미 `Sendable`이다.
+      - TCA의 `@Reducer` 타입과 `Action`, `Delegate`에는 적지 않는다. TCA가 요구하지 않는다.
     - 다른 모듈에서 만드는 struct에는 `public init`을 쓴다.
     - 앱 코드에 `@testable import`를 쓰지 않는다. Debug에서는 빌드되고 Release에서만 실패한다.
   - `@NSManaged`는 확장이 아니라 클래스 안에 쓴다. 확장은 Release 링크에서 빠질 수 있고, 그러면 정수 값이 오류 없이 잘못 읽힌다.
@@ -378,7 +381,7 @@ $0.transferClient.transfer = { _, _ in .mock }
 
 | 규칙 | SwiftLint 규칙 이름 |
 |---|---|
-| 레이어 의존 방향을 지킨다 (P1, A1, A3) | `data_types_outside_data`, `core_types_in_presentation`, `presentation_types_below`, `design_tokens_below`, `util_types_in_domain`, `app_types_outside_app`, `repository_outside_domain_data` |
+| 레이어 의존 방향을 지킨다 (P1, A1, A3) | 컴파일러(`Project.swift`), `data_types_outside_data`, `core_types_in_presentation`, `repository_outside_domain_data` |
 | 앱 코드에 `@testable import`·`@_exported import`를 쓰지 않는다 (P1) | `testable_import_in_app` |
 | 레이어마다 쓸 수 있는 프레임워크만 import한다 (P3, A4) | `domain_framework_import`, `ui_framework_in_domain_core`, `presentation_persistence_import`, `presentation_lib_below`, `uikit_in_presentation` |
 | 저장·파일·네트워크 접근은 Data·Core에 둔다 (UA2) | `system_io_outside_data` |

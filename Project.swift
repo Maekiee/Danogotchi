@@ -93,6 +93,13 @@ let project = Project(
             .target(name: "Domain"),
             .target(name: "Util")
         ]),
+        module("Feature", [
+            .target(name: "DesignSystem"),
+            .target(name: "Domain"),
+            .target(name: "DomainTesting"),
+            .target(name: "Util"),
+            .package(product: "ComposableArchitecture")
+        ]),
         module("Vendor", [
             .target(name: "Domain"),
             .target(name: "Util"),
@@ -119,8 +126,7 @@ let project = Project(
                         "Secret/Firebase/Release/GoogleService-Info.plist",
                         "Secret/Secrets.xcconfig"
                     ])
-                ])),
-                "Danogotchi/Feature"
+                ]))
             ],
             scripts: [
                 .post(
@@ -173,6 +179,7 @@ let project = Project(
                 .target(name: "DesignSystem"),
                 .target(name: "Domain"),
                 .target(name: "DomainTesting"),
+                .target(name: "Feature"),
                 .target(name: "Util"),
                 .target(name: "Vendor"),
                 .package(product: "ComposableArchitecture"),
@@ -183,6 +190,20 @@ let project = Project(
                 swiftLint
             ],
             settings: BuildSettings.app
+        ),
+        .target(
+            name: "DanogotchiPreviews",
+            destinations: [.iPhone],
+            product: .app,
+            bundleId: "com.maekie.Danogotchi.Previews",
+            deploymentTargets: deploymentTargets,
+            infoPlist: .extendingDefault(with: [
+                "UIAppFonts": ["PretendardJP-Regular.otf", "PretendardJP-Medium.otf", "PretendardJP-SemiBold.otf", "PretendardJP-Bold.otf"]
+            ]),
+            resources: ["Danogotchi/App/Fonts/**", "Danogotchi/App/Assets.xcassets", "Danogotchi/App/Localizable.xcstrings"],
+            buildableFolders: ["DanogotchiPreviews"],
+            dependencies: [.target(name: "Feature", status: .none)],
+            settings: BuildSettings.module
         ),
         moduleTests("Domain", folders: ["Domain", "Support/Base", "Support/Domain"], [
             .target(name: "Domain"),
@@ -197,6 +218,14 @@ let project = Project(
             .target(name: "Util"),
             .package(product: "ConcurrencyExtras")
         ]),
+        moduleTests("Feature", folders: ["Feature", "Support/Base", "Support/Domain", "Support/Feature"], [
+            .target(name: "DesignSystem"),
+            .target(name: "Domain"),
+            .target(name: "DomainTesting"),
+            .target(name: "Feature"),
+            .package(product: "ComposableArchitecture"),
+            .package(product: "ConcurrencyExtras")
+        ]),
         .target(
             name: "DanogotchiTests",
             destinations: [.iPhone, .iPad],
@@ -206,12 +235,9 @@ let project = Project(
             infoPlist: nil,
             buildableFolders: [
                 "DanogotchiTests/App",
-                "DanogotchiTests/Feature",
                 "DanogotchiTests/Support/Base",
                 "DanogotchiTests/Support/Core",
-                "DanogotchiTests/Support/Domain",
-                "DanogotchiTests/Support/Feature",
-                "DanogotchiTests/Support/FeatureSetup"
+                "DanogotchiTests/Support/Domain"
             ],
             dependencies: [.target(name: "Danogotchi"), swiftLint],
             settings: BuildSettings.unitTests
@@ -231,8 +257,14 @@ let project = Project(
     schemes: [
         appScheme("Danogotchi", run: .release),
         appScheme("Danogotchi-dev", run: .debug),
+        .scheme(
+            name: "Previews",
+            buildAction: .buildAction(targets: ["DanogotchiPreviews"]),
+            runAction: .runAction(configuration: .debug, executable: "DanogotchiPreviews")
+        ),
         moduleScheme("Domain"),
-        moduleScheme("Data", skippedTests: ["ImagePipelineMeasurementTests"])
+        moduleScheme("Data", skippedTests: ["ImagePipelineMeasurementTests"]),
+        moduleScheme("Feature")
     ],
     resourceSynthesizers: [.assets()]
 )

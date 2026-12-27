@@ -68,6 +68,7 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 - 두 개 이상의 화면이 쓰는 UI는 `DesignSystem/Components/`에 공통 컴포넌트로 둔다. 여러 화면이 쓰는 `ViewModifier`와 `extension View`도 같다.
 - 입력 글자, 진행률, 재생 상태처럼 자주 바뀌는 값을 읽는 부분은 크기와 상관없이 나눈다. 가끔 바뀌는 값은 한 body에서 함께 읽어도 된다.
 - `init`에서는 입력을 저장 프로퍼티에 복사하는 일만 한다. 디코딩, 파일 접근, 날짜 포맷, 큰 할당을 넣지 않는다.
+  - `AppView`는 예외로 `init()`에서 `Store`를 만들어 `@State`로 갖는다. `AppView`는 `AppDelegate`가 하나만 만든다.
 - 컴포넌트는 struct마다 파일 하나로 둔다. 그 파일 안에서만 쓰는 보조 타입(라벨 모양, `ButtonStyle`, `ViewModifier`)은 같은 파일의 `private` 타입으로 둔다.
 - 한 body 안에서만 두세 번 쓰는 조각은 그 body의 지역 `let`으로 둘 수 있다.
 
@@ -141,6 +142,7 @@ SwiftUI 뷰를 쓸 때 따르는 규칙을 정리한다. 도구가 검사하는 
 
 ### Preview
 
+- Preview는 `Previews` 스킴으로 연다. 앱 스킴으로 열면 화면 모듈의 Preview가 모두 죽는다. 앱에 든 TCA와 Preview가 올리는 TCA가 겹치기 때문이다.
 - 화면과 `DesignSystem/Components/`의 뷰에는 `#Preview`를 둔다. Preview만 모은 파일에 두어도 된다.
 - 보여 줄 Entity 값은 `Danogotchi/DomainTesting/`의 예시 값을 쓴다(D10).
 - 다른 화면을 담기만 하는 뷰(`*FlowView`, `AppView`, `MainView`)와 Feature의 `Components/`에는 두지 않아도 된다.

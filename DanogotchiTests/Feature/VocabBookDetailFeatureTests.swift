@@ -1,7 +1,7 @@
 import ComposableArchitecture
-@testable import Danogotchi
 @testable import Domain
 @testable import DomainTesting
+@testable import Feature
 import Foundation
 import Testing
 

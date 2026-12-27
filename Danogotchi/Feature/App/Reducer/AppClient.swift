@@ -4,7 +4,7 @@ import Util
 
 /// 앱을 시작할 때 한 번 하는 준비. viewContext 저장소를 쓰므로 메인에서 실행
 @DependencyClient
-struct AppClient {
+public struct AppClient: Sendable {
     var prepareDatabase: @MainActor @Sendable () throws -> Void
     var fetchOnboardingProgress: @MainActor @Sendable () throws -> OnboardingProgress
     var recordStoreContext: @MainActor @Sendable () throws -> Void
@@ -13,11 +13,11 @@ struct AppClient {
 }
 
 extension AppClient: TestDependencyKey {
-    static let testValue = Self()
+    public static let testValue = Self()
 }
 
 extension AppClient {
-    static func live(
+    public static func live(
         prepareDatabaseUseCase: PrepareDatabaseUseCase,
         fetchOnboardingProgressUseCase: FetchOnboardingProgressUseCase,
         refreshStudyReminderUseCase: RefreshStudyReminderUseCase,
@@ -39,7 +39,7 @@ extension AppClient {
 }
 
 extension DependencyValues {
-    var appClient: AppClient {
+    public var appClient: AppClient {
         get { self[AppClient.self] }
         set { self[AppClient.self] = newValue }
     }

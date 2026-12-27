@@ -1,6 +1,6 @@
-@testable import Danogotchi
 @testable import DesignSystem
 @testable import Domain
+@testable import Feature
 import Foundation
 import Testing
 

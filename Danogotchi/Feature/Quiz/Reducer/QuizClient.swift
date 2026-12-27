@@ -4,8 +4,8 @@ import Foundation
 
 /// viewContext 저장소를 쓰므로 모두 메인에서 실행
 @DependencyClient
-struct QuizClient {
-    var record: @MainActor @Sendable (_ answer: QuizAnswer) throws -> Int
+public struct QuizClient: Sendable {
+    public var record: @MainActor @Sendable (_ answer: QuizAnswer) throws -> Int
     var commit: @MainActor @Sendable (_ earned: Int, _ correct: Int, _ total: Int) throws -> ExperienceGain
     var refreshReminder: @MainActor @Sendable () throws -> Void
     var startQuiz: @MainActor @Sendable () async throws -> StartQuizResult
@@ -13,11 +13,11 @@ struct QuizClient {
 }
 
 extension QuizClient: TestDependencyKey {
-    static let testValue = Self()
+    public static let testValue = Self()
 }
 
 extension QuizClient {
-    static func live(
+    public static func live(
         recordQuizAnswerUseCase: RecordQuizAnswerUseCase,
         earnExperienceUseCase: EarnExperienceUseCase,
         refreshStudyReminderUseCase: RefreshStudyReminderUseCase,
@@ -35,7 +35,7 @@ extension QuizClient {
 }
 
 extension DependencyValues {
-    var quizClient: QuizClient {
+    public var quizClient: QuizClient {
         get { self[QuizClient.self] }
         set { self[QuizClient.self] = newValue }
     }

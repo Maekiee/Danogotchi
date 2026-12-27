@@ -4,9 +4,9 @@ import Foundation
 
 /// 캘린더 → 학습 통계 → 학습한 단어, 단어 상세 시트
 @Reducer
-struct StudyStatsFlowFeature {
+public struct StudyStatsFlowFeature {
     @Reducer
-    enum Path {
+    public enum Path {
         case stats(StudyStatsFeature)
         case words(StudyStatsWordListFeature)
     }
@@ -20,25 +20,29 @@ struct StudyStatsFlowFeature {
     }
 
     @ObservableState
-    struct State: Equatable {
+    public struct State: Equatable, Sendable {
         var calendar = CalendarFeature.State()
         var path = StackState<Path.State>()
         var wordDetail: WordDetail?
+
+        public init() {}
     }
 
-    enum Action: BindableAction {
+    public enum Action: BindableAction {
         case calendar(CalendarFeature.Action)
         case path(StackActionOf<Path>)
         case binding(BindingAction<State>)
         case delegate(Delegate)
 
         @CasePathable
-        enum Delegate: Equatable {
+        public enum Delegate: Equatable {
             case close
         }
     }
 
-    var body: some ReducerOf<Self> {
+    public init() {}
+
+    public var body: some ReducerOf<Self> {
         BindingReducer()
         Scope(\.calendar, action: \.calendar) { CalendarFeature() }
         Reduce { state, action in
@@ -80,7 +84,7 @@ struct StudyStatsFlowFeature {
     }
 }
 
-extension StudyStatsFlowFeature.Path.State: Equatable {}
+extension StudyStatsFlowFeature.Path.State: Equatable, Sendable {}
 
 extension StudyStatsFlowFeature.State {
     var visibleScreen: VisibleScreen {

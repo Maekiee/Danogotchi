@@ -1,10 +1,14 @@
 import ComposableArchitecture
 import SwiftUI
 
-struct StudyStatsFlowView: View {
+public struct StudyStatsFlowView: View {
     @Bindable var store: StoreOf<StudyStatsFlowFeature>
 
-    var body: some View {
+    public init(store: StoreOf<StudyStatsFlowFeature>) {
+        self.store = store
+    }
+
+    public var body: some View {
         NavigationStack(path: $store.scope(\.path, action: \.path)) {
             CalendarView(store: store.scope(\.calendar, action: \.calendar))
         } destination: { store in

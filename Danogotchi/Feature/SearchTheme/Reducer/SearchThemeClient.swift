@@ -3,18 +3,18 @@ import Domain
 import Foundation
 
 @DependencyClient
-struct SearchThemeClient {
+public struct SearchThemeClient: Sendable {
     var search: @Sendable (_ query: String, _ page: Int) async throws -> ThemePhotoPage
     var save: @Sendable (_ rawURL: String) async throws -> Void
     var reportError: @Sendable (Error) -> Void
 }
 
 extension SearchThemeClient: TestDependencyKey {
-    static let testValue = Self()
+    public static let testValue = Self()
 }
 
 extension SearchThemeClient {
-    static func live(
+    public static func live(
         searchThemeUseCase: SearchThemeUseCase,
         saveThemeUseCase: SaveThemeUseCase,
         reportError: @escaping @Sendable (Error) -> Void
@@ -28,7 +28,7 @@ extension SearchThemeClient {
 }
 
 extension DependencyValues {
-    var searchThemeClient: SearchThemeClient {
+    public var searchThemeClient: SearchThemeClient {
         get { self[SearchThemeClient.self] }
         set { self[SearchThemeClient.self] = newValue }
     }

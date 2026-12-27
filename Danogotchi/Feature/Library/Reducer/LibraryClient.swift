@@ -3,7 +3,7 @@ import Domain
 import Foundation
 
 @DependencyClient
-struct LibraryClient {
+public struct LibraryClient: Sendable {
     var fetchBooks: @MainActor @Sendable (_ remoteBooks: [RemoteVocabBook]) throws -> [VocabBookStatus]
     var fetchRemoteBooks: @Sendable () async throws -> [RemoteVocabBook]
     var activeBookChanges: @Sendable () -> AsyncStream<Void> = { .finished }
@@ -11,11 +11,11 @@ struct LibraryClient {
 }
 
 extension LibraryClient: TestDependencyKey {
-    static let testValue = Self()
+    public static let testValue = Self()
 }
 
 extension LibraryClient {
-    static func live(
+    public static func live(
         fetchVocabBooksUseCase: FetchVocabBooksUseCase,
         fetchRemoteVocabBooksUseCase: FetchRemoteVocabBooksUseCase,
         observeActiveBookUseCase: ObserveActiveBookUseCase,
@@ -31,7 +31,7 @@ extension LibraryClient {
 }
 
 extension DependencyValues {
-    var libraryClient: LibraryClient {
+    public var libraryClient: LibraryClient {
         get { self[LibraryClient.self] }
         set { self[LibraryClient.self] = newValue }
     }
