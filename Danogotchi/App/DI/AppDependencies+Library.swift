@@ -1,6 +1,6 @@
 import ComposableArchitecture
 import Domain
-import Feature
+import FeatureLibrary
 import Foundation
 
 extension AppDependencies {

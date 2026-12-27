@@ -1,5 +1,8 @@
 import ComposableArchitecture
-@testable import Feature
+@testable import FeatureLibrary
+@testable import FeatureMain
+@testable import FeatureStudyStats
+@testable import FeatureSupport
 import Testing
 
 /// 화면 breadcrumb가 가장 위에 보이는 화면의 이름을 고르는지 본다

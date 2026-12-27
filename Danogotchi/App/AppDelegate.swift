@@ -1,7 +1,7 @@
 import ComposableArchitecture
 import Data
 import Domain
-import Feature
+import FeatureMain
 import FirebaseCore
 import FirebaseMessaging
 import OSLog

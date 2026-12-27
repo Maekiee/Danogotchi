@@ -4,22 +4,33 @@ import ProjectDescriptionHelpers
 let deploymentTargets: DeploymentTargets = .iOS("17.0")
 let swiftLint: TargetDependency = .package(product: "SwiftLintBuildToolPlugin", type: .plugin)
 
-/// 레이어 모듈, 폴더 이름과 모듈 이름이 같음, 리소스가 있으면 통째로 넣지 않고 하위 폴더를 하나씩 적음
+/// 모듈, 폴더를 적지 않으면 이름이 같은 폴더를 통째로 넣음, 리소스가 있으면 하위 폴더를 하나씩 적음
 func module(
-    _ name: String, subfolders: [String] = [], _ dependencies: [TargetDependency] = [], settings: Settings = BuildSettings.module
+    _ name: String, folders: [String]? = nil, _ dependencies: [TargetDependency] = [], settings: Settings = BuildSettings.module
 ) -> Target {
-    let folders = subfolders.isEmpty ? [name] : subfolders.map { "\(name)/\($0)" }
-    return .target(
+    .target(
         name: name,
         destinations: [.iPhone],
         product: .staticFramework,
         bundleId: "com.maekie.Danogotchi.\(name)",
         deploymentTargets: deploymentTargets,
         infoPlist: nil,
-        buildableFolders: folders.map { .folder("Danogotchi/\($0)") },
+        buildableFolders: (folders ?? [name]).map { .folder("Danogotchi/\($0)") },
         dependencies: dependencies + [swiftLint],
         settings: settings
     )
+}
+
+/// 화면 묶음 모듈, 모든 묶음이 함께 쓰는 모듈에 그 묶음만 쓰는 모듈을 더함
+func featureModule(_ name: String, _ dependencies: [TargetDependency] = []) -> Target {
+    module(name, folders: ["Feature/\(name)"], dependencies + [
+        .target(name: "DesignSystem"),
+        .target(name: "Domain"),
+        .target(name: "DomainTesting"),
+        .target(name: "FeatureSupport"),
+        .target(name: "Util"),
+        .package(product: "ComposableArchitecture")
+    ])
 }
 
 /// 앱을 띄우지 않는 모듈 테스트
@@ -84,21 +95,25 @@ let project = Project(
         module("Domain", settings: BuildSettings.extensionSafeModule),
         module("Util", settings: BuildSettings.extensionSafeModule),
         module("Core", [.target(name: "Util")], settings: BuildSettings.extensionSafeModule),
-        module("Data", subfolders: ["Analytics", "Device", "Local", "Remote", "Repositories"], [
+        module("Data", folders: ["Data/Analytics", "Data/Device", "Data/Local", "Data/Remote", "Data/Repositories"], [
             .target(name: "Core"),
             .target(name: "Domain"),
             .target(name: "Util")
         ], settings: BuildSettings.extensionSafeModule),
-        module("DesignSystem", subfolders: ["Colors", "Components", "Sprites", "Tokens"], [
+        module("DesignSystem", folders: ["DesignSystem/Colors", "DesignSystem/Components", "DesignSystem/Sprites", "DesignSystem/Tokens"], [
             .target(name: "Domain"),
             .target(name: "Util")
         ]),
-        module("Feature", [
-            .target(name: "DesignSystem"),
-            .target(name: "Domain"),
-            .target(name: "DomainTesting"),
-            .target(name: "Util"),
-            .package(product: "ComposableArchitecture")
+        module("FeatureSupport", folders: ["Feature/FeatureSupport"], [.package(product: "ComposableArchitecture")]),
+        featureModule("FeatureLibrary"),
+        featureModule("FeatureQuiz"),
+        featureModule("FeatureSetup"),
+        featureModule("FeatureStudyStats"),
+        featureModule("FeatureMain", [
+            .target(name: "FeatureLibrary"),
+            .target(name: "FeatureQuiz"),
+            .target(name: "FeatureSetup"),
+            .target(name: "FeatureStudyStats")
         ]),
         module("Vendor", [
             .target(name: "Domain"),
@@ -179,7 +194,11 @@ let project = Project(
                 .target(name: "DesignSystem"),
                 .target(name: "Domain"),
                 .target(name: "DomainTesting"),
-                .target(name: "Feature"),
+                .target(name: "FeatureLibrary"),
+                .target(name: "FeatureMain"),
+                .target(name: "FeatureQuiz"),
+                .target(name: "FeatureSetup"),
+                .target(name: "FeatureStudyStats"),
                 .target(name: "Util"),
                 .target(name: "Vendor"),
                 .package(product: "ComposableArchitecture"),
@@ -202,7 +221,7 @@ let project = Project(
             ]),
             resources: ["Danogotchi/App/Fonts/**", "Danogotchi/App/Assets.xcassets", "Danogotchi/App/Localizable.xcstrings"],
             buildableFolders: ["DanogotchiPreviews"],
-            dependencies: [.target(name: "Feature", status: .none)],
+            dependencies: [.target(name: "FeatureMain", status: .none)],
             settings: BuildSettings.module
         ),
         moduleTests("Domain", folders: ["Domain", "Support/Base", "Support/Domain"], [
@@ -222,7 +241,12 @@ let project = Project(
             .target(name: "DesignSystem"),
             .target(name: "Domain"),
             .target(name: "DomainTesting"),
-            .target(name: "Feature"),
+            .target(name: "FeatureLibrary"),
+            .target(name: "FeatureMain"),
+            .target(name: "FeatureQuiz"),
+            .target(name: "FeatureSetup"),
+            .target(name: "FeatureStudyStats"),
+            .target(name: "FeatureSupport"),
             .package(product: "ComposableArchitecture"),
             .package(product: "ConcurrencyExtras")
         ]),

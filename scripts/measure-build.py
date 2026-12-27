@@ -22,7 +22,7 @@ EDITS = {
     "Domain": ("Danogotchi/Domain/Pet/Pet.swift", "pet.level += 1\n", "pet.level += 1; _ = String({n})\n"),
     "Domain 공개 선언": ("Danogotchi/Domain/Pet/PetState.swift", "public static let maxHP", "public static let probe{n} = {n}\n    public static let maxHP"),
     "Data": ("Danogotchi/Data/Repositories/DefaultPetRepository.swift", "request.fetchLimit = 1\n", "request.fetchLimit = 1; _ = String({n})\n"),
-    "Feature": ("Danogotchi/Feature/Setting/Reducer/SettingFeature.swift", "client.appInfo()\n", "client.appInfo(); _ = String({n})\n"),
+    "Feature": ("Danogotchi/Feature/FeatureSetup/Setting/Reducer/SettingFeature.swift", "client.appInfo()\n", "client.appInfo(); _ = String({n})\n"),
 }
 # 고친 줄을 확인하는 테스트: 이름은 스킴과 같음
 TESTS = {

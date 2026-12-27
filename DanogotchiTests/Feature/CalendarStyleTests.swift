@@ -1,4 +1,4 @@
-@testable import Feature
+@testable import FeatureStudyStats
 import Foundation
 import SwiftUI
 import Testing

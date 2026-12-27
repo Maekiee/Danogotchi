@@ -1,6 +1,6 @@
 @testable import DesignSystem
 @testable import Domain
-@testable import Feature
+@testable import FeatureStudyStats
 import Foundation
 import Testing
 

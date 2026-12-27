@@ -1,6 +1,6 @@
 import ComposableArchitecture
 import Domain
-import Feature
+import FeatureQuiz
 import Foundation
 
 extension AppDependencies {

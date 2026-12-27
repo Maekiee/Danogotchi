@@ -2,7 +2,7 @@ import ComposableArchitecture
 import Core
 import Data
 import Domain
-import Feature
+import FeatureMain
 import Foundation
 import Util
 import Vendor

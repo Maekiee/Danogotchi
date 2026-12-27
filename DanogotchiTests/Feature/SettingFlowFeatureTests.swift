@@ -1,6 +1,7 @@
 import ComposableArchitecture
 @testable import Domain
-@testable import Feature
+@testable import FeatureSetup
+@testable import FeatureSupport
 import Foundation
 import Testing
 
@@ -35,7 +36,7 @@ final class SettingFlowFeatureTests {
     }
 
     @Test func sentMailAlertsAfterComposerIsDismissed() async {
-        let store = makeStore(state: SettingFlowFeature.State(inquiryInfo: appInfo))
+        let store = makeStore(inquiryInfo: appInfo)
         await store.send(.mailFinished(.success(true))) {
             $0.inquiryInfo = nil
             $0.isMailSent = true
@@ -48,7 +49,7 @@ final class SettingFlowFeatureTests {
     }
 
     @Test func cancelledMailDoesNotAlert() async {
-        let store = makeStore(state: SettingFlowFeature.State(inquiryInfo: appInfo))
+        let store = makeStore(inquiryInfo: appInfo)
         await store.send(.mailFinished(.success(false))) {
             $0.inquiryInfo = nil
         }
@@ -58,7 +59,7 @@ final class SettingFlowFeatureTests {
 
     @Test func failedMailIsReportedWithoutAlert() async {
         let reportCount = LockIsolated(0)
-        let store = makeStore(state: SettingFlowFeature.State(inquiryInfo: appInfo)) {
+        let store = makeStore(inquiryInfo: appInfo) {
             $0.settingClient.reportError = { _ in reportCount.withValue { $0 += 1 } }
         }
         await store.send(.mailFinished(.failure(CocoaError(.fileWriteUnknown)))) {
@@ -139,10 +140,12 @@ final class SettingFlowFeatureTests {
     }
 
     private func makeStore(
-        state: SettingFlowFeature.State = SettingFlowFeature.State(),
+        inquiryInfo: AppInfo? = nil,
         dependencies: (inout DependencyValues) -> Void = { _ in }
     ) -> TestStoreOf<SettingFlowFeature> {
-        TestStore(initialState: state) {
+        var state = SettingFlowFeature.State()
+        state.inquiryInfo = inquiryInfo
+        return TestStore(initialState: state) {
             SettingFlowFeature()
         } withDependencies: {
             dependencies(&$0)

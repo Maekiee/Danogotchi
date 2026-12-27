@@ -1,5 +1,5 @@
 import ComposableArchitecture
-import Feature
+import FeatureStudyStats
 import SwiftUI
 
 @main
