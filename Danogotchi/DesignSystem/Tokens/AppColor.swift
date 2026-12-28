@@ -14,12 +14,9 @@ public enum AppColor {
 
     public static let white = DesignSystemAsset.paletteWhite.swiftUIColor
     public static let black = DesignSystemAsset.paletteBlack.swiftUIColor
-    static let gray15 = DesignSystemAsset.gray15.swiftUIColor
     public static let gray30 = DesignSystemAsset.gray30.swiftUIColor
     public static let gray45 = DesignSystemAsset.gray45.swiftUIColor
     public static let gray60 = DesignSystemAsset.gray60.swiftUIColor
-    static let gray75 = DesignSystemAsset.gray75.swiftUIColor
-    static let gray90 = DesignSystemAsset.gray90.swiftUIColor
 
     // MARK: - Semantic (의미 토큰, 팔레트보다 먼저 사용)
 

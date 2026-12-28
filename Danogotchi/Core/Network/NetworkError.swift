@@ -13,22 +13,6 @@ public enum NetworkError: Error {
     case unknown(Error)
 }
 
-extension NetworkError {
-    var errorMessage: [String] {
-        switch self {
-        case let .badRequest(messages), let .forbidden(messages), let .notFound(messages):
-            messages
-        default:
-            []
-        }
-    }
-    
-    var isCancelled: Bool {
-        if case let .transport(error) = self { return error.code == .cancelled }
-        return false
-    }
-}
-
 // MARK: - Crashlytics 이슈 묶음 — code는 case 순서와 무관한 고정 값
 
 extension NetworkError: CustomNSError {

@@ -207,7 +207,7 @@ DanogotchiApp (@main App, @UIApplicationDelegateAdaptor(AppDelegate))
 | 메일 작성·Safari 감싸개 (`Feature/Setting/Components/MailComposeView.swift`, `SafariView.swift`) | SwiftUI 대응 API가 없다. `import UIKit` 대신 `MessageUI`·`SafariServices`를 import한다 |
 | `Feature/PhotoTheme/View/PhotoCropView.swift` | iOS 17 SwiftUI `ScrollView`는 확대를 지원하지 않는다 |
 
-- `.swiftlint.yml`의 `uikit_in_presentation`은 Feature의 허용 목록 파일 3개(`MailComposeView`, `SafariView`, `PhotoCropView`)를 `excluded`로 뺀다. App 파일은 이 규칙의 대상이 아니다.
+- `.swiftlint.yml`의 `uikit_in_presentation`은 `PhotoCropView`를 `excluded`로 뺀다. 메일·Safari 감싸개는 `UIKit`을 import하지 않아 예외가 필요 없다. App 파일은 이 규칙의 대상이 아니다.
 - v2.6.0 후속 변경: 처음 표에 있던 행 중 아래는 UIKit 없이 바꿔 뺐다.
   - `Util/ImageDecoder.swift`, `Util/RemoteImageLoader.swift`: ImageIO·CoreGraphics로 바꿈(#63)
   - `Data/Device/ThemeImageRenderer.swift`: `CGContext`로 바꿈(#72)
@@ -279,7 +279,7 @@ DanogotchiApp (@main App, @UIApplicationDelegateAdaptor(AppDelegate))
   - `legacy_uigraphics_function`은 이미지 처리 코드에 남는 의미가 있어 유지한다.
     - v2.6.0 후속 변경(#63, #72): 이미지 처리 코드가 UIKit을 쓰지 않아 지금은 이 규칙에 걸릴 코드가 없다. 규칙은 남아 있다.
   - `weak_delegate`, `overridden_super_call`, `prohibited_super_call`은 남는 `UIScrollView` 서브클래스와 감싸개 코드에 해당해 유지한다.
-- **더하는 규칙:** Feature·DesignSystem의 `import UIKit`을 막는 custom rule. 허용 목록 파일은 `excluded`로 뺀다.
+- **더하는 규칙:** Feature·DesignSystem의 `import UIKit`을 막는 custom rule. 허용 목록에서 `UIKit`을 import하는 파일은 `excluded`로 뺀다.
 - **바뀌는 주석:** `closure_parameter_position` 비활성화 이유 주석(DiffableDataSource)은 해당 코드가 없어지므로 규칙을 켤지 plan에서 확인한다.
 
 ### 비교 자료
