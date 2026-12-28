@@ -205,7 +205,6 @@ let project = Project(
                 .package(product: "FirebaseAnalyticsCore"),
                 .package(product: "FirebaseFirestore"),
                 .package(product: "FirebaseMessaging"),
-                .package(product: "FirebaseRemoteConfig"),
                 swiftLint
             ],
             settings: BuildSettings.app

@@ -100,7 +100,7 @@ public enum BuildSettings {
             "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone": "",
             "LD_RUNPATH_SEARCH_PATHS": ["$(inherited)", "@executable_path/Frameworks"],
             "MARKETING_VERSION": "2.2.0",
-            "OTHER_LDFLAGS": "-Objc",
+            "OTHER_LDFLAGS": "-ObjC",
             "UNSPLASH_BASE_URL": "api.unsplash.com/"
         ],
         debug: [

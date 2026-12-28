@@ -191,7 +191,6 @@ custom_rules:
   uikit_in_presentation:
     included: '/Danogotchi/(Feature|DesignSystem)/'
     excluded:
-      - '/Danogotchi/Feature/FeatureSetup/Setting/Components/(MailComposeView|SafariView)\.swift'
       - '/Danogotchi/Feature/FeatureSetup/PhotoTheme/View/PhotoCropView\.swift'
     regex: '^import\s+UIKit\b'
     message: "Feature·DesignSystem은 UIKit을 import하지 않는다 — 허용 목록은 spec 006 '남는 UIKit'"

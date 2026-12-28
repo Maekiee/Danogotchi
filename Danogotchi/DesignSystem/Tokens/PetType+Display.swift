@@ -15,11 +15,4 @@ extension PetType {
             "spritesheet\(min(max(0, level), Pet.maxLevel))"
         }
     }
-
-    var eggImageName: String {
-        switch self {
-        case .sprout:
-            "egg_sprout"
-        }
-    }
 }
