@@ -279,7 +279,7 @@ DanogotchiApp (@main App, @UIApplicationDelegateAdaptor(AppDelegate))
   - `legacy_uigraphics_function`은 이미지 처리 코드에 남는 의미가 있어 유지한다.
     - v2.6.0 후속 변경(#63, #72): 이미지 처리 코드가 UIKit을 쓰지 않아 지금은 이 규칙에 걸릴 코드가 없다. 규칙은 남아 있다.
   - `weak_delegate`, `overridden_super_call`, `prohibited_super_call`은 남는 `UIScrollView` 서브클래스와 감싸개 코드에 해당해 유지한다.
-- **더하는 규칙:** Feature·DesignSystem의 `import UIKit`을 막는 custom rule. 허용 목록 파일은 `excluded`로 뺀다.
+- **더하는 규칙:** Feature·DesignSystem의 `import UIKit`을 막는 custom rule. 허용 목록에서 `UIKit`을 import하는 파일은 `excluded`로 뺀다.
 - **바뀌는 주석:** `closure_parameter_position` 비활성화 이유 주석(DiffableDataSource)은 해당 코드가 없어지므로 규칙을 켤지 plan에서 확인한다.
 
 ### 비교 자료
